@@ -20,7 +20,7 @@ use Joomla\Tests\Unit\UnitTestCase;
  *
  * @package     Joomla.UnitTest
  * @subpackage  Cache
- * @since       __DEPLOY_VERSION__
+ * @since       6.2.2
  */
 class FileStorageTest extends UnitTestCase
 {
@@ -28,7 +28,7 @@ class FileStorageTest extends UnitTestCase
      * The die() statement prepended to every cache file
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  6.2.2
      */
     private const GUARD = '<?php die("Access Denied"); ?>#x#';
 
@@ -36,7 +36,7 @@ class FileStorageTest extends UnitTestCase
      * Temporary cache folder
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  6.2.2
      */
     private $cacheBase;
 
@@ -45,7 +45,7 @@ class FileStorageTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.2.2
      */
     protected function setUp(): void
     {
@@ -63,7 +63,7 @@ class FileStorageTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.2.2
      */
     protected function tearDown(): void
     {
@@ -81,7 +81,7 @@ class FileStorageTest extends UnitTestCase
      *
      * @return  FileStorage
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.2.2
      */
     private function getStorage(): FileStorage
     {
@@ -93,7 +93,7 @@ class FileStorageTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.2.2
      */
     public function testGetKeepsGuardInsideData(): void
     {
@@ -110,7 +110,7 @@ class FileStorageTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.2.2
      */
     public function testGetRejectsFileWithoutLeadingGuard(): void
     {
