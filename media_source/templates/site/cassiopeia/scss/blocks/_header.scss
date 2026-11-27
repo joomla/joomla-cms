@@ -52,6 +52,12 @@
     justify-content: space-between;
     padding-bottom: $cassiopeia-grid-gutter;
 
+    @include media-breakpoint-up(lg) {
+      > .navbar {
+        flex: 1;
+      }
+    }
+
     @include media-breakpoint-down(md) {
       .container-search,
       nav {
@@ -82,7 +88,7 @@
     @include media-breakpoint-up(lg) {
       display: flex;
       flex: 1 1 0%;
-      flex-direction: row;
+      flex-flow: row wrap;
       :where(.mod-menu__sub:not(.mod-menu__sub *)) {
         position: absolute;
         top: 100%;
