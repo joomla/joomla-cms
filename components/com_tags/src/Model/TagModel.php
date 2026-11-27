@@ -150,7 +150,17 @@ class TagModel extends ListModel
             $language = ComponentHelper::getParams('com_tags')->get('tag_list_language_filter', 'all');
         }
 
-        $query = (new TagsHelper())->getTagItemsQuery($tagId, $typesr, $includeChildren, $orderByOption, $orderDir, $matchAll, $language, $stateFilter);
+        $query = (new TagsHelper())->getTagItemsQuery(
+            $tagId,
+            $typesr,
+            $includeChildren,
+            $orderByOption,
+            $orderDir,
+            $matchAll,
+            $language,
+            $stateFilter,
+            $this->getCurrentUser()
+        );
 
         if ($this->state->get('list.filter')) {
             $db = $this->getDatabase();
