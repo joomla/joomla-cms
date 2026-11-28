@@ -159,12 +159,13 @@ class AssociationsHelper extends AssociationExtensionHelper
                     $fields['state']           = 'a.published';
                     $fields['created_user_id'] = 'a.created_user_id';
                     $fields['ordering']        = 'a.lft';
+                    $fields['level']           = 'a.level';
                     $fields['catid']           = null;
 
                     $support['state']     = true;
                     $support['acl']       = true;
                     $support['checkout']  = true;
-                    $support['category']  = true;
+                    $support['level']     = true;
                     $support['save2copy'] = true;
 
                     $tables = [

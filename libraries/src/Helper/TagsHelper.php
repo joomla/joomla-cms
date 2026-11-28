@@ -655,8 +655,8 @@ class TagsHelper extends CMSHelper
         }
 
         // Optionally filter on language
-        if ($languageFilter !== 'all') {
-            $languageFilter = $this->getCurrentLanguage();
+        if ($languageFilter && $languageFilter !== 'all') {
+            $languageFilter = $this->getCurrentLanguage(false);
 
             $query->whereIn($db->quoteName('c.core_language'), [$languageFilter, '*'], ParameterType::STRING);
         }

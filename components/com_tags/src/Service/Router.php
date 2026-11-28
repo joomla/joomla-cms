@@ -190,7 +190,7 @@ class Router extends RouterBase
         // Check if the active menuitem matches the requested language
         if (
             !isset($query['Itemid']) && ($active && $active->component === 'com_tags'
-            && ($language === '*' || \in_array($active->language, ['*', $language]) || !Multilanguage::isEnabled()))
+            && ($lang === '*' || \in_array($active->language, ['*', $lang]) || !Multilanguage::isEnabled()))
         ) {
             $query['Itemid'] = $active->id;
         }

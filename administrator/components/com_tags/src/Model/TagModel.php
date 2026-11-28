@@ -182,11 +182,8 @@ class TagModel extends AdminModel implements VersionableModelInterface
             }
         }
 
-
-        // Load associated content items
-        $assoc = Associations::isEnabled();
-
-        if ($assoc) {
+        // Load associated tags
+        if (Associations::isEnabled()) {
             $result->associations = [];
 
             if ($result->id != null) {
@@ -417,9 +414,6 @@ class TagModel extends AdminModel implements VersionableModelInterface
                 return false;
             }
 
-            // Clean the cache.
-            $this->cleanCache();
-
             // Trigger the after save event.
             $dispatcher->dispatch($this->event_after_save, new AfterSaveEvent($this->event_after_save, [
                 'context' => $context,
@@ -545,15 +539,15 @@ class TagModel extends AdminModel implements VersionableModelInterface
             }
         }
 
-        if ($app->getInput()->get('task') == 'editAssociations') {
-            return $this->redirectToAssociations($data);
-        }
-
         // Save version history.
         $this->saveHistory($data, $context);
 
         // Clear the cache
         $this->cleanCache();
+
+        if ($app->getInput()->get('task') == 'editAssociations') {
+            return $this->redirectToAssociations($data);
+        }
 
         return true;
     }

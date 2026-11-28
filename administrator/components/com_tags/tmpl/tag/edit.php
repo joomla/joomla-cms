@@ -28,16 +28,10 @@ $wa->useScript('keepalive')
 $this->ignore_fieldsets = ['item_associations', 'jmetadata'];
 $this->useCoreUI = true;
 
-$input  = Factory::getApplication()->getInput();
-$params = clone $this->state->get('params');
-$assoc  = Associations::isEnabled();
-
-if (!$assoc) {
-    $this->ignore_fieldsets[] = 'frontendassociations';
-}
+$assoc = Associations::isEnabled();
 
 // In case of modal
-$isModal = $input->get('layout') === 'modal';
+$isModal = Factory::getApplication()->getInput()->get('layout') === 'modal';
 ?>
 
 <form action="<?php echo Route::_('index.php?option=com_tags&layout=edit&id=' . (int) $this->item->id); ?>" method="post" name="adminForm" id="item-form" aria-label="<?php echo Text::_('COM_TAGS_FORM_TITLE_' . ((int) $this->item->id === 0 ? 'NEW' : 'EDIT'), true); ?>" class="form-validate">

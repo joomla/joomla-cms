@@ -118,7 +118,7 @@ if ($saveOrder && !empty($this->items)) {
                             <?php echo HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ACCESS', 'a.access', $listDirn, $listOrder); ?>
                         </th>
                         <?php if ($assoc) : ?>
-                            <th scope="col" class="w-10">
+                            <th scope="col" class="w-10 d-none d-md-table-cell">
                                 <?php echo HTMLHelper::_('searchtools.sort', 'COM_TAGS_HEADING_ASSOCIATION', 'association', $listDirn, $listOrder); ?>
                             </th>
                         <?php endif; ?>

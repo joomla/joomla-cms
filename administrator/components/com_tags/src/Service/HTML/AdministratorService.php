@@ -51,7 +51,7 @@ class AdministratorService
                 $associations[$tag] = (int) $associated->id;
             }
 
-            // Get the associated contact items
+            // Get the associated tags
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
             $query = $db->createQuery()
                 ->select(

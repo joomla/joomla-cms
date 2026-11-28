@@ -149,7 +149,7 @@ class TagField extends ListField
         // Limit Options in multilanguage
         if ($app->isClient('site') && Multilanguage::isEnabled()) {
             $language = [$app->getLanguage()->getTag(), '*'];
-        } elseif (isset($this->element['language'])) {
+        } elseif (!empty($this->element['language'])) {
             // Filter language
             $language = explode(',', $this->element['language']);
         }
