@@ -49,6 +49,9 @@ class CheckUpdatesCommand extends AbstractCommand
         $symfonyStyle = new SymfonyStyle($input, $output);
         $symfonyStyle->title('Fetching Extension Updates');
 
+        $this->getApplication()->getLanguage()->load('lib_joomla');
+        $this->getApplication()->getLanguage()->load('com_installer', JPATH_ADMINISTRATOR);
+
         // Find updates.
         /** @var UpdateModel $model */
         $model = $this->getApplication()->bootComponent('com_installer')

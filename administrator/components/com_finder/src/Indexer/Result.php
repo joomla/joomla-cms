@@ -417,7 +417,7 @@ class Result implements \Serializable
      *
      * @since   2.5
      */
-    public function addTaxonomy($branch, $title, $state = 1, $access = 1, $language = '')
+    public function addTaxonomy($branch, $title, $state = 1, $access = 1, $language = '*')
     {
         // We can't add taxonomies with empty titles
         if (!trim($title)) {
@@ -452,7 +452,7 @@ class Result implements \Serializable
      *
      * @since   4.0.0
      */
-    public function addNestedTaxonomy($branch, ImmutableNodeInterface $contentNode, $state = 1, $access = 1, $language = '')
+    public function addNestedTaxonomy($branch, ImmutableNodeInterface $contentNode, $state = 1, $access = 1, $language = '*')
     {
         // We can't add taxonomies with empty titles
         if (!trim($contentNode->title)) {

@@ -24,6 +24,7 @@ use Joomla\Component\Scheduler\Administrator\Scheduler\Scheduler;
 use Joomla\Component\Scheduler\Administrator\Table\TaskTable;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Joomla\Filesystem\File;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 use Psr\Log\InvalidArgumentException;
@@ -146,9 +147,14 @@ class Task implements LoggerAwareInterface
         $this->logCategory = 'task' . $this->get('id');
 
         if ($this->get('params.individual_log')) {
-            $logFile = $this->get('params.log_file') ?? 'task_' . $this->get('id') . '.log.php';
+            // Only a plain file name inside the log folder, no path
+            $logFile = File::makeSafe(basename((string) $this->get('params.log_file', '')));
 
-            $options['text_entry_format'] = '{DATE}	{TIME}	{PRIORITY}	{MESSAGE}';
+            if ($logFile === '') {
+                $logFile = 'task_' . $this->get('id') . '.log.php';
+            }
+
+            $options['text_entry_format'] = "{DATE}\t{TIME}\t{PRIORITY}\t{MESSAGE}";
             $options['text_file']         = $logFile;
             Log::addLogger($options, Log::ALL, [$this->logCategory]);
         }
@@ -207,7 +213,7 @@ class Task implements LoggerAwareInterface
         }
 
         $this->snapshot['status']      = Status::RUNNING;
-        $this->snapshot['taskStart']   = $this->snapshot['taskStart'] ?? microtime(true);
+        $this->snapshot['taskStart']   ??= microtime(true);
         $this->snapshot['netDuration'] = 0;
 
         /** @var ExecuteTaskEvent $event */
@@ -305,12 +311,12 @@ class Task implements LoggerAwareInterface
     public function acquireLock(): bool
     {
         $db    = $this->db;
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $id    = $this->get('id');
-        $now   = Factory::getDate('now', 'GMT');
+        $now   = Factory::getDate('now', 'UTC');
 
         $timeout          = ComponentHelper::getParams('com_scheduler')->get('timeout', 300);
-        $timeout          = new \DateInterval(sprintf('PT%dS', $timeout));
+        $timeout          = new \DateInterval(\sprintf('PT%dS', $timeout));
         $timeoutThreshold = (clone $now)->sub($timeout)->toSql();
         $now              = $now->toSql();
 
@@ -333,7 +339,7 @@ class Task implements LoggerAwareInterface
         try {
             $db->lockTable('#__scheduler_tasks');
             $db->setQuery($query)->execute();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             return false;
         } finally {
             $db->unlockTables();
@@ -361,7 +367,7 @@ class Task implements LoggerAwareInterface
     public function releaseLock(bool $update = true): bool
     {
         $db    = $this->db;
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $id    = $this->get('id');
 
         $query->update($db->quoteName('#__scheduler_tasks', 't'))
@@ -395,7 +401,7 @@ class Task implements LoggerAwareInterface
 
         try {
             $db->setQuery($query)->execute();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             return false;
         }
 
@@ -433,7 +439,7 @@ class Task implements LoggerAwareInterface
     public function skipExecution(): void
     {
         $db    = $this->db;
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $id       = $this->get('id');
         $nextExec = (new ExecRuleHelper($this->taskRegistry->toObject()))->nextExec(true, true);
@@ -446,7 +452,7 @@ class Task implements LoggerAwareInterface
 
         try {
             $db->setQuery($query)->execute();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
         }
 
         $this->set('next_execution', $nextExec);
@@ -498,7 +504,7 @@ class Task implements LoggerAwareInterface
      *
      * @since 4.1.0
      */
-    protected function set(string $path, $value, string $separator = null)
+    protected function set(string $path, $value, ?string $separator = null)
     {
         return $this->taskRegistry->set($path, $value, $separator);
     }
@@ -553,10 +559,6 @@ class Task implements LoggerAwareInterface
     {
         $id = is_numeric($id) ? ($id + 0) : $id;
 
-        if (!\is_int($id) || $id <= 0) {
-            return false;
-        }
-
-        return true;
+        return \is_int($id) && $id > 0;
     }
 }

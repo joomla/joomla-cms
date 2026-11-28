@@ -37,15 +37,15 @@ class TemplateController extends BaseController
     /**
      * Constructor.
      *
-     * @param   array                $config   An optional associative array of configuration settings.
-     * @param   MVCFactoryInterface  $factory  The factory.
-     * @param   CMSApplication       $app      The Application for the dispatcher
-     * @param   Input                $input    Input
+     * @param   array                 $config   An optional associative array of configuration settings.
+     * @param   ?MVCFactoryInterface  $factory  The factory.
+     * @param   ?CMSApplication       $app      The Application for the dispatcher
+     * @param   ?Input                $input    Input
      *
      * @since  1.6
      * @see    BaseController
      */
-    public function __construct($config = [], MVCFactoryInterface $factory = null, $app = null, $input = null)
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null, $app = null, $input = null)
     {
         parent::__construct($config, $factory, $app, $input);
 
@@ -630,7 +630,7 @@ class TemplateController extends BaseController
         } elseif ($model->deleteFolder($location)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FOLDER_DELETE_SUCCESS'));
 
-            if (stristr(base64_decode($file), $location) != false) {
+            if (stristr(base64_decode($file), $location)) {
                 $file = base64_encode('home');
             }
 
@@ -848,11 +848,13 @@ class TemplateController extends BaseController
 
         if ($model->extractArchive($file)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_ARCHIVE_EXTRACT_SUCCESS'));
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file;
+            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file
+                . '&isMedia=' . $this->input->getInt('isMedia', 0);
             $this->setRedirect(Route::_($url, false));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_ARCHIVE_EXTRACT_FAIL'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file;
+            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file
+                . '&isMedia=' . $this->input->getInt('isMedia', 0);
             $this->setRedirect(Route::_($url, false));
         }
     }

@@ -121,6 +121,11 @@ class ListField extends FormField
                 continue;
             }
 
+            // Requires workflow
+            if (\in_array('workflow', $requires) && !ComponentHelper::getParams('com_content')->get('workflow_enabled')) {
+                continue;
+            }
+
             $value = (string) $option['value'];
             $text  = trim((string) $option) != '' ? trim((string) $option) : $value;
 
@@ -149,7 +154,8 @@ class ListField extends FormField
 
             if ((string) $option['showon']) {
                 $encodedConditions = json_encode(
-                    FormHelper::parseShowOnConditions((string) $option['showon'], $this->formControl, $this->group)
+                    FormHelper::parseShowOnConditions((string) $option['showon'], $this->formControl, $this->group),
+                    JSON_HEX_APOS | JSON_HEX_AMP
                 );
 
                 $tmp['optionattr'] = " data-showon='" . $encodedConditions . "'";
@@ -190,7 +196,8 @@ class ListField extends FormField
 
                 foreach ($options as $option) {
                     if ($option->value === $value) {
-                        $value = $option->text;
+                        $value           = $option->text;
+                        $tmp->optionattr = ['data-global-value' => $option->value];
 
                         break;
                     }
@@ -201,8 +208,6 @@ class ListField extends FormField
 
             array_unshift($options, $tmp);
         }
-
-        reset($options);
 
         return $options;
     }

@@ -109,6 +109,22 @@ class Query
     public $highlight = [];
 
     /**
+     * The tokens whose data has been loaded already.
+     *
+     * @var    \WeakMap|null
+     * @since  6.2.1
+     */
+    private $loadedTokens;
+
+    /**
+     * The tokens which have been added to the included tokens already.
+     *
+     * @var    \WeakMap|null
+     * @since  6.2.1
+     */
+    private $includedTokens;
+
+    /**
      * The number of matching terms for the query input.
      *
      * @var    integer
@@ -199,15 +215,16 @@ class Query
     /**
      * Method to instantiate the query object.
      *
-     * @param   array  $options  An array of query options.
+     * @param   array               $options  An array of query options.
+     * @param   ?DatabaseInterface  $db       The database
      *
      * @since   2.5
      * @throws  \Exception on database error.
      */
-    public function __construct($options, DatabaseInterface $db = null)
+    public function __construct($options, ?DatabaseInterface $db = null)
     {
         if ($db === null) {
-            @trigger_error(sprintf('Database will be mandatory in 5.0.'), E_USER_DEPRECATED);
+            @trigger_error('Database will be mandatory in 7.0.', E_USER_DEPRECATED);
             $db = Factory::getContainer()->get(DatabaseInterface::class);
         }
 
@@ -391,8 +408,8 @@ class Query
         $results = [];
 
         // Iterate through the excluded tokens and compile the matching terms.
-        for ($i = 0, $c = \count($this->excluded); $i < $c; $i++) {
-            foreach ($this->excluded[$i]->matches as $match) {
+        foreach ($this->excluded as $item) {
+            foreach ($item->matches as $match) {
                 $results = array_merge($results, $match);
             }
         }
@@ -415,14 +432,14 @@ class Query
         $results = [];
 
         // Iterate through the included tokens and compile the matching terms.
-        for ($i = 0, $c = \count($this->included); $i < $c; $i++) {
+        foreach ($this->included as $item) {
             // Check if we have any terms.
-            if (empty($this->included[$i]->matches)) {
+            if (empty($item->matches)) {
                 continue;
             }
 
             // Get the term.
-            $term = $this->included[$i]->term;
+            $term = $item->term;
 
             // Prepare the container for the term if necessary.
             if (!\array_key_exists($term, $results)) {
@@ -430,14 +447,14 @@ class Query
             }
 
             // Add the matches to the stack.
-            foreach ($this->included[$i]->matches as $match) {
+            foreach ($item->matches as $match) {
                 $results[$term] = array_merge($results[$term], $match);
             }
         }
 
         // Sanitize the terms.
         foreach ($results as $key => $value) {
-            $results[$key] = array_unique($results[$key]);
+            $results[$key] = array_unique($value);
             $results[$key] = ArrayHelper::toInteger($results[$key]);
         }
 
@@ -456,11 +473,11 @@ class Query
         $results = [];
 
         // Iterate through the included tokens and compile the matching terms.
-        for ($i = 0, $c = \count($this->included); $i < $c; $i++) {
+        foreach ($this->included as $item) {
             // Check if the token is required.
-            if ($this->included[$i]->required) {
+            if ($item->required) {
                 // Get the term.
-                $term = $this->included[$i]->term;
+                $term = $item->term;
 
                 // Prepare the container for the term if necessary.
                 if (!\array_key_exists($term, $results)) {
@@ -468,7 +485,7 @@ class Query
                 }
 
                 // Add the matches to the stack.
-                foreach ($this->included[$i]->matches as $match) {
+                foreach ($item->matches as $match) {
                     $results[$term] = array_merge($results[$term], $match);
                 }
             }
@@ -476,7 +493,7 @@ class Query
 
         // Sanitize the terms.
         foreach ($results as $key => $value) {
-            $results[$key] = array_unique($results[$key]);
+            $results[$key] = array_unique($value);
             $results[$key] = ArrayHelper::toInteger($results[$key]);
         }
 
@@ -504,7 +521,7 @@ class Query
         $groups = implode(',', Factory::getUser()->getAuthorisedViewLevels());
 
         // Load the predefined filter.
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('f.data, f.params')
             ->from($db->quoteName('#__finder_filters') . ' AS f')
             ->where('f.filter_id = ' . (int) $filterId);
@@ -566,7 +583,7 @@ class Query
 
         // Sort the filter ids by branch.
         foreach ($results as $result) {
-            $this->filters[$result->branch][$result->title] = (int) $result->id;
+            $this->filters[$result->branch][$result->id] = $result->title;
         }
 
         return true;
@@ -608,7 +625,7 @@ class Query
         // Get the database object.
         $db = $this->getDatabase();
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         /*
          * Create the query to get filters from the database. We do this for
@@ -651,7 +668,7 @@ class Query
             }
 
             // Add the filter to the list.
-            $this->filters[$result->branch][$result->title] = (int) $result->id;
+            $this->filters[$result->branch][$result->id] = $result->title;
         }
 
         return true;
@@ -673,10 +690,10 @@ class Query
     protected function processDates($date1, $date2, $when1, $when2)
     {
         // Clean up the inputs.
-        $date1 = trim(StringHelper::strtolower($date1));
-        $date2 = trim(StringHelper::strtolower($date2));
-        $when1 = trim(StringHelper::strtolower($when1));
-        $when2 = trim(StringHelper::strtolower($when2));
+        $date1 = trim(StringHelper::strtolower($date1 ?? ''));
+        $date2 = trim(StringHelper::strtolower($date2 ?? ''));
+        $when1 = trim(StringHelper::strtolower($when1 ?? ''));
+        $when2 = trim(StringHelper::strtolower($when2 ?? ''));
 
         // Get the time offset.
         $offset = Factory::getApplication()->get('offset');
@@ -732,8 +749,10 @@ class Query
      */
     protected function processString($input, $lang, $mode)
     {
-        if ($input === null) {
-            $input = '';
+        $input = trim($input ?? '');
+
+        if ($input === '') {
+            return true;
         }
 
         // Clean up the input string.
@@ -837,7 +856,7 @@ class Query
                             }
 
                             // Add the filter to the list.
-                            $this->filters[$modifier][$return->title] = (int) $return->id;
+                            $this->filters[$modifier][(int) $return->id] = $return->title;
                         }
 
                         break;
@@ -956,6 +975,9 @@ class Query
                 if ($op === 'AND' && isset($terms[$i + 2])) {
                     // Tokenize the current term.
                     $token = Helper::tokenize($terms[$i], $lang, true);
+                    if (!$token) {
+                        continue;
+                    }
 
                     // @todo: The previous function call may return an array, which seems not to be handled by the next one, which expects an object
                     $token = $this->getTokenData(array_shift($token));
@@ -972,22 +994,24 @@ class Query
                     $token->required = true;
 
                     // Add the current token to the stack.
-                    $this->included[] = $token;
-                    $this->highlight  = array_merge($this->highlight, array_keys($token->matches));
+                    $this->addIncluded($token);
 
                     // Skip the next token (the mode operator).
                     $this->operators[] = $terms[$i + 1];
 
                     // Tokenize the term after the next term (current plus two).
                     $other = Helper::tokenize($terms[$i + 2], $lang, true);
+                    if (!$other) {
+                        continue;
+                    }
+
                     $other = $this->getTokenData(array_shift($other));
 
                     // Set the required flag.
                     $other->required = true;
 
                     // Add the token after the next token to the stack.
-                    $this->included[] = $other;
-                    $this->highlight  = array_merge($this->highlight, array_keys($other->matches));
+                    $this->addIncluded($other);
 
                     // Remove the processed phrases if possible.
                     if (($pk = array_search($terms[$i], $phrases, true)) !== false) {
@@ -1007,6 +1031,9 @@ class Query
                     // Handle the OR operator.
                     // Tokenize the current term.
                     $token = Helper::tokenize($terms[$i], $lang, true);
+                    if (!$token) {
+                        continue;
+                    }
                     $token = $this->getTokenData(array_shift($token));
 
                     if ($params->get('filter_commonwords', 0) && $token->common) {
@@ -1022,8 +1049,7 @@ class Query
 
                     // Add the current token to the stack.
                     if ((bool) $token->matches) {
-                        $this->included[] = $token;
-                        $this->highlight  = array_merge($this->highlight, array_keys($token->matches));
+                        $this->addIncluded($token);
                     } else {
                         $this->ignored[] = $token;
                     }
@@ -1033,6 +1059,9 @@ class Query
 
                     // Tokenize the term after the next term (current plus two).
                     $other = Helper::tokenize($terms[$i + 2], $lang, true);
+                    if (!$other) {
+                        continue;
+                    }
                     $other = $this->getTokenData(array_shift($other));
 
                     // Set the required flag.
@@ -1040,8 +1069,7 @@ class Query
 
                     // Add the token after the next token to the stack.
                     if ((bool) $other->matches) {
-                        $this->included[] = $other;
-                        $this->highlight  = array_merge($this->highlight, array_keys($other->matches));
+                        $this->addIncluded($other);
                     } else {
                         $this->ignored[] = $other;
                     }
@@ -1068,6 +1096,9 @@ class Query
 
                 // Tokenize the next term (current plus one).
                 $other = Helper::tokenize($terms[$i + 1], $lang, true);
+                if (!$other) {
+                    continue;
+                }
                 $other = $this->getTokenData(array_shift($other));
 
                 if ($params->get('filter_commonwords', 0) && $other->common) {
@@ -1083,8 +1114,7 @@ class Query
 
                 // Add the token after the next token to the stack.
                 if ((bool) $other->matches) {
-                    $this->included[] = $other;
-                    $this->highlight  = array_merge($this->highlight, array_keys($other->matches));
+                    $this->addIncluded($other);
                 } else {
                     $this->ignored[] = $other;
                 }
@@ -1106,6 +1136,9 @@ class Query
 
                 // Tokenize the next term (current plus one).
                 $other = Helper::tokenize($terms[$i + 1], $lang, true);
+                if (!$other) {
+                    continue;
+                }
                 $other = $this->getTokenData(array_shift($other));
 
                 if ($params->get('filter_commonwords', 0) && $other->common) {
@@ -1147,8 +1180,7 @@ class Query
         for ($i = 0, $c = \count($phrases); $i < $c; $i++) {
             // Tokenize the phrase.
             $token = Helper::tokenize($phrases[$i], $lang, true);
-
-            if (!\count($token)) {
+            if (!$token) {
                 continue;
             }
 
@@ -1166,8 +1198,7 @@ class Query
             $token->required = true;
 
             // Add the current token to the stack.
-            $this->included[] = $token;
-            $this->highlight  = array_merge($this->highlight, array_keys($token->matches));
+            $this->addIncluded($token);
 
             // Remove the processed term if possible.
             if (($pk = array_search($phrases[$i], $terms, true)) !== false) {
@@ -1190,7 +1221,18 @@ class Query
             $tokens = \is_array($tokens) ? $tokens : [$tokens];
 
             // Get the token data and required state for all the tokens.
+            $processed = [];
+
             foreach ($tokens as $token) {
+                // Helper::tokenize() returns the same cached Token object for repeated words. Process each one only once.
+                $tokenId = spl_object_id($token);
+
+                if (isset($processed[$tokenId])) {
+                    continue;
+                }
+
+                $processed[$tokenId] = true;
+
                 // Get the token data.
                 $token = $this->getTokenData($token);
 
@@ -1207,8 +1249,7 @@ class Query
 
                 // Add the token to the appropriate stack.
                 if ($token->required || (bool) $token->matches) {
-                    $this->included[] = $token;
-                    $this->highlight  = array_merge($this->highlight, array_keys($token->matches));
+                    $this->addIncluded($token);
                 } else {
                     $this->ignored[] = $token;
                 }
@@ -1216,6 +1257,31 @@ class Query
         }
 
         return true;
+    }
+
+    /**
+     * Method to add a token to the included tokens and to the terms to highlight. A token which is
+     * included already is not added a second time, Helper::tokenize() returns the same cached Token
+     * object for a repeated word and adding it again would only make the later processing
+     * slower with every repetition in the search query.
+     *
+     * @param   Token  $token  A Token object.
+     *
+     * @return  void
+     *
+     * @since   6.2.1
+     */
+    private function addIncluded($token): void
+    {
+        $this->includedTokens ??= new \WeakMap();
+
+        if (isset($this->includedTokens[$token])) {
+            return;
+        }
+
+        $this->includedTokens[$token] = true;
+        $this->included[]             = $token;
+        $this->highlight              = array_merge($this->highlight, array_keys($token->matches));
     }
 
     /**
@@ -1235,11 +1301,23 @@ class Query
      */
     protected function getTokenData($token)
     {
+        /*
+         * Helper::tokenize() returns the same cached Token object for a repeated word. Load the data of
+         * a token only once, otherwise its matches grow with every repetition in the search query.
+         */
+        $this->loadedTokens ??= new \WeakMap();
+
+        if (isset($this->loadedTokens[$token])) {
+            return $token;
+        }
+
+        $this->loadedTokens[$token] = true;
+
         // Get the database object.
         $db = $this->getDatabase();
 
         // Create a database query to build match the token.
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('t.term, t.term_id')
             ->from('#__finder_terms AS t');
 
@@ -1281,12 +1359,12 @@ class Query
         // Check the matching terms.
         if ((bool) $matches) {
             // Add the matches to the token.
-            for ($i = 0, $c = \count($matches); $i < $c; $i++) {
-                if (!isset($token->matches[$matches[$i]->term])) {
-                    $token->matches[$matches[$i]->term] = [];
+            foreach ($matches as $item) {
+                if (!isset($token->matches[$item->term])) {
+                    $token->matches[$item->term] = [];
                 }
 
-                $token->matches[$matches[$i]->term][] = (int) $matches[$i]->term_id;
+                $token->matches[$item->term][] = (int) $item->term_id;
             }
         }
 
@@ -1312,7 +1390,7 @@ class Query
             // Stack for sorting the similar terms.
             $suggestions = [];
 
-            // Get the levnshtein distance for all suggested terms.
+            // Get the levenshtein distance for all suggested terms.
             foreach ($results as $sk => $st) {
                 // Get the levenshtein distance between terms.
                 $distance = levenshtein($st->term, $token->term);

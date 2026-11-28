@@ -10,13 +10,14 @@
 
 namespace Joomla\Plugin\Content\Contact\Extension;
 
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Contact\Site\Helper\RouteHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
-use Joomla\Registry\Registry;
+use Joomla\Event\SubscriberInterface;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -27,22 +28,37 @@ use Joomla\Registry\Registry;
  *
  * @since  3.2
  */
-final class Contact extends CMSPlugin
+final class Contact extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
 
     /**
+     * Returns an array of events this subscriber will listen to.
+     *
+     * @return array
+     *
+     * @since   5.3.0
+     */
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onContentPrepare' => 'onContentPrepare',
+        ];
+    }
+
+    /**
      * Plugin that retrieves contact information for contact
      *
-     * @param   string   $context  The context of the content being passed to the plugin.
-     * @param   mixed    &$row     An object with a "text" property
-     * @param   mixed    $params   Additional parameters. See {@see PlgContentContent()}.
-     * @param   integer  $page     Optional page number. Unused. Defaults to zero.
+     * @param   ContentPrepareEvent $event  The event instance.
      *
      * @return  void
      */
-    public function onContentPrepare($context, &$row, $params, $page = 0)
+    public function onContentPrepare(ContentPrepareEvent $event)
     {
+        $context = $event->getContext();
+        $row     = $event->getItem();
+        $params  = $event->getParams();
+
         $allowed_contexts = ['com_content.category', 'com_content.article', 'com_content.featured'];
 
         if (!\in_array($context, $allowed_contexts)) {
@@ -50,7 +66,7 @@ final class Contact extends CMSPlugin
         }
 
         // Return if we don't have valid params or don't link the author
-        if (!($params instanceof Registry) || !$params->get('link_author')) {
+        if (!$params->get('link_author')) {
             return;
         }
 
@@ -103,8 +119,9 @@ final class Contact extends CMSPlugin
         }
 
         $db     = $this->getDatabase();
-        $query  = $db->getQuery(true);
+        $query  = $db->createQuery();
         $userId = (int) $userId;
+        $groups = $this->getApplication()->getIdentity()->getAuthorisedViewLevels();
 
         $query->select($db->quoteName('contact.id', 'contactid'))
             ->select(
@@ -118,12 +135,16 @@ final class Contact extends CMSPlugin
                 )
             )
             ->from($db->quoteName('#__contact_details', 'contact'))
+            ->join('INNER', $db->quoteName('#__categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('contact.catid'))
             ->where(
                 [
                     $db->quoteName('contact.published') . ' = 1',
                     $db->quoteName('contact.user_id') . ' = :createdby',
                 ]
             )
+            // Only a contact the visitor may view, same as the contact view: its own and its category's view level
+            ->whereIn($db->quoteName('contact.access'), $groups)
+            ->whereIn($db->quoteName('c.access'), $groups)
             ->bind(':createdby', $userId, ParameterType::INTEGER);
 
         if (Multilanguage::isEnabled() === true) {

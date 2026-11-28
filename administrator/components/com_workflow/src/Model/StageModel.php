@@ -106,7 +106,7 @@ class StageModel extends AdminModel
 
         // Make sure we use the correct extension when editing an existing workflow
         $key = $table->getKeyName();
-        $pk  = (isset($data[$key])) ? $data[$key] : (int) $this->getState($this->getName() . '.id');
+        $pk  = $data[$key] ?? (int) $this->getState($this->getName() . '.id');
 
         if ($pk > 0) {
             $table->load($pk);
@@ -117,11 +117,11 @@ class StageModel extends AdminModel
         }
 
         if ($input->get('task') == 'save2copy') {
-            $origTable = clone $this->getTable();
+            $origTable = $this->getTable();
 
             // Alter the title for save as copy
             if ($origTable->load(['title' => $data['title']])) {
-                list($title)   = $this->generateNewTitle(0, '', $data['title']);
+                [$title]       = $this->generateNewTitle(0, '', $data['title']);
                 $data['title'] = $title;
             }
 
@@ -143,22 +143,13 @@ class StageModel extends AdminModel
      */
     protected function canDelete($record)
     {
-        $table = $this->getTable('Workflow', 'Administrator');
-
-        $table->load($record->workflow_id);
-
         if (empty($record->id) || $record->published != -2) {
             return false;
         }
 
-        $app       = Factory::getApplication();
-        $extension = $app->getUserStateFromRequest('com_workflow.stage.filter.extension', 'extension', null, 'cmd');
+        $assetName = $this->getStageAssetName((int) $record->id);
 
-        $parts = explode('.', $extension);
-
-        $component = reset($parts);
-
-        if (!$this->getCurrentUser()->authorise('core.delete', $component . '.state.' . (int) $record->id) || $record->default) {
+        if ($assetName === '' || !$this->getCurrentUser()->authorise('core.delete', $assetName) || $record->default) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
 
             return false;
@@ -188,13 +179,39 @@ class StageModel extends AdminModel
             $record->workflow_id = $workflowID;
         }
 
-        // Check for existing workflow.
+        // Check for existing stage.
         if (!empty($record->id)) {
-            return $user->authorise('core.edit.state', $extension . '.state.' . (int) $record->id);
+            $assetName = $this->getStageAssetName((int) $record->id);
+
+            return $assetName !== '' && $user->authorise('core.edit.state', $assetName);
         }
 
         // Default to component settings if workflow isn't known.
         return $user->authorise('core.edit.state', $extension);
+    }
+
+    /**
+     * Get the asset name of an existing stage, built like StageTable::_getAssetName() from the
+     * component of the workflow the stage belongs to (not from the request).
+     *
+     * @param   integer  $stageId  The stage id.
+     *
+     * @return  string  The asset name, or an empty string if the stage or its workflow does not exist.
+     *
+     * @since   6.2.1
+     */
+    private function getStageAssetName(int $stageId): string
+    {
+        $stage    = $this->getTable();
+        $workflow = $this->getTable('Workflow', 'Administrator');
+
+        if (!$stageId || !$stage->load($stageId) || !$workflow->load((int) $stage->workflow_id)) {
+            return '';
+        }
+
+        $parts = explode('.', (string) $workflow->extension);
+
+        return array_shift($parts) . '.stage.' . $stageId;
     }
 
     /**
@@ -203,9 +220,10 @@ class StageModel extends AdminModel
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|boolean A Form object on success, false on failure
+     * @return  Form A Form object, false on failure
      *
      * @since   4.0.0
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
@@ -218,10 +236,6 @@ class StageModel extends AdminModel
                 'load_data' => $loadData,
             ]
         );
-
-        if (empty($form)) {
-            return false;
-        }
 
         $id = $data['id'] ?? $form->getValue('id');
 
@@ -359,7 +373,7 @@ class StageModel extends AdminModel
      */
     protected function preprocessForm(Form $form, $data, $group = 'content')
     {
-        $extension = Factory::getApplication()->getInput()->get('extension');
+        $extension = Factory::getApplication()->getInput()->get('extension', '');
 
         $parts = explode('.', $extension);
 

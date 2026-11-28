@@ -141,6 +141,8 @@ class SysinfoModel extends BaseDatabaseModel
             'session_redis_server_auth',
             'sitename',
             'smtphost',
+            'smtp_oauth2_client_secret',
+            'smtp_oauth2_refresh_token',
             'tmp_path',
             'open_basedir',
         ],
@@ -287,7 +289,7 @@ class SysinfoModel extends BaseDatabaseModel
         $hidden       = [
             'host', 'user', 'password', 'ftp_user', 'ftp_pass',
             'smtpuser', 'smtppass', 'redis_server_auth', 'session_redis_server_auth',
-            'proxy_user', 'proxy_pass', 'secret',
+            'proxy_user', 'proxy_pass', 'secret', 'smtp_oauth2_client_secret', 'smtp_oauth2_refresh_token',
         ];
 
         foreach ($hidden as $key) {
@@ -313,19 +315,19 @@ class SysinfoModel extends BaseDatabaseModel
         $db = $this->getDatabase();
 
         $this->info = [
-            'php'                    => php_uname(),
+            'version'                => (new Version())->getLongVersion(),
+            'compatpluginenabled'    => PluginHelper::isEnabled('behaviour', 'compat6'),
+            'compatpluginparameters' => $this->getCompatPluginParameters(),
+            'phpversion'             => PHP_VERSION,
+            'php'                    => \function_exists('php_uname') ? php_uname() : '',
             'dbserver'               => $db->getServerType(),
             'dbversion'              => $db->getVersion(),
             'dbcollation'            => $db->getCollation(),
             'dbconnectioncollation'  => $db->getConnectionCollation(),
             'dbconnectionencryption' => $db->getConnectionEncryption(),
             'dbconnencryptsupported' => $db->isConnectionEncryptionSupported(),
-            'phpversion'             => PHP_VERSION,
             'server'                 => $_SERVER['SERVER_SOFTWARE'] ?? getenv('SERVER_SOFTWARE'),
             'sapi_name'              => PHP_SAPI,
-            'version'                => (new Version())->getLongVersion(),
-            'compatpluginenabled'    => PluginHelper::isEnabled('behaviour', 'compat'),
-            'compatpluginparameters' => $this->getCompatPluginParameters(),
             'useragent'              => $_SERVER['HTTP_USER_AGENT'] ?? '',
         ];
 
@@ -334,7 +336,7 @@ class SysinfoModel extends BaseDatabaseModel
 
     private function getCompatPluginParameters()
     {
-        $record = ExtensionHelper::getExtensionRecord('compat', 'plugin', 0, 'behaviour');
+        $record = ExtensionHelper::getExtensionRecord('compat6', 'plugin', 0, 'behaviour');
 
         if ($record) {
             $params = new Registry($record->params);
@@ -456,7 +458,7 @@ class SysinfoModel extends BaseDatabaseModel
     {
         $installed = [];
         $db        = $this->getDatabase();
-        $query     = $db->getQuery(true)
+        $query     = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__extensions'));
         $db->setQuery($query);
@@ -466,7 +468,7 @@ class SysinfoModel extends BaseDatabaseModel
         } catch (\Exception $e) {
             try {
                 Log::add(Text::sprintf('JLIB_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()), Log::WARNING, 'jerror');
-            } catch (\RuntimeException $exception) {
+            } catch (\RuntimeException) {
                 Factory::getApplication()->enqueueMessage(
                     Text::sprintf('JLIB_DATABASE_ERROR_FUNCTION_FAILED', $e->getCode(), $e->getMessage()),
                     'warning'
@@ -568,10 +570,14 @@ class SysinfoModel extends BaseDatabaseModel
 
         $this->addDirectory('components', JPATH_SITE . '/components');
 
-        $this->addDirectory($cparams->get('image_path'), JPATH_SITE . '/' . $cparams->get('image_path'));
+        $imagesDir = $cparams->get('image_path', 'images');
+        $filesDir  = $cparams->get('file_path', 'files');
+
+        $this->addDirectory($imagesDir, JPATH_SITE . '/' . $imagesDir);
 
         // List all images folders
-        $image_folders = new \DirectoryIterator(JPATH_SITE . '/' . $cparams->get('image_path'));
+        $image_folders = new \DirectoryIterator(JPATH_SITE . '/' . $imagesDir);
+
 
         foreach ($image_folders as $folder) {
             if ($folder->isDot() || !$folder->isDir()) {
@@ -579,8 +585,23 @@ class SysinfoModel extends BaseDatabaseModel
             }
 
             $this->addDirectory(
-                'images/' . $folder->getFilename(),
-                JPATH_SITE . '/' . $cparams->get('image_path') . '/' . $folder->getFilename()
+                $imagesDir . '/' . $folder->getFilename(),
+                JPATH_SITE . '/' . $imagesDir . '/' . $folder->getFilename()
+            );
+        }
+
+        $this->addDirectory($filesDir, JPATH_SITE . '/' . $filesDir);
+
+        $files_folders = new \DirectoryIterator(JPATH_SITE . '/' . $filesDir);
+
+        foreach ($files_folders as $folder) {
+            if ($folder->isDot() || !$folder->isDir()) {
+                continue;
+            }
+
+            $this->addDirectory(
+                $filesDir . '/' . $folder->getFilename(),
+                JPATH_SITE . '/' . $filesDir . '/' . $folder->getFilename()
             );
         }
 

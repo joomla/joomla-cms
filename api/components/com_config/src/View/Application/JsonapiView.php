@@ -31,19 +31,22 @@ class JsonapiView extends BaseApiView
     /**
      * Execute and display a template script.
      *
-     * @param   array|null  $items  Array of items
+     * @param   ?array  $items  Array of items
      *
      * @return  string
      *
      * @since   4.0.0
      */
-    public function displayList(array $items = null)
+    public function displayList(?array $items = null)
     {
         /** @var ApplicationModel $model */
         $model = $this->getModel();
         $items = [];
 
-        foreach ($model->getData() as $key => $value) {
+        // Never return secrets like the database password, the site secret or the SMTP credentials
+        $data = array_diff_key($model->getData(), array_flip($model->getProtectedConfigurationFields()));
+
+        foreach ($data as $key => $value) {
             $item    = (object) [$key => $value];
             $items[] = $this->prepareItem($item);
         }
