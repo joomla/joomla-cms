@@ -17,7 +17,7 @@ use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
-use Joomla\CMS\Table\Table;
+use Joomla\CMS\Table\Category;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
@@ -165,7 +165,7 @@ class CategoryModel extends ListModel
         $db = $this->getDatabase();
 
         /** @var \Joomla\Database\DatabaseQuery $query */
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($this->getState('list.select', 'a.*'))
             ->select($this->getSlugColumn($query, 'a.id', 'a.alias') . ' AS slug')
@@ -177,7 +177,8 @@ class CategoryModel extends ListModel
          */
             ->from($db->quoteName('#__contact_details', 'a'))
             ->leftJoin($db->quoteName('#__categories', 'c') . ' ON c.id = a.catid')
-            ->whereIn($db->quoteName('a.access'), $groups);
+            ->whereIn($db->quoteName('a.access'), $groups)
+            ->whereIn($db->quoteName('c.access'), $groups);
 
         // Filter by category.
         $categoryId           = (int) $this->getState('category.id');
@@ -187,7 +188,7 @@ class CategoryModel extends ListModel
             $levels = (int) $this->getState('filter.max_category_levels', 1);
 
             // Create a subquery for the subcategory list
-            $subQuery = $db->getQuery(true)
+            $subQuery = $db->createQuery()
                 ->select($db->quoteName('sub.id'))
                 ->from($db->quoteName('#__categories', 'sub'))
                 ->join(
@@ -211,8 +212,7 @@ class CategoryModel extends ListModel
             );
             $query->bind(':categoryId', $categoryId, ParameterType::INTEGER);
         } else {
-            $query->where($db->quoteName('a.catid') . ' = :acatid')
-                ->whereIn($db->quoteName('c.access'), $groups);
+            $query->where($db->quoteName('a.catid') . ' = :acatid');
             $query->bind(':acatid', $categoryId, ParameterType::INTEGER);
         }
 
@@ -371,7 +371,7 @@ class CategoryModel extends ListModel
             }
 
             $options               = [];
-            $options['countItems'] = $params->get('show_cat_items', 1) || $params->get('show_empty_categories', 0);
+            $options['countItems'] = $params->get('show_cat_items', 1) || !$params->get('show_empty_categories', 0);
             $categories            = Categories::getInstance('Contact', $options);
             $this->_item           = $categories->get($this->getState('category.id', 'root'));
 
@@ -488,7 +488,7 @@ class CategoryModel extends ListModel
         if ($hitcount) {
             $pk = (!empty($pk)) ? $pk : (int) $this->getState('category.id');
 
-            $table = Table::getInstance('Category');
+            $table = new Category($this->getDatabase());
             $table->hit($pk);
         }
 

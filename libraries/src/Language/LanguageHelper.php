@@ -15,7 +15,9 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Filesystem\Exception\FilesystemException;
 use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
@@ -111,6 +113,11 @@ class LanguageHelper
                 $browserLang         = substr($browserLang, 0, strcspn($browserLang, ';'));
                 $primary_browserLang = substr($browserLang, 0, 2);
 
+                // Some browser return only "fr" or "de", so let's try to use it like "fr-fr" or "de-de"
+                if (\strlen($browserLang) == 2) {
+                    $browserLang = $browserLang . '-' . $browserLang;
+                }
+
                 foreach ($systemLangs as $systemLang) {
                     // Take off 3 letters iso code languages as they can't match browsers' languages and default them to en
                     $Jinstall_lang = $systemLang->lang_code;
@@ -169,7 +176,7 @@ class LanguageHelper
                     $languages = $cache->get('languages');
                 } else {
                     $db    = Factory::getDbo();
-                    $query = $db->getQuery(true)
+                    $query = $db->createQuery()
                         ->select('*')
                         ->from($db->quoteName('#__languages'))
                         ->where($db->quoteName('published') . ' = 1')
@@ -231,7 +238,7 @@ class LanguageHelper
             } else {
                 $db ??= Factory::getContainer()->get(DatabaseInterface::class);
 
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select(
                         [
                             $db->quoteName('element'),
@@ -380,7 +387,7 @@ class LanguageHelper
             } else {
                 $db = Factory::getDbo();
 
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select('*')
                     ->from($db->quoteName('#__languages'));
 
@@ -444,6 +451,23 @@ class LanguageHelper
             return [];
         }
 
+        $cacheFile = JPATH_CACHE . '/language/' . ltrim(str_replace([JPATH_ROOT, '/'], ['', '-'], $fileName), '-') . '.' . filemtime($fileName) . '.php';
+
+        if (is_file($cacheFile)) {
+            $result = include $cacheFile;
+
+            if (\is_array($result)) {
+                return $result;
+            }
+
+            // When $result is not an array, the cache file is corrupted, we will delete it and have it regenerated
+            try {
+                File::delete($cacheFile);
+            } catch (FilesystemException $e) {
+                // We ignore the error, as the file is for caching only.
+            }
+        }
+
         // This was required for https://github.com/joomla/joomla-cms/issues/17198 but not sure what server setup
         // issue it is solving
         $disabledFunctions      = explode(',', \ini_get('disable_functions'));
@@ -471,10 +495,40 @@ class LanguageHelper
             restore_error_handler();
         }
 
+        if (!\is_array($strings)) {
+            $strings = [];
+        }
+
         // Ini files are processed in the "RAW" mode of parse_ini_string, leaving escaped quotes untouched - lets postprocess them
         $strings = str_replace('\"', '"', $strings);
 
-        return \is_array($strings) ? $strings : [];
+        // Write cache
+        try {
+            Folder::create(\dirname($cacheFile));
+
+            $data         = "<?php\ndefined('_JEXEC') or die;\nreturn " . var_export($strings, true) . ";\n";
+            $bytesWritten = file_put_contents($cacheFile, $data);
+
+            if ($bytesWritten === false || $bytesWritten < \strlen($data)) {
+                if (is_file($cacheFile)) {
+                    File::delete($cacheFile);
+                }
+
+                throw new FilesystemException('Unable to write cache file');
+            }
+        } catch (FilesystemException) {
+            try {
+                Log::add(
+                    Text::sprintf('JLIB_LANGUAGE_ERROR_CANNOT_WRITE_CACHE', str_replace(JPATH_ROOT, '', $cacheFile)),
+                    Log::WARNING,
+                    'language'
+                );
+            } catch (\RuntimeException) {
+                // Ignore logging errors
+            }
+        }
+
+        return $strings;
     }
 
     /**
@@ -501,6 +555,22 @@ class LanguageHelper
     }
 
     /**
+     * Checks if a string is a well-formed language tag (two or three lowercase letters, a dash and two uppercase letters, e.g. en-GB or ast-ES).
+     *
+     * This must be used before a language tag is used to build a file system path.
+     *
+     * @param   mixed  $lang  The value to check.
+     *
+     * @return  boolean  True if the value looks like a language tag.
+     *
+     * @since   6.2.1
+     */
+    public static function isValidTag($lang): bool
+    {
+        return \is_string($lang) && preg_match('/^[a-z]{2,3}-[A-Z]{2}$/D', $lang) === 1;
+    }
+
+    /**
      * Checks if a language exists.
      *
      * This is a simple, quick check for the directory that should contain language files for the given user.
@@ -516,8 +586,8 @@ class LanguageHelper
     {
         static $paths = [];
 
-        // Return false if no language was specified
-        if (!$lang) {
+        // Return false if no language was specified or the value is not a well-formed language tag
+        if (!$lang || !self::isValidTag($lang)) {
             return false;
         }
 

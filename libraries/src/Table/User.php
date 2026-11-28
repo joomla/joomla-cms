@@ -98,7 +98,7 @@ class User extends Table
 
         // Load the user data.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__users'))
             ->where($db->quoteName('id') . ' = :userid')
@@ -165,7 +165,7 @@ class User extends Table
 
             // Get the titles for the user groups.
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('id'))
                 ->select($db->quoteName('title'))
                 ->from($db->quoteName('#__usergroups'))
@@ -256,7 +256,7 @@ class User extends Table
 
         // Check for existing username
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__users'))
             ->where($db->quoteName('username') . ' = :username')
@@ -293,7 +293,8 @@ class User extends Table
         // Check for root_user != username
         $rootUser = Factory::getApplication()->get('root_user');
 
-        if (!is_numeric($rootUser)) {
+        // An integer root_user is a user ID, there is no username to protect
+        if (\is_string($rootUser)) {
             $query->clear()
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__users'))
@@ -303,8 +304,8 @@ class User extends Table
             $xid = (int) $db->loadResult();
 
             if (
-                $rootUser == $this->username && (!$xid || $xid && $xid != (int) $this->id)
-                || $xid && $xid == (int) $this->id && $rootUser != $this->username
+                $rootUser === $this->username && (!$xid || $xid && $xid != (int) $this->id)
+                || $xid && $xid == (int) $this->id && $rootUser !== $this->username
             ) {
                 $this->setError(Text::_('JLIB_DATABASE_ERROR_USERNAME_CANNOT_CHANGE'));
 
@@ -356,7 +357,7 @@ class User extends Table
         // Reset groups to the local object.
         $this->groups = $groups;
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Store the group data if the user data was saved.
         if (\is_array($this->groups) && \count($this->groups)) {
@@ -458,7 +459,7 @@ class User extends Table
 
         // Delete the user.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName($this->_tbl))
             ->where($db->quoteName($this->_tbl_key) . ' = :key')
             ->bind(':key', $key, ParameterType::INTEGER);
@@ -533,7 +534,7 @@ class User extends Table
 
         // Update the database row for the user.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->update($db->quoteName($this->_tbl))
             ->set($db->quoteName('lastvisitDate') . ' = :lastvisitDate')
             ->where($db->quoteName('id') . ' = :id')
