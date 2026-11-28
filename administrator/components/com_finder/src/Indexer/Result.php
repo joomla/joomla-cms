@@ -379,8 +379,8 @@ class Result implements \Serializable
 
             // If the property was found, remove it.
             if ($key !== false) {
-                unset($this->instructions[$group][$key]);
-                unset($this->formats[$property]);
+                unset($this->instructions[$group][$key], $this->formats[$property]);
+
             }
         }
     }
