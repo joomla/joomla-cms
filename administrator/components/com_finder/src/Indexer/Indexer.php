@@ -827,8 +827,9 @@ class Indexer
     /**
      * Method to parse input, tokenize it, and then add it to the database.
      *
-     * @param   string|resource  $input    String or resource to use as input. A resource input will automatically be chunked to conserve
-     *                                     memory. Strings will be chunked if longer than 2K in size.
+     * @param   string|resource  $input    String or resource to use as input. A resource input in a plain text format (html, txt)
+     *                                     will automatically be chunked to conserve memory, other formats are read in one go.
+     *                                     Strings will be chunked by the parser if longer than 32K in size.
      * @param   integer          $context  The context of the input. See context constants.
      * @param   string           $lang     The language of the input.
      * @param   string           $format   The format of the input.
@@ -844,6 +845,18 @@ class Indexer
 
         if (empty($input)) {
             return $count;
+        }
+
+        /*
+         * Only plain text formats can be cut into pieces at a space character. Other formats like RTF have
+         * a structure which spans the whole document, so a resource is read completely for them.
+         */
+        if (\is_resource($input) && !\in_array($format, ['html', 'txt'], true)) {
+            $input = stream_get_contents($input);
+
+            if ($input === false || $input === '') {
+                return $count;
+            }
         }
 
         // If the input is a resource, batch the process out.

@@ -69,7 +69,7 @@ abstract class Parser
      * Method to parse input and extract the plain text. Because this method is
      * called from both inside and outside the indexer, it needs to be able to
      * batch out its parsing functionality to deal with the inefficiencies of
-     * regular expressions. We will parse recursively in 2KB chunks.
+     * regular expressions. We will parse recursively in 32KB chunks.
      *
      * @param   string  $input  The input to parse.
      *
@@ -84,7 +84,7 @@ abstract class Parser
             return $this->process($input);
         }
 
-        // Input is longer than 32Kb so parse it in chunks of 2Kb or less.
+        // Input is longer than 32KB so parse it in chunks of 32KB or less.
         $start  = 0;
         $end    = \strlen($input);
         $chunk  = 32768;

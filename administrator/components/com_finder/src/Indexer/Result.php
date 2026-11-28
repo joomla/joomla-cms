@@ -340,22 +340,29 @@ class Result implements \Serializable
     /**
      * Method to add a processing instruction for an item property.
      *
-     * @param   string  $group     The group to associate the property with.
-     * @param   string  $property  The property to process.
+     * @param   string       $group     The group to associate the property with.
+     * @param   string       $property  The property to process.
+     * @param   string|null  $format    The format of the property, which selects the parser to read it with
+     *                                  (e.g. html, txt or rtf). Null keeps the current format, which defaults to html.
      *
      * @return  void
      *
      * @since   2.5
      */
-    public function addInstruction($group, $property, $format = 'html')
+    public function addInstruction($group, $property, $format = null)
     {
         // Check if the group exists. We can't add instructions for unknown groups.
-        // Check if the property exists in the group.
-        if (\array_key_exists($group, $this->instructions) && !\in_array($property, $this->instructions[$group], true)) {
-            // Add the property to the group.
-            $this->instructions[$group][] = $property;
+        if (!\array_key_exists($group, $this->instructions)) {
+            return;
+        }
 
-            // Add the format for the property.
+        // Add the property to the group if it isn't there yet.
+        if (!\in_array($property, $this->instructions[$group], true)) {
+            $this->instructions[$group][] = $property;
+        }
+
+        // Set the format for the property. This also allows to change the format of the default properties.
+        if ($format !== null) {
             $this->formats[$property] = $format;
         }
     }
@@ -379,9 +386,17 @@ class Result implements \Serializable
 
             // If the property was found, remove it.
             if ($key !== false) {
-                unset($this->instructions[$group][$key], $this->formats[$property]);
-
+                unset($this->instructions[$group][$key]);
             }
+
+            // Only forget the format if the property isn't processed in any other group.
+            foreach ($this->instructions as $properties) {
+                if (\in_array($property, $properties, true)) {
+                    return;
+                }
+            }
+
+            unset($this->formats[$property]);
         }
     }
 
