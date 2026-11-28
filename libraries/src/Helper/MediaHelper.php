@@ -249,7 +249,7 @@ class MediaHelper
     }
 
     /**
-     * Checks whether uploaded file names have to be sanitized, as configured in the Media Manager options.
+     * Checks whether uploaded file names have to be cleaned up, as configured in the Media Manager options.
      *
      * @param   ?Registry  $params  The Media Manager parameters, null to load the com_media parameters
      *
@@ -257,36 +257,36 @@ class MediaHelper
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function isFileNameSanitizingEnabled(?Registry $params = null): bool
+    public static function isFileNameCleanUpEnabled(?Registry $params = null): bool
     {
         $params ??= ComponentHelper::getParams('com_media');
 
-        return (bool) $params->get('sanitize_filenames', 0);
+        return (bool) $params->get('clean_filenames', 0);
     }
 
     /**
-     * Sanitizes a file name according to the Media Manager options, for example
+     * Cleans up a file name according to the Media Manager options, for example
      * "My Holiday Photo 2025.JPG" becomes "my-holiday-photo-2025.jpg".
      *
-     * Letters, marks and numbers of any script are kept unless transliteration is enabled,
-     * in which case the name is converted to ASCII. Characters which are unsafe in a file
-     * name are always removed. The result is stable: sanitizing a sanitized name returns
+     * Letters, marks and numbers of any script are kept when Unicode file names are enabled,
+     * otherwise the name is transliterated to ASCII. Characters which are unsafe in a file
+     * name are always removed. The result is stable: cleaning up a cleaned name returns
      * the same name.
      *
-     * @param   string     $fileName  The file name (basename) to sanitize
+     * @param   string     $fileName  The file name (basename) to clean up
      * @param   ?Registry  $params    The Media Manager parameters, null to load the com_media parameters
      *
-     * @return  string  The sanitized file name, never empty
+     * @return  string  The cleaned file name, never empty
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function sanitizeFileName(string $fileName, ?Registry $params = null): string
+    public static function cleanFileName(string $fileName, ?Registry $params = null): string
     {
         $params ??= ComponentHelper::getParams('com_media');
 
-        $replacement   = (string) $params->get('sanitize_space_replacement', '-');
-        $lowercase     = (bool) $params->get('sanitize_lowercase', 1);
-        $transliterate = (bool) $params->get('sanitize_transliterate', 0);
+        $replacement   = (string) $params->get('clean_space_replacement', '-');
+        $lowercase     = (bool) $params->get('clean_lowercase', 1);
+        $transliterate = !(bool) $params->get('unicode_filenames', 1);
 
         // The option "none" removes spaces, an empty value can't be stored as the parameters treat it as not set
         $replacement = match ($replacement) {

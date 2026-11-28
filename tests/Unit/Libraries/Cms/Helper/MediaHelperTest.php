@@ -146,13 +146,13 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
-     * File names and their sanitized form with the default sanitize options.
+     * File names and their cleaned form with the default clean-up options.
      *
      * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function sanitizeFileNameProvider(): array
+    public static function cleanFileNameProvider(): array
     {
         return [
             'spaces and capitals'  => ['My Holiday Photo 2025.JPG', 'my-holiday-photo-2025.jpg'],
@@ -173,19 +173,19 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
-     * @param   string   $fileName  The file name to sanitize
+     * @param   string   $fileName  The file name to clean up
      * @param   ?string  $expected  The expected result, null for a generated fallback name
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[DataProvider('sanitizeFileNameProvider')]
-    #[TestDox('sanitizes the file name "$fileName"')]
-    public function testSanitizeFileName(string $fileName, ?string $expected)
+    #[DataProvider('cleanFileNameProvider')]
+    #[TestDox('cleans up the file name "$fileName"')]
+    public function testCleanFileName(string $fileName, ?string $expected)
     {
         $params = new Registry();
-        $result = MediaHelper::sanitizeFileName($fileName, $params);
+        $result = MediaHelper::cleanFileName($fileName, $params);
 
         if ($expected === null) {
             $this->assertMatchesRegularExpression('/^file-[0-9a-f]{8}\.jpg$/', $result);
@@ -193,8 +193,8 @@ class MediaHelperTest extends UnitTestCase
             $this->assertSame($expected, $result);
         }
 
-        // Sanitizing a sanitized name doesn't change it, the adapter relies on that
-        $this->assertSame($result, MediaHelper::sanitizeFileName($result, $params));
+        // Cleaning up a cleaned name doesn't change it, the adapter relies on that
+        $this->assertSame($result, MediaHelper::cleanFileName($result, $params));
     }
 
     /**
@@ -203,12 +203,12 @@ class MediaHelperTest extends UnitTestCase
      * @since   __DEPLOY_VERSION__
      */
     #[TestDox('uses the configured replacement character and lower case option')]
-    public function testSanitizeFileNameHonoursOptions()
+    public function testCleanFileNameHonoursOptions()
     {
-        $this->assertSame('My_Photo.jpg', MediaHelper::sanitizeFileName('My Photo.JPG', new Registry(['sanitize_space_replacement' => '_', 'sanitize_lowercase' => 0])));
-        $this->assertSame('my.photo.jpg', MediaHelper::sanitizeFileName('My Photo.jpg', new Registry(['sanitize_space_replacement' => '.'])));
-        $this->assertSame('myphoto.jpg', MediaHelper::sanitizeFileName('My Photo.jpg', new Registry(['sanitize_space_replacement' => 'none'])));
-        $this->assertSame('my-photo.jpg', MediaHelper::sanitizeFileName('My Photo.jpg', new Registry(['sanitize_space_replacement' => '/'])));
+        $this->assertSame('My_Photo.jpg', MediaHelper::cleanFileName('My Photo.JPG', new Registry(['clean_space_replacement' => '_', 'clean_lowercase' => 0])));
+        $this->assertSame('my.photo.jpg', MediaHelper::cleanFileName('My Photo.jpg', new Registry(['clean_space_replacement' => '.'])));
+        $this->assertSame('myphoto.jpg', MediaHelper::cleanFileName('My Photo.jpg', new Registry(['clean_space_replacement' => 'none'])));
+        $this->assertSame('my-photo.jpg', MediaHelper::cleanFileName('My Photo.jpg', new Registry(['clean_space_replacement' => '/'])));
     }
 
     /**
@@ -216,18 +216,18 @@ class MediaHelperTest extends UnitTestCase
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('converts the name to ASCII when transliteration is enabled')]
-    public function testSanitizeFileNameTransliterates()
+    #[TestDox('converts the name to ASCII when Unicode file names are disabled')]
+    public function testCleanFileNameTransliterates()
     {
-        $params = new Registry(['sanitize_transliterate' => 1]);
+        $params = new Registry(['unicode_filenames' => 0]);
 
-        $this->assertSame('cafe-creme.jpg', MediaHelper::sanitizeFileName('Café Crème.jpg', $params));
+        $this->assertSame('cafe-creme.jpg', MediaHelper::cleanFileName('Café Crème.jpg', $params));
 
         if (!\function_exists('transliterator_transliterate')) {
             $this->markTestIncomplete('The intl extension is needed to transliterate Cyrillic');
         }
 
-        $this->assertSame('zapros.png', MediaHelper::sanitizeFileName('запрос.png', $params));
+        $this->assertSame('zapros.png', MediaHelper::cleanFileName('запрос.png', $params));
     }
 
     /**
@@ -236,10 +236,10 @@ class MediaHelperTest extends UnitTestCase
      * @since   __DEPLOY_VERSION__
      */
     #[TestDox('is disabled unless the Media Manager option is set')]
-    public function testFileNameSanitizingIsDisabledByDefault()
+    public function testFileNameCleanUpIsDisabledByDefault()
     {
-        $this->assertFalse(MediaHelper::isFileNameSanitizingEnabled(new Registry()));
-        $this->assertTrue(MediaHelper::isFileNameSanitizingEnabled(new Registry(['sanitize_filenames' => '1'])));
+        $this->assertFalse(MediaHelper::isFileNameCleanUpEnabled(new Registry()));
+        $this->assertTrue(MediaHelper::isFileNameCleanUpEnabled(new Registry(['clean_filenames' => '1'])));
     }
 
     /**
@@ -251,10 +251,10 @@ class MediaHelperTest extends UnitTestCase
      * @since   __DEPLOY_VERSION__
      */
     #[TestDox('is off in the Media options form when no value is stored, as on an updated site')]
-    public function testFileNameSanitizingDefaultsToOffInTheOptionsForm()
+    public function testFileNameCleanUpDefaultsToOffInTheOptionsForm()
     {
         $config = simplexml_load_file(JPATH_ADMINISTRATOR . '/components/com_media/config.xml');
-        $fields = $config->xpath('//field[@name="sanitize_filenames"]');
+        $fields = $config->xpath('//field[@name="clean_filenames"]');
 
         $this->assertCount(1, $fields);
         $this->assertSame('0', (string) $fields[0]['default']);
@@ -282,7 +282,7 @@ class MediaHelperTest extends UnitTestCase
      */
     #[DataProvider('installationSqlProvider')]
     #[TestDox('is enabled for a new installation in $file')]
-    public function testFileNameSanitizingIsEnabledForNewInstallations(string $file)
+    public function testFileNameCleanUpIsEnabledForNewInstallations(string $file)
     {
         $sql   = file_get_contents(JPATH_ROOT . '/' . $file);
         $found = preg_match("/'com_media', 'component', 'com_media',[^\\n]*?'(\\{[^\\n]*?\\})'/", $sql, $matches);
@@ -291,7 +291,7 @@ class MediaHelperTest extends UnitTestCase
 
         $params = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame('1', $params['sanitize_filenames'] ?? null);
+        $this->assertSame('1', $params['clean_filenames'] ?? null);
     }
 
     /**
