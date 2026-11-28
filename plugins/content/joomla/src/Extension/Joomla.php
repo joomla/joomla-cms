@@ -386,26 +386,25 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
             }, [$id]);
         } elseif (\in_array($view, ['category', 'featured', 'archive'])) {
             $additionalSchemas = $cache->get(function ($view, $id) use ($component, $baseId, $app, $db) {
-                $menu = $app->getMenu()->getActive();
+                $menu     = $app->getMenu()->getActive();
+                $schemaId = $baseId . 'com_content/' . $view . ($view == 'category' ? '/' . $id : '');
+
+                // Without an active menu item (e.g. an invalid Itemid) fall back to the data the view set on the document
+                $title       = $menu ? $menu->title : $app->getDocument()->getTitle();
+                $description = $menu ? $menu->getParams()->get('menu-meta_description') : $app->getDocument()->getDescription();
 
                 $additionalSchemas = [];
-
-                if (!$menu) {
-                    return $additionalSchemas;
-                }
-
-                $schemaId = $baseId . 'com_content/' . $view . ($view == 'category' ? '/' . $id : '');
 
                 $additionalSchema = [
                     '@type'    => 'Blog',
                     '@id'      => $schemaId,
                     'isPartOf' => ['@id' => $baseId . 'WebPage/base'],
-                    'name'     => htmlentities($menu->title),
+                    'name'     => htmlentities($title),
                     'blogPost' => [],
                 ];
 
-                if ($menu->getParams()->get('menu-meta_description')) {
-                    $additionalSchema['description'] = htmlentities($menu->getParams()->get('menu-meta_description'));
+                if ($description) {
+                    $additionalSchema['description'] = htmlentities($description);
                 }
 
                 $model = $component->createModel($view, 'Site');
