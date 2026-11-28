@@ -689,11 +689,12 @@ class Query
      */
     protected function processDates($date1, $date2, $when1, $when2)
     {
-        // Clean up the inputs.
-        $date1 = trim(StringHelper::strtolower($date1));
-        $date2 = trim(StringHelper::strtolower($date2));
-        $when1 = trim(StringHelper::strtolower($when1));
-        $when2 = trim(StringHelper::strtolower($when2));
+        // Clean up the inputs. An omitted date or modifier comes back as null from the Registry,
+        // so normalize it before passing it to StringHelper::strtolower() on PHP 8.1+.
+        $date1 = trim(StringHelper::strtolower($date1 ?? ''));
+        $date2 = trim(StringHelper::strtolower($date2 ?? ''));
+        $when1 = trim(StringHelper::strtolower($when1 ?? ''));
+        $when2 = trim(StringHelper::strtolower($when2 ?? ''));
 
         // Get the time offset.
         $offset = Factory::getApplication()->get('offset');
