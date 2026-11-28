@@ -236,17 +236,15 @@ class PluginAdapter extends InstallerAdapter
             // Backward Compatibility
             // @todo Deprecate in future version
             foreach ($this->getManifest()->files->children() as $file) {
-                if ((string)$file->attributes()->plugin) {
-                    $element = (string)$file->attributes()->plugin;
+                if ((string) $file->attributes()->plugin) {
+                    $element = (string) $file->attributes()->plugin;
 
                     break;
                 }
             }
         }
 
-        $element = $this->getElement($element);
-
-        return $element;
+        return parent::getElement($element);
     }
 
     /**

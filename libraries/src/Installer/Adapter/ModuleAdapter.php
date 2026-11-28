@@ -325,19 +325,19 @@ class ModuleAdapter extends InstallerAdapter
      */
     public function getElement($element = null)
     {
+        if (!$element) {
+            // Joomla 4 Module. Ensure the element is a string
+            $element = (string) $this->getManifest()->element;
+        }
+
         if (!$element && \count($this->getManifest()->files->children())) {
             foreach ($this->getManifest()->files->children() as $file) {
-                if ((string)$file->attributes()->module) {
+                if ((string) $file->attributes()->module) {
                     // Joomla 3 (legacy) Module.
-                    $element = strtolower((string)$file->attributes()->module);
+                    $element = strtolower((string) $file->attributes()->module);
                     break;
                 }
             }
-        }
-
-        if (!$element) {
-            // Ensure the element is a string
-            $element = (string) $this->getManifest()->element;
         }
 
         if (!$element) {
