@@ -12,6 +12,7 @@ namespace Joomla\Component\Finder\Administrator\Indexer;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
@@ -358,12 +359,12 @@ class Query
 
         // Add the start date if present.
         if (!empty($this->date1)) {
-            $uri->setVar('d1', $this->date1);
+            $uri->setVar('d1', HTMLHelper::date($this->date1, 'Y-m-d H:i:s', false, true));
         }
 
         // Add the end date if present.
         if (!empty($this->date2)) {
-            $uri->setVar('d2', $this->date2);
+            $uri->setVar('d2', HTMLHelper::date($this->date2, 'Y-m-d H:i:s', false, true));
         }
 
         // Add the start date modifier if present.
@@ -542,10 +543,23 @@ class Query
         $params   = $registry;
 
         // Set the dates if not already set.
-        $this->dates->def('d1', $params->get('d1'));
-        $this->dates->def('d2', $params->get('d2'));
-        $this->dates->def('w1', $params->get('w1'));
-        $this->dates->def('w2', $params->get('w2'));
+        $offset = Factory::getApplication()->get('offset');
+        $whens  = ['-1' => 'before', '0' => 'exact', '1' => 'after'];
+
+        foreach ([1, 2] as $i) {
+            $date = $params->get('d' . $i);
+
+            // A date from the request takes precedence over the one of the filter, together with its modifier.
+            if (empty($date) || $this->dates->get('date' . $i)) {
+                continue;
+            }
+
+            // The filter stores the date in UTC, but processDates() expects it in the time zone of the site.
+            $date = Factory::getDate($date, 'UTC')->setTimezone(new \DateTimeZone($offset));
+
+            $this->dates->set('date' . $i, $date->format('Y-m-d H:i:s', true, false));
+            $this->dates->set('when' . $i, $whens[$params->get('w' . $i, '')] ?? 'before');
+        }
 
         // Remove duplicates and sanitize.
         $filters = explode(',', $return->data);
@@ -695,43 +709,60 @@ class Query
         $when1 = trim(StringHelper::strtolower($when1 ?? ''));
         $when2 = trim(StringHelper::strtolower($when2 ?? ''));
 
-        // Get the time offset.
-        $offset = Factory::getApplication()->get('offset');
-
         // Array of allowed when values.
         $whens = ['before', 'after', 'exact'];
 
-        // The value of 'today' is a special case that we need to handle.
-        if ($date1 === StringHelper::strtolower(Text::_('COM_FINDER_QUERY_FILTER_TODAY'))) {
-            $date1 = Factory::getDate('now', $offset)->format('%Y-%m-%d');
-        }
+        // Set the start date filter if there is a valid date.
+        $date = $this->parseDate($date1);
 
-        // Try to parse the date string.
-        $date = Factory::getDate($date1, $offset);
-
-        // Check if the date was parsed successfully.
-        if ($date->toUnix() !== null) {
-            // Set the date filter.
-            $this->date1 = $date->toSql();
+        if ($date !== null) {
+            $this->date1 = $date;
             $this->when1 = \in_array($when1, $whens, true) ? $when1 : 'before';
         }
 
-        // The value of 'today' is a special case that we need to handle.
-        if ($date2 === StringHelper::strtolower(Text::_('COM_FINDER_QUERY_FILTER_TODAY'))) {
-            $date2 = Factory::getDate('now', $offset)->format('%Y-%m-%d');
-        }
+        // Set the end date filter if there is a valid date.
+        $date = $this->parseDate($date2);
 
-        // Try to parse the date string.
-        $date = Factory::getDate($date2, $offset);
-
-        // Check if the date was parsed successfully.
-        if ($date->toUnix() !== null) {
-            // Set the date filter.
-            $this->date2 = $date->toSql();
+        if ($date !== null) {
+            $this->date2 = $date;
             $this->when2 = \in_array($when2, $whens, true) ? $when2 : 'before';
         }
 
         return true;
+    }
+
+    /**
+     * Method to convert a date in the time zone of the site to an SQL date in UTC.
+     *
+     * @param   string  $value  The lower case date string.
+     *
+     * @return  ?string  The SQL date or null if the string is not a valid date.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function parseDate(string $value): ?string
+    {
+        // An empty string would be parsed as the current time.
+        if ($value === '') {
+            return null;
+        }
+
+        // Get the time offset.
+        $offset = Factory::getApplication()->get('offset');
+
+        // The value of 'today' is a special case that we need to handle.
+        if ($value === StringHelper::strtolower(Text::_('COM_FINDER_QUERY_FILTER_TODAY'))) {
+            $value = Factory::getDate('now', $offset)->format('Y-m-d', true, false);
+        }
+
+        // Try to parse the date string.
+        try {
+            $date = Factory::getDate($value, $offset);
+        } catch (\Exception) {
+            return null;
+        }
+
+        return $date->toSql();
     }
 
     /**
@@ -816,25 +847,13 @@ class Query
                     case 'before':
                     case 'after':
                         // Handle a before and after date filters.
-                        // Get the time offset.
-                        $offset = Factory::getApplication()->get('offset');
-
-                        // Array of allowed when values.
-                        $whens = ['before', 'after', 'exact'];
-
-                        // The value of 'today' is a special case that we need to handle.
-                        if ($value === StringHelper::strtolower(Text::_('COM_FINDER_QUERY_FILTER_TODAY'))) {
-                            $value = Factory::getDate('now', $offset)->format('%Y-%m-%d');
-                        }
-
-                        // Try to parse the date string.
-                        $date = Factory::getDate($value, $offset);
+                        $date = $this->parseDate($value);
 
                         // Check if the date was parsed successfully.
-                        if ($date->toUnix() !== null) {
+                        if ($date !== null) {
                             // Set the date filter.
-                            $this->date1 = $date->toSql();
-                            $this->when1 = \in_array($modifier, $whens, true) ? $modifier : 'before';
+                            $this->date1 = $date;
+                            $this->when1 = $modifier;
                         }
 
                         break;
