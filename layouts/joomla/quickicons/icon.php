@@ -71,8 +71,9 @@ if (isset($displayData['linkadd'])) : ?>
     </li>
     <?php // Add the link to the edit-form
     if (isset($displayData['linkadd'])) : ?>
+        <?php $addTitle = empty($displayData['name']) ? '' : $this->escape(Text::_($displayData['name'] . '_ADD')); ?>
         <li class="quickicon-linkadd j-links-link d-flex">
-            <a class="d-flex" href="<?php echo $displayData['linkadd']; ?>" title="<?php echo Text::_($displayData['name'] . '_ADD'); ?>">
+            <a class="d-flex" href="<?php echo $displayData['linkadd']; ?>"<?php echo $addTitle !== '' ? ' title="' . $addTitle . '" aria-label="' . $addTitle . '"' : ''; ?>>
                 <span class="icon-plus" aria-hidden="true"></span>
             </a>
         </li>
