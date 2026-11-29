@@ -3,7 +3,7 @@ Joomla! CMS™
 1- Overview
 	* This is a Joomla! 6.x installation/upgrade package.
 	* Joomla! Official site: https://www.joomla.org
-	* Joomla! 6.2 version history - https://docs.joomla.org/Special:MyLanguage/Joomla_6.2_version_history
+	* Joomla! 6.x release packages - https://downloads.joomla.org/cms/joomla6
 	* Detailed changes in the Changelog: https://github.com/joomla/joomla-cms/commits/6.2-dev
 	* Release Managers responsible for Joomla! 6.2
 		* Viviana Menzel @drmenzelit
@@ -13,7 +13,7 @@ Joomla! CMS™
 	* Joomla! is a Content Management System (CMS) which enables you to build websites and powerful online applications.
 	* It's a free and Open Source software, distributed under the GNU General Public License version 2 or later.
 	* This is a simple and powerful web server application and it requires a server with PHP and either MySQL, MariaDB or PostgreSQL to run.
-	You can find full technical requirements here: https://downloads.joomla.org/technical-requirements.
+	You can find full technical requirements here: https://manual.joomla.org/docs/get-started/technical-requirements/
 
 3- Is Joomla! for you?
 	* Joomla! is the right solution for most content web projects: https://docs.joomla.org/Special:MyLanguage/Portal:Learn_More
@@ -26,8 +26,7 @@ Joomla! CMS™
 	* Learn how to setup a Multilingual Joomla! Site: https://docs.joomla.org/Special:MyLanguage/J6.x:Setup_a_Multilingual_Site
 
 5- Learn Joomla!
-	* Read Getting Started with Joomla to find out the basics: https://docs.joomla.org/Special:MyLanguage/J6.x:Getting_Started_with_Joomla!
-	* Before installing, read the beginners guide: https://docs.joomla.org/Special:MyLanguage/Portal:Beginners
+	* Read Getting Started with Joomla to find out the basics: https://guide.joomla.org/user-guide/getting-started
 
 6- What are the benefits of Joomla?
 	* The functionality of a Joomla! website can be extended by installing extensions that you can create (or download) to suit your needs.
@@ -40,7 +39,7 @@ Joomla! CMS™
 	* Check out the template management information: https://docs.joomla.org/Special:MyLanguage/Portal:Template_Management
 
 8- Ready to install Joomla?
-	* Check the minimum requirements here: https://downloads.joomla.org/technical-requirements
+	* Check the minimum requirements here: https://manual.joomla.org/docs/get-started/technical-requirements/
 	* How do you install Joomla - https://guide.joomla.org/user-manual/getting-started/getting-started-installing-joomla
 	* You could start your Joomla! experience building your site on a local test server.
 	When ready it can be moved to an online hosting account of your choice.
@@ -50,7 +49,7 @@ Joomla! CMS™
 	* Always use the latest version: https://downloads.joomla.org/latest
 
 10- Where can you get support and help?
-	* The Joomla! Documentation: https://docs.joomla.org/Special:MyLanguage/Main_Page
+	* Joomla! User Guide: https://guide.joomla.org/
 	* Developer Documentation: https://manual.joomla.org/docs/
 	* FAQ Frequently Asked Questions: https://docs.joomla.org/Special:MyLanguage/Category:FAQ
 	* Find the information you need: https://docs.joomla.org/Special:MyLanguage/Start_here

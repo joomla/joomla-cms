@@ -11,7 +11,7 @@ Joomla! CMS™
 
 * This is the source of Joomla! 6.x.
 * Joomla's [Official website](https://www.joomla.org).
-* Joomla! 6.2 [version history](https://docs.joomla.org/Special:MyLanguage/Joomla_6.2_version_history).
+* Joomla! 6.x [release packages](https://downloads.joomla.org/cms/joomla6).
 * Detailed changes are in the [changelog](https://github.com/joomla/joomla-cms/commits/6.2-dev).
 * Release Managers responsible for Joomla! 6.2
   * Viviana Menzel @drmenzelit
@@ -20,7 +20,7 @@ Joomla! CMS™
 ## What is Joomla?
 
 * [Joomla!](https://www.joomla.org/about-joomla.html) is a **Content Management System** (CMS) which enables you to build websites and powerful online applications.
-* It is a simple and powerful web server application which requires a server with PHP and either MySQL, MariaDB or PostgreSQL to run. You can find [full technical requirements here](https://downloads.joomla.org/technical-requirements).
+* It is a simple and powerful web server application which requires a server with PHP and either MySQL, MariaDB or PostgreSQL to run. You can find [full technical requirements here](https://manual.joomla.org/docs/get-started/technical-requirements/).
 * Joomla! is **free and Open Source software** distributed under the GNU General Public License version 2 or later.
 
 ## Looking for an installable package?
@@ -34,7 +34,7 @@ Joomla is not installable out of the box from this repository, please use:
 For detailed instructions please visit https://guide.joomla.org/user-manual/hosting/local-environment-setup
 
 You will need:
-- PHP - basically the same as you need for running a Joomla Site, but you need the cli (command line interface) Version (see https://docs.joomla.org/Special:MyLanguage/Configuring_a_LAMPP_server_for_PHP_development)
+- PHP with the [command-line interface](https://www.php.net/manual/en/features.commandline.php) available.
 - Composer - for managing Joomla's PHP Dependencies. For help installing composer please read the documentation at https://getcomposer.org/doc/00-intro.md
 - Node.js - for compiling Joomla's Javascript and SASS files. For help installing Node.js please follow the instructions available on https://nodejs.org/en/
 - Git - for version management. Download from here https://git-scm.com/downloads (MacOS users can also use Brew and Linux users can use the built-in package manager, eg apt, yum, etc).
