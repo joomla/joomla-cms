@@ -40,7 +40,7 @@ class CryptTest extends UnitTestCase
         return [
             'identical'         => [true, 'a known value', 'a known value'],
             'both empty'        => [true, '', ''],
-            'one character off' => [false, 'abc', 'abd'],
+            'one character off' => [false, 'abc', 'abx'],
             'different length'  => [false, 'abc', 'abcd'],
             'prefix'            => [false, 'abcd', 'abc'],
             'case matters'      => [false, 'abc', 'ABC'],

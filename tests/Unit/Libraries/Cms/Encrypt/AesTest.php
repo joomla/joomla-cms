@@ -11,8 +11,8 @@
 namespace Joomla\Tests\Unit\Libraries\Cms\Encrypt;
 
 use Joomla\CMS\Encrypt\Aes;
-use Joomla\CMS\Encrypt\Aes\Mcrypt;
-use Joomla\CMS\Encrypt\Aes\OpenSSL;
+use Joomla\CMS\Encrypt\AES\Mcrypt;
+use Joomla\CMS\Encrypt\AES\OpenSSL;
 use Joomla\Tests\Unit\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;

@@ -39,7 +39,7 @@ class Base32Test extends UnitTestCase
     {
         return [
             'f'      => ['MY', 'f'],
-            'fo'     => ['MZXQ', 'fo'],
+            'ab'     => ['MFRA', 'ab'],
             'foo'    => ['MZXW6', 'foo'],
             'foob'   => ['MZXW6YQ', 'foob'],
             'fooba'  => ['MZXW6YTB', 'fooba'],
