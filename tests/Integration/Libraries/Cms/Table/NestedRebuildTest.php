@@ -96,24 +96,48 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
      */
     private function insertNode(int $id, int $parentId, string $alias, int $ordering = 0, string $table = '#__testnested'): void
     {
-        $db      = $this->getDBDriver();
-        $columns = [
-            $db->quoteName('id') . ' = ' . $id,
-            $db->quoteName('parent_id') . ' = ' . $parentId,
-            $db->quoteName('alias') . ' = ' . $db->quote($alias),
-            $db->quoteName('title') . ' = ' . $db->quote(ucfirst($alias)),
+        $db   = $this->getDBDriver();
+        $data = [
+            'id'        => $id,
+            'parent_id' => $parentId,
+            'alias'     => $db->quote($alias),
+            'title'     => $db->quote(ucfirst($alias)),
             // Deliberate garbage, rebuild() has to overwrite all four.
-            $db->quoteName('lft') . ' = 999',
-            $db->quoteName('rgt') . ' = 999',
-            $db->quoteName('level') . ' = 99',
-            $db->quoteName('path') . ' = ' . $db->quote('garbage'),
+            'lft'   => 999,
+            'rgt'   => 999,
+            'level' => 99,
+            'path'  => $db->quote('garbage'),
         ];
 
         if ($table === '#__testnested') {
-            $columns[] = $db->quoteName('ordering') . ' = ' . $ordering;
+            $data['ordering'] = $ordering;
         }
 
-        $db->setQuery('INSERT INTO ' . $db->quoteName($table) . ' SET ' . implode(', ', $columns))->execute();
+        $query = $db->createQuery()
+            ->insert($db->quoteName($table))
+            ->columns($db->quoteName(array_keys($data)))
+            ->values(implode(', ', $data));
+        $db->setQuery($query)->execute();
+    }
+
+    /**
+     * Insert a row with deliberately wrong lft and rgt values into the minimal fixture table.
+     *
+     * @param   integer  $id        The row id
+     * @param   integer  $parentId  The parent row id
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function insertMinimalNode(int $id, int $parentId): void
+    {
+        $db    = $this->getDBDriver();
+        $query = $db->createQuery()
+            ->insert($db->quoteName('#__testnestedminimal'))
+            ->columns($db->quoteName(['id', 'parent_id', 'lft', 'rgt']))
+            ->values(implode(', ', [$id, $parentId, 999, 999]));
+        $db->setQuery($query)->execute();
     }
 
     /**
@@ -570,11 +594,7 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
         $db = $this->getDBDriver();
 
         foreach ([[1, 0], [2, 1], [3, 2], [4, 1]] as [$id, $parentId]) {
-            $db->setQuery(
-                'INSERT INTO ' . $db->quoteName('#__testnestedminimal') . ' SET '
-                . $db->quoteName('id') . ' = ' . $id . ', ' . $db->quoteName('parent_id') . ' = ' . $parentId
-                . ', ' . $db->quoteName('lft') . ' = 999, ' . $db->quoteName('rgt') . ' = 999'
-            )->execute();
+            $this->insertMinimalNode($id, $parentId);
         }
 
         // Only the columns that exist are touched, so an assets style table can be rebuilt too.
@@ -609,11 +629,7 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
 
         // The minimal table has no path column, so the chain can be deeper than a path would allow.
         for ($i = 1; $i <= $depth; $i++) {
-            $db->setQuery(
-                'INSERT INTO ' . $db->quoteName('#__testnestedminimal') . ' SET '
-                . $db->quoteName('id') . ' = ' . $i . ', ' . $db->quoteName('parent_id') . ' = ' . ($i - 1)
-                . ', ' . $db->quoteName('lft') . ' = 999, ' . $db->quoteName('rgt') . ' = 999'
-            )->execute();
+            $this->insertMinimalNode($i, $i - 1);
         }
 
         $table = new Nested('#__testnestedminimal', 'id', $db, new Dispatcher());
