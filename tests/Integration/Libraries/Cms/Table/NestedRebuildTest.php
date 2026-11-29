@@ -23,8 +23,7 @@ use Joomla\Tests\Integration\IntegrationTestCase;
  * clears the lft, rgt, level and path columns first and then asserts what rebuild() puts back.
  *
  * Unless a test is explicitly about the default start node, it passes the root id to rebuild()
- * rather than relying on the no argument form. See testNoArgumentFormStartsAtTheVirtualParent()
- * for why that distinction matters.
+ * rather than relying on the no argument form.
  *
  * @package     Joomla.IntegrationTest
  * @subpackage  Table
@@ -648,33 +647,59 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Without arguments rebuild() starts at the virtual parent rather than at the root
+     * @testdox  Without arguments rebuild() starts at the root
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function testNoArgumentFormStartsAtTheVirtualParent()
+    public function testNoArgumentFormStartsAtTheRoot()
     {
         $this->seedTree();
 
-        // A table that has not been loaded has parent_id = null, which is cast to the virtual node 0.
-        $this->assertSame(10, $this->table->rebuild());
+        $this->assertSame(8, $this->table->rebuild());
 
-        $tree = $this->readTree();
+        $this->assertSame(
+            [
+                1 => ['lft' => 0, 'rgt' => 7, 'level' => 0, 'path' => ''],
+                2 => ['lft' => 1, 'rgt' => 4, 'level' => 1, 'path' => 'sport'],
+                3 => ['lft' => 2, 'rgt' => 3, 'level' => 2, 'path' => 'sport/football'],
+                4 => ['lft' => 5, 'rgt' => 6, 'level' => 1, 'path' => 'culture'],
+            ],
+            $this->readTree()
+        );
+    }
 
-        /*
-         * The real root is treated as a child of node 0, so it is numbered one level down: lft 1
-         * instead of 0, level 1 instead of 0, and its own alias enters every path.
-         *
-         * This differs from the released behaviour, where the no argument form resolves the start
-         * node through getRootId() and the root keeps lft = 0, level = 0 and an empty path. It also
-         * defeats the second detection strategy in getRootId(), which looks for a unique row with
-         * lft = 0 and would now find none. Passing the root id explicitly avoids all of this.
-         */
-        $this->assertSame(1, $tree[1]['lft']);
-        $this->assertSame(1, $tree[1]['level']);
-        $this->assertSame('root', $tree[1]['path']);
-        $this->assertSame('root/sport', $tree[2]['path']);
+    /**
+     * @testdox  Without arguments rebuild() starts at the root, no matter which row is loaded
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testNoArgumentFormIgnoresTheLoadedRow()
+    {
+        $this->seedTree();
+
+        $this->table->rebuild(1, 0, 0, '');
+        $before = $this->readTree();
+
+        // The parent of the loaded row is node 2, the rebuild has to start at node 1 nevertheless.
+        $this->assertTrue($this->table->load(3));
+        $this->assertSame(8, $this->table->rebuild());
+
+        $this->assertSame($before, $this->readTree());
+    }
+
+    /**
+     * @testdox  Without arguments rebuild() answers with false when there is no root
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testNoArgumentFormWithoutARoot()
+    {
+        $this->assertFalse($this->table->rebuild());
     }
 }

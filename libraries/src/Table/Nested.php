@@ -1235,23 +1235,28 @@ class Nested extends Table
     }
 
     /**
-     * Method to recursively rebuild the whole nested set tree.
+     * Method to rebuild the whole nested set tree.
      *
      * @param   integer  $parentId  The root of the tree to rebuild.
      * @param   integer  $leftId    The left id to start with in building the tree.
      * @param   integer  $level     The level to assign to the current nodes.
      * @param   string   $path      The path to the current nodes.
      *
-     * @return  integer  1 + value of root rgt
+     * @return  integer|boolean  1 + value of root rgt on success, false if no root could be found
      *
      * @since   1.7.0
      * @throws  \RuntimeException on database error.
      */
     public function rebuild($parentId = null, $leftId = 0, $level = 0, $path = null)
     {
-        // If no parent is provided, try to find it in the class instance.
+        // If no parent is provided, try to find it.
         if ($parentId === null) {
-            $parentId = $this->parent_id;
+            // Get the root item.
+            $parentId = $this->getRootId();
+
+            if ($parentId === false) {
+                return false;
+            }
         }
 
         $state = $this->buildTreeState((int) $parentId, (int) $leftId, (int) $level, $path);
