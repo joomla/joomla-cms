@@ -76,7 +76,7 @@ class NodeTraitTest extends UnitTestCase
         $this->assertFalse($node->hasChildren());
         $this->assertNull($node->getSibling());
         $this->assertNull($node->getSibling(false));
-        $this->assertSame($node, $node->getRoot(), 'An unparented node is its own root');
+        $this->assertSame($node, $node->getRoot(), 'A parentless node is its own root');
     }
 
     /**
