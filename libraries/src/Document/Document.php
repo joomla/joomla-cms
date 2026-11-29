@@ -13,12 +13,14 @@ use Joomla\Application\AbstractWebApplication;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory as CmsFactory;
 use Joomla\CMS\WebAsset\WebAssetManager;
-use Joomla\Preload\PreloadManager as FrameworkPreloadManager;
 use Joomla\Preload\PreloadManagerInterface as FrameworkPreloadManagerInterface;
 use Symfony\Component\WebLink\HttpHeaderSerializer;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+
+// Type checks don't autoload, so load the alias of the deprecated interface before it is used. Remove in 8.0.
+interface_exists(PreloadManagerInterface::class);
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
@@ -321,7 +323,7 @@ class Document
         if (\array_key_exists('preloadManager', $options)) {
             $this->setPreloadManager($options['preloadManager']);
         } else {
-            $this->setPreloadManager(new FrameworkPreloadManager());
+            $this->setPreloadManager(new PreloadManager());
         }
 
         if (\array_key_exists('webAssetManager', $options)) {

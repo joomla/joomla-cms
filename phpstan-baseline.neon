@@ -8254,6 +8254,16 @@ parameters:
 
 		-
 			message: '''
+				#^Access to constant on deprecated interface Joomla\\CMS\\Document\\PreloadManagerInterface\:
+				__DEPLOY_VERSION__ will be removed in 8\.0
+				             Use Joomla\\Preload\\PreloadManagerInterface directly$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: libraries/src/Document/Document.php
+
+		-
+			message: '''
 				#^Access to deprecated property \$_scripts of class Joomla\\CMS\\Document\\Document\:
 				4\.3 will be removed in 7\.0
 				             Use WebAssetManager$#
@@ -8271,6 +8281,36 @@ parameters:
 			identifier: property.deprecated
 			count: 1
 			path: libraries/src/Document/Document.php
+
+		-
+			message: '''
+				#^Call to method __construct\(\) of deprecated class Joomla\\CMS\\Document\\PreloadManager\:
+				__DEPLOY_VERSION__ will be removed in 8\.0
+				             Use Joomla\\Preload\\PreloadManager directly$#
+			'''
+			identifier: method.deprecatedClass
+			count: 1
+			path: libraries/src/Document/Document.php
+
+		-
+			message: '''
+				#^Instantiation of deprecated class Joomla\\CMS\\Document\\PreloadManager\:
+				__DEPLOY_VERSION__ will be removed in 8\.0
+				             Use Joomla\\Preload\\PreloadManager directly$#
+			'''
+			identifier: new.deprecatedClass
+			count: 1
+			path: libraries/src/Document/Document.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface Joomla\\CMS\\Document\\PreloadManagerInterface\:
+				__DEPLOY_VERSION__ will be removed in 8\.0
+				             Use Joomla\\Preload\\PreloadManagerInterface directly$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: libraries/src/Document/PreloadManagerInterface.php
 
 		-
 			message: '''
