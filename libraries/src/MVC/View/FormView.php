@@ -157,7 +157,8 @@ class FormView extends HtmlView
         }
 
         // Set default value for $canDo to avoid fatal error if child class doesn't set value for this property
-        $this->canDo = new Registry();
+        // The action names contain dots, so the path separator of the Registry has to be disabled
+        $this->canDo = new Registry(null, '');
     }
 
     /**

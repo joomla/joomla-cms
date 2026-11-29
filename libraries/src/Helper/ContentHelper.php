@@ -164,7 +164,8 @@ class ContentHelper
             $assetName .= '.' . $section . '.' . (int) $id;
         }
 
-        $result = new Registry();
+        // The action names contain dots, so the path separator of the Registry has to be disabled
+        $result = new Registry(null, '');
 
         $user = Factory::getUser();
 
