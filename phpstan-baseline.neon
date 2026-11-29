@@ -8304,16 +8304,6 @@ parameters:
 
 		-
 			message: '''
-				#^Access to constant on deprecated interface Joomla\\CMS\\Document\\PreloadManagerInterface\:
-				__DEPLOY_VERSION__ will be removed in 8\.0
-				             Use Joomla\\Preload\\PreloadManagerInterface directly$#
-			'''
-			identifier: classConstant.deprecatedInterface
-			count: 1
-			path: libraries/src/Document/PreloadManagerInterface.php
-
-		-
-			message: '''
 				#^Access to deprecated property \$_styleSheets of class Joomla\\CMS\\Document\\Document\:
 				4\.3 will be removed in 7\.0
 				             Use WebAssetManager$#
@@ -8395,6 +8385,16 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: libraries/src/Document/HtmlDocument.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface Joomla\\CMS\\Document\\PreloadManagerInterface\:
+				__DEPLOY_VERSION__ will be removed in 8\.0
+				             Use Joomla\\Preload\\PreloadManagerInterface directly$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: libraries/src/Document/PreloadManagerInterface.php
 
 		-
 			message: '''
