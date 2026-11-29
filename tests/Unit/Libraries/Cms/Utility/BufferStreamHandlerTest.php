@@ -85,8 +85,8 @@ class BufferStreamHandlerTest extends UnitTestCase
 
         $this->assertSame('hello', $handler->stream_read(5));
         $this->assertSame(5, $handler->stream_tell());
-        $this->assertSame(' worl', $handler->stream_read(5));
-        $this->assertSame(10, $handler->stream_tell());
+        $this->assertSame(' world', $handler->stream_read(6));
+        $this->assertSame(11, $handler->stream_tell());
     }
 
     /**
