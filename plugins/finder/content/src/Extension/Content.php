@@ -149,8 +149,6 @@ final class Content extends Adapter implements SubscriberInterface
 
         if ($context === 'com_content.article') {
             $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
         } else {
             return;
         }
