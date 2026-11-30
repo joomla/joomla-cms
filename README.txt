@@ -3,7 +3,7 @@ Joomla! CMS™
 1- Overview
 	* This is a Joomla! 6.x installation/upgrade package.
 	* Joomla! Official site: https://www.joomla.org
-	* Joomla! 6.x release packages - https://downloads.joomla.org/cms/joomla6
+	* Joomla! 6.2 version history - https://docs.joomla.org/Special:MyLanguage/Joomla_6.2_version_history
 	* Detailed changes in the Changelog: https://github.com/joomla/joomla-cms/commits/6.2-dev
 	* Release Managers responsible for Joomla! 6.2
 		* Viviana Menzel @drmenzelit
@@ -13,7 +13,7 @@ Joomla! CMS™
 	* Joomla! is a Content Management System (CMS) which enables you to build websites and powerful online applications.
 	* It's a free and Open Source software, distributed under the GNU General Public License version 2 or later.
 	* This is a simple and powerful web server application and it requires a server with PHP and either MySQL, MariaDB or PostgreSQL to run.
-	You can find full technical requirements here: https://manual.joomla.org/docs/get-started/technical-requirements/
+	You can find full technical requirements here: https://manual.joomla.org/docs/get-started/technical-requirements/.
 
 3- Is Joomla! for you?
 	* Joomla! is the right solution for most content web projects: https://docs.joomla.org/Special:MyLanguage/Portal:Learn_More
@@ -27,6 +27,7 @@ Joomla! CMS™
 
 5- Learn Joomla!
 	* Read Getting Started with Joomla to find out the basics: https://guide.joomla.org/user-guide/getting-started
+	* Before installing, read the beginners guide: https://guide.joomla.org/user-guide/getting-started
 
 6- What are the benefits of Joomla?
 	* The functionality of a Joomla! website can be extended by installing extensions that you can create (or download) to suit your needs.
@@ -49,7 +50,7 @@ Joomla! CMS™
 	* Always use the latest version: https://downloads.joomla.org/latest
 
 10- Where can you get support and help?
-	* Joomla! User Guide: https://guide.joomla.org/
+	* The Joomla! Documentation: https://docs.joomla.org/Special:MyLanguage/Main_Page
 	* Developer Documentation: https://manual.joomla.org/docs/
 	* FAQ Frequently Asked Questions: https://docs.joomla.org/Special:MyLanguage/Category:FAQ
 	* Find the information you need: https://docs.joomla.org/Special:MyLanguage/Start_here
