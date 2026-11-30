@@ -425,8 +425,20 @@ class UpdateModel extends ListModel
         }
 
         $mirror = 0;
+        try {
+            // Download the package at the URL given.
+            $p_file = InstallerHelper::downloadPackage($url);
+        } catch (\RuntimeException $exception) {
+            // Is there an enough space?
+            Factory::getApplication()->enqueueMessage(
+                $exception->getMessage(),
+                'error'
+            );
 
-        while (!($p_file = InstallerHelper::downloadPackage($url)) && isset($sources[$mirror])) {
+            return false;
+        }
+
+        while (!($p_file) && isset($sources[$mirror])) {
             $name = $sources[$mirror];
             $url  = trim($name->url);
 

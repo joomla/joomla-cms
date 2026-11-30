@@ -431,7 +431,7 @@ class InstallModel extends BaseDatabaseModel
             // Download the package at the URL given.
             $p_file = InstallerHelper::downloadPackage($url);
         } catch (\RuntimeException $exception) {
-            // Was the package downloaded?
+            // Is there an enough space?
             Factory::getApplication()->enqueueMessage(
                 $exception->getMessage(),
                 'error'
@@ -440,6 +440,7 @@ class InstallModel extends BaseDatabaseModel
             return false;
         }
 
+        // Was the package downloaded?
         if (!$p_file) {
             Factory::getApplication()->enqueueMessage(Text::_('COM_INSTALLER_MSG_INSTALL_INVALID_URL'), 'error');
 
