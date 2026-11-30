@@ -27,6 +27,7 @@ if (Joomla && Joomla.getOptions('js-auto-update')) {
       url: options.ajaxUrl,
       method: 'GET',
       promise: true,
+      ignoreNavigationAbort: true,
     }).then((xhr) => {
       const response = xhr.responseText;
       const healthStatus = JSON.parse(response);

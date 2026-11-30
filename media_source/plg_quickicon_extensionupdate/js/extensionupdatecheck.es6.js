@@ -31,6 +31,7 @@
         url: options.ajaxUrl,
         method: 'GET',
         promise: true,
+        ignoreNavigationAbort: true,
       }).then((xhr) => {
         const response = xhr.responseText;
         const updateInfoList = JSON.parse(response);
