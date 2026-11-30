@@ -10,7 +10,9 @@
   }
 
   button {
-    inset-inline-start: 0;
+    inline-size: 36px;
+    block-size: 36px;
+    inset-inline-start: 3px;
     inset-inline-end: auto;
   }
 }
