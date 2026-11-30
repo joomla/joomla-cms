@@ -71,8 +71,6 @@ $onchange     = $onchange ? ' onchange="' . $onchange . '"' : '';
 $required     = $required ? ' required' : '';
 $autocomplete = !empty($autocomplete) ? ' autocomplete="' . $autocomplete . '"' : '';
 
-// Force LTR input value in RTL, due to display issues with rgba/hex colors
-$direction = $lang->isRtl() ? ' dir="ltr" style="text-align:right"' : '';
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
@@ -103,7 +101,6 @@ $wa->usePreset('coloris')
         $autofocus,
         $format,
         $keywords,
-        $direction,
         $validate,
         $dataAttribute;
 ?>/>
