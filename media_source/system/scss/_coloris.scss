@@ -4,6 +4,13 @@
   display: block;
 
   input {
-    padding-inline-end: 2rem;
+    inline-size: 100%;
+    padding-inline-start: 2.5rem;
+    padding-inline-end: .75rem;
+  }
+
+  button {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
   }
 }
