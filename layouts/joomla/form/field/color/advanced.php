@@ -11,6 +11,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 
 extract($displayData);
 
@@ -75,6 +76,17 @@ $direction = $lang->isRtl() ? ' dir="ltr" style="text-align:right"' : '';
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
+
+Text::script('JLIB_FORM_FIELD_COLOR_OPEN');
+Text::script('JLIB_FORM_FIELD_COLOR_CLOSE');
+Text::script('JLIB_FORM_FIELD_COLOR_CLEAR');
+Text::script('JLIB_FORM_FIELD_COLOR_MARKER');
+Text::script('JLIB_FORM_FIELD_COLOR_HUE_SLIDER');
+Text::script('JLIB_FORM_FIELD_COLOR_ALPHA_SLIDER');
+Text::script('JLIB_FORM_FIELD_COLOR_INPUT');
+Text::script('JLIB_FORM_FIELD_COLOR_FORMAT');
+Text::script('JLIB_FORM_FIELD_COLOR_SWATCH');
+Text::script('JLIB_FORM_FIELD_COLOR_INSTRUCTION');
 $wa->usePreset('coloris')
     ->useScript('field.color-adv');
 ?>
