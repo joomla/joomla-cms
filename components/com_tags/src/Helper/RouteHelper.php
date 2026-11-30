@@ -52,26 +52,24 @@ class RouteHelper extends CMSRouteHelper
         $link           = '';
         $explodedAlias  = explode('.', $typeAlias);
 
-		if ($routerName)
-		{
-			$explodedRouter = explode('::', $routerName);
+        if ($routerName) {
+            $explodedRouter = explode('::', $routerName);
 
-			if (file_exists($routerFile = JPATH_BASE . '/components/' . $explodedAlias[0] . '/helpers/route.php'))
-			{
-				\JLoader::register($explodedRouter[0], $routerFile);
-			}
+            if (file_exists($routerFile = JPATH_BASE . '/components/' . $explodedAlias[0] . '/helpers/route.php')) {
+                \JLoader::register($explodedRouter[0], $routerFile);
+            }
 
-			$routerClass  = $explodedRouter[0];
-			$routerMethod = $explodedRouter[1];
+            $routerClass  = $explodedRouter[0];
+            $routerMethod = $explodedRouter[1];
 
-			if (class_exists($routerClass) && method_exists($routerClass, $routerMethod)) {
-				if ($routerMethod === 'getCategoryRoute') {
-					$link = $routerClass::$routerMethod($contentItemId, $language);
-				} else {
-					$link = $routerClass::$routerMethod($contentItemId . ':' . $contentItemAlias, $contentCatId, $language);
-				}
-			}
-		}
+            if (class_exists($routerClass) && method_exists($routerClass, $routerMethod)) {
+                if ($routerMethod === 'getCategoryRoute') {
+                    $link = $routerClass::$routerMethod($contentItemId, $language);
+                } else {
+                    $link = $routerClass::$routerMethod($contentItemId . ':' . $contentItemAlias, $contentCatId, $language);
+                }
+            }
+        }
 
         if ($link === '') {
             // Create a fallback link in case we can't find the component router
