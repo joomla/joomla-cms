@@ -249,51 +249,31 @@ class MediaHelper
     }
 
     /**
-     * Checks whether uploaded file names have to be cleaned up, as configured in the Media Manager options.
+     * Makes the name of an uploaded file safe, for example "My Holiday Photo 2025.JPG" becomes
+     * "My Holiday Photo 2025.jpg", or "my-holiday-photo-2025.jpg" with the URL-Friendly file name format.
      *
-     * @param   ?Registry  $params  The Media Manager parameters, null to load the com_media parameters
+     * Sanitizing always happens: characters which are unsafe in a file name and path parts are removed,
+     * white space and dots are collapsed, the name never starts or ends with a separator and the extension
+     * is lower case ASCII. The Media Manager options only decide how the name looks:
      *
-     * @return  boolean
+     * - File Name Format "original" keeps spaces and capitals, "url" uses lower case and joins words with hyphens.
+     * - Unicode File Names keeps letters and numbers of any script, otherwise the name is transliterated to ASCII.
      *
-     * @since   __DEPLOY_VERSION__
-     */
-    public static function isFileNameCleanUpEnabled(?Registry $params = null): bool
-    {
-        $params ??= ComponentHelper::getParams('com_media');
-
-        return (bool) $params->get('clean_filenames', 0);
-    }
-
-    /**
-     * Cleans up a file name according to the Media Manager options, for example
-     * "My Holiday Photo 2025.JPG" becomes "my-holiday-photo-2025.jpg".
+     * The result is stable: sanitizing a sanitized name returns the same name.
      *
-     * Letters, marks and numbers of any script are kept when Unicode file names are enabled,
-     * otherwise the name is transliterated to ASCII. Characters which are unsafe in a file
-     * name are always removed. The result is stable: cleaning up a cleaned name returns
-     * the same name.
-     *
-     * @param   string     $fileName  The file name (basename) to clean up
+     * @param   string     $fileName  The file name (basename) to sanitize
      * @param   ?Registry  $params    The Media Manager parameters, null to load the com_media parameters
      *
-     * @return  string  The cleaned file name, never empty
+     * @return  string  The sanitized file name, never empty
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function cleanFileName(string $fileName, ?Registry $params = null): string
+    public static function sanitizeFileName(string $fileName, ?Registry $params = null): string
     {
         $params ??= ComponentHelper::getParams('com_media');
 
-        $replacement   = (string) $params->get('clean_space_replacement', '-');
-        $lowercase     = (bool) $params->get('clean_lowercase', 1);
-        $transliterate = !(bool) $params->get('unicode_filenames', 1);
-
-        // The option "none" removes spaces, an empty value can't be stored as the parameters treat it as not set
-        $replacement = match ($replacement) {
-            '-', '_', '.' => $replacement,
-            'none'        => '',
-            default       => '-',
-        };
+        $urlFriendly   = $params->get('filename_format', 'original') === 'url';
+        $transliterate = !(bool) $params->get('unicode_filenames', 0);
 
         // Drop invalid byte sequences and use the composed form, uploads from macOS use the decomposed form
         $fileName = mb_convert_encoding($fileName, 'UTF-8', 'UTF-8');
@@ -302,34 +282,31 @@ class MediaHelper
             $fileName = \Normalizer::normalize($fileName, \Normalizer::FORM_C) ?: $fileName;
         }
 
-        // Split the name and the extension, the extension is always lower case ASCII
+        // Split the name and the extension, the extension is always lower case ASCII. A leading dot is not an extension.
         $dot       = strrpos($fileName, '.');
-        $name      = $dot === false ? $fileName : substr($fileName, 0, $dot);
-        $extension = $dot === false ? '' : strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', substr($fileName, $dot + 1)));
+        $hasDot    = $dot !== false && $dot > 0;
+        $name      = $hasDot ? substr($fileName, 0, $dot) : $fileName;
+        $extension = $hasDot ? strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', substr($fileName, $dot + 1))) : '';
 
         if ($transliterate) {
             $name = self::transliterateFileName($name);
         }
 
-        // Replace white space and underscores with the chosen character
-        $name = (string) preg_replace('/[\s_]+/u', $replacement, $name);
+        // Words are separated by a single space, or by a hyphen in the URL-friendly format (underscores count as spaces)
+        $separator = $urlFriendly ? '-' : ' ';
+        $name      = (string) preg_replace($urlFriendly ? '/[\s_]+/u' : '/\s+/u', $separator, $name);
 
         // Remove everything except letters, marks and numbers (ASCII only when transliterating) and separators
         $allowed = $transliterate ? 'A-Za-z0-9' : '\p{L}\p{M}\p{N}';
-        $name    = (string) preg_replace('/[^' . $allowed . '\-_.]/u', '', $name);
+        $name    = (string) preg_replace('/[^' . $allowed . '\-_. ]/u', '', $name);
 
-        if ($lowercase) {
+        if ($urlFriendly) {
             $name = mb_strtolower($name, 'UTF-8');
         }
 
         // Collapse repeated separators and never start or end with one, a leading dot would hide the file
-        $name = (string) preg_replace('/\.{2,}/', '.', $name);
-
-        if ($replacement !== '') {
-            $name = (string) preg_replace('/' . preg_quote($replacement, '/') . '{2,}/', $replacement, $name);
-        }
-
-        $name = trim($name, '-_.');
+        $name = (string) preg_replace(['/\.{2,}/', '/' . preg_quote($separator, '/') . '{2,}/'], ['.', $separator], $name);
+        $name = trim($name, '-_. ');
 
         if ($name === '') {
             $name = 'file-' . bin2hex(random_bytes(4));

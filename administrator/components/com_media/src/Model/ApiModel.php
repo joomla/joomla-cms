@@ -232,24 +232,12 @@ class ApiModel extends BaseDatabaseModel
      */
     public function createFile($adapter, $name, $path, $data, $override)
     {
-        if (MediaHelper::isFileNameCleanUpEnabled()) {
-            // Clean up the name before anything else, so the check for an existing file, the plugins
-            // and the adapter all use the name the file is stored under.
-            $name     = MediaHelper::cleanFileName($name);
-            $safeName = $name;
-        } else {
-            // The adapter writes the file under a normalised name (safe characters, lower case extension),
-            // so the check for an existing file has to use the same name.
-            $safeName  = File::makeSafe($name);
-            $extension = File::getExt($safeName);
-
-            if ($safeName !== '' && $extension !== '') {
-                $safeName = substr($safeName, 0, -\strlen($extension)) . strtolower($extension);
-            }
-        }
+        // Sanitize the name before anything else, so the check for an existing file, the plugins
+        // and the adapter all use the name the file is stored under.
+        $name = MediaHelper::sanitizeFileName($name);
 
         try {
-            $file = $this->getFile($adapter, $path . '/' . ($safeName !== '' ? $safeName : $name));
+            $file = $this->getFile($adapter, $path . '/' . $name);
         } catch (FileNotFoundException) {
             // Do nothing
         }
