@@ -29,7 +29,19 @@
     }
 
     window.Coloris.set({
-      rtl: document.documentElement.dir === 'rtl'
+      rtl: document.documentElement.dir === 'rtl',
+      a11y: {
+        open: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_OPEN'),
+        close: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_CLOSE'),
+        clear: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_CLEAR'),
+        marker: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_MARKER'),
+        hueSlider: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_HUE_SLIDER'),
+        alphaSlider: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_ALPHA_SLIDER'),
+        input: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_INPUT'),
+        format: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_FORMAT'),
+        swatch: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_SWATCH'),
+        instruction: window.Joomla.Text._('JLIB_FORM_FIELD_COLOR_INSTRUCTION')
+      }
     });
 
     fields.forEach((field) => {
