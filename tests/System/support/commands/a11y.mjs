@@ -10,9 +10,10 @@ function failOnViolation() {
   return [true, 'true', 1, '1'].includes(Cypress.expose('a11yFailOnViolation'));
 }
 
+const wcagStandards = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+const impactLevel = ['critical', 'serious', 'moderate', 'minor'];
+
 Cypress.Commands.add('runAccessibilityScan', (theme = 'light', scope) => {
-  const wcagStandards = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
-  const impactLevel = ['critical', 'minor', 'moderate', 'serious'];
   const continueOnFail = !failOnViolation();
   const checkA11yParams = theme === 'light'
     ? {
@@ -25,7 +26,7 @@ Cypress.Commands.add('runAccessibilityScan', (theme = 'light', scope) => {
     : {
         runOnly: {
           type: 'tag',
-          // Test color contrasts in dark mode. No need to re-test everything else
+          // Test color category in dark mode. No need to re-test everything else
           values: ['cat.color'],
         },
         includedImpacts: impactLevel,
@@ -59,3 +60,30 @@ Cypress.Commands.add('runAccessibilityScan', (theme = 'light', scope) => {
     continueOnFail,
   );
 });
+
+// Animations can result in false positive contrast-errors
+Cypress.on('window:before:load', (cyWindow) => {
+  disableMotion(cyWindow);
+});
+
+function disableMotion(win) {
+  const styleId = '__cy_disable_motion__';
+
+  if (win.document.getElementById(styleId)) {
+    return;
+  }
+
+  const style = win.document.createElement('style');
+  style.id = styleId;
+  style.textContent = `
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  `;
+
+  win.document.head.appendChild(style);
+}

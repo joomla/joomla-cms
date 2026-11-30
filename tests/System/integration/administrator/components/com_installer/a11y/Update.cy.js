@@ -8,14 +8,12 @@
     it('in Joomla Update view', () => {
       cy.visit('/administrator/index.php?option=com_joomlaupdate');
       cy.get('#confirmButton').should('be.visible').click();
-      cy.get('joomla-alert').should('be.visible').invoke('attr', 'style', 'animation: none');
       cy.runAccessibilityScan(theme, '#content');
     });
 
     it('in Extensions Update view', () => {
       cy.visit('/administrator/index.php?option=com_installer&view=update');
       cy.get('#confirmButton').should('be.visible').click();
-      cy.get('joomla-alert').should('be.visible').invoke('attr', 'style', 'animation: none');
       cy.runAccessibilityScan(theme, '#content');
     });
 
