@@ -1,8 +1,9 @@
-// Minicolours
+// Coloris field sizing
 
-.minicolors-theme-bootstrap {
+.clr-field {
+  display: inline-block;
 
-  .minicolors-input {
+  input {
     width: 120px;
   }
 
@@ -13,5 +14,4 @@
   .rgba {
     width: 220px;
   }
-
 }

@@ -57,7 +57,7 @@ if ($validate !== 'color' && in_array($format, ['rgb', 'rgba'], true)) {
 }
 
 $inputclass   = ($keywords && ! in_array($format, ['rgb', 'rgba'], true)) ? ' keywords' : ' ' . $format;
-$class        = ' class="form-control ' . trim('minicolors ' . $class) . ($validate === 'color' ? '' : $inputclass) . '"';
+$class        = ' class="form-control ' . trim('coloris ' . $class) . ($validate === 'color' ? '' : $inputclass) . '"';
 $control      = $control ? ' data-control="' . $control . '"' : '';
 $format       = $format ? ' data-format="' . $format . '"' : '';
 $keywords     = $keywords ? ' data-keywords="' . $keywords . '"' : '';
@@ -75,7 +75,7 @@ $direction = $lang->isRtl() ? ' dir="ltr" style="text-align:right"' : '';
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
-$wa->usePreset('minicolors')
+$wa->usePreset('coloris')
     ->useScript('field.color-adv');
 ?>
 <input type="text" name="<?php echo $name; ?>" id="<?php echo $id; ?>" value="<?php echo $this->escape($color); ?>"<?php

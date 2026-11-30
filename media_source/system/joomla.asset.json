@@ -188,7 +188,7 @@
         "defer": true
       },
       "dependencies": [
-        "minicolors"
+        "coloris#script"
       ]
     },
     {

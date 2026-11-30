@@ -1,9 +1,9 @@
-// Minicolours
-@import "../../../../../../../media/vendor/minicolors/css/jquery.minicolors";
+// Coloris field sizing
 
-.minicolors-theme-bootstrap {
+.clr-field {
+  display: inline-block;
 
-  .minicolors-input {
+  input {
     inline-size: 140px;
   }
 

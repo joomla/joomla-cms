@@ -1,16 +1,9 @@
-// Overrides for jQuery Minicolors
+// Coloris field overrides
 
-.minicolors-theme-bootstrap .minicolors-swatch {
-  width: 36px;
-  height: 36px;
-  > .minicolors-sprite {
-    top: 50%;
-    left: 8px;
-    border-radius: 0;
-    transform: translateY(-50%);
+.clr-field {
+  display: inline-block;
+
+  input {
+    padding-inline-end: 2rem;
   }
-}
-
-span.minicolors-swatch-color {
-  cursor: pointer;
 }
