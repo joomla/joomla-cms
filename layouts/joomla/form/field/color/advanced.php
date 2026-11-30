@@ -77,16 +77,16 @@ $direction = $lang->isRtl() ? ' dir="ltr" style="text-align:right"' : '';
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
 
-Text::script('JLIB_FORM_FIELD_COLOR_OPEN');
-Text::script('JLIB_FORM_FIELD_COLOR_CLOSE');
-Text::script('JLIB_FORM_FIELD_COLOR_CLEAR');
-Text::script('JLIB_FORM_FIELD_COLOR_MARKER');
-Text::script('JLIB_FORM_FIELD_COLOR_HUE_SLIDER');
-Text::script('JLIB_FORM_FIELD_COLOR_ALPHA_SLIDER');
-Text::script('JLIB_FORM_FIELD_COLOR_INPUT');
-Text::script('JLIB_FORM_FIELD_COLOR_FORMAT');
-Text::script('JLIB_FORM_FIELD_COLOR_SWATCH');
-Text::script('JLIB_FORM_FIELD_COLOR_INSTRUCTION');
+Text::script('JFIELD_COLOR_OPEN');
+Text::script('JFIELD_COLOR_CLOSE');
+Text::script('JFIELD_COLOR_CLEAR');
+Text::script('JFIELD_COLOR_MARKER');
+Text::script('JFIELD_COLOR_HUE_SLIDER');
+Text::script('JFIELD_COLOR_ALPHA_SLIDER');
+Text::script('JFIELD_COLOR_INPUT');
+Text::script('JFIELD_COLOR_FORMAT');
+Text::script('JFIELD_COLOR_SWATCH');
+Text::script('JFIELD_COLOR_INSTRUCTION');
 $wa->usePreset('coloris')
     ->useScript('field.color-adv');
 ?>
