@@ -428,6 +428,19 @@ class UpdateModel extends ListModel
         try {
             // Download the package at the URL given.
             $p_file = InstallerHelper::downloadPackage($url);
+            while (!($p_file = InstallerHelper::downloadPackage($url)) && isset($sources[$mirror])) {
+                $name = $sources[$mirror];
+                $url  = trim($name->url);
+
+                if ($extra_query) {
+                    $url .= (!str_contains($url, '?')) ? '?' : '&amp;';
+                    $url .= $extra_query;
+                }
+
+                $mirror++;
+
+                $p_file = InstallerHelper::downloadPackage($url);
+            }
         } catch (\RuntimeException $exception) {
             // Is there an enough space?
             Factory::getApplication()->enqueueMessage(
@@ -438,17 +451,6 @@ class UpdateModel extends ListModel
             return false;
         }
 
-        while (!($p_file = InstallerHelper::downloadPackage($url)) && isset($sources[$mirror])) {
-            $name = $sources[$mirror];
-            $url  = trim($name->url);
-
-            if ($extra_query) {
-                $url .= (!str_contains($url, '?')) ? '?' : '&amp;';
-                $url .= $extra_query;
-            }
-
-            $mirror++;
-        }
 
         // Was the package downloaded?
         if (!$p_file) {
