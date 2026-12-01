@@ -33,6 +33,15 @@ use Joomla\Database\QueryInterface;
 class ItemsModel extends ListModel
 {
     /**
+     * The menu type and the client are set by populateState() with their own checks, they must not be overridden
+     * by the filter array of the request.
+     *
+     * @var    array
+     * @since  6.2.1
+     */
+    protected $filterForbiddenList = ['menutype', 'client_id'];
+
+    /**
      * Constructor.
      *
      * @param   array                 $config   An optional associative array of configuration settings.
@@ -107,11 +116,6 @@ class ItemsModel extends ListModel
         $currentClientId = $app->getUserState($this->context . '.client_id', 0);
         $clientId        = $app->getInput()->getInt('client_id', $currentClientId);
 
-        // Load mod_menu.ini file when client is administrator
-        if ($clientId == 1) {
-            Factory::getLanguage()->load('mod_menu', JPATH_ADMINISTRATOR);
-        }
-
         $currentMenuType = $app->getUserState($this->context . '.menutype', '');
         $menuType        = $app->getInput()->getString('menutype', $currentMenuType);
 
@@ -167,6 +171,11 @@ class ItemsModel extends ListModel
         // Use a different filter file when client is administrator
         if ($clientId == 1) {
             $this->filterFormName = 'filter_itemsadmin';
+        }
+
+        // Load mod_menu.ini file when client is administrator
+        if ($clientId == 1) {
+            Factory::getLanguage()->load('mod_menu', JPATH_ADMINISTRATOR);
         }
 
         $this->setState('filter.menutype', $menuType);

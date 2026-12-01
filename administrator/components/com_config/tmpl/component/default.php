@@ -25,6 +25,7 @@ Text::script('ERROR');
 Text::script('WARNING');
 Text::script('NOTICE');
 Text::script('MESSAGE');
+Text::script('SUCCESS');
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = $this->getDocument()->getWebAssetManager();
@@ -68,13 +69,13 @@ $xml = $this->form->getXml();
                     <?php $dataShowOn = ''; ?>
                     <?php if (!empty($fieldSet->showon)) : ?>
                         <?php $wa->useScript('showon'); ?>
-                        <?php $dataShowOn = ' data-showon=\'' . json_encode(FormHelper::parseShowOnConditions($fieldSet->showon, $this->formControl)) . '\''; ?>
+                        <?php $dataShowOn = ' data-showon=\'' . json_encode(FormHelper::parseShowOnConditions($fieldSet->showon, $this->formControl), JSON_HEX_APOS | JSON_HEX_AMP) . '\''; ?>
                     <?php endif; ?>
 
                     <?php $label = empty($fieldSet->label) ? 'COM_CONFIG_' . $name . '_FIELDSET_LABEL' : $fieldSet->label; ?>
 
                     <?php if (!$isGrandchild && $hasParent) : ?>
-                        <fieldset id="fieldset-<?php echo $this->escape($name); ?>" class="options-menu options-form">
+                        <fieldset id="fieldset-<?php echo $this->escape($name); ?>" class="options-menu options-form"<?php echo $dataShowOn; ?>>
                             <legend><?php echo Text::_($fieldSet->label); ?></legend>
                             <div class="form-grid">
                     <?php elseif (!$hasParent) : ?>
@@ -93,7 +94,7 @@ $xml = $this->form->getXml();
                         <?php $opentab = 1; ?>
 
                         <?php if (!$hasChildren) : ?>
-                        <fieldset id="fieldset-<?php echo $this->escape($name); ?>" class="options-menu options-form">
+                        <fieldset id="fieldset-<?php echo $this->escape($name); ?>" class="options-menu options-form"<?php echo $dataShowOn; ?>>
                             <legend><?php echo Text::_($fieldSet->label); ?></legend>
                             <div class="form-grid">
                             <?php $opentab = 2; ?>

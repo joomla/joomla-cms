@@ -23,6 +23,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactory;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\Filesystem\Folder;
@@ -289,7 +290,15 @@ final class InstallationApplication extends CMSApplication
 
         // Parse task in format controller.task
         if ($task !== '') {
-            list($controllerName, $task) = explode('.', $task, 2);
+            [$controllerName, $task] = explode('.', $task, 2);
+        }
+
+        // On an already installed site only the session that wrote the configuration may continue
+        if (!$this->isInstallerAllowed()) {
+            $this->setHeader('status', '403 Forbidden', true);
+            echo Text::_('INSTL_ALREADY_INSTALLED_FORBIDDEN');
+
+            return;
         }
 
         $factory = new MVCFactory('Joomla\\CMS', $this->getLogger());
@@ -300,6 +309,36 @@ final class InstallationApplication extends CMSApplication
 
         // Execute the task
         $controller->execute($task);
+    }
+
+    /**
+     * Checks whether the installer may be used in the current installation state.
+     *
+     * Once a valid configuration exists, the installer must not be usable anymore, except for the session that
+     * wrote the configuration. That session may continue, to finish or repeat a core installation that did not
+     * complete and to run the follow-up actions (installing languages, removing the installation folder).
+     * Development builds are exempt so that the installation can be repeated.
+     *
+     * @return  boolean
+     *
+     * @since   6.2.1
+     */
+    private function isInstallerAllowed(): bool
+    {
+        $configuration = JPATH_CONFIGURATION . '/configuration.php';
+
+        // Not installed yet, nothing to protect
+        if (!is_file($configuration) || filesize($configuration) <= 10) {
+            return true;
+        }
+
+        // Development builds allow repeating the installation
+        if ((new Version())->isInDevelopmentState()) {
+            return true;
+        }
+
+        // Only the session that wrote the configuration may continue
+        return (bool) $this->getSession()->get('setup.started', false);
     }
 
     /**
@@ -361,30 +400,6 @@ final class InstallationApplication extends CMSApplication
         }
 
         return $langfiles;
-    }
-
-    /**
-     * Gets the name of the current template.
-     *
-     * @param   boolean  $params  True to return the template parameters
-     *
-     * @return  string|\stdClass  The name of the template.
-     *
-     * @since   3.1
-     */
-    public function getTemplate($params = false)
-    {
-        if ($params) {
-            $template              = new \stdClass();
-            $template->template    = 'template';
-            $template->params      = new Registry();
-            $template->inheritable = 0;
-            $template->parent      = '';
-
-            return $template;
-        }
-
-        return 'template';
     }
 
     /**
@@ -562,5 +577,22 @@ final class InstallationApplication extends CMSApplication
     public function getMenu($name = null, $options = [])
     {
         return null;
+    }
+
+    /**
+     * Initialise the template.
+     *
+     * @return  void
+     *
+     * @since   6.1.0
+     */
+    protected function initialiseTemplate(): void
+    {
+        $this->template = (object) [
+            'template'    => 'template',
+            'params'      => new Registry(),
+            'inheritable' => 0,
+            'parent'      => '',
+        ];
     }
 }

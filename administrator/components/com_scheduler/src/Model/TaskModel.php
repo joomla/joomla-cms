@@ -414,11 +414,17 @@ class TaskModel extends AdminModel
      */
     private function hasRunningTasks($db): bool
     {
+        $now       = Factory::getDate('now', 'UTC');
+        $timeout   = ComponentHelper::getParams('com_scheduler')->get('timeout', 300);
+        $threshold = (clone $now)->modify("-$timeout seconds")->toSql();
+
         $lockCountQuery = $db->createQuery()
             ->select('COUNT(id)')
             ->from($db->quoteName(self::TASK_TABLE))
             ->where($db->quoteName('locked') . ' IS NOT NULL')
-            ->where($db->quoteName('state') . ' = 1');
+            ->where($db->quoteName('locked') . ' > :threshold')
+            ->where($db->quoteName('state') . ' = 1')
+            ->bind(':threshold', $threshold);
 
         try {
             $runningCount = $db->setQuery($lockCountQuery)->loadResult();
@@ -444,6 +450,8 @@ class TaskModel extends AdminModel
      */
     private function buildLockQuery($db, $now, $options)
     {
+        $timeout   = ComponentHelper::getParams('com_scheduler')->get('timeout', 300);
+        $threshold = Factory::getDate($now, 'UTC')->modify("-$timeout seconds")->toSql();
         $lockQuery = $db->createQuery()
             ->update($db->quoteName(self::TASK_TABLE))
             ->set($db->quoteName('locked') . ' = :now1')
@@ -469,6 +477,14 @@ class TaskModel extends AdminModel
 
         $stateCondition = $options['allowDisabled'] ? [0, 1] : [1];
         $lockQuery->whereIn($db->quoteName('state'), $stateCondition);
+        $lockQuery->extendWhere(
+            'AND',
+            [
+                $db->quoteName('locked') . ' IS NULL',
+                $db->quoteName('locked') . ' < :lockThreshold',
+            ],
+            'OR'
+        )->bind(':lockThreshold', $threshold);
 
         return $lockQuery;
     }
@@ -489,7 +505,9 @@ class TaskModel extends AdminModel
      */
     private function getNextTaskId($db, $now, $options)
     {
-        $idQuery = $db->createQuery()
+        $timeout   = ComponentHelper::getParams('com_scheduler')->get('timeout', 300);
+        $threshold = Factory::getDate($now, 'UTC')->modify("-$timeout seconds")->toSql();
+        $idQuery   = $db->createQuery()
             ->from($db->quoteName(self::TASK_TABLE))
             ->select($db->quoteName('id'));
 
@@ -513,6 +531,14 @@ class TaskModel extends AdminModel
 
         $stateCondition = $options['allowDisabled'] ? [0, 1] : [1];
         $idQuery->whereIn($db->quoteName('state'), $stateCondition);
+        $idQuery->extendWhere(
+            'AND',
+            [
+                $db->quoteName('locked') . ' IS NULL',
+                $db->quoteName('locked') . ' < :lockThreshold',
+            ],
+            'OR'
+        )->bind(':lockThreshold', $threshold);
 
         $idQuery->where($db->quoteName('next_execution') . ' IS NOT NULL')
             ->order($db->quoteName('priority') . ' DESC')
@@ -610,7 +636,12 @@ class TaskModel extends AdminModel
             $data['last_execution'] = Factory::getDate('now', 'UTC')->format('Y-m')
                 . "-$basisDayOfMonth $basisHour:$basisMinute:00";
         } else {
-            $data['last_execution'] = $this->getItem($id)->last_execution;
+            $item = $this->getItem($id);
+
+            $data['last_execution'] = $item->last_execution;
+
+            // Prevent changing the task type when editing an existing task.
+            $data['type'] = $item->type;
         }
 
         // Build the `cron_rules` column from `execution_rules`
@@ -703,7 +734,7 @@ class TaskModel extends AdminModel
             $buildExpression .= ' ' . $this->wildcardIfMatch($matches['hours'], range(0, 23), true);
             $buildExpression .= ' ' . $this->wildcardIfMatch($matches['days_month'], range(1, 31), true);
             $buildExpression .= ' ' . $this->wildcardIfMatch($matches['months'], range(1, 12), true);
-            $buildExpression .= ' ' . $this->wildcardIfMatch($matches['days_week'], range(0, 6), true);
+            $buildExpression .= ' ' . $this->wildcardIfMatch($matches['days_week'], range(1, 7), true);
         }
 
         return [

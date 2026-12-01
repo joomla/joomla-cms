@@ -55,6 +55,12 @@ class ConfigurationModel extends BaseInstallationModel
         // Get the options as an object for easier handling.
         $options = ArrayHelper::toObject($options);
 
+        // Security check for remote db hosts, the options in the session might not have passed it
+        if (!DatabaseHelper::checkRemoteDbHost($options)) {
+            // Messages have been enqueued in the called function.
+            return false;
+        }
+
         // Get a database object.
         try {
             $db = DatabaseHelper::getDbo(
@@ -77,6 +83,9 @@ class ConfigurationModel extends BaseInstallationModel
         if (!$this->createConfiguration($options)) {
             return false;
         }
+
+        // Remember that this session wrote the configuration, it may continue or repeat the installation afterwards
+        Factory::getApplication()->getSession()->set('setup.started', true);
 
         $serverType = $db->getServerType();
 
@@ -140,7 +149,7 @@ class ConfigurationModel extends BaseInstallationModel
             $return = false;
         }
 
-        // This is needed because the installer loads the extension table in constructor, needs to be refactored in 5.0
+        // This is needed because the installer loads the extension table in constructor, needs to be refactored in 7.0
         // It doesn't honor the DatabaseAware interface
         Factory::getContainer()->set('\Joomla\CMS\Table\Extension', new \Joomla\CMS\Table\Extension($db));
 
@@ -235,7 +244,7 @@ class ConfigurationModel extends BaseInstallationModel
      */
     protected static function generateRandUserId()
     {
-        $session    = Factory::getSession();
+        $session    = Factory::getApplication()->getSession();
         $randUserId = $session->get('randUserId');
 
         if (empty($randUserId)) {
@@ -258,7 +267,7 @@ class ConfigurationModel extends BaseInstallationModel
     {
         self::$userId = 0;
 
-        Factory::getSession()->set('randUserId', self::$userId);
+        Factory::getApplication()->getSession()->set('randUserId', self::$userId);
     }
 
     /**
@@ -407,7 +416,7 @@ class ConfigurationModel extends BaseInstallationModel
         $registry->set('cors', false);
         $registry->set('cors_allow_origin', '*');
         $registry->set('cors_allow_methods', '');
-        $registry->set('cors_allow_headers', 'Content-Type,X-Joomla-Token');
+        $registry->set('cors_allow_headers', 'Content-Type,X-Joomla-Token,Authorization');
 
         // Mail settings.
         $registry->set('mailonline', true);
@@ -475,7 +484,7 @@ class ConfigurationModel extends BaseInstallationModel
         }
 
         // Get the session
-        $session = Factory::getSession();
+        $session = Factory::getApplication()->getSession();
 
         if ($canWrite) {
             file_put_contents($path, $buffer);

@@ -13,7 +13,6 @@ namespace Joomla\Plugin\Filesystem\Local\Adapter;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\MediaHelper;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Image\Exception\UnparsableImageException;
 use Joomla\CMS\Image\Image;
 use Joomla\CMS\Language\Text;
@@ -408,9 +407,9 @@ class LocalAdapter implements AdapterInterface
 
         // Dates
         $obj->create_date             = $createDate->format('c', true);
-        $obj->create_date_formatted   = HTMLHelper::_('date', $createDate, Text::_('DATE_FORMAT_LC5'));
+        $obj->create_date_formatted   = $createDate->format(Text::_('DATE_FORMAT_LC5'), true);
         $obj->modified_date           = $modifiedDate->format('c', true);
-        $obj->modified_date_formatted = HTMLHelper::_('date', $modifiedDate, Text::_('DATE_FORMAT_LC5'));
+        $obj->modified_date_formatted = $modifiedDate->format(Text::_('DATE_FORMAT_LC5'), true);
 
         if ($obj->mime_type === 'image/svg+xml' && $obj->extension === 'svg') {
             $obj->thumb_path = $this->getUrl($obj->path);
@@ -530,7 +529,7 @@ class LocalAdapter implements AdapterInterface
             $destinationPath .= '/' . $this->getFileName($sourcePath);
         }
 
-        if (!MediaHelper::checkFileExtension(pathinfo($destinationPath, PATHINFO_EXTENSION))) {
+        if (!MediaHelper::checkFileName($this->getFileName($destinationPath))) {
             throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_EXTENSION_INVALID'));
         }
 
@@ -609,6 +608,12 @@ class LocalAdapter implements AdapterInterface
             throw new \Exception(Text::_('COM_MEDIA_ERROR_MAKESAFE'));
         }
 
+        // Check for special characters that would be sanitized (except for case differences in extensions)
+        if (strtolower($name) !== strtolower($safeName)) {
+            // There are differences other than case in the extension
+            throw new \Exception(Text::_('JLIB_MEDIA_ERROR_WARNFILENAME'));
+        }
+
         // If the safe name is different normalise the file name
         if ($safeName != $name) {
             $destinationPath = substr($destinationPath, 0, -\strlen($name)) . $safeName;
@@ -645,7 +650,7 @@ class LocalAdapter implements AdapterInterface
             $destinationPath .= '/' . $this->getFileName($sourcePath);
         }
 
-        if (!MediaHelper::checkFileExtension(pathinfo($destinationPath, PATHINFO_EXTENSION))) {
+        if (!MediaHelper::checkFileName($this->getFileName($destinationPath))) {
             throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_EXTENSION_INVALID'));
         }
 
@@ -746,12 +751,21 @@ class LocalAdapter implements AdapterInterface
      */
     public function search(string $path, string $needle, bool $recursive = false): array
     {
-        $pattern = Path::clean($this->getLocalPath($path) . '/*' . $needle . '*');
+        // Search term must be a filename fragment, not a path
+        if (preg_match('#[/\\\\]#', $needle) || str_contains($needle, '..')) {
+            throw new InvalidPathException(Text::_('COM_MEDIA_ERROR'));
+        }
+
+        // Escape glob metacharacters so the term is matched literally
+        $needle = $this->escapeGlob($needle);
+
+        // The path is a literal directory, not a pattern: a segment like ".*" must not expand to "." and ".."
+        $localPath = rtrim(Path::clean($this->getLocalPath($path), '/'), '/');
 
         if ($recursive) {
-            $results = $this->rglob($pattern);
+            $results = $this->rglob($localPath, '*' . $needle . '*');
         } else {
-            $results = glob($pattern);
+            $results = glob($this->escapeGlob($localPath) . '/*' . $needle . '*');
         }
 
         $searchResults = [];
@@ -766,22 +780,42 @@ class LocalAdapter implements AdapterInterface
     /**
      * Do a recursive search on a given path
      *
-     * @param   string  $pattern  The pattern for search
+     * @param   string  $path     The directory to search in, taken literally
+     * @param   string  $pattern  The glob pattern for the file names
      * @param   int     $flags    Flags for search
      *
      * @return  array
      *
      * @since   4.0.0
      */
-    private function rglob(string $pattern, int $flags = 0): array
+    private function rglob(string $path, string $pattern, int $flags = 0): array
     {
-        $files = glob($pattern, $flags);
+        $files = glob($this->escapeGlob($path) . '/' . $pattern, $flags);
 
-        foreach (glob(\dirname($pattern) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $dir) {
-            $files = array_merge($files, $this->rglob($dir . '/' . $this->getFileName($pattern), $flags));
+        foreach (glob($this->escapeGlob($path) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $dir) {
+            $files = array_merge($files, $this->rglob($dir, $pattern, $flags));
         }
 
         return $files;
+    }
+
+    /**
+     * Escape the glob metacharacters of a string, so that glob() matches it literally
+     *
+     * @param   string  $value  The string to escape
+     *
+     * @return  string
+     *
+     * @since   6.2.1
+     */
+    private function escapeGlob(string $value): string
+    {
+        // The backslash is a directory separator on Windows and can't escape there, so wrap metacharacters in a character class
+        if (DIRECTORY_SEPARATOR !== '\\') {
+            $value = str_replace('\\', '\\\\', $value);
+        }
+
+        return preg_replace('/[*?\[]/', '[$0]', $value);
     }
 
     /**
@@ -856,7 +890,14 @@ class LocalAdapter implements AdapterInterface
             throw new \Exception(Text::_('JLIB_MEDIA_ERROR_UPLOAD_INPUT'), 500);
         }
 
-        $can = $helper->canUpload(['name' => $name, 'size' => \strlen($mediaContent), 'tmp_name' => $tmpFile], 'com_media');
+        /*
+         * Pass the normalised name so the size, MIME and executable-extension
+         * checks still run without re-validating the existing filename, which may
+         * contain non-ASCII characters preserved from earlier uploads.
+         */
+        $safeName = File::makeSafe($name) ?: $name;
+
+        $can = $helper->canUpload(['name' => $safeName, 'size' => \strlen($mediaContent), 'tmp_name' => $tmpFile], 'com_media');
 
         try {
             File::delete($tmpFile);
@@ -904,7 +945,7 @@ class LocalAdapter implements AdapterInterface
     private function getLocalPath(string $path): string
     {
         try {
-            return Path::check($this->rootPath . '/' . $path);
+            return Path::check($this->rootPath . '/' . $path, $this->rootPath);
         } catch (\Exception $e) {
             throw new InvalidPathException($e->getMessage());
         }
@@ -928,7 +969,10 @@ class LocalAdapter implements AdapterInterface
         $path     = str_replace(['\\', '/'], '/', $path);
 
         try {
-            $fs  = Path::check(str_replace($rootPath, JPATH_ROOT . '/media/cache/com_media/thumbs/' . $this->filePath, $path));
+            $fs  = Path::check(
+                str_replace($rootPath, JPATH_ROOT . '/media/cache/com_media/thumbs/' . $this->filePath, $path),
+                JPATH_ROOT . '/media/cache/com_media/thumbs/'
+            );
             $url = str_replace($rootPath, 'media/cache/com_media/thumbs/' . $this->filePath, $path);
 
             return [
