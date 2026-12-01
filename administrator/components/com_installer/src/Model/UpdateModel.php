@@ -428,7 +428,7 @@ class UpdateModel extends ListModel
         try {
             // Download the package at the URL given.
             $p_file = InstallerHelper::downloadPackage($url);
-            while (!($p_file = InstallerHelper::downloadPackage($url)) && isset($sources[$mirror])) {
+            while (!($p_file) && isset($sources[$mirror])) {
                 $name = $sources[$mirror];
                 $url  = trim($name->url);
 
