@@ -1600,6 +1600,37 @@ ENDDATA;
     }
 
     /**
+     * Checks the availability of the parse_ini_file and parse_ini_string functions.
+     * @todo: Outsource, build common code base for pre install and pre update check
+     *
+     * @return  boolean  True if the method exists.
+     *
+     * @since   3.10.0
+     *
+     * @deprecated 6.3 will be removed in 7.0 without replacement
+     */
+    public function getIniParserAvailability()
+    {
+        $disabledFunctions = \ini_get('disable_functions');
+
+        if (!empty($disabledFunctions)) {
+            // Attempt to detect them in the PHP INI disable_functions variable.
+            $disabledFunctions         = explode(',', trim($disabledFunctions));
+
+            foreach ($disabledFunctions as &$disabledFunction) {
+                $disabledFunction = trim($disabledFunction);
+            }
+
+            $result = !\in_array('parse_ini_string', $disabledFunctions);
+        } else {
+            // Attempt to detect their existence; even pure PHP implementations of them will trigger a positive response, though.
+            $result = \function_exists('parse_ini_string');
+        }
+
+        return $result;
+    }
+
+    /**
      * Check if database structure is up to date
      *
      * @return  boolean  True if ok, false if not.
