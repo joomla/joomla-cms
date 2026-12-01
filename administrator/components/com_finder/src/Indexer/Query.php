@@ -1376,7 +1376,8 @@ class Query
                 ->from('#__finder_terms AS t')
                 // ->where('t.soundex = ' . soundex($db->quote($token->term)))
                 ->where('t.soundex = SOUNDEX(' . $db->quote($token->term) . ')')
-                ->where('t.phrase = ' . (int) $token->phrase);
+                ->where('t.phrase = ' . (int) $token->phrase)
+                ->where('t.language IN (\'*\',' . $db->quote($token->language) . ')');
 
             // Get the terms.
             $db->setQuery($query);
