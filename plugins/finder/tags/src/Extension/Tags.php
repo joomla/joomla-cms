@@ -125,8 +125,6 @@ final class Tags extends Adapter implements SubscriberInterface
 
         if ($context === 'com_tags.tag') {
             $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
         } else {
             return;
         }
