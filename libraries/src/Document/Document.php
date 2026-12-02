@@ -13,10 +13,14 @@ use Joomla\Application\AbstractWebApplication;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory as CmsFactory;
 use Joomla\CMS\WebAsset\WebAssetManager;
+use Joomla\Preload\PreloadManagerInterface as FrameworkPreloadManagerInterface;
 use Symfony\Component\WebLink\HttpHeaderSerializer;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
+
+// Type checks don't autoload, so load the alias of the deprecated interface before it is used. Remove in 8.0.
+interface_exists(PreloadManagerInterface::class);
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
@@ -248,7 +252,7 @@ class Document
     /**
      * Preload manager
      *
-     * @var    PreloadManagerInterface
+     * @var    FrameworkPreloadManagerInterface
      * @since  4.0.0
      */
     protected $preloadManager = null;
@@ -798,13 +802,13 @@ class Document
     /**
      * Set the preload manager
      *
-     * @param   PreloadManagerInterface  $preloadManager  The preload manager service
+     * @param   FrameworkPreloadManagerInterface  $preloadManager  The preload manager service
      *
      * @return  Document instance of $this to allow chaining
      *
      * @since   4.0.0
      */
-    public function setPreloadManager(PreloadManagerInterface $preloadManager): self
+    public function setPreloadManager(FrameworkPreloadManagerInterface $preloadManager): self
     {
         $this->preloadManager = $preloadManager;
 
@@ -814,11 +818,11 @@ class Document
     /**
      * Return the preload manager
      *
-     * @return  PreloadManagerInterface
+     * @return  FrameworkPreloadManagerInterface
      *
      * @since   4.0.0
      */
-    public function getPreloadManager(): PreloadManagerInterface
+    public function getPreloadManager(): FrameworkPreloadManagerInterface
     {
         return $this->preloadManager;
     }

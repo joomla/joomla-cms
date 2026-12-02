@@ -21,6 +21,8 @@ use Psr\Link\EvolvableLinkProviderInterface;
  * Joomla! Preload Manager
  *
  * @since  4.0.0
+ * @deprecated  __DEPLOY_VERSION__ will be removed in 8.0
+ *              Use Joomla\Preload\PreloadManager directly
  */
 class PreloadManager implements PreloadManagerInterface
 {
