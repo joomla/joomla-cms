@@ -253,7 +253,8 @@ class LocalAdapter implements AdapterInterface
      */
     public function createFile(string $name, string $path, $data): string
     {
-        $name      = $this->getSafeName($name);
+        // Uploads use the sanitizing of the Media Manager options, which can keep letters of any script
+        $name      = MediaHelper::sanitizeFileName($name);
         $localPath = $this->getLocalPath($path . '/' . $name);
 
         $this->checkContent($localPath, $data);
