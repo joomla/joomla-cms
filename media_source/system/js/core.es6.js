@@ -5,8 +5,6 @@
 
 'use strict';
 
-import { sanitizeHtml } from 'bootstrap/js/src/util/sanitizer.js';
-
 const ARIA_ATTRIBUTE_PATTERN = /^aria-[\w-]*$/i;
 const DATA_ATTRIBUTE_PATTERN = /^data-[\w-]*$/i;
 
@@ -55,6 +53,123 @@ const DefaultAllowlist = {
   option: ['value', 'selected'],
   details: ['open'],
   summary: [],
+};
+
+/**
+ * Attributes holding a URL, these are only kept when the URL is safe.
+ */
+const URI_ATTRIBUTES = new Set([
+  'background',
+  'cite',
+  'href',
+  'itemtype',
+  'longdesc',
+  'poster',
+  'src',
+  'xlink:href',
+]);
+
+/**
+ * A pattern that recognizes URLs that are safe wrt. XSS in URL navigation contexts.
+ * Same pattern as used by the Bootstrap sanitizer.
+ */
+const SAFE_URL_PATTERN = /^(?!javascript:)(?:[a-z0-9+.-]+:|[^&:/?#]*(?:[/?#]|$))/i;
+
+/**
+ * Whether the browser supports Trusted Types.
+ * https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API
+ */
+const trustedTypesSupported = typeof window.trustedTypes !== 'undefined'
+  && typeof window.trustedTypes.createPolicy === 'function';
+
+/**
+ * Creates a Trusted Types policy, returns null when Trusted Types are not supported
+ * or when the site Content-Security-Policy does not allow the policy name.
+ *
+ * @param {string} name The policy name
+ * @param {object} rules The policy rules
+ *
+ * @return {TrustedTypePolicy|null}
+ */
+const createTrustedTypesPolicy = (name, rules) => {
+  if (!trustedTypesSupported) {
+    return null;
+  }
+
+  try {
+    return window.trustedTypes.createPolicy(name, rules);
+  } catch (error) {
+    console.warn(`Joomla: the Trusted Types policy "${name}" could not be created.`, error);
+    return null;
+  }
+};
+
+/**
+ * Private policy, only used to hand untrusted markup to an inert DOMParser document
+ * so it can be sanitized. Scripts never run and event handlers never fire in such a
+ * document. The policy is not exposed, so it can not be used to reach a real DOM sink.
+ */
+const parserPolicy = createTrustedTypesPolicy('joomla-sanitizer', {
+  createHTML: (input) => input,
+});
+
+/**
+ * Check whether an attribute is allowed by the given list.
+ *
+ * @param {Attr} attribute The attribute
+ * @param {array} allowedAttributeList The list of allowed attribute names and patterns
+ *
+ * @return {boolean}
+ */
+const isAllowedAttribute = (attribute, allowedAttributeList) => {
+  const attributeName = attribute.nodeName.toLowerCase();
+
+  if (allowedAttributeList.includes(attributeName)) {
+    if (URI_ATTRIBUTES.has(attributeName)) {
+      return SAFE_URL_PATTERN.test(attribute.nodeValue);
+    }
+
+    return true;
+  }
+
+  return allowedAttributeList
+    .filter((attributeRegex) => attributeRegex instanceof RegExp)
+    .some((regex) => regex.test(attributeName));
+};
+
+/**
+ * Allowlist based HTML sanitizer, compatible with the Bootstrap sanitizer
+ * but usable on pages enforcing Trusted Types.
+ * Based on Bootstrap util/sanitizer.js, licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ *
+ * @param {string} unsafeHtml The html for sanitization
+ * @param {object} allowList The list of HTMLElements with an array of allowed attributes
+ *
+ * @return {string}
+ */
+const sanitize = (unsafeHtml, allowList) => {
+  const html = parserPolicy ? parserPolicy.createHTML(unsafeHtml) : unsafeHtml;
+  const createdDocument = new window.DOMParser().parseFromString(html, 'text/html');
+  const allowedElements = Object.keys(allowList);
+
+  [].slice.call(createdDocument.body.querySelectorAll('*')).forEach((element) => {
+    const elementName = element.nodeName.toLowerCase();
+
+    if (!allowedElements.includes(elementName)) {
+      element.remove();
+      return;
+    }
+
+    const allowedAttributes = [].concat(allowList['*'] || [], allowList[elementName] || []);
+
+    [].slice.call(element.attributes).forEach((attribute) => {
+      if (!isAllowedAttribute(attribute, allowedAttributes)) {
+        element.removeAttribute(attribute.nodeName);
+      }
+    });
+  });
+
+  return createdDocument.body.innerHTML;
 };
 
 // Only define the Joomla namespace if not defined.
@@ -735,11 +850,46 @@ Joomla.enqueueRequest = (options) => {
  * @return string
  */
 Joomla.sanitizeHtml = (unsafeHtml, allowList, sanitizeFn) => {
+  if (!unsafeHtml.length) {
+    return unsafeHtml;
+  }
+
+  if (typeof sanitizeFn === 'function') {
+    return sanitizeFn(unsafeHtml);
+  }
+
   const allowed = (allowList === undefined || allowList === null)
     ? DefaultAllowlist
     : { ...DefaultAllowlist, ...allowList };
-  return sanitizeHtml(unsafeHtml, allowed, sanitizeFn);
+  return sanitize(unsafeHtml, allowed);
 };
+
+/**
+ * Public Trusted Types policy of Joomla. It only creates TrustedHTML from markup
+ * sanitized by Joomla.sanitizeHtml, a custom sanitize function is intentionally not supported.
+ */
+const htmlPolicy = createTrustedTypesPolicy('joomla', {
+  createHTML: (unsafeHtml, allowList) => Joomla.sanitizeHtml(String(unsafeHtml), allowList),
+});
+
+/**
+ * Sanitize the given html and return a value which can be assigned to DOM sinks like
+ * innerHTML, also on pages enforcing Trusted Types with
+ * "require-trusted-types-for 'script'; trusted-types joomla joomla-sanitizer".
+ *
+ * Returns a TrustedHTML object when the browser supports Trusted Types,
+ * otherwise the sanitized html string.
+ *
+ * @param {string} unsafeHtml The html for sanitization
+ * @param {object} allowList The list of HTMLElements with an array of allowed attributes
+ *
+ * @return {TrustedHTML|string}
+ *
+ * @since __DEPLOY_VERSION__
+ */
+Joomla.trustedHtml = (unsafeHtml, allowList) => (htmlPolicy
+  ? htmlPolicy.createHTML(String(unsafeHtml), allowList)
+  : Joomla.sanitizeHtml(String(unsafeHtml), allowList));
 
 /**
  * Treat AJAX errors.
