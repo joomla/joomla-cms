@@ -107,10 +107,15 @@ if ($inheritEnabled) {
                                 <div class="treeselect-item">
                                     <?php
                                     $uselessMenuItem = in_array($link->type, ['separator', 'heading', 'alias', 'url']);
+                                    $isSource        = $uselessMenuItem && $isParent && !empty($this->item->inherit[$link->value]);
+                                    // Such an item is only ticked while it passes the module on to its sub-items.
+                                    $checked = $selected && (!$uselessMenuItem || $isSource);
+                                    // Without the Inherit to dropdown, unticking it is the way to stop that.
+                                    $disabled = $uselessMenuItem && ($inheritEnabled || !$isSource);
                                     $id = 'jform_menuselect';
                                     ?>
-                                    <input type="checkbox" class="novalidate form-check-input" name="jform[assigned][]" id="<?php echo $id . $link->value; ?>" value="<?php echo (int) $link->value; ?>"<?php echo $selected && !$uselessMenuItem ? ' checked="checked"' : '';
-                                    echo $uselessMenuItem ? ' disabled="disabled"' : ''; ?>>
+                                    <input type="checkbox" class="novalidate form-check-input" name="jform[assigned][]" id="<?php echo $id . $link->value; ?>" value="<?php echo (int) $link->value; ?>"<?php echo $checked ? ' checked="checked"' : '';
+                                    echo $disabled ? ' disabled="disabled"' : ''; ?>>
                                     <label for="<?php echo $id . $link->value; ?>" class="">
                                         <?php echo $link->text; ?>
                                         <?php if (Multilanguage::isEnabled() && $link->language != '' && $link->language != '*') : ?>
@@ -155,9 +160,6 @@ if ($inheritEnabled) {
                                             <input type="hidden" name="jform[inherit][<?php echo (int) $link->value; ?>]" value="<?php echo $inheritValue; ?>">
                                         <?php endif; ?>
                                         <span class="module-inherit-lock-badge badge bg-info d-none"></span>
-                                    <?php elseif ($uselessMenuItem && !empty($this->item->inherit[$link->value])) : ?>
-                                        <?php // A disabled checkbox isn't posted, and with the option off the save only keeps the inheritance of assigned items. ?>
-                                        <input type="hidden" name="jform[assigned][]" value="<?php echo (int) $link->value; ?>">
                                     <?php endif; ?>
                                 </div>
                             <?php

@@ -116,7 +116,8 @@
     if (inheritedLocked) {
       checkbox.checked = true;
     } else if (baselineLocked) {
-      checkbox.checked = checkbox.dataset.inheritBaselineChecked === '1';
+      // A disabled item is only ticked while it passes the module on, and then it is locked above.
+      checkbox.checked = false;
     }
 
     checkbox.disabled = baselineLocked || inheritedLocked;
@@ -330,7 +331,6 @@
 
     checkboxes.forEach((checkbox) => {
       checkbox.dataset.inheritBaselineDisabled = checkbox.disabled ? '1' : '0';
-      checkbox.dataset.inheritBaselineChecked = checkbox.checked ? '1' : '0';
     });
 
     selects.forEach((select) => {
@@ -356,8 +356,7 @@
     selects.forEach((select) => {
       const sourceLi = select.closest('li');
       const sourceItem = getDirectItem(sourceLi);
-      const ownCheckbox = sourceItem ? sourceItem.querySelector(CHECKBOX_SELECTOR) : null;
-      const sourceCheckbox = isAssignable(ownCheckbox) ? ownCheckbox : null;
+      const sourceCheckbox = sourceItem ? sourceItem.querySelector(CHECKBOX_SELECTOR) : null;
       const directCheckboxes = [];
       const deepCheckboxes = [];
       const deepSelects = [];
