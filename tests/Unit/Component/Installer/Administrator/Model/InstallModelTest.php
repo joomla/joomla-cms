@@ -29,14 +29,14 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * @package     Joomla.UnitTest
  * @subpackage  Installer
- * @since       6.2.1
+ * @since       __DEPLOY_VERSION__
  */
 class InstallModelTest extends UnitTestCase
 {
     /**
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     protected function tearDown(): void
     {
@@ -55,7 +55,7 @@ class InstallModelTest extends UnitTestCase
     /**
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     #[TestDox('Installing from a folder does not pass null package paths to the cleanup')]
     public function testInstallFromFolderDoesNotPassNullPackagePathsToCleanup(): void
@@ -110,7 +110,7 @@ class InstallModelTest extends UnitTestCase
     /**
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     #[TestDox('Installing a package still cleans the package file and extract directory')]
     public function testInstallStillCleansPackageFileAndExtractDirectory(): void
@@ -151,7 +151,7 @@ class InstallModelTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     private function setupApplication(Input $input): void
     {
@@ -173,7 +173,7 @@ class InstallModelTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     private function setupInstaller(): void
     {
@@ -194,7 +194,7 @@ class InstallModelTest extends UnitTestCase
      *
      * @return  InstallModel
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     private function createModel(Dispatcher $dispatcher): InstallModel
     {
