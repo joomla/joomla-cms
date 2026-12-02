@@ -214,7 +214,9 @@ class SearchModel extends ListModel
             } elseif ($this->searchquery->when1 === 'after') {
                 $query->where($db->quoteName('l.start_date') . ' >= ' . $date1);
             } else {
-                $query->where($db->quoteName('l.start_date') . ' = ' . $date1);
+                // The date is the beginning of the day, so search until the beginning of the next day.
+                $query->where($db->quoteName('l.start_date') . ' >= ' . $date1)
+                    ->where($db->quoteName('l.start_date') . ' < ' . $db->quote($this->getNextDay($this->searchquery->date1)));
             }
         }
 
@@ -229,7 +231,9 @@ class SearchModel extends ListModel
             } elseif ($this->searchquery->when2 === 'after') {
                 $query->where($db->quoteName('l.start_date') . ' >= ' . $date2);
             } else {
-                $query->where($db->quoteName('l.start_date') . ' = ' . $date2);
+                // The date is the beginning of the day, so search until the beginning of the next day.
+                $query->where($db->quoteName('l.start_date') . ' >= ' . $date2)
+                    ->where($db->quoteName('l.start_date') . ' < ' . $db->quote($this->getNextDay($this->searchquery->date2)));
             }
         }
 
@@ -324,6 +328,24 @@ class SearchModel extends ListModel
         }
 
         return $query;
+    }
+
+    /**
+     * Method to get the same time on the next day in the time zone of the site.
+     *
+     * @param   string  $date  The SQL date in UTC.
+     *
+     * @return  string  The SQL date of the next day in UTC.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getNextDay(string $date): string
+    {
+        // Days don't always have 24 hours, so the day has to be added in the time zone of the site.
+        return Factory::getDate($date, 'UTC')
+            ->setTimezone(new \DateTimeZone(Factory::getApplication()->get('offset')))
+            ->modify('+1 day')
+            ->toSql();
     }
 
     /**
