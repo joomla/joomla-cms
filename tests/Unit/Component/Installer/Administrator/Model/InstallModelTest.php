@@ -11,6 +11,7 @@
 namespace Joomla\Tests\Unit\Component\Installer\Administrator\Model;
 
 use Joomla\CMS\Application\AdministratorApplication;
+use Joomla\CMS\Event\Installer\BeforeInstallationEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Language;
@@ -66,44 +67,13 @@ class InstallModelTest extends UnitTestCase
             '<?xml version="1.0" encoding="UTF-8"?><extension type="plugin" version="6.0" method="upgrade"><name>installer_cleanup_test</name></extension>'
         );
 
-        $input = new Input([
+        $this->setupApplication(new Input([
             'installtype'       => 'folder',
             'install_directory' => $packageDir,
-        ]);
+        ]));
+        $this->setupInstaller();
 
-        $app = $this->createMock(AdministratorApplication::class);
-        $app->method('getInput')->willReturn($input);
-        $app->method('get')->willReturnCallback(
-            static fn ($key, $default = null) => $key === 'tmp_path' ? sys_get_temp_dir() : $default
-        );
-
-        Factory::$application = $app;
-        Factory::$language    = new Language();
-
-        $plugins = new \ReflectionProperty(PluginHelper::class, 'plugins');
-        $plugins->setValue(null, []);
-
-        $installer = $this->getMockBuilder(Installer::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['setPath', 'findManifest', 'install', 'get'])
-            ->getMock();
-        $installer->method('findManifest')->willReturn(true);
-        $installer->method('install')->willReturn(true);
-        $installer->method('get')->willReturn(null);
-
-        $installerClass = new \ReflectionClass(Installer::class);
-        $instances      = new \ReflectionProperty(Installer::class, 'instances');
-        $instances->setValue(null, [dirname($installerClass->getFileName()) => $installer]);
-
-        $model = new class (
-            ['dbo' => $this->createStub(DatabaseInterface::class)],
-            $this->createStub(MVCFactoryInterface::class)
-        ) extends InstallModel {
-            protected function cleanCache($group = null)
-            {
-            }
-        };
-        $model->setDispatcher(new Dispatcher());
+        $model = $this->createModel(new Dispatcher());
 
         $deprecations = [];
         set_error_handler(
@@ -135,5 +105,109 @@ class InstallModelTest extends UnitTestCase
                 static fn (string $message): bool => str_contains($message, 'is_file(): Passing null')
             )
         );
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   6.2.1
+     */
+    #[TestDox('Installing a package still cleans the package file and extract directory')]
+    public function testInstallStillCleansPackageFileAndExtractDirectory(): void
+    {
+        $packageFile = tempnam(sys_get_temp_dir(), 'com_installer_package_');
+        $extractDir  = sys_get_temp_dir() . '/com_installer_extract_' . uniqid();
+        mkdir($extractDir);
+
+        $package = [
+            'packagefile' => $packageFile,
+            'extractdir'  => $extractDir,
+            'dir'         => $extractDir,
+            'type'        => 'plugin',
+        ];
+
+        $this->setupApplication(new Input(['installtype' => 'upload']));
+        $this->setupInstaller();
+
+        $dispatcher = new Dispatcher();
+        $dispatcher->addListener(
+            'onInstallerBeforeInstallation',
+            static function (BeforeInstallationEvent $event) use ($package): void {
+                $event->updatePackage($package);
+            }
+        );
+
+        $model = $this->createModel($dispatcher);
+
+        $this->assertTrue($model->install());
+        $this->assertFileDoesNotExist($packageFile);
+        $this->assertDirectoryDoesNotExist($extractDir);
+    }
+
+    /**
+     * Set up the application and language globals needed by the model.
+     *
+     * @param   Input  $input  The request input
+     *
+     * @return  void
+     *
+     * @since   6.2.1
+     */
+    private function setupApplication(Input $input): void
+    {
+        $app = $this->createStub(AdministratorApplication::class);
+        $app->method('getInput')->willReturn($input);
+        $app->method('get')->willReturnCallback(
+            static fn ($key, $default = null) => $key === 'tmp_path' ? sys_get_temp_dir() : $default
+        );
+
+        Factory::$application = $app;
+        Factory::$language    = new Language();
+
+        $plugins = new \ReflectionProperty(PluginHelper::class, 'plugins');
+        $plugins->setValue(null, []);
+    }
+
+    /**
+     * Replace the installer singleton with a successful installer stub.
+     *
+     * @return  void
+     *
+     * @since   6.2.1
+     */
+    private function setupInstaller(): void
+    {
+        $installer = $this->createStub(Installer::class);
+        $installer->method('findManifest')->willReturn(true);
+        $installer->method('install')->willReturn(true);
+        $installer->method('get')->willReturn(null);
+
+        $installerClass = new \ReflectionClass(Installer::class);
+        $instances      = new \ReflectionProperty(Installer::class, 'instances');
+        $instances->setValue(null, [\dirname($installerClass->getFileName()) => $installer]);
+    }
+
+    /**
+     * Create the model with cache handling disabled.
+     *
+     * @param   Dispatcher  $dispatcher  The event dispatcher
+     *
+     * @return  InstallModel
+     *
+     * @since   6.2.1
+     */
+    private function createModel(Dispatcher $dispatcher): InstallModel
+    {
+        $model = new class (
+            ['dbo' => $this->createStub(DatabaseInterface::class)],
+            $this->createStub(MVCFactoryInterface::class)
+        ) extends InstallModel {
+            protected function cleanCache($group = null)
+            {
+            }
+        };
+        $model->setDispatcher($dispatcher);
+
+        return $model;
     }
 }
