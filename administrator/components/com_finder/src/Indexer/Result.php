@@ -53,6 +53,15 @@ class Result implements \Serializable
     ];
 
     /**
+     * Associative array with keys of properties and the format in which to
+     * parse them to add to the index
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $formats = [];
+
+    /**
      * The indexer will use this data to create taxonomy mapping entries for
      * the item so that it can be filtered by type, label, category,
      * or whatever.
@@ -317,22 +326,44 @@ class Result implements \Serializable
     }
 
     /**
+     * Method to get the formats for all properties.
+     *
+     * @return  array  An array of properties with their formats.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getPropertyFormats()
+    {
+        return $this->formats;
+    }
+
+    /**
      * Method to add a processing instruction for an item property.
      *
-     * @param   string  $group     The group to associate the property with.
-     * @param   string  $property  The property to process.
+     * @param   string       $group     The group to associate the property with.
+     * @param   string       $property  The property to process.
+     * @param   string|null  $format    The format of the property, which selects the parser to read it with
+     *                                  (e.g. html, txt or rtf). Null keeps the current format, which defaults to html.
      *
      * @return  void
      *
      * @since   2.5
      */
-    public function addInstruction($group, $property)
+    public function addInstruction($group, $property, $format = null)
     {
         // Check if the group exists. We can't add instructions for unknown groups.
-        // Check if the property exists in the group.
-        if (\array_key_exists($group, $this->instructions) && !\in_array($property, $this->instructions[$group], true)) {
-            // Add the property to the group.
+        if (!\array_key_exists($group, $this->instructions)) {
+            return;
+        }
+
+        // Add the property to the group if it isn't there yet.
+        if (!\in_array($property, $this->instructions[$group], true)) {
             $this->instructions[$group][] = $property;
+        }
+
+        // Set the format for the property. This also allows to change the format of the default properties.
+        if ($format !== null) {
+            $this->formats[$property] = $format;
         }
     }
 
@@ -357,6 +388,15 @@ class Result implements \Serializable
             if ($key !== false) {
                 unset($this->instructions[$group][$key]);
             }
+
+            // Only forget the format if the property isn't processed in any other group.
+            foreach ($this->instructions as $properties) {
+                if (\in_array($property, $properties, true)) {
+                    return;
+                }
+            }
+
+            unset($this->formats[$property]);
         }
     }
 
