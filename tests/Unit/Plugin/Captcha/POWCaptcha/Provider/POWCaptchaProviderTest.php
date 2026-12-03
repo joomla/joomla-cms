@@ -277,4 +277,50 @@ class POWCaptchaProviderTest extends UnitTestCase
             $html
         );
     }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('keeps a limited number of open challenges in the session')]
+    public function testOpenChallengesAreLimited()
+    {
+        $provider = $this->createProvider();
+        $first    = $this->solveChallenge($provider);
+
+        for ($i = 0; $i < 25; $i++) {
+            $provider->getChallenge();
+        }
+
+        $this->assertCount(1, $this->sessionData, 'All challenges must be stored under a single session key');
+        $this->assertCount(10, reset($this->sessionData));
+        $this->assertFalse($provider->checkAnswer($first), 'The oldest challenge must have been dropped');
+
+        // The most recent challenge is still accepted
+        $this->assertTrue($provider->checkAnswer($this->solveChallenge($provider)));
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('removes used and expired challenges from the session')]
+    public function testUsedAndExpiredChallengesAreRemoved()
+    {
+        $provider = $this->createProvider();
+
+        $this->assertTrue($provider->checkAnswer($this->solveChallenge($provider)));
+        $this->assertSame([], reset($this->sessionData), 'A used challenge must be removed');
+
+        // Expire every open challenge, the next request must clean them up
+        $provider->getChallenge();
+        $key                     = array_key_first($this->sessionData);
+        $this->sessionData[$key] = array_map(fn () => time() - 1, $this->sessionData[$key]);
+
+        $provider->getChallenge();
+
+        $this->assertCount(1, $this->sessionData[$key]);
+    }
 }
