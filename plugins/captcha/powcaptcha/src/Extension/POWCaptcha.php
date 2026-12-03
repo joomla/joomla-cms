@@ -64,9 +64,7 @@ final class POWCaptcha extends CMSPlugin implements SubscriberInterface
     public function handleAjaxRequest(AjaxEvent $event)
     {
         $event->updateEventResult(
-            json_encode(
-                $this->getProvider()->getChallenge()
-            )
+            $this->getProvider()->getChallenge()->toJson()
         );
     }
 

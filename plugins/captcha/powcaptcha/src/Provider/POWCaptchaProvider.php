@@ -10,14 +10,16 @@
 
 namespace Joomla\Plugin\Captcha\POWCaptcha\Provider;
 
+use AltchaOrg\Altcha\Algorithm\Pbkdf2;
 use AltchaOrg\Altcha\Altcha;
 use AltchaOrg\Altcha\Challenge;
-use AltchaOrg\Altcha\ChallengeOptions;
-use AltchaOrg\Altcha\Hasher\Algorithm;
+use AltchaOrg\Altcha\CreateChallengeOptions;
+use AltchaOrg\Altcha\Payload;
+use AltchaOrg\Altcha\VerifySolutionOptions;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Captcha\CaptchaProviderInterface;
-use Joomla\CMS\Date\Date;
 use Joomla\CMS\Form\FormField;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Registry\Registry;
@@ -32,9 +34,31 @@ use Joomla\Utilities\ArrayHelper;
  */
 final class POWCaptchaProvider implements CaptchaProviderInterface
 {
-    protected const int MAXNUMBER_EASY     = 50000;
-    protected const int MAXNUMBER_MODERATE = 100000;
-    protected const int MAXNUMBER_HARD     = 200000;
+    /**
+     * Number of PBKDF2 iterations the browser has to run for every attempt.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const int COST = 5000;
+
+    /**
+     * Upper bound of the counter the browser has to find, per difficulty level.
+     * The counter is picked randomly between half of the upper bound and the upper bound,
+     * so the work needed is roughly COST * (0.75 * upper bound) PBKDF2 iterations.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const int MAXCOUNTER_EASY     = 2000;
+    public const int MAXCOUNTER_MODERATE = 5000;
+    public const int MAXCOUNTER_HARD     = 10000;
+
+    /**
+     * Allowed range for the custom difficulty.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const int MAXCOUNTER_MIN = 500;
+    public const int MAXCOUNTER_MAX = 20000;
 
     public function __construct(
         protected Registry $params,
@@ -66,34 +90,58 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             return '';
         }
 
+        $document = $this->application->getDocument();
+        $language = strtolower($this->application->getLanguage()->getTag());
+
         // Load assets
-        $this->application->getDocument()->getWebAssetManager()->usePreset('altcha');
+        $wa = $document->getWebAssetManager();
+        $wa->getRegistry()->addExtensionRegistryFile('plg_captcha_powcaptcha');
+        $wa->usePreset('plg_captcha_powcaptcha');
+
+        // The CSP friendly build of the widget needs the workers and translations registered by our init script
+        $pbkdf2Worker = HTMLHelper::_('mediaPath', 'js', 'vendor/altcha/workers/pbkdf2.js', ['relative' => true]);
+        $shaWorker    = HTMLHelper::_('mediaPath', 'js', 'vendor/altcha/workers/sha.js', ['relative' => true]);
+
+        $document->addScriptOptions(
+            'plg_captcha_powcaptcha',
+            [
+                'language'   => $language,
+                'algorithms' => [
+                    'PBKDF2/SHA-256' => $pbkdf2Worker,
+                    'PBKDF2/SHA-384' => $pbkdf2Worker,
+                    'PBKDF2/SHA-512' => $pbkdf2Worker,
+                    'SHA-256'        => $shaWorker,
+                    'SHA-384'        => $shaWorker,
+                    'SHA-512'        => $shaWorker,
+                ],
+                'strings' => [
+                    'ariaLinkLabel'        => Text::_('PLG_CAPTCHA_POWCAPTCHA_ARIALINKLABEL'),
+                    'error'                => Text::_('PLG_CAPTCHA_POWCAPTCHA_ERROR'),
+                    'expired'              => Text::_('PLG_CAPTCHA_POWCAPTCHA_EXPIRED'),
+                    'footer'               => Text::_('PLG_CAPTCHA_POWCAPTCHA_FOOTER'),
+                    'label'                => Text::_('PLG_CAPTCHA_POWCAPTCHA_LABEL'),
+                    'loading'              => Text::_('PLG_CAPTCHA_POWCAPTCHA_LOADING'),
+                    'verificationRequired' => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFICATIONREQUIRED'),
+                    'verified'             => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFIED'),
+                    'verifying'            => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFYING'),
+                    'waitAlert'            => Text::_('PLG_CAPTCHA_POWCAPTCHA_WAITALERT'),
+                ],
+            ]
+        );
 
         // Prepare markup
         $htmlAttributes = [
-            'name'       => $name,
-            'id'         => $attributes['id'] ?? '',
-            'class'      => $attributes['class'] ?? '',
-            'hidefooter' => true,
-            'hidelogo'   => true,
-            'auto'       => $this->params->get('autosolve', 'onfocus'),
-            'strings'    => htmlentities(
-                json_encode(
-                    [
-                        'ariaLinkLabel' => Text::_('PLG_CAPTCHA_POWCAPTCHA_ARIALINKLABEL'),
-                        'error'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_ERROR'),
-                        'expired'       => Text::_('PLG_CAPTCHA_POWCAPTCHA_EXPIRED'),
-                        'footer'        => Text::_('PLG_CAPTCHA_POWCAPTCHA_FOOTER'),
-                        'label'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_LABEL'),
-                        'verified'      => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFIED'),
-                        'verifying'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFYING'),
-                        'waitAlert'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_WAITALERT'),
-                    ]
-                ),
+            'name'          => $name,
+            'id'            => $attributes['id'] ?? '',
+            'class'         => $attributes['class'] ?? '',
+            'auto'          => $this->params->get('autosolve', 'onfocus'),
+            'language'      => $language,
+            'configuration' => htmlspecialchars(
+                json_encode(['hideFooter' => true, 'hideLogo' => true]),
                 ENT_QUOTES,
                 'UTF-8'
             ),
-            'challengeurl' => Route::_(
+            'challenge' => Route::_(
                 'index.php?option=com_ajax&plugin=powcaptcha&group=captcha&format=raw',
                 false,
                 false,
@@ -126,49 +174,43 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             return false;
         }
 
-        // Before we verify the actual solution, let's first verify our challenge key
-        $decoded = base64_decode($code, true);
-
-        // Check for base64 decode errors
-        if (!$decoded) {
-            return false;
-        }
-
-        // Check for json Errors
+        // Decode the base64 encoded JSON payload posted by the widget
         try {
-            $data = json_decode($decoded, true, 2, \JSON_THROW_ON_ERROR);
-        } catch (\JsonException | \ValueError) {
+            $payload = Payload::fromBase64($code);
+        } catch (\InvalidArgumentException | \TypeError) {
             return false;
         }
 
-        // Check for data errors
-        if (!\is_array($data) || empty($data)) {
+        // Before we verify the actual solution, let's first verify our challenge key.
+        // The key is part of the signed challenge data, so it can't be tampered with.
+        $challengeKey = $payload->challenge->parameters->data['challengeKey'] ?? null;
+
+        if (!\is_string($challengeKey) || !preg_match('/^[a-f0-9]{32}$/', $challengeKey)) {
             return false;
         }
-
-        // Invalid salt format
-        if (empty($data['salt']) || !str_contains($data['salt'], 'challengeKey=')) {
-            return false;
-        }
-
-        // Extract challengeKey
-        parse_str(explode("?", $data['salt'])[1], $challengeParams);
 
         // Check if challengeKey is valid
         $session = $this->application->getSession();
 
-        if (!$session->get('plg_captcha_powcaptcha.' . $challengeParams['challengeKey'], false)) {
+        if (!$session->get('plg_captcha_powcaptcha.' . $challengeKey, false)) {
             // Key is invalid, return
             return false;
         }
 
         // Key is valid, check for solution
-        if (!(new Altcha($this->application->get('secret')))->verifySolution((string) $code)) {
+        $result = $this->getAltcha()->verifySolution(
+            new VerifySolutionOptions(
+                payload: $payload,
+                algorithm: new Pbkdf2(),
+            )
+        );
+
+        if (!$result->verified) {
             return false;
         }
 
         // Solution was valid, invalidate key
-        $session->set('plg_captcha_powcaptcha.' . $challengeParams['challengeKey'], false);
+        $session->set('plg_captcha_powcaptcha.' . $challengeKey, false);
 
         // It's valid!
         return true;
@@ -181,35 +223,34 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      */
     public function getChallenge(): Challenge
     {
-        // Determine the max number - to be updated in future releases
-        $maxNumber = match ($this->params->get('difficulty', 'moderate')) {
-            "easy"     => self::MAXNUMBER_EASY,
-            "moderate" => self::MAXNUMBER_MODERATE,
-            "hard"     => self::MAXNUMBER_HARD,
-            "custom"   => $this->params->get('maxnumber', 250000)
+        // Determine the upper bound for the counter
+        $maxCounter = match ($this->params->get('difficulty', 'moderate')) {
+            'easy'   => self::MAXCOUNTER_EASY,
+            'hard'   => self::MAXCOUNTER_HARD,
+            'custom' => min(
+                self::MAXCOUNTER_MAX,
+                max(self::MAXCOUNTER_MIN, (int) $this->params->get('maxcounter', self::MAXCOUNTER_MODERATE))
+            ),
+            default => self::MAXCOUNTER_MODERATE,
         };
-
-        // Calculate expiration time
-        $expiration = Date::getInstance()->add(new \DateInterval('PT' . $this->params->get('expiration', 300) . 'S'));
 
         // Generate a random key for the challenge to prevent replay attacks.
         // That key is stored in the session and will be checked and invalidated for re-use during the verification process.
-        $challengeKey = md5(random_bytes(16));
+        $challengeKey = bin2hex(random_bytes(16));
 
         // Store the challenge key in the session
         $this->application->getSession()->set('plg_captcha_powcaptcha.' . $challengeKey, true);
 
-        $options = new ChallengeOptions(
-            Algorithm::SHA512,
-            $maxNumber,
-            $expiration,
-            [
-                "challengeKey" => $challengeKey,
-            ]
+        // Generate a deterministic challenge: the derived key is signed, so the solution can be verified without re-deriving it
+        return $this->getAltcha()->createChallenge(
+            new CreateChallengeOptions(
+                algorithm: new Pbkdf2(),
+                cost: self::COST,
+                counter: random_int(intdiv($maxCounter, 2), $maxCounter),
+                data: ['challengeKey' => $challengeKey],
+                expiresAt: time() + (int) $this->params->get('expiration', 300),
+            )
         );
-
-        // Generate the challenge
-        return (new Altcha($this->application->get('secret')))->createChallenge($options);
     }
 
     /**
@@ -225,5 +266,22 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      */
     public function setupField(FormField $field, \SimpleXMLElement $element): void
     {
+    }
+
+    /**
+     * Returns the ALTCHA instance, using HMAC secrets derived from the site secret
+     *
+     * @return  Altcha
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getAltcha(): Altcha
+    {
+        $secret = (string) $this->application->get('secret');
+
+        return new Altcha(
+            hmacSignatureSecret: hash_hmac('sha256', 'plg_captcha_powcaptcha.signature', $secret),
+            hmacKeySignatureSecret: hash_hmac('sha256', 'plg_captcha_powcaptcha.keysignature', $secret),
+        );
     }
 }
