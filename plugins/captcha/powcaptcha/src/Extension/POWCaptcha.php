@@ -63,6 +63,9 @@ final class POWCaptcha extends CMSPlugin implements SubscriberInterface
      */
     public function handleAjaxRequest(AjaxEvent $event)
     {
+        // The ALTCHA widget only accepts the challenge with a JSON content type
+        $this->getApplication()->getDocument()->setMimeEncoding('application/json');
+
         $event->updateEventResult(
             $this->getProvider()->getChallenge()->toJson()
         );

@@ -11,7 +11,7 @@
       "uri": "plg_captcha_powcaptcha/powcaptcha.min.js",
       "dependencies": [
         "core",
-        "altcha#script"
+        "altcha"
       ],
       "attributes": {
         "defer": true,
