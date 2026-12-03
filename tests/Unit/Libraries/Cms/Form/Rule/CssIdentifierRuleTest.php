@@ -52,6 +52,11 @@ class CssIdentifierRuleTest extends UnitTestCase
             [false, $xml, '-5navigation'],
             [false, $xml, '--header'],
             [false, $xml, 'main-content!'],
+            [false, $xml, 'a"b'],
+            // preg_match() with the /u modifier cannot inspect malformed UTF-8, these must still be rejected
+            [false, $xml, "a\"b\xC3\x28"],
+            [false, $xml, "x<svg\xC3\x28"],
+            [false, $xml, "ab\xC3\x28cd"],
         ];
     }
 
