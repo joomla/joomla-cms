@@ -29,7 +29,7 @@ const fillerNeutral = 3;
  *
  * The margin is deliberately modest rather than dramatic: idf alone cannot
  * overcome a large term frequency advantage, because the scoring model has no
- * term frequency saturation. See search.md section 4.3.
+ * term frequency saturation.
  */
 const decoyCommon = 5;
 const decoyRare = 1;
@@ -115,31 +115,14 @@ const resultTitles = () => cy.get('.result__title-text')
   .then(($titles) => Cypress._.map($titles, (element) => element.textContent.trim()));
 
 /**
- * Open a search and wait until the corpus is actually searchable.
- *
- * The articles are indexed during the API save, but after a burst of saves the
- * results are not always visible to a search straight away. Reload until they
- * are, so that the ordering assertions are not racing the index.
+ * Open a search for the given terms.
  */
-const searchFor = (terms) => {
-  const visit = (attempt) => {
-    cy.visit(`/index.php?option=com_finder&view=search&q=${terms}`);
-
-    cy.get('body').then(($body) => {
-      if ($body.find('.result__title-text').length === 0 && attempt < 30) {
-        // eslint-disable-next-line cypress/no-unnecessary-waiting
-        cy.wait(2000);
-        visit(attempt + 1);
-      }
-    });
-  };
-
-  visit(0);
-};
+const searchFor = (terms) => cy.visit(`/index.php?option=com_finder&view=search&q=${terms}`);
 
 describe('Test that smart search ranks results by relevance', () => {
-  // Ids of the articles created for this run, so they can be removed again.
+  // Ids of the articles and the category created for this run, so they can be removed again.
   const createdIds = [];
+  let categoryId = 0;
 
   before(() => {
     /**
@@ -147,8 +130,22 @@ describe('Test that smart search ranks results by relevance', () => {
      * which the Smart Search content plugin turns into onFinderAfterSave, and the
      * content adapter indexes the item there and then. That happens on the API
      * save path just as it does in the administrator.
+     *
+     * The category is created through the API as well, because the database
+     * cleanup after each test would delete a category created with db_createCategory
+     * while the articles still use it.
      */
-    cy.db_createCategory({ extension: 'com_content' }).then((categoryId) => {
+    cy.api_post('/content/categories', {
+      title: 'Finder IDF Corpus Category',
+      alias: `${aliasPrefix}category`,
+      parent_id: 1,
+      extension: 'com_content',
+      published: 1,
+      access: 1,
+      language: '*',
+    }).then((categoryResponse) => {
+      categoryId = categoryResponse.body.data.id;
+
       buildCorpus().forEach((article) => {
         cy.api_post('/content/articles', {
           title: article.title,
@@ -161,6 +158,8 @@ describe('Test that smart search ranks results by relevance', () => {
           language: '*',
           created: '2023-01-01 20:00:00',
           modified: '2023-01-01 20:00:00',
+          // A past date, because the search only finds articles from the next full minute on.
+          publish_up: '2023-01-01 20:00:00',
           images: '',
           urls: '',
           attribs: '',
@@ -179,6 +178,12 @@ describe('Test that smart search ranks results by relevance', () => {
       cy.api_patch(`/content/articles/${id}`, { state: -2 });
       cy.api_delete(`/content/articles/${id}`);
     });
+
+    if (categoryId) {
+      // A category has to be trashed before the API will delete it, too.
+      cy.api_patch(`/content/categories/${categoryId}`, { published: -2 });
+      cy.api_delete(`/content/categories/${categoryId}`);
+    }
   });
 
   it('can rank a rare term above a frequent one', () => {
