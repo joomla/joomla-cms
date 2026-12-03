@@ -23,7 +23,6 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Registry\Registry;
-use Joomla\Utilities\ArrayHelper;
 
 /**
  * Class POWCaptchaProvider
@@ -136,12 +135,8 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             'class'         => $attributes['class'] ?? '',
             'auto'          => $this->params->get('autosolve', 'onfocus'),
             'language'      => $language,
-            'configuration' => htmlspecialchars(
-                json_encode(['hideFooter' => true, 'hideLogo' => true]),
-                ENT_QUOTES,
-                'UTF-8'
-            ),
-            'challenge' => Route::_(
+            'configuration' => json_encode(['hideFooter' => true, 'hideLogo' => true]),
+            'challenge'     => Route::_(
                 'index.php?option=com_ajax&plugin=powcaptcha&group=captcha&format=raw',
                 false,
                 false,
@@ -151,8 +146,34 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
 
         return \sprintf(
             '<altcha-widget %s></altcha-widget>',
-            ArrayHelper::toString($htmlAttributes)
+            $this->renderAttributes($htmlAttributes)
         );
+    }
+
+    /**
+     * Render an array of HTML attributes, skipping empty values and escaping every value
+     *
+     * @param   array  $attributes  The attributes as name => value pairs
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function renderAttributes(array $attributes): string
+    {
+        $output = [];
+
+        foreach ($attributes as $attribute => $value) {
+            $value = (string) $value;
+
+            if ($value === '') {
+                continue;
+            }
+
+            $output[] = $attribute . '="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"';
+        }
+
+        return implode(' ', $output);
     }
 
     /**
@@ -223,16 +244,7 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      */
     public function getChallenge(): Challenge
     {
-        // Determine the upper bound for the counter
-        $maxCounter = match ($this->params->get('difficulty', 'moderate')) {
-            'easy'   => self::MAXCOUNTER_EASY,
-            'hard'   => self::MAXCOUNTER_HARD,
-            'custom' => min(
-                self::MAXCOUNTER_MAX,
-                max(self::MAXCOUNTER_MIN, (int) $this->params->get('maxcounter', self::MAXCOUNTER_MODERATE))
-            ),
-            default => self::MAXCOUNTER_MODERATE,
-        };
+        $maxCounter = $this->getMaxCounter();
 
         // Generate a random key for the challenge to prevent replay attacks.
         // That key is stored in the session and will be checked and invalidated for re-use during the verification process.
@@ -266,6 +278,26 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      */
     public function setupField(FormField $field, \SimpleXMLElement $element): void
     {
+    }
+
+    /**
+     * Returns the upper bound for the counter, based on the configured difficulty
+     *
+     * @return  int
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getMaxCounter(): int
+    {
+        return match ($this->params->get('difficulty', 'moderate')) {
+            'easy'   => self::MAXCOUNTER_EASY,
+            'hard'   => self::MAXCOUNTER_HARD,
+            'custom' => min(
+                self::MAXCOUNTER_MAX,
+                max(self::MAXCOUNTER_MIN, (int) $this->params->get('maxcounter', self::MAXCOUNTER_MODERATE))
+            ),
+            default => self::MAXCOUNTER_MODERATE,
+        };
     }
 
     /**
