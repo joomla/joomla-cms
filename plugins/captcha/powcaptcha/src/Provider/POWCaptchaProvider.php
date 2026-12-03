@@ -38,7 +38,7 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      *
      * @since  __DEPLOY_VERSION__
      */
-    public const int COST = 5000;
+    public const int COST = 1000;
 
     /**
      * Upper bound of the counter the browser has to find, per difficulty level.
