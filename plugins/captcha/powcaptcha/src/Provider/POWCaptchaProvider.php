@@ -21,7 +21,6 @@ use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Registry\Registry;
-use Joomla\Utilities\ArrayHelper;
 
 /**
  * Class POWCaptchaProvider
@@ -35,6 +34,14 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
     protected const int MAXNUMBER_EASY     = 50000;
     protected const int MAXNUMBER_MODERATE = 100000;
     protected const int MAXNUMBER_HARD     = 200000;
+
+    /**
+     * Bounds for the custom difficulty, matching the limits of the plugin configuration form
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    protected const int MAXNUMBER_CUSTOM_MIN = 10000;
+    protected const int MAXNUMBER_CUSTOM_MAX = 1000000;
 
     public function __construct(
         protected Registry $params,
@@ -77,21 +84,17 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             'hidefooter' => true,
             'hidelogo'   => true,
             'auto'       => $this->params->get('autosolve', 'onfocus'),
-            'strings'    => htmlentities(
-                json_encode(
-                    [
-                        'ariaLinkLabel' => Text::_('PLG_CAPTCHA_POWCAPTCHA_ARIALINKLABEL'),
-                        'error'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_ERROR'),
-                        'expired'       => Text::_('PLG_CAPTCHA_POWCAPTCHA_EXPIRED'),
-                        'footer'        => Text::_('PLG_CAPTCHA_POWCAPTCHA_FOOTER'),
-                        'label'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_LABEL'),
-                        'verified'      => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFIED'),
-                        'verifying'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFYING'),
-                        'waitAlert'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_WAITALERT'),
-                    ]
-                ),
-                ENT_QUOTES,
-                'UTF-8'
+            'strings'    => json_encode(
+                [
+                    'ariaLinkLabel' => Text::_('PLG_CAPTCHA_POWCAPTCHA_ARIALINKLABEL'),
+                    'error'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_ERROR'),
+                    'expired'       => Text::_('PLG_CAPTCHA_POWCAPTCHA_EXPIRED'),
+                    'footer'        => Text::_('PLG_CAPTCHA_POWCAPTCHA_FOOTER'),
+                    'label'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_LABEL'),
+                    'verified'      => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFIED'),
+                    'verifying'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFYING'),
+                    'waitAlert'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_WAITALERT'),
+                ]
             ),
             'challengeurl' => Route::_(
                 'index.php?option=com_ajax&plugin=powcaptcha&group=captcha&format=raw',
@@ -103,8 +106,34 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
 
         return \sprintf(
             '<altcha-widget %s></altcha-widget>',
-            ArrayHelper::toString($htmlAttributes)
+            $this->renderAttributes($htmlAttributes)
         );
+    }
+
+    /**
+     * Render an array of HTML attributes, skipping empty values and escaping every value
+     *
+     * @param   array  $attributes  The attributes as name => value pairs
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function renderAttributes(array $attributes): string
+    {
+        $output = [];
+
+        foreach ($attributes as $attribute => $value) {
+            $value = (string) $value;
+
+            if ($value === '') {
+                continue;
+            }
+
+            $output[] = $attribute . '="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"';
+        }
+
+        return implode(' ', $output);
     }
 
     /**
@@ -146,18 +175,30 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             return false;
         }
 
-        // Invalid salt format
-        if (empty($data['salt']) || !str_contains($data['salt'], 'challengeKey=')) {
+        // Invalid salt format, the salt is expected to look like "<salt>?expires=<time>&challengeKey=<key>"
+        if (empty($data['salt']) || !\is_string($data['salt'])) {
+            return false;
+        }
+
+        $saltParts = explode('?', $data['salt'], 2);
+
+        if (\count($saltParts) !== 2) {
             return false;
         }
 
         // Extract challengeKey
-        parse_str(explode("?", $data['salt'])[1], $challengeParams);
+        parse_str($saltParts[1], $challengeParams);
+
+        $challengeKey = $challengeParams['challengeKey'] ?? null;
+
+        if (!\is_string($challengeKey) || !preg_match('/^[a-f0-9]{32}$/', $challengeKey)) {
+            return false;
+        }
 
         // Check if challengeKey is valid
         $session = $this->application->getSession();
 
-        if (!$session->get('plg_captcha_powcaptcha.' . $challengeParams['challengeKey'], false)) {
+        if (!$session->get('plg_captcha_powcaptcha.' . $challengeKey, false)) {
             // Key is invalid, return
             return false;
         }
@@ -168,7 +209,7 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
         }
 
         // Solution was valid, invalidate key
-        $session->set('plg_captcha_powcaptcha.' . $challengeParams['challengeKey'], false);
+        $session->set('plg_captcha_powcaptcha.' . $challengeKey, false);
 
         // It's valid!
         return true;
@@ -186,7 +227,10 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             "easy"     => self::MAXNUMBER_EASY,
             "moderate" => self::MAXNUMBER_MODERATE,
             "hard"     => self::MAXNUMBER_HARD,
-            "custom"   => $this->params->get('maxnumber', 250000)
+            "custom"   => max(
+                self::MAXNUMBER_CUSTOM_MIN,
+                min(self::MAXNUMBER_CUSTOM_MAX, (int) $this->params->get('maxnumber', 250000))
+            ),
         };
 
         // Calculate expiration time
