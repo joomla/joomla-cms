@@ -335,7 +335,7 @@ class LocalAdapterTest extends UnitTestCase
             $adapter->createFile($name, '/', $this->jpegBytes([255, 0, 0]));
             $this->fail('An exception should be thrown for the name ' . $name);
         } catch (\Exception $e) {
-            $this->assertSame('COM_MEDIA_ERROR_MAKESAFE', $e->getMessage());
+            $this->assertSame('COM_MEDIA_ERROR_FILE_NAME_NOT_SAFE', $e->getMessage());
         }
 
         $this->assertSame([], array_values(array_diff(scandir($this->workDir), ['.', '..'])), 'No file should be written.');
