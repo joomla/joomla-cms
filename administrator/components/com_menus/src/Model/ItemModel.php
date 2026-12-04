@@ -138,6 +138,64 @@ class ItemModel extends AdminModel
     }
 
     /**
+     * Method to run batch operations.
+     *
+     * Menu items have no asset of their own, so the permissions of the menu type an item
+     * belongs to are checked instead, like in batchCopy().
+     *
+     * @param   array  $commands  An array of commands to perform.
+     * @param   array  $pks       An array of item ids.
+     * @param   array  $contexts  An array of item contexts.
+     *
+     * @return  boolean  Returns true on success, false on failure.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function batch($commands, $pks, $contexts)
+    {
+        $contexts = $this->getBatchMenuContexts((array) $pks, (array) $contexts);
+
+        if ($contexts === false) {
+            return false;
+        }
+
+        return parent::batch($commands, $pks, $contexts);
+    }
+
+    /**
+     * Replaces the context of each menu item by the asset of the menu type the item belongs to.
+     *
+     * @param   array  $pks       An array of item ids.
+     * @param   array  $contexts  An array of item contexts.
+     *
+     * @return  array|boolean  The item contexts, or false if an item is in the administrator menu.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getBatchMenuContexts(array $pks, array $contexts)
+    {
+        $table = $this->getTable();
+
+        foreach ($pks as $pk) {
+            $pk = (int) $pk;
+
+            if (!$pk || !$table->load($pk)) {
+                continue;
+            }
+
+            if ($table->menutype === 'main') {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+                return false;
+            }
+
+            $contexts[$pk] = 'com_menus.menu.' . (int) $this->getMenuTypeId($table->menutype);
+        }
+
+        return $contexts;
+    }
+
+    /**
      * Batch copy menu items to a new menu or parent.
      *
      * @param   integer  $value     The new menu or sub-item.
@@ -407,6 +465,13 @@ class ItemModel extends AdminModel
                 // Not fatal error
                 $this->setError(Text::sprintf('JGLOBAL_BATCH_MOVE_ROW_NOT_FOUND', $pk));
                 continue;
+            }
+
+            // Check that the user is allowed to edit the item in its current menu type
+            if ($table->menutype === 'main' || !$user->authorise('core.edit', 'com_menus.menu.' . (int) $this->getMenuTypeId($table->menutype))) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+                return false;
             }
 
             // Set the new location in the tree for the node.
