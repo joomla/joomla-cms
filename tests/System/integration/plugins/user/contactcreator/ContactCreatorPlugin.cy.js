@@ -15,6 +15,7 @@ describe('Test that the contact creator user plugin', () => {
     cy.task('queryDB', "DELETE FROM #__users WHERE username = 'test'");
     cy.db_updateExtensionParameter('exclude_user_group', [], 'plg_user_contactcreator');
     cy.db_updateExtensionParameter('access', '', 'plg_user_contactcreator');
+    cy.db_updateExtensionParameter('createdby_newuser', '0', 'plg_user_contactcreator');
     cy.db_enableExtension('0', 'plg_user_contactcreator');
   });
 
@@ -61,5 +62,22 @@ describe('Test that the contact creator user plugin', () => {
     cy.checkForSystemMessage('User saved');
     cy.task('queryDB', "SELECT access FROM #__contact_details WHERE email_to = 'test@example.com'")
       .then((contacts) => expect(contacts[0].access).to.equal(3));
+  });
+
+  it('can create a contact with the current user as creator', () => {
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT c.created_by, u.id FROM #__contact_details c, #__users u WHERE c.email_to = 'test@example.com' AND u.username = 'test'")
+      .then((contacts) => expect(contacts[0].created_by).to.not.equal(contacts[0].id));
+  });
+
+  it('can create a contact with the new user as creator', () => {
+    cy.db_updateExtensionParameter('createdby_newuser', '1', 'plg_user_contactcreator');
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT c.created_by, u.id FROM #__contact_details c, #__users u WHERE c.email_to = 'test@example.com' AND u.username = 'test'")
+      .then((contacts) => expect(contacts[0].created_by).to.equal(contacts[0].id));
   });
 });

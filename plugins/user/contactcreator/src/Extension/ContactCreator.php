@@ -121,6 +121,10 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
                 $contact->alias = $alias;
             }
 
+            if ($this->params->get('createdby_newuser', 0)) {
+                $contact->created_by = $user_id;
+            }
+
             $autowebpage = $this->params->get('autowebpage', '');
 
             if (!empty($autowebpage)) {
