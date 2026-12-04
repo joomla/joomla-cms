@@ -1132,24 +1132,6 @@
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>
 			</field>
-
-			<field
-				name="workflow_graph_stages_per_row"
-				type="list"
-				label="JWORKFLOW_GRAPH_STAGES_PER_ROW_LABEL"
-				description="JWORKFLOW_GRAPH_STAGES_PER_ROW_DESC"
-				default="3"
-				filter="integer"
-				validate="options"
-				showon="workflow_enabled:1"
-				>
-				<option value="1">1</option>
-				<option value="2">2</option>
-				<option value="3">3</option>
-				<option value="4">4</option>
-				<option value="5">5</option>
-				<option value="6">6</option>
-			</field>
 		</fieldset>
 	</fieldset>
 	<fieldset

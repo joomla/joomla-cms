@@ -10,7 +10,6 @@
 
 namespace Joomla\Component\Workflow\Administrator\View\Graph;
 
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -105,15 +104,13 @@ class HtmlView extends BaseHtmlView
             $this->section = array_shift($parts);
         }
 
-        // How many stages side by side "Arrange Stages" uses, unless the user chose otherwise
-        $stagesPerRow = (int) ComponentHelper::getParams($this->extension)->get('workflow_graph_stages_per_row', 3);
-
-        // Prepare workflow data for frontend
+        // Prepare workflow data for frontend; canSavePositions: whether the stages the editor
+        // arranges when it opens a workflow for the first time can be saved
         $options = [
-            'apiBaseUrl'   => Route::_('index.php?option=com_workflow'),
-            'extension'    => $this->escape($this->extension),
-            'workflowId'   => $this->item->id,
-            'stagesPerRow' => min(6, max(1, $stagesPerRow)),
+            'apiBaseUrl'       => Route::_('index.php?option=com_workflow'),
+            'extension'        => $this->escape($this->extension),
+            'workflowId'       => $this->item->id,
+            'canSavePositions' => $this->getCurrentUser()->authorise('core.edit.state', $this->extension . '.workflow.' . (int) $this->item->id),
         ];
 
         // The Web Worker that arranges the stages off the page's main thread

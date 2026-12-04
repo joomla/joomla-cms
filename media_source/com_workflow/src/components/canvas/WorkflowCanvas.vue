@@ -108,7 +108,7 @@
             class="toolbar-button btn btn-secondary btn-sm d-flex align-items-center gap-1 text-nowrap"
             :disabled="arranging"
             :aria-busy="arranging ? 'true' : 'false'"
-            @click="arrangeStages"
+            @click="arrangeStages()"
           >
             <span
               v-if="arranging"
@@ -552,9 +552,8 @@ export default {
     provide('workflowRoutes', routes);
 
     const STAGES_PER_ROW_KEY = 'joomla.workflowGraph.stagesPerRow';
-    // the user's own choice, remembered in this browser; otherwise the component's option
-    const stagesPerRow = ref(Math.min(6, Math.max(1, parseInt(window.localStorage?.getItem(STAGES_PER_ROW_KEY), 10)
-      || parseInt(Joomla.getOptions('com_workflow', {}).stagesPerRow, 10) || 3)));
+    // the user's own choice, remembered in this browser; otherwise 3
+    const stagesPerRow = ref(Math.min(6, Math.max(1, parseInt(window.localStorage?.getItem(STAGES_PER_ROW_KEY), 10) || 3)));
     watch(stagesPerRow, (value) => window.localStorage?.setItem(STAGES_PER_ROW_KEY, String(value)));
     const arranging = ref(false);
     const cancellable = ref(false);
@@ -618,8 +617,10 @@ export default {
      * one column (1 stage per row), or a grid of at most stagesPerRow columns.
      * While the search runs, the canvas shows the best drawing so far; Cancel puts
      * the stages back where they were. Positions are saved only at the end.
+     * initial: arranging a workflow that is opened for the first time; its positions
+     * are saved only when the user may save them.
      */
-    async function arrangeStages() {
+    async function arrangeStages(initial = false) {
       const measured = getNodes.value.filter((node) => node.id !== 'from_any' && node.dimensions?.width);
       if (measured.length < 2 || arranging.value) return;
       arranging.value = true;
@@ -673,9 +674,11 @@ export default {
           workflowGraphApi.storeArrangedLayout(workflowId, key, result.positions).catch(() => {});
         }
         await place(result.positions);
-        saveStatus.value = 'unsaved';
-        updateSaveMessage();
-        saveNodePosition();
+        if (!initial || Joomla.getOptions('com_workflow', {}).canSavePositions) {
+          saveStatus.value = 'unsaved';
+          updateSaveMessage();
+          saveNodePosition();
+        }
         announce(liveRegion.value, translate(complete ? 'COM_WORKFLOW_GRAPH_STAGES_ARRANGED_STORED' : 'COM_WORKFLOW_GRAPH_STAGES_ARRANGED'));
         await nextTick();
         fitView({ padding: 0.4, duration: 300 });
@@ -687,6 +690,20 @@ export default {
         arranging.value = false;
       }
     }
+
+    // A workflow whose stages have no stored positions yet (it is opened for the
+    // first time) is arranged as soon as all its stages are measured
+    let arrangedOnOpen = false;
+    const allMeasured = computed(() => {
+      const nodes = getNodes.value.filter((node) => node.id !== 'from_any');
+      return nodes.length > 1 && nodes.every((node) => node.dimensions?.width);
+    });
+    watch([allMeasured, loading], () => {
+      if (arrangedOnOpen || loading.value || !allMeasured.value || !store.state.unarranged) return;
+      arrangedOnOpen = true;
+      store.commit('SET_UNARRANGED', false);
+      arrangeStages(true);
+    }, { immediate: true });
 
     const styledEdges = computed(() => generateStyledEdges(transitions.value, {
       selectedId: selectedTransition.value,

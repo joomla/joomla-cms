@@ -708,6 +708,9 @@ const pathLength = (points) => segmentsOf(points).reduce((s, [a, b]) => s + Math
  * each other into separate lanes; put each label where it covers no box or label.
  * opts.rtl routes the mirror image and mirrors it back: a drawing that was mirrored
  * for a right-to-left language gets the mirror image of the left-to-right lines.
+ * opts.readingOrder (default true) places the two labels of a pair of lines there and
+ * back together, in reading order; the search turns it off, so that it only decides
+ * where the labels go in the final drawing, not where the boxes go.
  */
 export function routeEdges(rects, edges, opts = {}) {
   if (opts.rtl) {
@@ -716,6 +719,7 @@ export function routeEdges(rects, edges, opts = {}) {
   }
   const {
     stub = 20, portGap = 16, laneGap = 12, margin = 8, labelSize = () => ({ w: 100, h: 24 }), crowd = 60,
+    readingOrder = true,
   } = opts;
   const list = edges.filter((e) => rects.has(String(e.source)) && rects.has(String(e.target)))
     .map((e) => ({ ...e, source: String(e.source), target: String(e.target) }));
@@ -847,13 +851,25 @@ export function routeEdges(rects, edges, opts = {}) {
   }
 
   // 4. labels
+  // Of a pair of lines there and back, the label of the line that points in the
+  // reading direction (to the right, or down) is read first: it comes above or to
+  // the left of the other label. A right-to-left drawing is routed as its mirror
+  // image, so there it comes to the right.
+  const forward = (e) => {
+    const [sx, sy] = centre(rects.get(e.source));
+    const [tx, ty] = centre(rects.get(e.target));
+    return Math.abs(tx - sx) >= Math.abs(ty - sy) ? tx > sx : ty > sy;
+  };
+  const readBefore = (a, b) => {
+    const sameLine = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0;
+    return sameLine ? a.x < b.x : a.y < b.y;
+  };
   const labels = [];
-  const byLength = list.slice().sort((a, b) => pathLength(a.points) - pathLength(b.points));
-  for (const e of byLength) {
+  // the places along a line where its label may go, each with its cost
+  const candidates = (e) => {
     const { w, h } = labelSize(e);
     const L = pathLength(e.points);
-    let best = null;
-    for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.25, 0.75, 0.2, 0.8, 0.15, 0.85]) {
+    return [0.5, 0.4, 0.6, 0.3, 0.7, 0.25, 0.75, 0.2, 0.8, 0.15, 0.85].map((t) => {
       const [lx, ly] = pointAt(e.points, L * t);
       const box = { x: lx - w / 2, y: ly - h / 2, w, h };
       let cost = Math.abs(t - 0.5) * 10;
@@ -864,10 +880,36 @@ export function routeEdges(rects, edges, opts = {}) {
         if (o === e) continue;
         for (const s of segmentsOf(o.points)) if (segHitsRect(s, box, 6)) cost += 20;
       }
-      if (!best || cost < best.cost) best = { cost, box, lx, ly };
+      return { cost, box, lx, ly };
+    });
+  };
+  const place = (e, c) => {
+    e.label = { x: c.lx, y: c.ly, w: c.box.w, h: c.box.h };
+    labels.push(c.box);
+  };
+  const byLength = list.slice().sort((a, b) => pathLength(a.points) - pathLength(b.points));
+  for (const e of byLength) {
+    if (e.label) continue;
+    const partner = readingOrder && list.find((o) => o !== e && o.source === e.target && o.target === e.source && !o.label);
+    if (!partner) {
+      place(e, candidates(e).reduce((a, b) => (b.cost < a.cost ? b : a)));
+      continue;
     }
-    e.label = { x: best.lx, y: best.ly, w, h };
-    labels.push(best.box);
+    // the two labels of a pair are placed together, in reading order
+    const first = forward(e) ? e : partner;
+    const second = first === e ? partner : e;
+    const ca = candidates(first);
+    const cb = candidates(second);
+    let best = null;
+    for (const a of ca) {
+      for (const b of cb) {
+        const cost = a.cost + b.cost + 500 * overlapArea(a.box, b.box, 4) / Math.min(a.box.w * a.box.h, b.box.w * b.box.h)
+          + (readBefore(a.box, b.box) ? 0 : 15);
+        if (!best || cost < best.cost) best = { cost, a, b };
+      }
+    }
+    place(first, best.a);
+    place(second, best.b);
   }
   return list.map((e) => ({
     id: e.id, source: e.source, target: e.target, title: e.title ?? e.label?.text,
@@ -1337,6 +1379,14 @@ function mirrorResult(graph, result) {
 }
 
 function layoutGraphLtr(graph, opts) {
+  const result = searchLayout(graph, { ...opts, route: { ...opts.route, readingOrder: false } });
+  // the final drawing: the labels of pairs of lines there and back in reading order
+  const rects = rectsFrom(graph, result.positions);
+  const routes = routeEdges(rects, graph.edges, opts.route);
+  return { ...result, routes, metrics: { ...result.metrics, ...measure(routes, rects) } };
+}
+
+function searchLayout(graph, opts) {
   const cr = crossingNumber(graph, opts.crossing);
   const maxPerRow = opts.layered?.maxPerRow;
   const layers = layeredLayout(graph, opts.layered);
