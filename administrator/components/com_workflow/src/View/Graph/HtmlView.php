@@ -12,6 +12,7 @@ namespace Joomla\Component\Workflow\Administrator\View\Graph;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\MVC\View\GenericDataException;
@@ -103,12 +104,22 @@ class HtmlView extends BaseHtmlView
             $this->section = array_shift($parts);
         }
 
-        // Prepare workflow data for frontend
+        // Prepare workflow data for frontend; canSavePositions: whether the stages the editor
+        // arranges when it opens a workflow for the first time can be saved
         $options = [
-            'apiBaseUrl' => Route::_('index.php?option=com_workflow'),
-            'extension'  => $this->escape($this->extension),
-            'workflowId' => $this->item->id,
+            'apiBaseUrl'       => Route::_('index.php?option=com_workflow'),
+            'extension'        => $this->escape($this->extension),
+            'workflowId'       => $this->item->id,
+            'canSavePositions' => $this->getCurrentUser()->authorise('core.edit.state', $this->extension . '.workflow.' . (int) $this->item->id),
         ];
+
+        // The Web Worker that arranges the stages off the page's main thread
+        $workerUrl = HTMLHelper::_('script', 'com_workflow/workflow-layout-worker.min.js', ['pathOnly' => true, 'relative' => true]);
+
+        if (\is_string($workerUrl) && $workerUrl !== '') {
+            $mediaVersion               = $this->getDocument()->getMediaVersion();
+            $options['layoutWorkerUrl'] = $workerUrl . ($mediaVersion ? '?' . $mediaVersion : '');
+        }
 
 
         // Set the toolbar
