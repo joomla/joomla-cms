@@ -859,9 +859,10 @@ export function routeEdges(rects, edges, opts = {}) {
       let cost = Math.abs(t - 0.5) * 10;
       for (const r of rects.values()) cost += 1000 * overlapArea(box, r, 8) / (w * h);
       for (const l of labels) cost += 500 * overlapArea(box, l, 4) / (w * h);
+      // a line through the label, or touching it, makes it hard to read
       for (const o of list) {
         if (o === e) continue;
-        for (const s of segmentsOf(o.points)) if (segHitsRect(s, box, 0)) cost += 20;
+        for (const s of segmentsOf(o.points)) if (segHitsRect(s, box, 6)) cost += 20;
       }
       if (!best || cost < best.cost) best = { cost, box, lx, ly };
     }
