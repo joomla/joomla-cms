@@ -662,6 +662,10 @@ class ArticlesModel extends ListModel
         $user    = $this->getCurrentUser();
         $context = $this->getCategoryMappingContext();
 
+        if (!SecondaryCategoriesHelper::isEnabled($context)) {
+            return [];
+        }
+
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('m.item_id'),

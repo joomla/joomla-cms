@@ -137,6 +137,10 @@ trait SecondaryCategoriesSaveTrait
      */
     private function normalizeSecondaryCategories(array $data): array
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->typeAlias)) {
+            return [];
+        }
+
         $itemId            = (int) ($data['id'] ?? 0);
         $primaryCategoryId = (int) ($data['catid'] ?? 0);
         $currentIds        = $itemId > 0 ? $this->getCurrentSecondaryCategories($itemId) : [];
@@ -161,6 +165,10 @@ trait SecondaryCategoriesSaveTrait
      */
     private function createSecondaryCategories(array $data): array
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->typeAlias)) {
+            return (array) ($data['secondary_categories'] ?? []);
+        }
+
         $categories = (array) ($data['secondary_categories'] ?? []);
         $extension  = explode('.', $this->typeAlias)[0];
 
@@ -222,6 +230,10 @@ trait SecondaryCategoriesSaveTrait
      */
     private function saveSecondaryCategories(array $data): void
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         $itemId = (int) ($data['id'] ?? 0);
 
         if (!$itemId) {

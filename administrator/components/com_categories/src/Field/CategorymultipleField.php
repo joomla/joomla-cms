@@ -11,6 +11,7 @@
 namespace Joomla\Component\Categories\Administrator\Field;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 
@@ -139,6 +140,12 @@ class CategorymultipleField extends CategoryeditField
      */
     protected function getInput()
     {
+        $extension = $this->element['extension'] ? (string) $this->element['extension'] : 'com_content';
+
+        if (!SecondaryCategoriesHelper::isEnabled($extension)) {
+            return '';
+        }
+
         Text::script('JMAIN_CATEGORY');
 
         $data = $this->getLayoutData();

@@ -10,6 +10,7 @@
 namespace Joomla\CMS\Categories;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
@@ -420,7 +421,7 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
             $secondaryCounts = [];
             $context         = $this->getCategoryMappingContext();
 
-            if ($context !== null) {
+            if ($context !== null && SecondaryCategoriesHelper::isEnabled($context)) {
                 // Items secondarily mapped to one of the loaded categories,
                 // excluding items whose primary category is that same category.
                 $mappedQuery = $db->createQuery()

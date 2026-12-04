@@ -406,8 +406,11 @@ class ContactsModel extends ListModel
                 ->select($db->quoteName('p.id', 'item_id'))
                 ->from($db->quoteName('#__contact_details', 'p'))
                 ->innerJoin($db->quoteName('#__categories', 'pc'), $db->quoteName('pc.id') . ' = ' . $db->quoteName('p.catid'))
-                ->where('(' . implode(' OR ', $primaryWhereParts) . ')')
-                ->union($secondaryQuery);
+                ->where('(' . implode(' OR ', $primaryWhereParts) . ')');
+
+            if (SecondaryCategoriesHelper::isEnabled('com_contact.contact')) {
+                $primaryQuery->union($secondaryQuery);
+            }
 
             $query->innerJoin(
                 '(' . $primaryQuery . ') AS ' . $db->quoteName('catmatch_admin_contact'),

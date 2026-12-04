@@ -433,8 +433,11 @@ class ArticlesModel extends ListModel
                 ->select($db->quoteName('p.id', 'item_id'))
                 ->from($db->quoteName('#__content', 'p'))
                 ->innerJoin($db->quoteName('#__categories', 'pc'), $db->quoteName('pc.id') . ' = ' . $db->quoteName('p.catid'))
-                ->where('(' . implode(' OR ', $primaryWhereParts) . ')')
-                ->union($secondaryQuery);
+                ->where('(' . implode(' OR ', $primaryWhereParts) . ')');
+
+            if (SecondaryCategoriesHelper::isEnabled('com_content.article')) {
+                $primaryQuery->union($secondaryQuery);
+            }
 
             $query->innerJoin(
                 '(' . $primaryQuery . ') AS ' . $db->quoteName('catmatch_admin_content'),

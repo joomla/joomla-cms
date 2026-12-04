@@ -12,6 +12,7 @@ namespace Joomla\Component\Content\Site\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\ItemModel;
@@ -87,6 +88,10 @@ class ArticleModel extends ItemModel
      */
     protected function getMappedCategories(int $itemId): array
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->_context)) {
+            return [];
+        }
+
         $db   = $this->getDatabase();
         $user = $this->getCurrentUser();
 

@@ -12,6 +12,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 
@@ -52,6 +53,15 @@ if (!$saveHistory) {
 if (!Multilanguage::isEnabled()) {
     $hiddenFields[] = 'language';
     $form->setFieldAttribute('language', 'default', '*');
+}
+
+// Hide the secondary categories field when the feature is disabled.
+if (!SecondaryCategoriesHelper::isEnabled($component)) {
+    foreach ($fields as $key => $field) {
+        if ($field === 'secondary_categories') {
+            unset($fields[$key]);
+        }
+    }
 }
 
 $html   = [];

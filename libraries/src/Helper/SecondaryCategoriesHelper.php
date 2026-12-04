@@ -13,6 +13,7 @@ namespace Joomla\CMS\Helper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -66,6 +67,27 @@ class SecondaryCategoriesHelper extends CMSHelper
     public function __construct(string $typeAlias)
     {
         $this->typeAlias = $typeAlias;
+    }
+
+    /**
+     * Check whether secondary categories are enabled for the given type.
+     *
+     * Each component (com_content, com_contact, com_banners, com_newsfeeds)
+     * has its own switch in its options, like the workflow switch.
+     * New installations have it enabled, updated installations have it
+     * disabled until an administrator turns it on.
+     *
+     * @param   string  $typeAlias  The type alias, e.g. 'com_content.article', or an extension name.
+     *
+     * @return  boolean  True when secondary categories are enabled for the extension.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isEnabled(string $typeAlias): bool
+    {
+        $extension = explode('.', $typeAlias)[0];
+
+        return (bool) ComponentHelper::getParams($extension)->get('secondary_categories_enabled', 0);
     }
 
     /**
@@ -143,6 +165,10 @@ class SecondaryCategoriesHelper extends CMSHelper
         // Build primary category condition (with optional subcategories)
         $primaryCondition = $this->buildPrimaryCategoryCondition($catidColumn, $boundedIds, $categoryIds, $includeSubcategories, $levels);
 
+        if (!static::isEnabled($this->typeAlias)) {
+            return '(' . $primaryCondition . ')';
+        }
+
         // Build secondary category condition (respects subcategories setting)
         $secondaryQuery     = $this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels);
         $secondaryCondition = $idColumn . ' IN (' . $secondaryQuery . ')';
@@ -180,12 +206,22 @@ class SecondaryCategoriesHelper extends CMSHelper
             ->select($db->quoteName('p.' . $keyColumn, 'item_id'))
             ->from($db->quoteName($itemTable, 'p'))
             ->where($this->buildPrimaryCategoryCondition($db->quoteName('p.' . $categoryColumn), implode(',', $categoryIds), $categoryIds, $includeSubcategories, $levels));
-        $secondary = $this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels);
 
         // UNION is required: one item can be in both sets. The mapped-item
         // query is embedded in this outer query, so its alias must be unique
         // when more than one membership filter is applied.
         $alias = 'catmatch' . self::$membershipAliasCounter++;
+
+        if (!static::isEnabled($this->typeAlias)) {
+            $query->innerJoin(
+                '(' . $primary . ') AS ' . $db->quoteName($alias),
+                $db->quoteName($alias . '.item_id') . ' = ' . $db->quoteName($tableAlias . '.' . $keyColumn)
+            );
+
+            return;
+        }
+
+        $secondary = $this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels);
 
         $query->innerJoin(
             '(' . $primary . ' UNION ' . $secondary . ') AS ' . $db->quoteName($alias),
@@ -231,6 +267,10 @@ class SecondaryCategoriesHelper extends CMSHelper
      */
     public function addMappings(int $itemId, array $catIds): void
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         if (empty($catIds)) {
             return;
         }
@@ -294,6 +334,10 @@ class SecondaryCategoriesHelper extends CMSHelper
     /** Add one category mapping to multiple items in three queries. */
     public function addMappingsToItems(array $itemIds, int $catId): void
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         $itemIds = static::normalizeCategoryIds($itemIds);
         if (!$itemIds || $catId <= 0) {
             return;
@@ -390,6 +434,10 @@ class SecondaryCategoriesHelper extends CMSHelper
      */
     public function getCurrentSecondaryCategoriesByItem(int $itemId): array
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return [];
+        }
+
         $db = $this->getDb();
 
         $query = $db->createQuery()
@@ -418,6 +466,10 @@ class SecondaryCategoriesHelper extends CMSHelper
 
         if (!$itemIds) {
             return [];
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
+            return array_fill_keys($itemIds, []);
         }
 
         $db   = $this->getDb();
@@ -463,6 +515,10 @@ class SecondaryCategoriesHelper extends CMSHelper
             foreach (self::COUNTER_NAMES as $counterName) {
                 $counts[(int) $categoryId][$counterName] = 0;
             }
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
+            return $counts;
         }
 
         $query = $db->createQuery()
@@ -555,6 +611,10 @@ class SecondaryCategoriesHelper extends CMSHelper
             return $query->where('1 = 0');
         }
 
+        if (!static::isEnabled($this->typeAlias)) {
+            return $query->where('1 = 0');
+        }
+
         $categoryIdsSql = implode(',', $categoryIds);
 
         if ($includeSubcategories) {
@@ -617,6 +677,10 @@ class SecondaryCategoriesHelper extends CMSHelper
         }
 
         if (empty($itemIds)) {
+            return;
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
             return;
         }
 
@@ -693,6 +757,10 @@ class SecondaryCategoriesHelper extends CMSHelper
      */
     public function replaceMappings(int $itemId, array $catIds): void
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         $db = $this->getDb();
 
         // Delete all existing mappings for this item

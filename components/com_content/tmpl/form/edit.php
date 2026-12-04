@@ -11,6 +11,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -106,7 +107,9 @@ if (!$params->exists('show_publishing_options')) {
                 <?php echo $this->form->renderField('transition'); ?>
                     <?php echo $this->form->renderField('state'); ?>
                     <?php echo $this->form->renderField('catid'); ?>
-                    <?php echo $this->form->renderField('secondary_categories'); ?>
+                    <?php if (SecondaryCategoriesHelper::isEnabled('com_content')) : ?>
+                        <?php echo $this->form->renderField('secondary_categories'); ?>
+                    <?php endif; ?>
                     <?php if ($this->item->params->get('access-change')) : ?>
                         <?php echo $this->form->renderField('featured'); ?>
                     <?php endif; ?>
