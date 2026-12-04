@@ -13,7 +13,7 @@
 
     it('in Extensions Update view', () => {
       cy.visit('/administrator/index.php?option=com_installer&view=update');
-      cy.get('#confirmButton').should('be.visible').click();
+      cy.get('#toolbar-search').should('be.visible').click();
       cy.runAccessibilityScan(theme, '#content');
     });
 

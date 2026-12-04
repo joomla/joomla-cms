@@ -17,6 +17,13 @@
     });
 
     it('when Select all is checked on default view', () => {
+      cy.get('body').then(($body) => {
+        if ($body.find('.media-browser-grid').length > 0) {
+          cy.get('.media-browser-grid').should('be.visible');
+        } else {
+          cy.get('.media-browser-table').should('be.visible');
+        }
+      });
       cy.get('[aria-label="Toggle select all"]').should('be.visible').click();
       cy.runAccessibilityScan(theme, '#content');
     });
