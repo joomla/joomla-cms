@@ -544,7 +544,7 @@ export default {
         });
       });
       const result = {};
-      routeEdges(rects, routingEdges.value, { labelSize }).forEach((route) => {
+      routeEdges(rects, routingEdges.value, { labelSize, rtl: document.documentElement.dir === 'rtl' }).forEach((route) => {
         result[route.id] = route;
       });
       return result;
@@ -633,6 +633,8 @@ export default {
         edges: routingEdges.value.filter((edge) => ids.has(edge.source) && ids.has(edge.target)),
         roots: defaultStage ? [String(defaultStage.id)] : [],
         perRow: stagesPerRow.value,
+        // a right-to-left language reads the workflow from the right
+        rtl: document.documentElement.dir === 'rtl',
       };
       const place = (positions) => Promise.all(Object.entries(positions).map(([id, position]) => store.dispatch('updateStagePosition', {
         id, x: position.x + 100, y: position.y + origin,

@@ -3,7 +3,7 @@
  * (which runs it on the page when no worker can be started).
  *
  * A job is plain data, so it can be posted to a worker:
- *   { nodes: [{ id, width, height }], edges: [{ id, source, target, title }], roots: [id], perRow }
+ *   { nodes: [{ id, width, height }], edges: [{ id, source, target, title }], roots: [id], perRow, rtl }
  */
 import { layoutGraph } from './untangle.es6.js';
 
@@ -23,10 +23,10 @@ export const labelSize = (edge) => ({
  * the options below gives other drawings: arrangements stored for older versions are
  * then no longer used.
  */
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
 
 /**
- * The job as one canonical string: the same graph, sizes and stages per row always
+ * The job as one canonical string: the same graph, sizes, stages per row and direction always
  * give the same string, whatever the order of the stages and transitions. The server
  * stores arranged layouts under a hash of it.
  *
@@ -38,6 +38,7 @@ export function jobKey(job) {
   return JSON.stringify({
     v: LAYOUT_VERSION,
     perRow: job.perRow,
+    rtl: Boolean(job.rtl),
     roots: [...(job.roots || [])].map(String).sort(),
     nodes: job.nodes.map((n) => [String(n.id), Math.round(n.width), Math.round(n.height)]).sort(byId),
     edges: job.edges.map((e) => [String(e.id), String(e.source), String(e.target), String(e.title || '')]).sort(byId),
@@ -46,7 +47,8 @@ export function jobKey(job) {
 
 /**
  * Arrange the stages with as few crossings as possible, in reading order:
- * one column (perRow 1), or a grid of at most perRow columns.
+ * one column (perRow 1), or a grid of at most perRow columns. The first stage is on the
+ * left, or on the right for a right-to-left language (rtl).
  *
  * @param {object}   job
  * @param {function} [onProgress]  receives { positions, metrics, run, runs } after every run
@@ -59,6 +61,7 @@ export function arrangeLayout(job, onProgress) {
     },
     route: { labelSize },
     improve: { grid: 20, iterations: 3000 },
+    rtl: Boolean(job.rtl),
     onProgress,
   });
   return { positions: result.positions, metrics: result.metrics };

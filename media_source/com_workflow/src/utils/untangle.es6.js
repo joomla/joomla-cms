@@ -706,29 +706,53 @@ const pathLength = (points) => segmentsOf(points).reduce((s, [a, b]) => s + Math
  * no two lines start at the same point, ordered by where they go so they don't
  * cross at the start; move the middle segments of lines that would run on top of
  * each other into separate lanes; put each label where it covers no box or label.
+ * opts.rtl routes the mirror image and mirrors it back: a drawing that was mirrored
+ * for a right-to-left language gets the mirror image of the left-to-right lines.
  */
 export function routeEdges(rects, edges, opts = {}) {
+  if (opts.rtl) {
+    const flipped = new Map([...rects].map(([id, r]) => [id, { ...r, x: -(r.x + r.w) }]));
+    return routeEdges(flipped, edges, { ...opts, rtl: false }).map((r) => mirrorRoute(r, 0));
+  }
   const {
-    stub = 20, portGap = 16, laneGap = 12, margin = 8, labelSize = () => ({ w: 100, h: 24 }),
+    stub = 20, portGap = 16, laneGap = 12, margin = 8, labelSize = () => ({ w: 100, h: 24 }), crowd = 60,
   } = opts;
   const list = edges.filter((e) => rects.has(String(e.source)) && rects.has(String(e.target)))
     .map((e) => ({ ...e, source: String(e.source), target: String(e.target) }));
 
-  // 1. sides
-  for (const e of list) {
+  // 1. sides. Short lines choose first; a side costs a little more for every line
+  // already on it (but for the other half of a pair there and back, which belongs
+  // beside it), so lines spread over the sides of a box instead of crowding one.
+  const centre = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+  const span = (e) => {
+    const a = centre(rects.get(e.source));
+    const b = centre(rects.get(e.target));
+    return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+  };
+  const pairOf = (e) => [e.source, e.target].sort().join('|');
+  const onSide = new Map();
+  const crowding = (node, side, pair) => (onSide.get(`${node}|${side}`) || []).filter((p) => p !== pair).length;
+  for (const e of [...list].sort((a, b) => span(a) - span(b) || String(a.id).localeCompare(String(b.id)))) {
     const rs = rects.get(e.source);
     const rt = rects.get(e.target);
+    const pair = pairOf(e);
     let best = null;
     for (const sideS of SIDES) {
       for (const sideT of SIDES) {
         if (e.source === e.target && sideS === sideT) continue;
         const pts = orthogonalPath(sideAnchor(rs, sideS), sideS, sideAnchor(rt, sideT), sideT, stub);
-        const cost = 10000 * routeHits(pts, rects, e.source, e.target, margin) + 40 * (pts.length - 2) + pathLength(pts);
+        const cost = 10000 * routeHits(pts, rects, e.source, e.target, margin) + 40 * (pts.length - 2) + pathLength(pts)
+          + crowd * (crowding(e.source, sideS, pair) + crowding(e.target, sideT, pair));
         if (!best || cost < best.cost) best = { cost, sideS, sideT };
       }
     }
     e.sideS = best.sideS;
     e.sideT = best.sideT;
+    for (const [node, side] of [[e.source, e.sideS], [e.target, e.sideT]]) {
+      const k = `${node}|${side}`;
+      if (!onSide.has(k)) onSide.set(k, []);
+      onSide.get(k).push(pair);
+    }
   }
 
   // 2. spread ports per side
@@ -1216,6 +1240,32 @@ export function gridLayout(graph, layered, opts = {}) {
     const mirrored = evaluate(new Map([...best.cells].map(([id, c]) => [id, { r: c.r, c: lo + hi - c.c }])));
     if (mirrored.score <= best.score * 1.05) best = mirrored;
   }
+  // and let the first stage start its row: move it to the left (a swap when the
+  // cell is taken), or shift its whole row to the left, when that costs (nearly) nothing
+  if (ids.length) {
+    const first = best.cells.get(ids[0]);
+    const copy = () => new Map([...best.cells].map(([id, cell]) => [id, { ...cell }]));
+    const candidates = [];
+    for (let c = lo; c < first.c; c++) {
+      const cells = copy();
+      const other = [...cells].find(([, cell]) => cell.r === first.r && cell.c === c);
+      if (other) cells.set(other[0], { ...first });
+      cells.set(ids[0], { r: first.r, c });
+      candidates.push(cells);
+      const shifted = copy();
+      const row = [...shifted.values()].filter((cell) => cell.r === first.r);
+      if (row.every((cell) => cell.c - (first.c - c) >= lo)) {
+        row.forEach((cell) => { cell.c -= first.c - c; });
+        candidates.push(shifted);
+      }
+    }
+    let left = null;
+    for (const cells of candidates) {
+      const cand = evaluate(cells);
+      if (cand.m.crossings <= best.m.crossings && cand.score <= best.score * 1.05 && (!left || cand.score < left.score)) left = cand;
+    }
+    if (left) best = left;
+  }
 
   function descend(from) {
     let here = from;
@@ -1251,9 +1301,41 @@ export function gridLayout(graph, layered, opts = {}) {
 /**
  * The whole pipeline. opts.layered, opts.route, opts.improve and opts.grid go to the
  * steps of the same name; opts.onProgress({ positions, metrics, run, runs }) is called
- * with the best drawing so far after every run of the search.
+ * with the best drawing so far after every run of the search. opts.rtl gives the
+ * mirror image, for a right-to-left language (the progress drawings stay left to right).
  */
 export function layoutGraph(graph, opts = {}) {
+  const result = layoutGraphLtr(graph, opts);
+  return opts.rtl ? mirrorResult(graph, result) : result;
+}
+
+/** A route mirrored in the vertical line x = sum / 2. */
+const mirrorRoute = (r, sum) => {
+  const flip = { left: 'right', right: 'left' };
+  return {
+    ...r,
+    sideS: flip[r.sideS] || r.sideS,
+    sideT: flip[r.sideT] || r.sideT,
+    points: r.points.map(([x, y]) => [sum - x, y]),
+    label: r.label && { ...r.label, x: sum - r.label.x },
+  };
+};
+
+/**
+ * The drawing for a right-to-left language: the mirror image, so it starts on the
+ * right. Boxes, lines and labels are mirrored together, so every measure stays the
+ * same; routeEdges with rtl draws the same lines again for these positions.
+ */
+function mirrorResult(graph, result) {
+  const rects = rectsFrom(graph, result.positions);
+  const all = [...rects.values()];
+  const sum = Math.min(...all.map((r) => r.x)) + Math.max(...all.map((r) => r.x + r.w));
+  const positions = {};
+  for (const [id, r] of rects) positions[id] = { x: sum - (r.x + r.w), y: r.y };
+  return { ...result, positions, routes: (result.routes || []).map((r) => mirrorRoute(r, sum)) };
+}
+
+function layoutGraphLtr(graph, opts) {
   const cr = crossingNumber(graph, opts.crossing);
   const maxPerRow = opts.layered?.maxPerRow;
   const layers = layeredLayout(graph, opts.layered);
