@@ -845,6 +845,15 @@ class LocalAdapter implements AdapterInterface
      */
     private function getSafeName(string $name): string
     {
+        /*
+         * When no character of the name before the extension is safe, File::makeSafe() strips the leading dot
+         * and the extension becomes the name ("!!!.png" becomes "png"). The upload then fails with a misleading
+         * message, so ask for a different file name.
+         */
+        if (File::getExt($name) !== '' && File::makeSafe(File::stripExt($name)) === '') {
+            throw new \Exception(Text::_('COM_MEDIA_ERROR_FILE_NAME_NOT_SAFE'));
+        }
+
         // Make the filename safe
         if (!$name = File::makeSafe($name)) {
             throw new \Exception(Text::_('COM_MEDIA_ERROR_MAKESAFE'));
