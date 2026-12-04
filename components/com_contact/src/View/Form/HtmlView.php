@@ -15,7 +15,9 @@ use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Router\Route;
 use Joomla\Component\Contact\Administrator\Helper\ContactHelper;
+use Joomla\Component\Contact\Site\Helper\RouteHelper;
 use Joomla\Component\Contact\Site\Model\FormModel;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -66,6 +68,14 @@ class HtmlView extends BaseHtmlView
     protected $params;
 
     /**
+     * The contacts linked to the current user, for the layout "linkedcontact"
+     *
+     * @var    \stdClass[]
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $items = [];
+
+    /**
      * Execute and display a template script.
      *
      * @param   string  $tpl  The name of the template file to parse; automatically searches through the template paths.
@@ -77,6 +87,12 @@ class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
+        if ($this->getLayout() === 'linkedcontact') {
+            $this->displayLinkedContacts($tpl);
+
+            return;
+        }
+
         $user = $this->getCurrentUser();
         $app  = Factory::getApplication();
 
@@ -138,6 +154,78 @@ class HtmlView extends BaseHtmlView
         $this->_prepareDocument();
 
         parent::display($tpl);
+    }
+
+    /**
+     * Lists the contacts linked to the current user, or opens the form when there is one contact to edit.
+     *
+     * @param   string  $tpl  The name of the template file to parse.
+     *
+     * @return  void
+     *
+     * @throws \Exception
+     * @since  __DEPLOY_VERSION__
+     */
+    protected function displayLinkedContacts($tpl = null)
+    {
+        $user = $this->getCurrentUser();
+        $app  = Factory::getApplication();
+
+        /** @var FormModel $model */
+        $model               = $this->getModel();
+        $this->state         = $model->getState();
+        $this->params        = $this->state->get('params');
+        $this->pageclass_sfx = htmlspecialchars($this->params->get('pageclass_sfx', ''));
+        $this->items         = $model->getUserContacts((int) $user->id);
+        $itemId              = (int) $app->getInput()->getInt('Itemid');
+
+        foreach ($this->items as $item) {
+            $canDo         = ContactHelper::getActions('com_contact', 'category', $item->catid);
+            $item->canEdit = $canDo->get('core.edit') || ($canDo->get('core.edit.own') && (int) $item->created_by === (int) $user->id);
+            $item->link    = 'index.php?option=com_contact&task=contact.edit&id=' . (int) $item->id . ($itemId ? '&Itemid=' . $itemId : '');
+
+            // Back to the contact page after saving, if the user can see it
+            if ($this->isContactVisible($item)) {
+                $item->link .= '&return=' . base64_encode(RouteHelper::getContactRoute($item->id . ':' . $item->alias, $item->catid, $item->language));
+            }
+        }
+
+        // Open the form directly when the user has only one contact
+        if (\count($this->items) === 1 && $this->items[0]->canEdit) {
+            $app->redirect(Route::_($this->items[0]->link, false));
+        }
+
+        $this->_prepareDocument();
+
+        parent::display($tpl);
+    }
+
+    /**
+     * Checks if the current user can see the contact page, like the site contact model does.
+     *
+     * @param   \stdClass  $item  The contact.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function isContactVisible(\stdClass $item): bool
+    {
+        $user = $this->getCurrentUser();
+
+        if (!\in_array((int) $item->access, $user->getAuthorisedViewLevels())) {
+            return false;
+        }
+
+        if ($user->authorise('core.edit.state', 'com_contact') || $user->authorise('core.edit', 'com_contact')) {
+            return true;
+        }
+
+        $now = Factory::getDate()->toSql();
+
+        return \in_array((int) $item->published, [1, 2], true)
+            && ($item->publish_up === null || $item->publish_up <= $now)
+            && ($item->publish_down === null || $item->publish_down >= $now);
     }
 
     /**

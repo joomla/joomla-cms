@@ -16,6 +16,7 @@ use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Table\Table;
+use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
@@ -122,6 +123,37 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
         }
 
         return $value;
+    }
+
+    /**
+     * Method to get the contacts linked to a user, without trashed contacts.
+     *
+     * @param   integer  $userId  The id of the user.
+     *
+     * @return  \stdClass[]  The linked contacts.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getUserContacts(int $userId): array
+    {
+        if (!$userId) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(
+                $db->quoteName(['a.id', 'a.name', 'a.alias', 'a.catid', 'a.created_by', 'a.published', 'a.publish_up', 'a.publish_down', 'a.access', 'a.language'])
+            )
+            ->select($db->quoteName('c.title', 'category_title'))
+            ->from($db->quoteName('#__contact_details', 'a'))
+            ->join('LEFT', $db->quoteName('#__categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.catid'))
+            ->where($db->quoteName('a.user_id') . ' = :userId')
+            ->where($db->quoteName('a.published') . ' >= 0')
+            ->bind(':userId', $userId, ParameterType::INTEGER)
+            ->order($db->quoteName('a.name') . ' ASC');
+
+        return $db->setQuery($query)->loadObjectList();
     }
 
     /**

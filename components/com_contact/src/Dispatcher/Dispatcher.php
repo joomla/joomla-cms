@@ -66,10 +66,13 @@ class Dispatcher extends ComponentDispatcher
             return;
         }
 
-        // Let the view decide when guests have a permission for the form
+        // Let the view decide when guests have a permission for the form, guests have no own contact
         $action = $this->input->getInt('id') ? 'core.edit' : 'core.create';
 
-        if ($user->authorise($action, 'com_contact') || \count($user->getAuthorisedCategories('com_contact', $action))) {
+        if (
+            $this->input->get('layout') !== 'linkedcontact'
+            && ($user->authorise($action, 'com_contact') || \count($user->getAuthorisedCategories('com_contact', $action)))
+        ) {
             return;
         }
 
