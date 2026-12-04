@@ -90,7 +90,7 @@ class HtmlView extends FormView
 
         // Generate a new preview token for an existing article.
         if ($this->item->id > 0) {
-            $expiration  = (int) ComponentHelper::getParams('com_content')->get('preview_token_expiration', 15);
+            $expiration  = max(1, min(1440, (int) ComponentHelper::getParams('com_content')->get('preview_token_expiration', 15)));
             $token       = $this->getModel()->createPreviewToken((int) $this->item->id, $expiration);
 
             if ($token !== '') {
