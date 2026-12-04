@@ -127,7 +127,24 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
                 $contact->webpage = str_replace($search_array, $replace_array, $autowebpage);
             }
 
-            if ($contact->check() && $contact->store()) {
+            // Save through the model, so events, action logs, versions and Smart Search work as for other contacts
+            $data = [
+                'id'        => (int) $contact->id,
+                'name'      => $contact->name,
+                'alias'     => $contact->alias,
+                'user_id'   => $user_id,
+                'email_to'  => $contact->email_to,
+                'catid'     => $categoryId,
+                'access'    => $contact->access,
+                'language'  => $contact->language,
+                'published' => $contact->published,
+                'webpage'   => (string) $contact->webpage,
+            ];
+
+            $model = $this->getApplication()->bootComponent('com_contact')->getMVCFactory()
+                ->createModel('Contact', 'Administrator', ['ignore_request' => true]);
+
+            if ($model->save($data)) {
                 return;
             }
         }
