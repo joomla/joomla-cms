@@ -17,6 +17,7 @@ describe('Test that the contact creator user plugin', () => {
     cy.db_updateExtensionParameter('access', '', 'plg_user_contactcreator');
     cy.db_updateExtensionParameter('createdby_newuser', '0', 'plg_user_contactcreator');
     cy.db_updateExtensionParameter('skip_same_email', '0', 'plg_user_contactcreator');
+    cy.db_updateExtensionParameter('keep_name', '0', 'plg_user_contactcreator');
     cy.db_enableExtension('0', 'plg_user_contactcreator');
   });
 
@@ -100,5 +101,30 @@ describe('Test that the contact creator user plugin', () => {
     cy.contains('No contact created for test user');
     cy.task('queryDB', "SELECT id FROM #__contact_details WHERE email_to = 'test@example.com'")
       .then((contacts) => expect(contacts).to.have.length(1));
+  });
+
+  it('can add a number to the name and alias of a contact with an existing name', () => {
+    cy.db_createContact({ name: 'test user', alias: 'test-user', email_to: 'test@example.com' });
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT c.name, c.alias FROM #__contact_details c, #__users u WHERE c.user_id = u.id AND u.username = 'test'")
+      .then((contacts) => {
+        expect(contacts[0].name).to.equal('test user (2)');
+        expect(contacts[0].alias).to.equal('test-user-2');
+      });
+  });
+
+  it('can keep the name of a contact with an existing name', () => {
+    cy.db_updateExtensionParameter('keep_name', '1', 'plg_user_contactcreator');
+    cy.db_createContact({ name: 'test user', alias: 'test-user', email_to: 'test@example.com' });
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT c.name, c.alias FROM #__contact_details c, #__users u WHERE c.user_id = u.id AND u.username = 'test'")
+      .then((contacts) => {
+        expect(contacts[0].name).to.equal('test user');
+        expect(contacts[0].alias).to.equal('test-user-2');
+      });
   });
 });

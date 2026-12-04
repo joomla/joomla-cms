@@ -127,7 +127,11 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             if ($contact->id == 0) {
                 [$name, $alias] = $this->generateAliasAndName($contact->alias, $contact->name, $categoryId);
 
-                $contact->name  = $name;
+                // Only the alias must be unique, the name may stay as it is
+                if (!$this->params->get('keep_name', 0)) {
+                    $contact->name = $name;
+                }
+
                 $contact->alias = $alias;
             }
 
