@@ -32,9 +32,9 @@
     }
 
     const strings = {
-      copy: "COM_CONTENT_PREVIEW_COPY",
-      copied: "COM_CONTENT_PREVIEW_COPIED",
-      failed: "COM_CONTENT_PREVIEW_COPY_FAILED",
+      copy: 'COM_CONTENT_PREVIEW_COPY',
+      copied: 'COM_CONTENT_PREVIEW_COPIED',
+      failed: 'COM_CONTENT_PREVIEW_COPY_FAILED',
     };
 
     const style = parentDocument.createElement('style');
