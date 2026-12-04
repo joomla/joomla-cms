@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Content\Administrator\View\Article;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
@@ -83,9 +84,26 @@ class HtmlView extends FormView
 
         parent::initializeView();
 
+        // The preview share controls are inserted into the administrator modal header.
+        $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_content.article-preview-style', 'com_content/article-preview.css');
+
         $this->canDo = ContentHelper::getActions('com_content', 'article', $this->item->id);
 
         $url = RouteHelper::getArticleRoute($this->item->id . ':' . $this->item->alias, $this->item->catid, $this->item->language);
+
+        // Generate a new preview token for an existing article the user can edit.
+        $user    = $this->getCurrentUser();
+        $canEdit = $this->canDo->get('core.edit')
+            || ($this->canDo->get('core.edit.own') && $this->item->created_by == $user->id);
+
+        if ($this->item->id > 0 && $canEdit) {
+            $expiration  = max(1, min(1440, (int) ComponentHelper::getParams('com_content')->get('preview_token_expiration', 15)));
+            $token       = $this->getModel()->createPreviewToken((int) $this->item->id, $expiration);
+
+            if ($token !== '') {
+                $url .= (str_contains($url, '?') ? '&' : '?') . 'preview_token=' . $token;
+            }
+        }
 
         $this->previewLink = $url;
         $this->jooa11yLink = $url . '&jooa11y=1';
