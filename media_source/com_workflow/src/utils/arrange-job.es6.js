@@ -23,7 +23,7 @@ export const labelSize = (edge) => ({
  * the options below gives other drawings: arrangements stored for older versions are
  * then no longer used.
  */
-export const LAYOUT_VERSION = 2;
+export const LAYOUT_VERSION = 3;
 
 /**
  * The job as one canonical string: the same graph, sizes, stages per row and direction always

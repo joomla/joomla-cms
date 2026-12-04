@@ -709,14 +709,26 @@ const pathLength = (points) => segmentsOf(points).reduce((s, [a, b]) => s + Math
  * opts.rtl routes the mirror image and mirrors it back: a drawing that was mirrored
  * for a right-to-left language gets the mirror image of the left-to-right lines.
  * opts.readingOrder (default true) places the two labels of a pair of lines there and
- * back together, in reading order; the search turns it off, so that it only decides
- * where the labels go in the final drawing, not where the boxes go.
+ * back together, in reading order, unless that covers more (a label on a label or
+ * beside a line) than placing them one by one; the search turns it off, so that it
+ * only decides where the labels go in the final drawing, not where the boxes go.
  */
 export function routeEdges(rects, edges, opts = {}) {
   if (opts.rtl) {
     const flipped = new Map([...rects].map(([id, r]) => [id, { ...r, x: -(r.x + r.w) }]));
     return routeEdges(flipped, edges, { ...opts, rtl: false }).map((r) => mirrorRoute(r, 0));
   }
+  const plain = routeOnce(rects, edges, { ...opts, readingOrder: false });
+  if (opts.readingOrder === false) return plain;
+  const paired = routeOnce(rects, edges, opts);
+  const covered = (routes) => {
+    const m = measure(routes, rects);
+    return m.labelOverlaps + m.labelTouches;
+  };
+  return covered(paired) <= covered(plain) ? paired : plain;
+}
+
+function routeOnce(rects, edges, opts) {
   const {
     stub = 20, portGap = 16, laneGap = 12, margin = 8, labelSize = () => ({ w: 100, h: 24 }), crowd = 60,
     readingOrder = true,
@@ -940,7 +952,7 @@ function overlapArea(a, b, margin = 0) {
 /* 6. Measuring a drawing                                              */
 /* ------------------------------------------------------------------ */
 
-export function measure(routes, rects, { margin = 0, labelMargin = 8 } = {}) {
+export function measure(routes, rects, { margin = 0, labelMargin = 8, lineMargin = 6 } = {}) {
   let crossings = 0;
   let overlaps = 0;
   let throughBoxes = 0;
@@ -981,7 +993,19 @@ export function measure(routes, rects, { margin = 0, labelMargin = 8 } = {}) {
     for (let j = i + 1; j < boxes.length; j++) if (overlapArea(boxes[i], boxes[j]) > 0) labelOverlaps++;
     for (const r of rects.values()) if (overlapArea(boxes[i], r, labelMargin) > 0) labelOverlaps++;
   }
-  return { crossings, overlaps, throughBoxes, labelOverlaps, bends, length: Math.round(length) };
+  // A line through a label, or within lineMargin of it, makes both hard to read. The
+  // other line of a pair there and back is the exception: it runs right beside its partner.
+  let labelTouches = 0;
+  for (const r of routes) {
+    if (!r.label) continue;
+    const box = { x: r.label.x - r.label.w / 2, y: r.label.y - r.label.h / 2, w: r.label.w, h: r.label.h };
+    for (let j = 0; j < routes.length; j++) {
+      const o = routes[j];
+      if (o === r || (o.source === r.target && o.target === r.source)) continue;
+      if (segs[j].some((seg) => segHitsRect(seg, box, lineMargin))) labelTouches++;
+    }
+  }
+  return { crossings, overlaps, throughBoxes, labelOverlaps, labelTouches, bends, length: Math.round(length) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1011,7 +1035,7 @@ function boxCollisions(rects, gap) {
 }
 
 export function cost(m, collisions, area, against = 0, shape = 0, wide = 0) {
-  return 1e6 * collisions + 1e4 * (m.crossings + m.overlaps + m.throughBoxes) + 2e3 * m.labelOverlaps
+  return 1e6 * collisions + 1e4 * (m.crossings + m.overlaps + m.throughBoxes) + 8e3 * (m.labelOverlaps + (m.labelTouches ?? 0))
     + 5000 * against + 1500 * wide + 5000 * shape + 30 * m.bends + m.length + 0.002 * area;
 }
 
@@ -1137,7 +1161,7 @@ export function improveLayout(graph, positions, opts = {}) {
 
 /** As good as the crossing number allows, with nothing overlapping or read backwards. */
 function isClean(m, target) {
-  return m.crossings <= target && !m.overlaps && !m.throughBoxes && !m.labelOverlaps && !m.against && !m.wide;
+  return m.crossings <= target && !m.overlaps && !m.throughBoxes && !m.labelOverlaps && !m.labelTouches && !m.against && !m.wide;
 }
 
 /** Moves a drawing so that its top left box touches the origin. */
@@ -1156,7 +1180,7 @@ function toOrigin(positions) {
  */
 export function gridLayout(graph, layered, opts = {}) {
   const {
-    maxPerRow = 3, iterations = 2000, runs = 3, seed = 1, colGap = 100, rowGap = 150, target = 0, patience = 400,
+    maxPerRow = 3, iterations = 2000, runs = 3, maxRuns = 3 * runs, seed = 1, colGap = 100, rowGap = 150, target = 0, patience = 400,
     labelSize = () => ({ w: 100, h: 24 }), routeOptions = {}, flow = layered.flow, onProgress = null,
   } = opts;
   const random = rng(seed);
@@ -1243,8 +1267,9 @@ export function gridLayout(graph, layered, opts = {}) {
   const start = new Map();
   layered.layers.flat().forEach((id, i) => start.set(id, { r: Math.floor(i / maxPerRow), c: i % maxPerRow }));
   let best = evaluate(start);
-  // independent runs from the same start: annealing can end in different valleys
-  for (let run = 0; run < runs; run++) {
+  // independent runs from the same start: annealing can end in different valleys.
+  // Without a clean drawing after runs, more runs follow, up to maxRuns.
+  for (let run = 0; run < runs || (run < maxRuns && !isClean(best.m, target)); run++) {
     const before = best.score;
     let current = evaluate(start);
     let runBest = current.score;
@@ -1269,7 +1294,7 @@ export function gridLayout(graph, layered, opts = {}) {
     // another cell (a swap when that cell is taken), take the best, repeat
     current = descend(current);
     if (current.score < best.score) best = current;
-    onProgress?.({ positions: best.pos, metrics: best.m, run: run + 1, runs });
+    onProgress?.({ positions: best.pos, metrics: best.m, run: run + 1, runs: Math.max(runs, run + 1) });
     // a whole run without improvement on a clean drawing: more runs will not help
     if (best.score >= before && run > 0 && isClean(best.m, target)) break;
   }
