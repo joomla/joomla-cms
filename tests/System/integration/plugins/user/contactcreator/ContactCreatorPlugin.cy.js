@@ -54,7 +54,7 @@ describe('Test that the contact creator user plugin', () => {
 
     cy.checkForSystemMessage('User saved');
     cy.task('queryDB', "SELECT access FROM #__contact_details WHERE email_to = 'test@example.com'")
-      .then((contacts) => expect(contacts[0].access).to.equal(1));
+      .then((contacts) => expect(Number(contacts[0].access)).to.equal(1));
   });
 
   it('can create a contact with the access level of the plugin', () => {
@@ -63,7 +63,7 @@ describe('Test that the contact creator user plugin', () => {
 
     cy.checkForSystemMessage('User saved');
     cy.task('queryDB', "SELECT access FROM #__contact_details WHERE email_to = 'test@example.com'")
-      .then((contacts) => expect(contacts[0].access).to.equal(3));
+      .then((contacts) => expect(Number(contacts[0].access)).to.equal(3));
   });
 
   it('can create a contact with the current user as creator', () => {
