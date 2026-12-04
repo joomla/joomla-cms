@@ -88,11 +88,110 @@ final class Event extends CMSPlugin implements SubscriberInterface
                 $entry['startDate'] = $this->prepareDate($entry['startDate']);
             }
 
+            $endTime = $entry['endTime'] ?? '';
+            unset($entry['endTime']);
+
+            if (!empty($entry['endDate'])) {
+                $entry['endDate'] = $this->prepareEndDate($entry['endDate'], $endTime);
+            }
+
+            foreach (['offers', 'performer'] as $property) {
+                if (isset($entry[$property]) && \is_array($entry[$property])) {
+                    $entry[$property] = $this->prepareRepeatingProperty($property, $entry[$property]);
+                }
+            }
+
+            // Preserve generic values unless the editor set the dedicated field.
+            if (!empty($entry['genericField']) && \is_array($entry['genericField'])) {
+                $dedicated = array_filter(array_intersect_key($entry, array_flip(['endDate', 'eventStatus', 'offers', 'performer'])));
+                $entry['genericField'] = array_filter(
+                    $entry['genericField'],
+                    static fn ($field) => !isset($dedicated[$field['genericTitle'] ?? ''])
+                );
+            }
+
             if (!empty($entry['image'])) {
                 $entry['image'] = $this->prepareImage($entry['image']);
             }
         }
 
         $schema->set('@graph', $graph);
+    }
+
+    /**
+     * Preserve date-only values and publish a time with the site's UTC offset when entered.
+     */
+    private function prepareEndDate(string $date, string $time): string
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) {
+            return '';
+        }
+
+        $calendarDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+        if (!$calendarDate || $calendarDate->format('Y-m-d') !== $date) {
+            return '';
+        }
+
+        if (preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/D', $time)) {
+            $timezone = new \DateTimeZone($this->getApplication()->get('offset', 'UTC'));
+
+            return (new \DateTimeImmutable("$date $time", $timezone))->format(\DateTimeInterface::ATOM);
+        }
+
+        return $date;
+    }
+
+    /**
+     * Build a JSON array from Joomla's keyed repeatable subform rows.
+     */
+    private function prepareRepeatingProperty(string $property, array $rows): array
+    {
+        $items = [];
+
+        foreach ($rows as $row) {
+            if (!\is_array($row)) {
+                continue;
+            }
+
+            if ($property === 'performer') {
+                $name = trim($row['name'] ?? '');
+
+                if ($name !== '') {
+                    $items[] = [
+                        '@type' => ($row['@type'] ?? '') === 'PerformingGroup' ? 'PerformingGroup' : 'Person',
+                        'name'  => $name,
+                    ];
+                }
+
+                continue;
+            }
+
+            $offer = ['@type' => 'Offer'];
+
+            foreach (['url', 'availability', 'validFrom'] as $field) {
+                if (!empty($row[$field])) {
+                    $offer[$field] = $row[$field];
+                }
+            }
+
+            $currency = strtoupper(trim($row['priceCurrency'] ?? ''));
+
+            if (preg_match('/^[A-Z]{3}$/D', $currency)) {
+                $offer['priceCurrency'] = $currency;
+            }
+
+            $price = $row['price'] ?? '';
+
+            if (\is_numeric($price) && is_finite((float) $price) && (float) $price >= 0) {
+                $offer['price'] = (float) $price;
+            }
+
+            if (\count($offer) > 1) {
+                $items[] = $offer;
+            }
+        }
+
+        return $items;
     }
 }
