@@ -130,7 +130,6 @@ class HtmlView extends BaseHtmlView
             Text::script('COM_CONTENT_PREVIEW_URL_LABEL');
 
             $wa = $app->getDocument()->getWebAssetManager();
-            $wa->registerAndUseStyle('com_content.article-preview-style', 'com_content/article-preview.css');
             $wa->registerAndUseScript('com_content.article-preview', 'com_content/article-preview.min.js', [], ['defer' => true], ['core']);
         }
         $this->user  = $user;
