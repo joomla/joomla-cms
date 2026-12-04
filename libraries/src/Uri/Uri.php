@@ -262,12 +262,33 @@ class Uri extends \Joomla\Uri\Uri
             empty($host) && str_starts_with($uri->path, 'index.php')
             || !empty($host) && preg_match('#^' . preg_quote(static::base(), '#') . '#', $base)
             || !empty($host) && $host === static::getInstance(static::base())->host && str_contains($uri->path, 'index.php')
-            || !empty($host) && $base === $host && preg_match('#^' . preg_quote($base, '#') . '#', static::base())
+            || !empty($host) && $base === $host && static::getOrigin($uri) === static::getOrigin(static::getInstance(static::base()))
         ) {
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Get the scheme, host and port of a URI, without the port if it is the default one of the scheme.
+     *
+     * @param   Uri  $uri  The URI.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function getOrigin(Uri $uri): string
+    {
+        $scheme = $uri->getScheme();
+        $port   = $uri->getPort();
+
+        if ($port === null || $port === '' || ($scheme === 'http' && (int) $port === 80) || ($scheme === 'https' && (int) $port === 443)) {
+            return $scheme . '://' . $uri->getHost();
+        }
+
+        return $scheme . '://' . $uri->getHost() . ':' . $port;
     }
 
     /**

@@ -300,6 +300,46 @@ class UriTest extends UnitTestCase
     }
 
     /**
+     * Test that Uri::isInternal does not accept a host that is only the beginning of the site host
+     *
+     * @return void
+     *
+     * @covers Uri::isInternal
+     */
+    public function testIsInternalWhenHostIsOnlyAPrefixOfTheSiteHost(): void
+    {
+        $this->assertFalse(
+            Uri::isInternal('http://www.example.co'),
+            'http://www.example.co should NOT be internal'
+        );
+
+        $this->assertFalse(
+            Uri::isInternal('http://www.exam'),
+            'http://www.exam should NOT be internal'
+        );
+
+        $this->assertFalse(
+            Uri::isInternal('http://www.example.co?option=com_something'),
+            'http://www.example.co?option=com_something should NOT be internal'
+        );
+    }
+
+    /**
+     * Test that Uri::isInternal accepts the site host without a path
+     *
+     * @return void
+     *
+     * @covers Uri::isInternal
+     */
+    public function testIsInternalWhenInternalWithDomainAndSchemeAndNoPath(): void
+    {
+        $this->assertTrue(
+            Uri::isInternal('http://www.example.com'),
+            'http://www.example.com should be internal'
+        );
+    }
+
+    /**
      * Test hardening of Uri::isInternal against non internal links
      *
      * @return void
