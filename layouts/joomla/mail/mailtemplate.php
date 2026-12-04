@@ -76,7 +76,7 @@ $siteUrl = Uri::root(false);
     </style>
 </head>
 <body style="margin:0;padding:0;word-spacing:normal;background-color:<?php echo $styleBackgroundColor; ?>;height:100%;">
-<div role="article" aria-roledescription="email" style="text-size-adjust:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;<?php echo $styleBackgroundColor; ?>;height:100%;">
+<div role="article" aria-roledescription="email" style="text-size-adjust:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;background-color:<?php echo $styleBackgroundColor; ?>;height:100%;">
     <table role="presentation" style="width:100%;border:none;border-spacing:0;height:100%;">
         <tr>
             <td align="center" style="vertical-align:baseline; padding:30px 0">
