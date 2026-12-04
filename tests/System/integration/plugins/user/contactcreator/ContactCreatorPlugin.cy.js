@@ -1,0 +1,47 @@
+describe('Test that the contact creator user plugin', () => {
+  beforeEach(() => {
+    cy.db_enableExtension('1', 'plg_user_contactcreator');
+    cy.doAdministratorLogin();
+    cy.visit('/administrator/index.php?option=com_users&task=user.add');
+    cy.get('#jform_name').clear().type('test user');
+    cy.get('#jform_username').clear().type('test');
+    cy.get('#jform_email').clear().type('test@example.com');
+    cy.get('#jform_password').clear().type('testtesttest');
+    cy.get('#jform_password2').clear().type('testtesttest');
+  });
+
+  afterEach(() => {
+    cy.task('queryDB', "DELETE FROM #__contact_details WHERE email_to = 'test@example.com'");
+    cy.task('queryDB', "DELETE FROM #__users WHERE username = 'test'");
+    cy.db_updateExtensionParameter('exclude_user_group', [], 'plg_user_contactcreator');
+    cy.db_enableExtension('0', 'plg_user_contactcreator');
+  });
+
+  it('can create a contact for a new user', () => {
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT name FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts).to.have.length(1));
+  });
+
+  it('can create a contact for a new user outside the excluded groups', () => {
+    cy.db_updateExtensionParameter('exclude_user_group', ['3'], 'plg_user_contactcreator');
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT name FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts).to.have.length(1));
+  });
+
+  it('does not create a contact for a new user in an excluded group', () => {
+    cy.db_updateExtensionParameter('exclude_user_group', ['3'], 'plg_user_contactcreator');
+    cy.get('#myTab div[role="tablist"] button[aria-controls="groups"]').click();
+    cy.get('input[name="jform[groups][]"][value="3"]').check();
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT name FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts).to.have.length(0));
+  });
+});

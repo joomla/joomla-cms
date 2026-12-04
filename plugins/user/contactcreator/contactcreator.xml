@@ -37,6 +37,16 @@
 				/>
 
 				<field
+					name="exclude_user_group"
+					type="usergrouplist"
+					label="PLG_CONTACTCREATOR_FIELD_EXCLUDE_USER_GROUP_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_EXCLUDE_USER_GROUP_DESC"
+					layout="joomla.form.field.list-fancy-select"
+					checksuperusergroup="1"
+					multiple="true"
+				/>
+
+				<field
 					name="autopublish"
 					type="radio"
 					layout="joomla.form.field.radio.switcher"

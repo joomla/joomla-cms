@@ -78,6 +78,13 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        // No contact for users in an excluded group
+        $excludeGroups = (array) $this->params->get('exclude_user_group', []);
+
+        if ($excludeGroups && array_intersect($user['groups'] ?? [], $excludeGroups)) {
+            return;
+        }
+
         // Load plugin language files
         $this->loadLanguage();
 
