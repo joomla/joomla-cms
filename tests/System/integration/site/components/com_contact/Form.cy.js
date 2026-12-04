@@ -1,5 +1,18 @@
 describe('Test in frontend that the contact form view', () => {
-  afterEach(() => cy.task('queryDB', 'DELETE FROM #__contact_details'));
+  let contactRules = null;
+
+  afterEach(() => {
+    cy.task('queryDB', 'DELETE FROM #__contact_details');
+    cy.task('queryDB', "DELETE FROM #__contentitem_tag_map WHERE type_alias = 'com_contact.contact'");
+    cy.task('queryDB', "DELETE FROM #__ucm_content WHERE core_type_alias = 'com_contact.contact'");
+    cy.db_updateExtensionParameter('edit_telephone', '1', 'com_contact');
+    cy.db_updateExtensionParameter('edit_tags', '1', 'com_contact');
+
+    if (contactRules !== null) {
+      cy.task('queryDB', `UPDATE #__assets SET rules = '${contactRules}' WHERE name = 'com_contact'`);
+      contactRules = null;
+    }
+  });
 
   it('can create a contact through a form', () => {
     cy.doFrontendLogin();
@@ -30,5 +43,84 @@ describe('Test in frontend that the contact form view', () => {
           cy.wrap(mails[0].body).should('contain', 'Test message content');
         });
       });
+  });
+
+  it('can hide a field for users who may only edit their own contact', () => {
+    cy.db_updateExtensionParameter('edit_telephone', '0', 'com_contact');
+    cy.api_setAssetRules('com_contact', { 'core.edit.own': { 2: 1 } }).then((previous) => {
+      contactRules = previous;
+    });
+    cy.db_createUser({ username: 'test' })
+      .then((id) => cy.db_createContact({ name: 'test contact', telephone: '123', created_by: id }))
+      .then((contact) => {
+        cy.doFrontendLogin('test', 'test', false);
+        cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
+
+        cy.get('#jform_name').should('exist');
+        cy.get('#jform_telephone').should('not.exist');
+      });
+  });
+
+  it('can make a field read only for users who may only edit their own contact', () => {
+    cy.db_updateExtensionParameter('edit_telephone', '2', 'com_contact');
+    cy.api_setAssetRules('com_contact', { 'core.edit.own': { 2: 1 } }).then((previous) => {
+      contactRules = previous;
+    });
+    cy.db_createUser({ username: 'test' })
+      .then((id) => cy.db_createContact({ name: 'test contact', telephone: '123', created_by: id }))
+      .then((contact) => {
+        cy.doFrontendLogin('test', 'test', false);
+        cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
+        cy.get('#jform_telephone').should('be.disabled').and('have.value', '123');
+        cy.get('#jform_name').clear().type('test contact changed');
+        cy.get('.mb-2 > .btn-primary').click();
+
+        cy.task('queryDB', `SELECT name, telephone FROM #__contact_details WHERE id = ${contact.id}`).then((contacts) => {
+          expect(contacts[0].name).to.equal('test contact changed');
+          expect(contacts[0].telephone).to.equal('123');
+        });
+      });
+  });
+
+  it('can keep the tags when the tags are hidden', () => {
+    let tagId;
+    let contactId;
+
+    cy.db_updateExtensionParameter('edit_tags', '0', 'com_contact');
+    cy.api_setAssetRules('com_contact', { 'core.edit.own': { 2: 1 } }).then((previous) => {
+      contactRules = previous;
+    });
+    cy.db_createTag({ title: 'test tag' })
+      .then((id) => {
+        tagId = id;
+
+        return cy.db_createUser({ username: 'test' });
+      })
+      .then((id) => cy.db_createContact({ name: 'test contact', created_by: id }))
+      .then((contact) => {
+        contactId = contact.id;
+
+        return cy.task('queryDB', `INSERT INTO #__contentitem_tag_map (type_alias, core_content_id, content_item_id, tag_id, tag_date, type_id)
+          SELECT 'com_contact.contact', 0, ${contactId}, ${tagId}, '2026-01-01 00:00:00', type_id FROM #__content_types WHERE type_alias = 'com_contact.contact'`);
+      })
+      .then(() => {
+        cy.doFrontendLogin('test', 'test', false);
+        cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contactId}`);
+        cy.get('#jform_tags').should('not.exist');
+        cy.get('.mb-2 > .btn-primary').click();
+
+        cy.task('queryDB', `SELECT tag_id FROM #__contentitem_tag_map WHERE type_alias = 'com_contact.contact' AND content_item_id = ${contactId}`)
+          .then((tags) => expect(Number(tags[0].tag_id)).to.equal(Number(tagId)));
+      });
+  });
+
+  it('can show all fields to users with the edit permission', () => {
+    cy.db_updateExtensionParameter('edit_telephone', '0', 'com_contact');
+    cy.db_createContact({ name: 'test contact', telephone: '123' }).then((contact) => {
+      cy.doFrontendLogin();
+      cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
+
+      cy.get('#jform_telephone').should('have.value', '123');
+    });
   });
 });

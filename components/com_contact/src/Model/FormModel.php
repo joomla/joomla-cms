@@ -215,6 +215,90 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
         }
 
         parent::preprocessForm($form, $data, $group);
+
+        $this->applyEditOwnFieldOptions($form, $data);
+    }
+
+    /**
+     * Hides fields or makes them read only, by the edit_* options, for users who may only edit their own contact.
+     *
+     * @param   Form          $form  The form object
+     * @param   array|object  $data  The data to be merged into the form object
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function applyEditOwnFieldOptions(Form $form, $data): void
+    {
+        $id = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
+
+        if (!$id) {
+            return;
+        }
+
+        $table = $this->getTable();
+
+        // Users with the edit permission in the category get the full form
+        if (!$table->load($id) || $this->getCurrentUser()->authorise('core.edit', 'com_contact.category.' . (int) $table->catid)) {
+            return;
+        }
+
+        $params = $this->getState('params');
+
+        // Contact fields only, fields without a stored edit_* option are shown
+        foreach ($form->getGroup('') as $field) {
+            if ($field->group) {
+                continue;
+            }
+
+            switch ((int) $params->get('edit_' . $field->fieldname, 1)) {
+                case 0:
+                    $form->removeField($field->fieldname);
+                    break;
+
+                case 2:
+                    // Disabled fields are not posted, validate() also drops a posted value
+                    $form->setFieldAttribute($field->fieldname, 'readonly', 'true');
+                    $form->setFieldAttribute($field->fieldname, 'disabled', 'true');
+                    $form->setFieldAttribute($field->fieldname, 'required', 'false');
+                    break;
+            }
+        }
+    }
+
+    /**
+     * Method to validate the form data, read only fields keep their stored values.
+     *
+     * @param   Form    $form   The form to validate against.
+     * @param   array   $data   The data to validate.
+     * @param   string  $group  The name of the field group to validate.
+     *
+     * @return  array|boolean  Array of filtered data if valid, false otherwise.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function validate($form, $data, $group = null)
+    {
+        $data = parent::validate($form, $data, $group);
+
+        if ($data === false) {
+            return false;
+        }
+
+        foreach ($form->getGroup('') as $field) {
+            if (!$field->group && $form->getFieldAttribute($field->fieldname, 'disabled') === 'true') {
+                unset($data[$field->fieldname]);
+            }
+        }
+
+        // Without tags in the data the existing tags would be removed on save
+        if (!empty($data['id']) && (!$form->getField('tags') || $form->getFieldAttribute('tags', 'disabled') === 'true')) {
+            $tagIds       = (new TagsHelper())->getTagIds((int) $data['id'], 'com_contact.contact');
+            $data['tags'] = $tagIds ? explode(',', $tagIds) : [];
+        }
+
+        return $data;
     }
 
     /**
