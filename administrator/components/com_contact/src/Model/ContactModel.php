@@ -67,10 +67,11 @@ class ContactModel extends AdminModel implements VersionableModelInterface
      * @var array
      */
     protected $batch_commands = [
-        'assetgroup_id' => 'batchAccess',
-        'language_id'   => 'batchLanguage',
-        'tag'           => 'batchTag',
-        'user_id'       => 'batchUser',
+        'assetgroup_id'  => 'batchAccess',
+        'language_id'    => 'batchLanguage',
+        'tag'            => 'batchTag',
+        'user_id'        => 'batchUser',
+        'linked_creator' => 'batchLinkedUserCreator',
     ];
 
     /**
@@ -107,6 +108,48 @@ class ContactModel extends AdminModel implements VersionableModelInterface
                 }
             } else {
                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+                return false;
+            }
+        }
+
+        // Clean the cache
+        $this->cleanCache();
+
+        return true;
+    }
+
+    /**
+     * Batch set the linked user as creator, contacts without a linked user stay unchanged.
+     *
+     * @param   integer  $value     1 to set the linked user as creator.
+     * @param   array    $pks       An array of row IDs.
+     * @param   array    $contexts  An array of item contexts.
+     *
+     * @return  boolean  True if successful, false otherwise and internal error is set.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function batchLinkedUserCreator($value, $pks, $contexts)
+    {
+        foreach ($pks as $pk) {
+            if (!$this->user->authorise('core.edit', $contexts[$pk])) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+                return false;
+            }
+
+            $this->table->reset();
+            $this->table->load($pk);
+
+            if (!(int) $this->table->user_id || (int) $this->table->created_by === (int) $this->table->user_id) {
+                continue;
+            }
+
+            $this->table->created_by = (int) $this->table->user_id;
+
+            if (!$this->table->store()) {
+                $this->setError($this->table->getError());
 
                 return false;
             }

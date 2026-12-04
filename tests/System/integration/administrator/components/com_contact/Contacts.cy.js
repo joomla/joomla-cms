@@ -137,4 +137,25 @@ describe('Test in backend that the contacts list', () => {
         cy.checkForSystemMessage('Contact published.');
       });
   });
+
+  it('can set the linked user as creator in a batch', () => {
+    cy.db_createUser({ username: 'test' })
+      .then((id) => cy.db_createContact({ name: 'Test contact', user_id: id, created_by: 0 }))
+      .then(() => cy.db_createContact({ name: 'Test contact without user', alias: 'test-contact-without-user', created_by: 0 }))
+      .then(() => {
+        cy.reload();
+        cy.searchForItem('Test contact');
+        cy.checkAllResults();
+        cy.clickToolbarButton('Action');
+        cy.contains('Batch').click();
+        cy.get('#batch-linked-creator').select('1');
+        cy.get('joomla-dialog').contains('button', 'Process').click();
+
+        cy.checkForSystemMessage('Batch process completed.');
+        cy.task('queryDB', "SELECT name, user_id, created_by FROM #__contact_details WHERE name LIKE 'Test contact%' ORDER BY name").then((contacts) => {
+          expect(Number(contacts[0].created_by)).to.equal(Number(contacts[0].user_id));
+          expect(Number(contacts[1].created_by)).to.equal(0);
+        });
+      });
+  });
 });
