@@ -91,6 +91,13 @@ class HtmlView extends BaseHtmlView
     protected $menuItemMatchArticle = false;
 
     /**
+     * Whether the current article is being displayed using a valid preview token.
+     *
+     * @var    boolean
+     */
+    protected $isPreview = false;
+
+    /**
      * Execute and display a template script.
      *
      * @param   string  $tpl  The name of the template file to parse; automatically searches through the template paths.
@@ -109,10 +116,22 @@ class HtmlView extends BaseHtmlView
         $user = $this->getCurrentUser();
 
         /** @var ArticleModel $model */
-        $model       = $this->getModel();
-        $this->item  = $model->getItem();
-        $this->print = $app->getInput()->getBool('print', false);
-        $this->state = $model->getState();
+        $model           = $this->getModel();
+        $this->item      = $model->getItem();
+        $this->print     = $app->getInput()->getBool('print', false);
+        $this->state     = $model->getState();
+        $this->isPreview = (bool) $model->getState('article.preview', false);
+
+        if ($this->isPreview) {
+            Text::script('COM_CONTENT_PREVIEW_LABEL');
+            Text::script('COM_CONTENT_PREVIEW_URL_LABEL');
+            Text::script('COM_CONTENT_PREVIEW_COPY');
+            Text::script('COM_CONTENT_PREVIEW_COPIED');
+            Text::script('COM_CONTENT_PREVIEW_COPY_FAILED');
+
+            $wa = $app->getDocument()->getWebAssetManager();
+            $wa->registerAndUseScript('com_content.article-preview', 'com_content/article-preview.min.js', [], ['defer' => true], ['core']);
+        }
         $this->user  = $user;
 
         // Check for errors.

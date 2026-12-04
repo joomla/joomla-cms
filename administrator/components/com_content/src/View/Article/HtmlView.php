@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Content\Administrator\View\Article;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
@@ -86,6 +87,16 @@ class HtmlView extends FormView
         $this->canDo = ContentHelper::getActions('com_content', 'article', $this->item->id);
 
         $url = RouteHelper::getArticleRoute($this->item->id . ':' . $this->item->alias, $this->item->catid, $this->item->language);
+
+        // Generate a new preview token for an existing article.
+        if ($this->item->id > 0) {
+            $expiration  = (int) ComponentHelper::getParams('com_content')->get('preview_token_expiration', 15);
+            $token       = $this->getModel()->createPreviewToken((int) $this->item->id, $expiration);
+
+            if ($token !== '') {
+                $url .= (str_contains($url, '?') ? '&' : '?') . 'preview_token=' . $token;
+            }
+        }
 
         $this->previewLink = $url;
         $this->jooa11yLink = $url . '&jooa11y=1';
