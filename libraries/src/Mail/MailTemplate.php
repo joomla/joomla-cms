@@ -401,7 +401,7 @@ class MailTemplate
                 if ((int) $config->get('alternative_mailconfig', 0) === 1) {
                     $layout = $params->get('htmllayout', $layout);
                     $logo   = $params->get('disable_logofile', 1) ? $logo : '' ;
-                    $styles = array_merge($styles, $config->extract('styles')->toArray());
+                    $styles = array_merge($styles, array_filter($params->extract('styles')->toArray()));
                 }
 
                 // Add the logo to the mail as inline attachment
