@@ -37,34 +37,6 @@
       failed: 'COM_CONTENT_PREVIEW_COPY_FAILED',
     };
 
-    const style = parentDocument.createElement('style');
-    style.textContent = `
-      .joomla-modal .modal-header {
-        position: relative;
-      }
-      .joomla-modal .article-preview-share {
-        align-items: center;
-        display: flex;
-        flex: 0 0 auto;
-        margin: 0 !important;
-        position: absolute;
-        inset-inline-end: 3.5rem;
-        top: 50%;
-        transform: translateY(-50%);
-        width: auto;
-      }
-      .article-preview-share__status {
-        clip: rect(0, 0, 0, 0);
-        clip-path: inset(50%);
-        height: 1px;
-        overflow: hidden;
-        position: absolute;
-        white-space: nowrap;
-        width: 1px;
-      }
-    `;
-    parentDocument.head.appendChild(style);
-
     const container = parentDocument.createElement('div');
     container.className = 'article-preview-share';
 
@@ -116,10 +88,8 @@
           throw new Error('Copy command failed');
         }
 
-        copyButton.textContent = Joomla.Text._(strings.copied);
         status.textContent = Joomla.Text._(strings.copied);
       } catch (error) {
-        copyButton.textContent = Joomla.Text._(strings.failed);
         status.textContent = Joomla.Text._(strings.failed);
       }
     });
