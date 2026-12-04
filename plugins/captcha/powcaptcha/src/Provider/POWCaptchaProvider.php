@@ -59,6 +59,20 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
     public const int MAXCOUNTER_MIN = 500;
     public const int MAXCOUNTER_MAX = 20000;
 
+    /**
+     * Session key holding the open challenges as challengeKey => expiry timestamp
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    protected const string SESSION_KEY = 'plg_captcha_powcaptcha.challenges';
+
+    /**
+     * Maximum number of open challenges kept per session, the oldest ones are dropped first
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    protected const int MAX_OPEN_CHALLENGES = 10;
+
     public function __construct(
         protected Registry $params,
         protected CMSWebApplicationInterface|null $application
@@ -211,10 +225,10 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
         }
 
         // Check if challengeKey is valid
-        $session = $this->application->getSession();
+        $challenges = $this->getOpenChallenges();
 
-        if (!$session->get('plg_captcha_powcaptcha.' . $challengeKey, false)) {
-            // Key is invalid, return
+        if (!isset($challenges[$challengeKey])) {
+            // Key is unknown, already used or expired, return
             return false;
         }
 
@@ -230,8 +244,9 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             return false;
         }
 
-        // Solution was valid, invalidate key
-        $session->set('plg_captcha_powcaptcha.' . $challengeKey, false);
+        // Solution was valid, remove the key so it can't be used again
+        unset($challenges[$challengeKey]);
+        $this->application->getSession()->set(self::SESSION_KEY, $challenges);
 
         // It's valid!
         return true;
@@ -249,9 +264,14 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
         // Generate a random key for the challenge to prevent replay attacks.
         // That key is stored in the session and will be checked and invalidated for re-use during the verification process.
         $challengeKey = bin2hex(random_bytes(16));
+        $expiresAt    = time() + (int) $this->params->get('expiration', 300);
 
-        // Store the challenge key in the session
-        $this->application->getSession()->set('plg_captcha_powcaptcha.' . $challengeKey, true);
+        // Store the challenge key with its expiry time in the session, keeping only the most recent open challenges
+        $challenges                = $this->getOpenChallenges();
+        $challenges[$challengeKey] = $expiresAt;
+        $challenges                = \array_slice($challenges, -self::MAX_OPEN_CHALLENGES, null, true);
+
+        $this->application->getSession()->set(self::SESSION_KEY, $challenges);
 
         // Generate a deterministic challenge: the derived key is signed, so the solution can be verified without re-deriving it
         return $this->getAltcha()->createChallenge(
@@ -260,7 +280,7 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
                 cost: self::COST,
                 counter: random_int(intdiv($maxCounter, 2), $maxCounter),
                 data: ['challengeKey' => $challengeKey],
-                expiresAt: time() + (int) $this->params->get('expiration', 300),
+                expiresAt: $expiresAt,
             )
         );
     }
@@ -278,6 +298,25 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      */
     public function setupField(FormField $field, \SimpleXMLElement $element): void
     {
+    }
+
+    /**
+     * Returns the open challenges of the current session, without the expired ones
+     *
+     * @return  array  challengeKey => expiry timestamp
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getOpenChallenges(): array
+    {
+        $challenges = $this->application->getSession()->get(self::SESSION_KEY, []);
+        $now        = time();
+
+        return array_filter(
+            \is_array($challenges) ? $challenges : [],
+            static fn ($expires, $key) => \is_string($key) && \is_int($expires) && $expires >= $now,
+            ARRAY_FILTER_USE_BOTH
+        );
     }
 
     /**
