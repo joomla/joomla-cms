@@ -84,6 +84,9 @@ class HtmlView extends FormView
 
         parent::initializeView();
 
+        // The preview share controls are inserted into the administrator modal header.
+        $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_content.article-preview-style', 'com_content/article-preview.css');
+
         $this->canDo = ContentHelper::getActions('com_content', 'article', $this->item->id);
 
         $url = RouteHelper::getArticleRoute($this->item->id . ':' . $this->item->alias, $this->item->catid, $this->item->language);
