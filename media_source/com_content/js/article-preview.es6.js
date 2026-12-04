@@ -50,10 +50,16 @@
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
 
+    let feedbackTimeout;
+
     copyButton.addEventListener('click', async () => {
       const parentWindow = parentDocument.defaultView;
       const previewUrl = window.location.href;
       let copied = false;
+
+      parentWindow.clearTimeout(feedbackTimeout);
+      copyButton.textContent = Joomla.Text._(strings.copy);
+      status.textContent = '';
 
       try {
         if (parentWindow.navigator.clipboard && parentWindow.isSecureContext) {
@@ -88,7 +94,12 @@
           throw new Error('Copy command failed');
         }
 
+        copyButton.textContent = Joomla.Text._(strings.copied);
         status.textContent = Joomla.Text._(strings.copied);
+
+        feedbackTimeout = parentWindow.setTimeout(() => {
+          copyButton.textContent = Joomla.Text._(strings.copy);
+        }, 2000);
       } catch (error) {
         status.textContent = Joomla.Text._(strings.failed);
       }
