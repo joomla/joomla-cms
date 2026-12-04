@@ -10,8 +10,10 @@
 
 namespace Joomla\Component\Workflow\Administrator\View\Graph;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\MVC\View\GenericDataException;
@@ -103,12 +105,24 @@ class HtmlView extends BaseHtmlView
             $this->section = array_shift($parts);
         }
 
+        // How many stages side by side "Arrange Stages" uses, unless the user chose otherwise
+        $stagesPerRow = (int) ComponentHelper::getParams($this->extension)->get('workflow_graph_stages_per_row', 3);
+
         // Prepare workflow data for frontend
         $options = [
-            'apiBaseUrl' => Route::_('index.php?option=com_workflow'),
-            'extension'  => $this->escape($this->extension),
-            'workflowId' => $this->item->id,
+            'apiBaseUrl'   => Route::_('index.php?option=com_workflow'),
+            'extension'    => $this->escape($this->extension),
+            'workflowId'   => $this->item->id,
+            'stagesPerRow' => min(6, max(1, $stagesPerRow)),
         ];
+
+        // The Web Worker that arranges the stages off the page's main thread
+        $workerUrl = HTMLHelper::_('script', 'com_workflow/workflow-layout-worker.min.js', ['pathOnly' => true, 'relative' => true]);
+
+        if (\is_string($workerUrl) && $workerUrl !== '') {
+            $mediaVersion               = $this->getDocument()->getMediaVersion();
+            $options['layoutWorkerUrl'] = $workerUrl . ($mediaVersion ? '?' . $mediaVersion : '');
+        }
 
 
         // Set the toolbar
