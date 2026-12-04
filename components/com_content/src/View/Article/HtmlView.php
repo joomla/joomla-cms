@@ -123,11 +123,11 @@ class HtmlView extends BaseHtmlView
         $this->isPreview = (bool) $model->getState('article.preview', false);
 
         if ($this->isPreview) {
+            Text::script('COM_CONTENT_PREVIEW_COPIED');
+            Text::script('COM_CONTENT_PREVIEW_COPY');
+            Text::script('COM_CONTENT_PREVIEW_COPY_FAILED');
             Text::script('COM_CONTENT_PREVIEW_LABEL');
             Text::script('COM_CONTENT_PREVIEW_URL_LABEL');
-            Text::script('COM_CONTENT_PREVIEW_COPY');
-            Text::script('COM_CONTENT_PREVIEW_COPIED');
-            Text::script('COM_CONTENT_PREVIEW_COPY_FAILED');
 
             $wa = $app->getDocument()->getWebAssetManager();
             $wa->registerAndUseScript('com_content.article-preview', 'com_content/article-preview.min.js', [], ['defer' => true], ['core']);
