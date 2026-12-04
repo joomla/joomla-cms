@@ -88,8 +88,12 @@ class HtmlView extends FormView
 
         $url = RouteHelper::getArticleRoute($this->item->id . ':' . $this->item->alias, $this->item->catid, $this->item->language);
 
-        // Generate a new preview token for an existing article.
-        if ($this->item->id > 0) {
+        // Generate a new preview token for an existing article the user can edit.
+        $user    = $this->getCurrentUser();
+        $canEdit = $this->canDo->get('core.edit')
+            || ($this->canDo->get('core.edit.own') && $this->item->created_by == $user->id);
+
+        if ($this->item->id > 0 && $canEdit) {
             $expiration  = max(1, min(1440, (int) ComponentHelper::getParams('com_content')->get('preview_token_expiration', 15)));
             $token       = $this->getModel()->createPreviewToken((int) $this->item->id, $expiration);
 
