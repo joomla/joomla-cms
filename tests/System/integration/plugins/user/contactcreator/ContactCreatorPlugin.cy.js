@@ -16,6 +16,7 @@ describe('Test that the contact creator user plugin', () => {
     cy.db_updateExtensionParameter('exclude_user_group', [], 'plg_user_contactcreator');
     cy.db_updateExtensionParameter('access', '', 'plg_user_contactcreator');
     cy.db_updateExtensionParameter('createdby_newuser', '0', 'plg_user_contactcreator');
+    cy.db_updateExtensionParameter('skip_same_email', '0', 'plg_user_contactcreator');
     cy.db_enableExtension('0', 'plg_user_contactcreator');
   });
 
@@ -79,5 +80,25 @@ describe('Test that the contact creator user plugin', () => {
     cy.checkForSystemMessage('User saved');
     cy.task('queryDB', "SELECT c.created_by, u.id FROM #__contact_details c, #__users u WHERE c.email_to = 'test@example.com' AND u.username = 'test'")
       .then((contacts) => expect(contacts[0].created_by).to.equal(contacts[0].id));
+  });
+
+  it('can create a contact when a contact with the same email exists', () => {
+    cy.db_createContact({ name: 'Test contact', email_to: 'test@example.com' });
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT id FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts).to.have.length(2));
+  });
+
+  it('does not create a contact when a contact with the same email exists and the option is enabled', () => {
+    cy.db_updateExtensionParameter('skip_same_email', '1', 'plg_user_contactcreator');
+    cy.db_createContact({ name: 'Test contact', email_to: 'test@example.com' });
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.contains('No contact created for test user');
+    cy.task('queryDB', "SELECT id FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts).to.have.length(1));
   });
 });

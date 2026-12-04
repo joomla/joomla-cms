@@ -11,6 +11,7 @@
 namespace Joomla\Plugin\User\ContactCreator\Extension;
 
 use Joomla\CMS\Event\User\AfterSaveEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Component\Contact\Administrator\Table\ContactTable;
 use Joomla\Event\SubscriberInterface;
@@ -102,6 +103,15 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
              * Note: $user_id is cleaned above
              */
             if (!$contact->load(['user_id' => (int) $user_id])) {
+                if ($this->params->get('skip_same_email', 0) && $this->getContactTable()->load(['email_to' => $user['email'], 'user_id' => 0])) {
+                    // Only in the backend, on registration the message would reveal the contact
+                    if ($this->getApplication()->isClient('administrator')) {
+                        $this->getApplication()->enqueueMessage(Text::sprintf('PLG_CONTACTCREATOR_MSG_SAME_EMAIL', $user['name']), 'warning');
+                    }
+
+                    return;
+                }
+
                 $contact->published = $this->params->get('autopublish', 0);
             }
 
