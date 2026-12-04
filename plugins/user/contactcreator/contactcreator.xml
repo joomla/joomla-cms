@@ -47,6 +47,17 @@
 				/>
 
 				<field
+					name="access"
+					type="accesslevel"
+					label="JFIELD_ACCESS_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_ACCESS_DESC"
+					filter="integer"
+					validate="options"
+					>
+					<option value="">JGLOBAL_USE_GLOBAL</option>
+				</field>
+
+				<field
 					name="autopublish"
 					type="radio"
 					layout="joomla.form.field.radio.switcher"

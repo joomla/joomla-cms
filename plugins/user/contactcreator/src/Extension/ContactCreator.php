@@ -109,7 +109,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             $contact->user_id  = $user_id;
             $contact->email_to = $user['email'];
             $contact->catid    = $categoryId;
-            $contact->access   = (int) $this->getApplication()->get('access');
+            $contact->access   = (int) $this->params->get('access') ?: (int) $this->getApplication()->get('access');
             $contact->language = '*';
             $contact->generateAlias();
 

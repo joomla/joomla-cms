@@ -14,6 +14,7 @@ describe('Test that the contact creator user plugin', () => {
     cy.task('queryDB', "DELETE FROM #__contact_details WHERE email_to = 'test@example.com'");
     cy.task('queryDB', "DELETE FROM #__users WHERE username = 'test'");
     cy.db_updateExtensionParameter('exclude_user_group', [], 'plg_user_contactcreator');
+    cy.db_updateExtensionParameter('access', '', 'plg_user_contactcreator');
     cy.db_enableExtension('0', 'plg_user_contactcreator');
   });
 
@@ -43,5 +44,22 @@ describe('Test that the contact creator user plugin', () => {
     cy.checkForSystemMessage('User saved');
     cy.task('queryDB', "SELECT name FROM #__contact_details WHERE email_to = 'test@example.com'")
       .then((contacts) => expect(contacts).to.have.length(0));
+  });
+
+  it('can create a contact with the default access level of the site', () => {
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT access FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts[0].access).to.equal(1));
+  });
+
+  it('can create a contact with the access level of the plugin', () => {
+    cy.db_updateExtensionParameter('access', '3', 'plg_user_contactcreator');
+    cy.clickToolbarButton('Save & Close');
+
+    cy.checkForSystemMessage('User saved');
+    cy.task('queryDB', "SELECT access FROM #__contact_details WHERE email_to = 'test@example.com'")
+      .then((contacts) => expect(contacts[0].access).to.equal(3));
   });
 });
