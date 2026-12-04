@@ -26,7 +26,7 @@
 					type="list"
 					label="PLG_CAPTCHA_POWCAPTCHA_DIFFICULTY_LABEL"
 					description="PLG_CAPTCHA_POWCAPTCHA_DIFFICULTY_DESC"
-					default="MODERATE"
+					default="moderate"
 					validate="options"
 					>
 					<option value="easy">PLG_CAPTCHA_POWCAPTCHA_DIFFICULTY_EASY</option>
@@ -36,13 +36,14 @@
 				</field>
 
 				<field
-					name="maxnumber"
+					name="maxcounter"
 					type="number"
-					label="PLG_CAPTCHA_POWCAPTCHA_MAXNUMBER_LABEL"
-					description="PLG_CAPTCHA_POWCAPTCHA_MAXNUMBER_DESC"
-					min="10000"
-					max="1000000"
-					default="250000"
+					label="PLG_CAPTCHA_POWCAPTCHA_MAXCOUNTER_LABEL"
+					description="PLG_CAPTCHA_POWCAPTCHA_MAXCOUNTER_DESC"
+					min="500"
+					max="20000"
+					default="5000"
+					filter="integer"
 					showon="difficulty:custom"
 				/>
 

@@ -57,7 +57,7 @@
     "@vue-flow/minimap": "^1.5.4",
     "@vue-flow/node-resizer": "^1.5.1",
     "accessibility": "^3.0.17",
-    "altcha": "^2.3.0",
+    "altcha": "^3.8.0",
     "awesomplete": "^1.1.7",
     "bootstrap": "^5.3.8",
     "choices.js": "^11.2.4",

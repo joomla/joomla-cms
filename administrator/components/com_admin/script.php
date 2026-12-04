@@ -16,6 +16,7 @@ use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Asset;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
@@ -469,10 +470,19 @@ class JoomlaInstallerScript
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-10.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-09-15.sql',
             '/libraries/src/Encrypt/AES/Mcrypt.php',
+            '/libraries/vendor/altcha-org/altcha/src/BaseChallengeOptions.php',
+            '/libraries/vendor/altcha-org/altcha/src/ChallengeOptions.php',
+            '/libraries/vendor/altcha-org/altcha/src/CheckChallengeOptions.php',
+            '/libraries/vendor/altcha-org/altcha/src/Hasher/Algorithm.php',
+            '/libraries/vendor/altcha-org/altcha/src/Hasher/Hasher.php',
+            '/libraries/vendor/altcha-org/altcha/src/Hasher/HasherInterface.php',
+            '/libraries/vendor/altcha-org/altcha/src/ServerSignaturePayload.php',
+            '/media/vendor/altcha/js/worker.js',
         ];
 
         $folders = [
             // From 6.x to 7.0
+            '/libraries/vendor/altcha-org/altcha/src/Hasher',
         ];
 
         $status['files_checked']   = $files;
@@ -604,10 +614,77 @@ class JoomlaInstallerScript
 
         // Add here code which shall be executed only when updating from an older version than 7.0.0
 
+        // Convert the difficulty of the proof of work captcha to the ALTCHA v2 format
+        $this->migratePowCaptchaParams();
+
         // Refresh versionable assets cache.
         Factory::getApplication()->flushAssets();
 
         return true;
+    }
+
+    /**
+     * Converts the custom difficulty of the proof of work captcha plugin to the ALTCHA v2 format.
+     *
+     * Up to 6.x the custom difficulty was the maximum number used in a SHA-512 challenge ("maxnumber").
+     * As of 7.0 it is the maximum number of PBKDF2 attempts ("maxcounter"). The value is scaled so
+     * that the default of the "moderate" level maps to the new "moderate" level (100000 => 5000).
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function migratePowCaptchaParams()
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+        try {
+            $extension = $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName(['extension_id', 'params']))
+                    ->from($db->quoteName('#__extensions'))
+                    ->where(
+                        [
+                            $db->quoteName('type') . ' = ' . $db->quote('plugin'),
+                            $db->quoteName('folder') . ' = ' . $db->quote('captcha'),
+                            $db->quoteName('element') . ' = ' . $db->quote('powcaptcha'),
+                        ]
+                    )
+            )->loadObject();
+        } catch (Exception $e) {
+            $this->collectError(__METHOD__, $e);
+
+            return;
+        }
+
+        if (!$extension) {
+            return;
+        }
+
+        $params = json_decode((string) $extension->params, true);
+
+        if (!\is_array($params) || !\array_key_exists('maxnumber', $params)) {
+            return;
+        }
+
+        $params['maxcounter'] = min(20000, max(500, (int) round((int) $params['maxnumber'] / 20)));
+        unset($params['maxnumber']);
+
+        $params      = json_encode($params);
+        $extensionId = (int) $extension->extension_id;
+
+        $query = $db->createQuery()
+            ->update($db->quoteName('#__extensions'))
+            ->set($db->quoteName('params') . ' = :params')
+            ->where($db->quoteName('extension_id') . ' = :extensionId')
+            ->bind(':params', $params)
+            ->bind(':extensionId', $extensionId, ParameterType::INTEGER);
+
+        try {
+            $db->setQuery($query)->execute();
+        } catch (Exception $e) {
+            $this->collectError(__METHOD__, $e);
+        }
     }
 
     /**
