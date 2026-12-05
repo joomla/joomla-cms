@@ -214,7 +214,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             $form->setFieldAttribute('language', 'default', '*');
         }
 
-        $contact = $this->getEditOwnContact($data);
+        $contact = $this->getRestrictedContact($data);
 
         // Without the category field the Fields plugin needs the stored category for the custom fields
         if ($contact && !$this->showPublishingOptions() && \is_array($data)) {
@@ -224,20 +224,20 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
         parent::preprocessForm($form, $data, $group);
 
         if ($contact) {
-            $this->applyEditOwnFieldOptions($form);
+            $this->applyFrontendEditOptions($form);
         }
     }
 
     /**
-     * Gets the stored contact if the current user may only edit it as own contact.
+     * Gets the stored contact if the frontend editing options apply to it.
      *
      * @param   array|object  $data  The data to be merged into the form object
      *
-     * @return  Table|null  The contact, null for a new contact or a user with the edit permission in its category.
+     * @return  Table|null  The contact, null if the options do not apply.
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function getEditOwnContact($data): ?Table
+    private function getRestrictedContact($data): ?Table
     {
         $id = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
 
@@ -247,7 +247,15 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
 
         $table = $this->getTable();
 
-        if (!$table->load($id) || $this->getCurrentUser()->authorise('core.edit', 'com_contact.category.' . (int) $table->catid)) {
+        if (!$table->load($id)) {
+            return null;
+        }
+
+        // By default the options do not apply to users with the edit permission in the category
+        if (
+            !$this->getState('params')->get('edit_apply_to', 0)
+            && $this->getCurrentUser()->authorise('core.edit', 'com_contact.category.' . (int) $table->catid)
+        ) {
             return null;
         }
 
@@ -255,7 +263,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
     }
 
     /**
-     * Checks if the publishing options are shown in the form for editing the own contact.
+     * Checks if the frontend editing options keep the publishing options.
      *
      * @return  boolean
      *
@@ -269,7 +277,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
     }
 
     /**
-     * Applies the simple form and the edit_* options for users who may only edit their own contact.
+     * Applies the simple form and the edit_* options.
      *
      * @param   Form  $form  The form object
      *
@@ -277,7 +285,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function applyEditOwnFieldOptions(Form $form): void
+    private function applyFrontendEditOptions(Form $form): void
     {
         $params = $this->getState('params');
 

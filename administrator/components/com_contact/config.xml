@@ -1016,6 +1016,19 @@
 		description="COM_CONTACT_FIELD_CONFIG_FRONTEND_EDITING_DESC"
 		>
 		<field
+			name="edit_apply_to"
+			type="list"
+			label="COM_CONTACT_FIELD_CONFIG_EDIT_APPLY_TO_LABEL"
+			description="COM_CONTACT_FIELD_CONFIG_EDIT_APPLY_TO_DESC"
+			default="0"
+			filter="integer"
+			validate="options"
+			>
+			<option value="0">COM_CONTACT_FIELD_VALUE_EDIT_OWN_ONLY</option>
+			<option value="1">COM_CONTACT_FIELD_VALUE_ALL_USERS</option>
+		</field>
+
+		<field
 			name="edit_simple_form"
 			type="radio"
 			layout="joomla.form.field.radio.switcher"

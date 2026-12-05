@@ -5,6 +5,7 @@ describe('Test in frontend that the contact form view', () => {
     cy.task('queryDB', 'DELETE FROM #__contact_details');
     cy.task('queryDB', "DELETE FROM #__contentitem_tag_map WHERE type_alias = 'com_contact.contact'");
     cy.task('queryDB', "DELETE FROM #__ucm_content WHERE core_type_alias = 'com_contact.contact'");
+    cy.db_updateExtensionParameter('edit_apply_to', '0', 'com_contact');
     cy.db_updateExtensionParameter('edit_telephone', '1', 'com_contact');
     cy.db_updateExtensionParameter('edit_tags', '1', 'com_contact');
     cy.db_updateExtensionParameter('edit_simple_form', '0', 'com_contact');
@@ -217,6 +218,18 @@ describe('Test in frontend that the contact form view', () => {
       cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
 
       cy.get('#jform_telephone').should('have.value', '123');
+    });
+  });
+
+  it('can apply the options to users with the edit permission', () => {
+    cy.db_updateExtensionParameter('edit_apply_to', '1', 'com_contact');
+    cy.db_updateExtensionParameter('edit_telephone', '0', 'com_contact');
+    cy.db_createContact({ name: 'test contact', telephone: '123' }).then((contact) => {
+      cy.doFrontendLogin();
+      cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
+
+      cy.get('#jform_name').should('exist');
+      cy.get('#jform_telephone').should('not.exist');
     });
   });
 });

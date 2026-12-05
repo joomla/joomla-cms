@@ -87,7 +87,7 @@ class HtmlView extends BaseHtmlView
         $this->form        = $model->getForm();
         $this->return_page = $model->getReturnPage();
 
-        // The simple form for users who may only edit their own contact has its own layout without tabs
+        // The simple form has its own layout without tabs
         if ($model->getState('contact.simple_form')) {
             $this->setLayout('simple');
         }

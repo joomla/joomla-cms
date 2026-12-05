@@ -27,7 +27,7 @@ $this->tab_name         = 'com-contact-form';
 $this->ignore_fieldsets = ['details', 'item_associations', 'language'];
 $this->useCoreUI        = true;
 
-// The publishing options can be hidden for editing the own contact, the tags move to the first tab then
+// Without the publishing options the tags move to the first tab
 $showPublishing = (bool) $this->form->getField('catid');
 
 if (!$showPublishing) {
