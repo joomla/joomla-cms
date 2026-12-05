@@ -300,8 +300,8 @@ class MailTemplate
      */
     public function setTestRecipient(string $recipient, string $name = ''): void
     {
-        $this->isTest = true;
-        $this->recipients = [];
+        $this->isTest        = true;
+        $this->recipients    = [];
         $this->testRecipient = ['email' => $recipient, 'name' => $name];
     }
 
