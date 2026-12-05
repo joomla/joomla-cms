@@ -281,6 +281,53 @@ class MailTemplate
     }
 
     /**
+     * Whether this mail is being sent as a test.
+     *
+     * @var    bool
+     * @since  6.3.0
+     */
+    protected $isTest = false;
+
+    /**
+     * Configure the test recipient for this mail.
+     *
+     * @param   string  $recipient  The test recipient address.
+     * @param   string  $name       The test recipient name.
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    public function sendTestTo(string $recipient, string $name = ''): void
+    {
+        if (!$this->mailer instanceof Mail) {
+            throw new \\LogicException('Test emails require the Joomla mailer.');
+        }
+
+        $this->isTest = true;
+        $this->recipients = [];
+
+        $this->mailer->clearAllRecipients();
+        $this->mailer->addRecipient($recipient, $name);
+    }
+
+    /**
+     * Send the test email.
+     *
+     * @return  bool
+     *
+     * @since   6.3.0
+     */
+    public function sendTest(): bool
+    {
+        if (!$this->isTest) {
+            throw new \\LogicException('A test recipient must be set before sending a test email.');
+        }
+
+        return $this->send();
+    }
+
+    /**
      * Render and send the mail
      *
      * @return  boolean  True on success
@@ -442,7 +489,7 @@ class MailTemplate
             $this->mailer->setBody($htmlBody);
         }
 
-        if ($config->get('copy_mails') && $params->get('copyto')) {
+        if (!$this->isTest && $config->get('copy_mails') && $params->get('copyto')) {
             $this->mailer->addBcc($params->get('copyto'));
         }
 
