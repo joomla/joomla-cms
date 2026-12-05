@@ -1278,6 +1278,20 @@
 			<option value="2">COM_CONTACT_FIELD_VALUE_READ_ONLY</option>
 			<option value="0">JHIDE</option>
 		</field>
+
+		<field
+			name="edit_contenthistory"
+			type="list"
+			label="JTOOLBAR_VERSIONS"
+			description="COM_CONTACT_FIELD_CONFIG_EDIT_CONTENTHISTORY_DESC"
+			default="1"
+			filter="integer"
+			validate="options"
+			showon="save_history:1"
+			>
+			<option value="1">JSHOW</option>
+			<option value="0">JHIDE</option>
+		</field>
 	</fieldset>
 	<fieldset
 		name="integration"

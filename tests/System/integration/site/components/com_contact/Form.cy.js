@@ -9,6 +9,7 @@ describe('Test in frontend that the contact form view', () => {
     cy.db_updateExtensionParameter('edit_tags', '1', 'com_contact');
     cy.db_updateExtensionParameter('edit_simple_form', '0', 'com_contact');
     cy.db_updateExtensionParameter('edit_address_fields', '1', 'com_contact');
+    cy.db_updateExtensionParameter('edit_contenthistory', '1', 'com_contact');
 
     if (contactRules !== null) {
       cy.task('queryDB', `UPDATE #__assets SET rules = '${contactRules}' WHERE name = 'com_contact'`);
@@ -158,6 +159,23 @@ describe('Test in frontend that the contact form view', () => {
 
         cy.get('#jform_telephone').should('exist');
         ['address', 'suburb', 'state', 'postcode', 'country'].forEach((field) => cy.get(`#jform_${field}`).should('not.exist'));
+      });
+  });
+
+  it('can hide the versions for users who may only edit their own contact', () => {
+    cy.db_updateExtensionParameter('edit_contenthistory', '0', 'com_contact');
+    cy.api_setAssetRules('com_contact', { 'core.edit.own': { 2: 1 } }).then((previous) => {
+      contactRules = previous;
+    });
+    cy.db_createUser({ username: 'test' })
+      .then((id) => cy.db_createContact({ name: 'test contact', created_by: id }))
+      .then((contact) => {
+        cy.doFrontendLogin('test', 'test', false);
+        cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
+
+        cy.get('#jform_name').should('exist');
+        cy.get('#jform_version_note').should('not.exist');
+        cy.get('#adminForm .icon-code-branch').should('not.exist');
       });
   });
 

@@ -288,6 +288,11 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             }
         }
 
+        // The version note belongs to the versions
+        if (!$params->get('edit_contenthistory', 1)) {
+            $form->removeField('version_note');
+        }
+
         // Contact fields only, fields without a stored edit_* option are shown
         foreach ($form->getGroup('') as $field) {
             if ($field->group) {
