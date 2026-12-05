@@ -15,12 +15,12 @@ use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailTemplate;
-use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
-use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
+use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\Input\Input;
 
 // phpcs:disable PSR1.Files.SideEffects
