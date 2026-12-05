@@ -34,7 +34,7 @@ class EventEndDateRuleTest extends UnitTestCase
         $app->method('get')->willReturn('Atlantic/Canary');
         $app->method('getIdentity')->willReturn($user);
 
-        $previousApplication = Factory::$application;
+        $previousApplication  = Factory::$application;
         Factory::$application = $app;
 
         try {

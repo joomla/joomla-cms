@@ -56,7 +56,7 @@ class EventPluginTest extends UnitTestCase
 
     public function testDateOnlyEndAndGenericFallback(): void
     {
-        $legacy = ['genericTitle' => 'endDate', 'genericValue' => '2027-07-13'];
+        $legacy    = ['genericTitle' => 'endDate', 'genericValue' => '2027-07-13'];
         $unrelated = ['genericTitle' => 'identifier', 'genericValue' => 'example'];
 
         $graphEntry = ['@type' => 'Event', 'genericField' => ['row1' => $legacy, 'row2' => $unrelated]];
@@ -70,7 +70,7 @@ class EventPluginTest extends UnitTestCase
     public function testRepeatableRowsBecomeListsAndKeepZeroPrice(): void
     {
         $entry = $this->compile([
-            '@type' => 'Event',
+            '@type'  => 'Event',
             'offers' => [
                 'offers0' => ['price' => '0', 'priceCurrency' => 'eur'],
                 'offers2' => ['price' => '12.50', 'priceCurrency' => 'EUR', 'url' => 'https://example.com/tickets'],

@@ -103,7 +103,7 @@ final class Event extends CMSPlugin implements SubscriberInterface
 
             // Preserve generic values unless the editor set the dedicated field.
             if (!empty($entry['genericField']) && \is_array($entry['genericField'])) {
-                $dedicated = array_filter(array_intersect_key($entry, array_flip(['endDate', 'eventStatus', 'offers', 'performer'])));
+                $dedicated             = array_filter(array_intersect_key($entry, array_flip(['endDate', 'eventStatus', 'offers', 'performer'])));
                 $entry['genericField'] = array_filter(
                     $entry['genericField'],
                     static fn ($field) => !isset($dedicated[$field['genericTitle'] ?? ''])
@@ -183,7 +183,7 @@ final class Event extends CMSPlugin implements SubscriberInterface
 
             $price = $row['price'] ?? '';
 
-            if (\is_numeric($price) && is_finite((float) $price) && (float) $price >= 0) {
+            if (is_numeric($price) && is_finite((float) $price) && (float) $price >= 0) {
                 $offer['price'] = (float) $price;
             }
 
