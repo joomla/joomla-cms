@@ -369,12 +369,6 @@ class TemplateController extends FormController
         $extension = explode('.', $templateId, 2)[0];
         MailsHelper::loadTranslationFiles($extension, $language);
 
-        $tags = [];
-
-        foreach ((array) ($master->params['tags'] ?? []) as $tag) {
-            $tags[$tag] = 'Example ' . ucwords(str_replace(['_', '-'], ' ', $tag));
-        }
-
         $container       = Factory::getContainer();
         $mail            = $container->get(MailerFactoryInterface::class)->createMailer();
         $languageFactory = $container->get(LanguageFactoryInterface::class);
@@ -386,7 +380,6 @@ class TemplateController extends FormController
             $languageFactory,
             $container->get(DatabaseInterface::class)
         );
-        $mailer->addTemplateData($tags);
         $mailer->setTestRecipient($user->email, $user->name);
 
         try {
