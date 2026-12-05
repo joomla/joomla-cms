@@ -335,7 +335,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
                     break;
 
                 case 2:
-                    // Disabled fields are not posted, validate() also drops a posted value
+                    // Disabled fields are not posted, the form validation refuses a posted value
                     $form->setFieldAttribute($field->fieldname, 'readonly', 'true');
                     $form->setFieldAttribute($field->fieldname, 'disabled', 'true');
                     $form->setFieldAttribute($field->fieldname, 'required', 'false');
@@ -345,7 +345,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
     }
 
     /**
-     * Method to validate the form data, read only fields keep their stored values.
+     * Method to validate the form data, saving keeps category and tags the form does not offer.
      *
      * @param   Form    $form   The form to validate against.
      * @param   array   $data   The data to validate.
@@ -361,12 +361,6 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
 
         if ($data === false) {
             return false;
-        }
-
-        foreach ($form->getGroup('') as $field) {
-            if (!$field->group && $form->getFieldAttribute($field->fieldname, 'disabled') === 'true') {
-                unset($data[$field->fieldname]);
-            }
         }
 
         // New contacts get the defaults of removed fields
