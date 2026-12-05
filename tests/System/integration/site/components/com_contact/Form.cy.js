@@ -10,6 +10,9 @@ describe('Test in frontend that the contact form view', () => {
     cy.db_updateExtensionParameter('edit_simple_form', '0', 'com_contact');
     cy.db_updateExtensionParameter('edit_address_fields', '1', 'com_contact');
     cy.db_updateExtensionParameter('edit_contenthistory', '1', 'com_contact');
+    cy.db_updateExtensionParameter('edit_publishing_options', '1', 'com_contact');
+    cy.db_updateExtensionParameter('edit_metadata_options', '1', 'com_contact');
+    cy.db_updateExtensionParameter('edit_misc', '1', 'com_contact');
 
     if (contactRules !== null) {
       cy.task('queryDB', `UPDATE #__assets SET rules = '${contactRules}' WHERE name = 'com_contact'`);
@@ -140,6 +143,34 @@ describe('Test in frontend that the contact form view', () => {
         cy.task('queryDB', `SELECT name, alias, catid, access FROM #__contact_details WHERE id = ${contact.id}`).then((contacts) => {
           expect(contacts[0].name).to.equal('test contact changed');
           expect(contacts[0].alias).to.equal(contact.alias);
+          expect(Number(contacts[0].catid)).to.equal(Number(contact.catid));
+          expect(Number(contacts[0].access)).to.equal(1);
+        });
+      });
+  });
+
+  it('can hide the tabs for users who may only edit their own contact', () => {
+    cy.db_updateExtensionParameter('edit_publishing_options', '0', 'com_contact');
+    cy.db_updateExtensionParameter('edit_metadata_options', '0', 'com_contact');
+    cy.db_updateExtensionParameter('edit_misc', '0', 'com_contact');
+    cy.api_setAssetRules('com_contact', { 'core.edit.own': { 2: 1 } }).then((previous) => {
+      contactRules = previous;
+    });
+    cy.db_createUser({ username: 'test' })
+      .then((id) => cy.db_createContact({ name: 'test contact', access: 1, created_by: id }))
+      .then((contact) => {
+        cy.doFrontendLogin('test', 'test', false);
+        cy.visit(`/index.php?option=com_contact&task=contact.edit&id=${contact.id}`);
+
+        cy.get('#adminForm joomla-tab').should('exist');
+        cy.get('#jform_tags').should('exist');
+        ['catid', 'access', 'metadesc', 'misc'].forEach((field) => cy.get(`#jform_${field}`).should('not.exist'));
+        ['misc', 'attrib-publishing', 'attrib-metadata'].forEach((tab) => cy.get(`#adminForm joomla-tab-element#${tab}`).should('not.exist'));
+        cy.get('#jform_name').clear().type('test contact changed');
+        cy.get('.mb-2 > .btn-primary').click();
+
+        cy.task('queryDB', `SELECT name, catid, access FROM #__contact_details WHERE id = ${contact.id}`).then((contacts) => {
+          expect(contacts[0].name).to.equal('test contact changed');
           expect(Number(contacts[0].catid)).to.equal(Number(contact.catid));
           expect(Number(contacts[0].access)).to.equal(1);
         });

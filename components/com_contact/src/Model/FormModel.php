@@ -216,8 +216,8 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
 
         $contact = $this->getEditOwnContact($data);
 
-        // The simple form has no category field, the Fields plugin needs the stored category for the custom fields
-        if ($contact && $this->getState('params')->get('edit_simple_form', 0) && \is_array($data)) {
+        // Without the category field the Fields plugin needs the stored category for the custom fields
+        if ($contact && !$this->showPublishingOptions() && \is_array($data)) {
             $data['catid'] = (int) $contact->catid;
         }
 
@@ -255,6 +255,20 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
     }
 
     /**
+     * Checks if the publishing options are shown in the form for editing the own contact.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function showPublishingOptions(): bool
+    {
+        $params = $this->getState('params');
+
+        return !$params->get('edit_simple_form', 0) && $params->get('edit_publishing_options', 1);
+    }
+
+    /**
      * Applies the simple form and the edit_* options for users who may only edit their own contact.
      *
      * @param   Form  $form  The form object
@@ -272,12 +286,19 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             // The view shows the simple form in its own layout
             $this->setState('contact.simple_form', true);
             $form->removeField('alias');
+        }
 
-            foreach (['publishing', 'language', 'metadata'] as $fieldset) {
-                foreach ($form->getFieldset($fieldset) as $field) {
-                    if ($field->fieldname !== 'tags') {
-                        $form->removeField($field->fieldname, $field->group ?: null);
-                    }
+        $fieldsets = [
+            'publishing' => $this->showPublishingOptions(),
+            'language'   => !$params->get('edit_simple_form', 0),
+            'metadata'   => !$params->get('edit_simple_form', 0) && $params->get('edit_metadata_options', 1),
+        ];
+
+        // Tags have their own option and stay
+        foreach (array_keys($fieldsets, false) as $fieldset) {
+            foreach ($form->getFieldset($fieldset) as $field) {
+                if ($field->fieldname !== 'tags') {
+                    $form->removeField($field->fieldname, $field->group ?: null);
                 }
             }
         }
@@ -337,6 +358,13 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             if (!$field->group && $form->getFieldAttribute($field->fieldname, 'disabled') === 'true') {
                 unset($data[$field->fieldname]);
             }
+        }
+
+        // Saving needs the category, also without the category field
+        if (!empty($data['id']) && !$form->getField('catid')) {
+            $table = $this->getTable();
+            $table->load((int) $data['id']);
+            $data['catid'] = (int) $table->catid;
         }
 
         // Without tags in the data the existing tags would be removed on save
