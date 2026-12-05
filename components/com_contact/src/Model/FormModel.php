@@ -214,37 +214,79 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             $form->setFieldAttribute('language', 'default', '*');
         }
 
+        $contact = $this->getEditOwnContact($data);
+
+        // The simple form has no category field, the Fields plugin needs the stored category for the custom fields
+        if ($contact && $this->getState('params')->get('edit_simple_form', 0) && \is_array($data)) {
+            $data['catid'] = (int) $contact->catid;
+        }
+
         parent::preprocessForm($form, $data, $group);
 
-        $this->applyEditOwnFieldOptions($form, $data);
+        if ($contact) {
+            $this->applyEditOwnFieldOptions($form);
+        }
     }
 
     /**
-     * Hides fields or makes them read only, by the edit_* options, for users who may only edit their own contact.
+     * Gets the stored contact if the current user may only edit it as own contact.
      *
-     * @param   Form          $form  The form object
      * @param   array|object  $data  The data to be merged into the form object
+     *
+     * @return  Table|null  The contact, null for a new contact or a user with the edit permission in its category.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getEditOwnContact($data): ?Table
+    {
+        $id = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
+
+        if (!$id) {
+            return null;
+        }
+
+        $table = $this->getTable();
+
+        if (!$table->load($id) || $this->getCurrentUser()->authorise('core.edit', 'com_contact.category.' . (int) $table->catid)) {
+            return null;
+        }
+
+        return $table;
+    }
+
+    /**
+     * Applies the simple form and the edit_* options for users who may only edit their own contact.
+     *
+     * @param   Form  $form  The form object
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function applyEditOwnFieldOptions(Form $form, $data): void
+    private function applyEditOwnFieldOptions(Form $form): void
     {
-        $id = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
-
-        if (!$id) {
-            return;
-        }
-
-        $table = $this->getTable();
-
-        // Users with the edit permission in the category get the full form
-        if (!$table->load($id) || $this->getCurrentUser()->authorise('core.edit', 'com_contact.category.' . (int) $table->catid)) {
-            return;
-        }
-
         $params = $this->getState('params');
+
+        // Simple form: contact data and tags, without alias, publishing, language and metadata fields
+        if ($params->get('edit_simple_form', 0)) {
+            // The view shows the simple form in its own layout
+            $this->setState('contact.simple_form', true);
+            $form->removeField('alias');
+
+            foreach (['publishing', 'language', 'metadata'] as $fieldset) {
+                foreach ($form->getFieldset($fieldset) as $field) {
+                    if ($field->fieldname !== 'tags') {
+                        $form->removeField($field->fieldname, $field->group ?: null);
+                    }
+                }
+            }
+        }
+
+        if (!$params->get('edit_address_fields', 1)) {
+            foreach (['address', 'suburb', 'state', 'postcode', 'country'] as $field) {
+                $form->removeField($field);
+            }
+        }
 
         // Contact fields only, fields without a stored edit_* option are shown
         foreach ($form->getGroup('') as $field) {
