@@ -13,6 +13,7 @@ namespace Joomla\Component\Mails\Administrator\Controller;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Event\Model;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailerFactoryInterface;
@@ -23,6 +24,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplateModel;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Input\Input;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -340,7 +342,11 @@ class TemplateController extends FormController
 
         /** @var TemplateModel $model */
         $model = $this->getModel();
-        $item  = $model->getItem();
+
+        $model->setState($model->getName() . '.template_id', $templateId);
+        $model->setState($model->getName() . '.language', $language);
+
+        $item = $model->getItem();
 
         if (!$item || !$item->template_id) {
             $this->setMessage(Text::_('COM_MAILS_TEST_MAIL_ERROR'), 'error');
@@ -367,15 +373,16 @@ class TemplateController extends FormController
             $tags[$tag] = 'Example ' . ucwords(str_replace(['_', '-'], ' ', $tag));
         }
 
-        $mail            = $this->app->getContainer()->get(MailerFactoryInterface::class)->createMailer();
-        $languageFactory = $this->app->getContainer()->get(LanguageFactoryInterface::class);
+        $container       = Factory::getContainer();
+        $mail            = $container->get(MailerFactoryInterface::class)->createMailer();
+        $languageFactory = $container->get(LanguageFactoryInterface::class);
 
         $mailer = new MailTemplate(
             $templateId,
             $language,
             $mail,
             $languageFactory,
-            $this->getDatabase()
+            $container->get(DatabaseInterface::class)
         );
         $mailer->addTemplateData($tags);
         $mailer->setTestRecipient($user->email, $user->name);
@@ -397,7 +404,4 @@ class TemplateController extends FormController
         );
         $this->setRedirect($url);
     }
-
-
-
 }
