@@ -13,8 +13,10 @@ namespace Joomla\Component\Mails\Administrator\Controller;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Event\Model;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailTemplate;
+use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
@@ -365,11 +367,14 @@ class TemplateController extends FormController
             $tags[$tag] = 'Example ' . ucwords(str_replace(['_', '-'], ' ', $tag));
         }
 
+        $mail = $this->app->getContainer()->get(MailerFactoryInterface::class)->createMailer();
+        $languageFactory = $this->app->getContainer()->get(LanguageFactoryInterface::class);
+
         $mailer = new MailTemplate(
             $templateId,
             $language,
-            null,
-            null,
+            $mail,
+            $languageFactory,
             $this->getDatabase()
         );
         $mailer->addTemplateData($tags);
