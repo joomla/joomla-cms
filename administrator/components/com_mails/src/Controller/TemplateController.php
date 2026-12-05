@@ -317,7 +317,7 @@ class TemplateController extends FormController
     {
         $this->checkToken();
 
-        $templateId = $this->input->getCmd('template_id');
+        $templateId = $this->input->getString('template_id');
         $language   = $this->input->getCmd('language');
         $user       = $this->app->getIdentity();
 
