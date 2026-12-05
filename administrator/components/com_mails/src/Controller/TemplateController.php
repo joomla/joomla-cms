@@ -23,6 +23,7 @@ use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Input\Input;
@@ -363,6 +364,9 @@ class TemplateController extends FormController
 
             return;
         }
+
+        $extension = explode('.', $templateId, 2)[0];
+        MailsHelper::loadTranslationFiles($extension, $language);
 
         $tags = [];
 
