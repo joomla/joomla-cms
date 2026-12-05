@@ -14,6 +14,9 @@ use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Mail\MailTemplate;
+use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
+use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
@@ -301,4 +304,93 @@ class TemplateController extends FormController
 
         return true;
     }
+    /**
+     * Send a test email for the selected mail template.
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    public function sendTest()
+    {
+        $this->checkToken();
+
+        $templateId = $this->input->getCmd('template_id');
+        $language   = $this->input->getCmd('language');
+        $user       = $this->app->getIdentity();
+
+        $url = Route::_('index.php?option=com_mails&view=template&layout=edit&template_id='
+            . $templateId . '&language=' . $language, false);
+
+        if (!$this->allowEdit(['template_id' => $templateId, 'language' => $language], $templateId)) {
+            $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
+            $this->setRedirect(Route::_('index.php?option=com_mails&view=templates', false));
+
+            return;
+        }
+
+        if (!$user->email || !filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
+            $this->setMessage(Text::_('COM_MAILS_TEST_MAIL_INVALID_RECIPIENT'), 'error');
+            $this->setRedirect($url);
+
+            return;
+        }
+
+        /** @var TemplateModel $model */
+        $model = $this->getModel();
+        $item  = $model->getItem();
+
+        if (!$item || !$item->template_id) {
+            $this->setMessage(Text::_('COM_MAILS_TEST_MAIL_ERROR'), 'error');
+            $this->setRedirect($url);
+
+            return;
+        }
+
+        $master = $model->getMaster();
+
+        if (!$master || !$master->template_id) {
+            $this->setMessage(Text::_('COM_MAILS_TEST_MAIL_ERROR'), 'error');
+            $this->setRedirect($url);
+
+            return;
+        }
+
+        $extension = explode('.', $templateId, 2)[0];
+        MailsHelper::loadTranslationFiles($extension, $language);
+
+        $tags = [];
+
+        foreach ((array) ($master->params['tags'] ?? []) as $tag) {
+            $tags[$tag] = 'Example ' . ucwords(str_replace(['_', '-'], ' ', $tag));
+        }
+
+        $mailer = new MailTemplate(
+            $templateId,
+            $language,
+            null,
+            null,
+            $this->getDatabase()
+        );
+        $mailer->addTemplateData($tags);
+        $mailer->sendTestTo($user->email, $user->name);
+
+        try {
+            $sent = $mailer->sendTest();
+        } catch (\Throwable $e) {
+            $this->app->enqueueMessage($e->getMessage(), 'error');
+            $this->setRedirect($url);
+
+            return;
+        }
+
+        $this->setMessage(
+            $sent
+                ? Text::sprintf('COM_MAILS_TEST_MAIL_SUCCESS', $user->email)
+                : Text::_('COM_MAILS_TEST_MAIL_ERROR'),
+            $sent ? 'message' : 'error'
+        );
+        $this->setRedirect($url);
+    }
+
 }
