@@ -16,13 +16,13 @@ use Joomla\CMS\Event\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Input\Input;
@@ -364,9 +364,6 @@ class TemplateController extends FormController
             return;
         }
 
-        $extension = explode('.', $templateId, 2)[0];
-        MailsHelper::loadTranslationFiles($extension, $language);
-
         $tags = [];
 
         foreach ((array) ($master->params['tags'] ?? []) as $tag) {
@@ -390,7 +387,8 @@ class TemplateController extends FormController
         try {
             $sent = $mailer->sendTest();
         } catch (\Throwable $e) {
-            $this->app->enqueueMessage($e->getMessage(), 'error');
+            Log::add('Failed to send test email: ' . $e->getMessage(), Log::ERROR, 'com_mails');
+            $this->setMessage(Text::_('COM_MAILS_TEST_MAIL_ERROR'), 'error');
             $this->setRedirect($url);
 
             return;
