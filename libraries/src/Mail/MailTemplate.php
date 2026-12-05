@@ -109,7 +109,7 @@ class MailTemplate
      * Whether this mail is being sent as a test.
      *
      * @var    bool
-     * @since  6.3.0
+     * @since __DEPLOY_VERSION__
      */
     protected $isTest = false;
 
@@ -296,7 +296,7 @@ class MailTemplate
      *
      * @return  void
      *
-     * @since   6.3.0
+     * @since __DEPLOY_VERSION__
      */
     public function setTestRecipient(string $recipient, string $name = ''): void
     {
@@ -309,7 +309,7 @@ class MailTemplate
      * Recipient used for test emails.
      *
      * @var    array|null
-     * @since  6.3.0
+     * @since __DEPLOY_VERSION__
      */
     protected $testRecipient;
 
@@ -318,7 +318,7 @@ class MailTemplate
      *
      * @return  bool
      *
-     * @since   6.3.0
+     * @since __DEPLOY_VERSION__
      */
     public function sendTest(): bool
     {
