@@ -138,6 +138,8 @@ class HtmlView extends BaseHtmlView
             'pencil-2 article-add'
         );
 
+        $toolbar->appendButton('Standard', 'mail', 'COM_MAILS_SEND_TEST_MAIL', 'template.sendTest', false);
+
         $toolbar->apply('template.apply');
         $toolbar->divider();
         $toolbar->save('template.save');
