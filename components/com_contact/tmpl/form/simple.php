@@ -32,8 +32,9 @@ $wa->useScript('keepalive')
     <form action="<?php echo Route::_('index.php'); ?>" method="post"
         name="adminForm" id="adminForm" class="form-validate form-vertical">
         <fieldset>
-            <legend><?php echo Text::_('COM_CONTACT_EDIT_CONTACT'); ?></legend>
+            <legend><?php echo Text::_(empty($this->item->id) ? 'COM_CONTACT_NEW_CONTACT' : 'COM_CONTACT_EDIT_CONTACT'); ?></legend>
             <?php echo $this->form->renderField('name'); ?>
+            <?php echo $this->form->renderField('catid'); ?>
             <?php echo $this->form->renderFieldset('details'); ?>
             <?php echo $this->form->renderField('misc'); ?>
             <?php echo $this->form->renderField('tags'); ?>

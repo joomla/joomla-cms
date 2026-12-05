@@ -27,8 +27,8 @@ $this->tab_name         = 'com-contact-form';
 $this->ignore_fieldsets = ['details', 'item_associations', 'language'];
 $this->useCoreUI        = true;
 
-// Without the publishing options the tags move to the first tab
-$showPublishing = (bool) $this->form->getField('catid');
+// Without the publishing options category and tags move to the first tab
+$showPublishing = (bool) $this->form->getField('published');
 
 if (!$showPublishing) {
     $this->ignore_fieldsets[] = 'publishing';
@@ -60,6 +60,7 @@ if (!$this->form->getFieldset('metadata')) {
 
             <?php echo $this->form->renderFieldset('details'); ?>
             <?php if (!$showPublishing) : ?>
+                <?php echo $this->form->renderField('catid'); ?>
                 <?php echo $this->form->renderField('tags'); ?>
             <?php endif; ?>
             <?php echo HTMLHelper::_('uitab.endTab'); ?>

@@ -217,45 +217,39 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
         $contact = $this->getRestrictedContact($data);
 
         // Without the category field the Fields plugin needs the stored category for the custom fields
-        if ($contact && !$this->showPublishingOptions() && \is_array($data)) {
+        if ($contact && $contact->id && !$this->showPublishingOptions() && \is_array($data)) {
             $data['catid'] = (int) $contact->catid;
         }
 
         parent::preprocessForm($form, $data, $group);
 
         if ($contact) {
-            $this->applyFrontendEditOptions($form);
+            $this->applyFrontendEditOptions($form, !$contact->id);
         }
     }
 
     /**
-     * Gets the stored contact if the frontend editing options apply to it.
+     * Gets the contact if the frontend editing options apply to it.
      *
      * @param   array|object  $data  The data to be merged into the form object
      *
-     * @return  Table|null  The contact, null if the options do not apply.
+     * @return  Table|null  The stored or an empty new contact, null if the options do not apply.
      *
      * @since   __DEPLOY_VERSION__
      */
     private function getRestrictedContact($data): ?Table
     {
-        $id = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
-
-        if (!$id) {
-            return null;
-        }
-
+        $id    = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
         $table = $this->getTable();
 
-        if (!$table->load($id)) {
+        if ($id && !$table->load($id)) {
             return null;
         }
 
-        // By default the options do not apply to users with the edit permission in the category
-        if (
-            !$this->getState('params')->get('edit_apply_to', 0)
-            && $this->getCurrentUser()->authorise('core.edit', 'com_contact.category.' . (int) $table->catid)
-        ) {
+        // By default the options do not apply to users with the edit permission
+        $asset = $id ? 'com_contact.category.' . (int) $table->catid : 'com_contact';
+
+        if (!$this->getState('params')->get('edit_apply_to', 0) && $this->getCurrentUser()->authorise('core.edit', $asset)) {
             return null;
         }
 
@@ -279,13 +273,14 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
     /**
      * Applies the simple form and the edit_* options.
      *
-     * @param   Form  $form  The form object
+     * @param   Form  $form   The form object
+     * @param   bool  $isNew  True for a new contact
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function applyFrontendEditOptions(Form $form): void
+    private function applyFrontendEditOptions(Form $form, bool $isNew): void
     {
         $params = $this->getState('params');
 
@@ -302,10 +297,12 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             'metadata'   => !$params->get('edit_simple_form', 0) && $params->get('edit_metadata_options', 1),
         ];
 
-        // Tags have their own option and stay
+        // Tags have their own option and stay, a new contact needs the category
+        $keep = $isNew ? ['tags', 'catid'] : ['tags'];
+
         foreach (array_keys($fieldsets, false) as $fieldset) {
             foreach ($form->getFieldset($fieldset) as $field) {
-                if ($field->fieldname !== 'tags') {
+                if (!\in_array($field->fieldname, $keep, true)) {
                     $form->removeField($field->fieldname, $field->group ?: null);
                 }
             }
@@ -324,11 +321,15 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
 
         // Contact fields only, fields without a stored edit_* option are shown
         foreach ($form->getGroup('') as $field) {
-            if ($field->group) {
+            // A new contact needs the name
+            if ($field->group || ($isNew && $field->fieldname === 'name')) {
                 continue;
             }
 
-            switch ((int) $params->get('edit_' . $field->fieldname, 1)) {
+            $option = (int) $params->get('edit_' . $field->fieldname, 1);
+
+            // A new contact has no value to read yet
+            switch ($isNew && $option === 2 ? 0 : $option) {
                 case 0:
                     $form->removeField($field->fieldname);
                     break;
@@ -365,6 +366,17 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
         foreach ($form->getGroup('') as $field) {
             if (!$field->group && $form->getFieldAttribute($field->fieldname, 'disabled') === 'true') {
                 unset($data[$field->fieldname]);
+            }
+        }
+
+        // New contacts get the defaults of removed fields
+        if (empty($data['id'])) {
+            if (!$form->getField('published') && $this->canEditState((object) $data)) {
+                $data['published'] = 1;
+            }
+
+            if (!$form->getField('language')) {
+                $data['language'] = Multilanguage::isEnabled() ? Factory::getApplication()->getLanguage()->getTag() : '*';
             }
         }
 
