@@ -346,4 +346,30 @@ describe('Test in frontend that the contact form view', () => {
         cy.get('#jform_com_fields_test_field').should('have.value', 'test value');
       });
   });
+
+  it('can use the category of the menu item', () => {
+    let categoryId;
+
+    cy.db_createCategory({ title: 'test contact category', alias: 'test-contact-category', extension: 'com_contact' })
+      .then((id) => {
+        categoryId = id;
+
+        return cy.db_createMenuItem({
+          title: 'test create contact',
+          alias: 'test-create-contact',
+          path: 'test-create-contact',
+          link: 'index.php?option=com_contact&view=form&layout=edit',
+          params: { enable_category: '1', catid: String(categoryId) },
+        });
+      })
+      .then((menuId) => {
+        cy.doFrontendLogin();
+        cy.visit(`/index.php?Itemid=${menuId}&option=com_contact&view=form&layout=edit`);
+        cy.get('#jform_name').type('test contact menu');
+        cy.get('.mb-2 > .btn-primary').click();
+
+        cy.task('queryDB', 'SELECT catid FROM #__contact_details WHERE name = \'test contact menu\'')
+          .then((contacts) => expect(Number(contacts[0].catid)).to.equal(Number(categoryId)));
+      });
+  });
 });

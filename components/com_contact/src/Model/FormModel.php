@@ -16,6 +16,7 @@ use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Table\Table;
+use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
@@ -214,6 +215,25 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             $form->setFieldAttribute('language', 'default', '*');
         }
 
+        $id       = (int) (\is_object($data) ? ($data->id ?? 0) : ($data['id'] ?? 0)) ?: (int) $this->getState('contact.id');
+        $category = $this->getFixedCategory();
+
+        // The menu item can set the category of new contacts
+        if (!$id && $category) {
+            $form->setFieldAttribute('catid', 'default', $category);
+            $form->setFieldAttribute('catid', 'readonly', 'true');
+
+            if (Multilanguage::isEnabled() && ($language = $this->getCategoryLanguage($category)) !== '*') {
+                $form->setFieldAttribute('language', 'default', $language);
+                $form->setFieldAttribute('language', 'readonly', 'true');
+            }
+
+            // The Fields plugin needs the category for the custom fields
+            if (\is_object($data) && empty($data->catid)) {
+                $data->catid = $category;
+            }
+        }
+
         $contact = $this->getRestrictedContact($data);
 
         // Without the category field the Fields plugin needs the stored category for the custom fields
@@ -226,6 +246,42 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
         if ($contact) {
             $this->applyFrontendEditOptions($form, !$contact->id);
         }
+    }
+
+    /**
+     * Gets the category set by the menu item for new contacts.
+     *
+     * @return  integer  The category id, 0 if the category can be chosen.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getFixedCategory(): int
+    {
+        $params = $this->getState('params');
+
+        return $params->get('enable_category') == 1 ? (int) $params->get('catid') : 0;
+    }
+
+    /**
+     * Gets the language of a category.
+     *
+     * @param   int  $categoryId  The category id
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getCategoryLanguage(int $categoryId): string
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('language'))
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('id') . ' = :categoryId')
+            ->bind(':categoryId', $categoryId, ParameterType::INTEGER);
+        $db->setQuery($query);
+
+        return $db->loadResult() ?: '*';
     }
 
     /**
@@ -370,7 +426,9 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
             }
 
             if (!$form->getField('language')) {
-                $data['language'] = Multilanguage::isEnabled() ? Factory::getApplication()->getLanguage()->getTag() : '*';
+                $category         = $this->getFixedCategory();
+                $language         = $category ? $this->getCategoryLanguage($category) : Factory::getApplication()->getLanguage()->getTag();
+                $data['language'] = Multilanguage::isEnabled() ? $language : '*';
             }
         }
 

@@ -92,7 +92,11 @@ class HtmlView extends BaseHtmlView
             $this->setLayout('simple');
         }
 
-        if (empty($this->item->id)) {
+        $category = $model->getFixedCategory();
+
+        if (empty($this->item->id) && $category) {
+            $authorised = $user->authorise('core.create', 'com_contact.category.' . $category);
+        } elseif (empty($this->item->id)) {
             $authorised = $user->authorise('core.create', 'com_contact') || \count($user->getAuthorisedCategories('com_contact', 'core.create'));
         } else {
             // Since we don't track these assets at the item level, use the category id.
@@ -130,7 +134,7 @@ class HtmlView extends BaseHtmlView
         $this->params->merge($this->item->params);
 
         // Propose current language as default when creating new contact
-        if (empty($this->item->id) && Multilanguage::isEnabled()) {
+        if (empty($this->item->id) && Multilanguage::isEnabled() && !$category) {
             $lang = $this->getLanguage()->getTag();
             $this->form->setFieldAttribute('language', 'default', $lang);
         }
