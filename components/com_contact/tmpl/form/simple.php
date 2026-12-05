@@ -36,7 +36,10 @@ $wa->useScript('keepalive')
             <?php echo $this->form->renderField('name'); ?>
             <?php echo $this->form->renderField('catid'); ?>
             <?php echo $this->form->renderFieldset('details'); ?>
-            <?php echo $this->form->renderField('misc'); ?>
+            <?php // The toggle button of the editor floats, the tags start below it ?>
+            <div class="clearfix">
+                <?php echo $this->form->renderField('misc'); ?>
+            </div>
             <?php echo $this->form->renderField('tags'); ?>
         </fieldset>
 
