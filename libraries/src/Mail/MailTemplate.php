@@ -323,7 +323,7 @@ class MailTemplate
     public function sendTest(): bool
     {
         if (!$this->isTest || !$this->testRecipient) {
-            throw new \\LogicException('A test recipient must be set before sending a test email.');
+            throw new \LogicException('A test recipient must be set before sending a test email.');
         }
 
         return $this->send();
