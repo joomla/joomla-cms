@@ -498,22 +498,18 @@ class MailTemplate
         if ($this->isTest) {
             $this->mailer->addRecipient($this->testRecipient['email'], $this->testRecipient['name']);
         } else {
-            if ($this->isTest) {
-            $this->mailer->addRecipient($this->testRecipient['email'], $this->testRecipient['name']);
-        } else {
-        foreach ($this->recipients as $recipient) {
-            switch ($recipient->type) {
-                case 'cc':
-                    $this->mailer->addCc($recipient->mail, $recipient->name);
-                    break;
-                case 'bcc':
-                    $this->mailer->addBcc($recipient->mail, $recipient->name);
-                    break;
-                case 'to':
-                default:
-                    $this->mailer->addRecipient($recipient->mail, $recipient->name);
-            }
-            }
+            foreach ($this->recipients as $recipient) {
+                switch ($recipient->type) {
+                    case 'cc':
+                        $this->mailer->addCc($recipient->mail, $recipient->name);
+                        break;
+                    case 'bcc':
+                        $this->mailer->addBcc($recipient->mail, $recipient->name);
+                        break;
+                    case 'to':
+                    default:
+                        $this->mailer->addRecipient($recipient->mail, $recipient->name);
+                }
             }
         }
 
