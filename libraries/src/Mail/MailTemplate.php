@@ -328,6 +328,47 @@ class MailTemplate
     }
 
     /**
+     * Whether this mail is being sent as a test.
+     *
+     * @var    bool
+     * @since  6.3.0
+     */
+    protected $isTest = false;
+
+    /**
+     * Set the recipient for a test email.
+     *
+     * @param   string  $recipient  Recipient email address.
+     * @param   string  $name       Recipient name.
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    public function sendTestTo(string $recipient, string $name = ''): void
+    {
+        $this->isTest = true;
+        $this->recipients = [];
+        $this->mailer->addRecipient($recipient, $name);
+    }
+
+    /**
+     * Send the test email.
+     *
+     * @return  bool
+     *
+     * @since   6.3.0
+     */
+    public function sendTest(): bool
+    {
+        if (!$this->isTest) {
+            throw new \\LogicException('A test recipient must be set before sending a test email.');
+        }
+
+        return $this->send();
+    }
+
+    /**
      * Render and send the mail
      *
      * @return  boolean  True on success
