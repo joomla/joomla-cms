@@ -106,6 +106,14 @@ class MailTemplate
     protected $replyto;
 
     /**
+     * Whether this mail is being sent as a test.
+     *
+     * @var    bool
+     * @since  6.3.0
+     */
+    protected $isTest = false;
+
+    /**
      * Layout mailtemplate options of the email
      *
      * @var    string[]
@@ -281,62 +289,7 @@ class MailTemplate
     }
 
     /**
-     * Whether this mail is being sent as a test.
-     *
-     * @var    bool
-     * @since  6.3.0
-     */
-    protected $isTest = false;
-
-    /**
-     * Configure the test recipient for this mail.
-     *
-     * @param   string  $recipient  The test recipient address.
-     * @param   string  $name       The test recipient name.
-     *
-     * @return  void
-     *
-     * @since   6.3.0
-     */
-    public function sendTestTo(string $recipient, string $name = ''): void
-    {
-        if (!$this->mailer instanceof Mail) {
-            throw new \\LogicException('Test emails require the Joomla mailer.');
-        }
-
-        $this->isTest = true;
-        $this->recipients = [];
-
-        $this->mailer->clearAllRecipients();
-        $this->mailer->addRecipient($recipient, $name);
-    }
-
-    /**
-     * Send the test email.
-     *
-     * @return  bool
-     *
-     * @since   6.3.0
-     */
-    public function sendTest(): bool
-    {
-        if (!$this->isTest) {
-            throw new \\LogicException('A test recipient must be set before sending a test email.');
-        }
-
-        return $this->send();
-    }
-
-    /**
-     * Whether this mail is being sent as a test.
-     *
-     * @var    bool
-     * @since  6.3.0
-     */
-    protected $isTest = false;
-
-    /**
-     * Set the recipient for a test email.
+     * Configure the test email recipient.
      *
      * @param   string  $recipient  Recipient email address.
      * @param   string  $name       Recipient name.
@@ -345,12 +298,20 @@ class MailTemplate
      *
      * @since   6.3.0
      */
-    public function sendTestTo(string $recipient, string $name = ''): void
+    public function setTestRecipient(string $recipient, string $name = ''): void
     {
         $this->isTest = true;
         $this->recipients = [];
-        $this->mailer->addRecipient($recipient, $name);
+        $this->testRecipient = ['email' => $recipient, 'name' => $name];
     }
+
+    /**
+     * Recipient used for test emails.
+     *
+     * @var    array|null
+     * @since  6.3.0
+     */
+    protected $testRecipient;
 
     /**
      * Send the test email.
@@ -361,7 +322,7 @@ class MailTemplate
      */
     public function sendTest(): bool
     {
-        if (!$this->isTest) {
+        if (!$this->isTest || !$this->testRecipient) {
             throw new \\LogicException('A test recipient must be set before sending a test email.');
         }
 
@@ -534,7 +495,10 @@ class MailTemplate
             $this->mailer->addBcc($params->get('copyto'));
         }
 
-        foreach ($this->recipients as $recipient) {
+        if ($this->isTest) {
+            $this->mailer->addRecipient($this->testRecipient['email'], $this->testRecipient['name']);
+        } else {
+            foreach ($this->recipients as $recipient) {
             switch ($recipient->type) {
                 case 'cc':
                     $this->mailer->addCc($recipient->mail, $recipient->name);
@@ -545,6 +509,7 @@ class MailTemplate
                 case 'to':
                 default:
                     $this->mailer->addRecipient($recipient->mail, $recipient->name);
+            }
             }
         }
 

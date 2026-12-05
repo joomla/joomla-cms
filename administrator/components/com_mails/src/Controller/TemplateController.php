@@ -17,9 +17,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplateModel;
-use Joomla\CMS\Mail\MailTemplate;
-use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
-use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
@@ -395,6 +392,7 @@ class TemplateController extends FormController
         );
         $this->setRedirect($url);
     }
+
 
     /**
      * Send a test email for the selected mail template.
