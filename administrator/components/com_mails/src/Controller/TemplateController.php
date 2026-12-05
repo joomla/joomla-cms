@@ -365,6 +365,7 @@ class TemplateController extends FormController
             return;
         }
 
+        // Load the extension's language files so language keys in the template can be resolved when the test email is rendered.
         $extension = explode('.', $templateId, 2)[0];
         MailsHelper::loadTranslationFiles($extension, $language);
 
