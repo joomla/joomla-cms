@@ -40,12 +40,12 @@ class QueryTest extends UnitTestCase
         ];
 
         foreach ($cases as [$group, $input, $term, $suggestion, $expected]) {
-            $token = (new \ReflectionClass(Token::class))->newInstanceWithoutConstructor();
-            $token->term = $term;
+            $token             = (new \ReflectionClass(Token::class))->newInstanceWithoutConstructor();
+            $token->term       = $term;
             $token->suggestion = $suggestion;
 
-            $query = (new \ReflectionClass(IndexerQuery::class))->newInstanceWithoutConstructor();
-            $query->input = $input;
+            $query           = (new \ReflectionClass(IndexerQuery::class))->newInstanceWithoutConstructor();
+            $query->input    = $input;
             $query->{$group} = [$token];
 
             $this->assertSame($expected, Query::suggested($query), $input);
