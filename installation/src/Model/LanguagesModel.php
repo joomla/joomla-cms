@@ -273,8 +273,18 @@ class LanguagesModel extends BaseInstallationModel implements DatabaseAwareInter
     {
         $app = Factory::getApplication();
 
-        // Download the package from the given URL.
-        $p_file = InstallerHelper::downloadPackage($url);
+        try {
+            // Download the package at the URL given.
+            $p_file = InstallerHelper::downloadPackage($url);
+        } catch (\RuntimeException $exception) {
+            // Is there an enough space?
+            Factory::getApplication()->enqueueMessage(
+                $exception->getMessage(),
+                'error'
+            );
+
+            return false;
+        }
 
         // Was the package downloaded?
         if (!$p_file) {
