@@ -807,7 +807,7 @@ class Query
             }
 
             // Check if the filter pattern is in the input string.
-            if (preg_match('#' . $pattern . '\s*:\s*' . $suffix . '#mi', $input, $matches)) {
+            if (preg_match('#(?<![\pL\pM\pN_])' . $pattern . '\s*:\s*' . $suffix . '#miu', $input, $matches)) {
                 // Get the value given to the modifier.
                 $value = $matches[3] ?? $matches[1];
 
