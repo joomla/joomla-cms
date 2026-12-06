@@ -1326,4 +1326,5 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         );
 
         return false;
-    }}
+    }
+}
