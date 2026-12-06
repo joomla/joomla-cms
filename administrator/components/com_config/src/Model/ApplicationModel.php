@@ -1285,7 +1285,8 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         $templateParams     = $template?->params;
 
         $usesTemplateConfig = (int) $mailTemplateConfig->get('alternative_mailconfig', 0) === 1
-            && (int) ($templateParams?->get('alternative_mailconfig', 0) ?? 0) === 1;
+            && (int) ($templateParams?->get('alternative_mailconfig', 0) ?? 0) === 1
+            && \in_array($templateParams?->get('mailer'), ['smtp', 'sendmail'], true);
 
         try {
             $mailSent = $mailer->send();
