@@ -521,7 +521,7 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
          * @see \Joomla\Application\AbstractWebApplication::detectRequestUri
          */
         $_SERVER['HTTP_HOST']   = $uri->toString(['host', 'port']);
-        $_SERVER['REQUEST_URI'] = $uri->getPath();
+        $_SERVER['REQUEST_URI'] = $uri->getPath() ?: '/';
         $_SERVER['HTTPS']       = $uri->getScheme() === 'https' ? 'on' : 'off';
     }
 
