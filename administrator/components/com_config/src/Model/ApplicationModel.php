@@ -1262,9 +1262,10 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         $mail = $this->getMailerFactory()->createMailer($config);
 
         // Prepare email and try to send it
-        $mailer = new MailTemplate(
+        $language = $user->getParam('language', $app->get('language'));
+        $mailer   = new MailTemplate(
             'com_config.test_mail',
-            $user->getParam('language', $app->get('language')),
+            $language,
             $mail,
             $this->getLanguageFactory(),
             $this->getDatabase()
@@ -1278,10 +1279,23 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         );
         $mailer->addRecipient($user->email, $user->name);
 
+        // Check whether the test mail template overrides the global mail configuration.
+        $mailTemplateConfig = ComponentHelper::getParams('com_mails');
+        $template           = MailTemplate::getTemplate('com_config.test_mail', $language);
+        $templateParams     = $template?->params;
+
+        $usesTemplateConfig = (int) $mailTemplateConfig->get('alternative_mailconfig', 0) === 1
+            && (int) ($templateParams?->get('alternative_mailconfig', 0) ?? 0) === 1;
+
         try {
             $mailSent = $mailer->send();
         } catch (MailDisabledException | phpMailerException $e) {
-            $app->enqueueMessage($e->getMessage(), 'error');
+            $app->enqueueMessage(
+                $usesTemplateConfig
+                    ? Text::_('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG')
+                    : Text::_('COM_CONFIG_SENDMAIL_ERROR'),
+                'error'
+            );
 
             return false;
         }
@@ -1293,14 +1307,23 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
             if (($mail->Mailer ?? $app->get('mailer')) !== $app->get('mailer')) {
                 $app->enqueueMessage(Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_FALLBACK', $user->email, $methodName), 'warning');
             } else {
-                $app->enqueueMessage(Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS', $user->email, $methodName), 'message');
+                $app->enqueueMessage(
+                    $usesTemplateConfig
+                        ? Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_TEMPLATE_CONFIG', $user->email)
+                        : Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS', $user->email, $methodName),
+                    'message'
+                );
             }
 
             return true;
         }
 
-        $app->enqueueMessage(Text::_('COM_CONFIG_SENDMAIL_ERROR'), 'error');
+        $app->enqueueMessage(
+            $usesTemplateConfig
+                ? Text::_('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG')
+                : Text::_('COM_CONFIG_SENDMAIL_ERROR'),
+            'error'
+        );
 
         return false;
-    }
-}
+    }}
