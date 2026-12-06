@@ -28,7 +28,9 @@ $wa->useScript('keepalive')
 $script = $wa->getAsset('script', 'com_media.edit-images')->getUri(true);
 
 $params = ComponentHelper::getParams('com_media');
-$input  = Factory::getApplication()->getInput();
+$app    = Factory::getApplication();
+$input  = $app->getInput();
+$nonce  = $app->get('csp_nonce');
 
 /** @var \Joomla\CMS\Form\Form $form */
 $form = $this->form;
@@ -72,4 +74,7 @@ $this->useCoreUI = true;
     <?php endif; ?>
     <input type="hidden" name="mediatypes" value="<?php echo $this->escape($mediaTypes); ?>">
 </form>
-<script type="module" src="<?php echo $script . '?' . $this->getDocument()->getMediaVersion(); ?>"></script>
+<script type="module"
+    src="<?php echo $this->escape($script . '?' . $this->getDocument()->getMediaVersion()); ?>"
+    <?php if ($nonce) : ?>nonce="<?php echo $this->escape($nonce); ?>"<?php endif; ?>
+></script>
