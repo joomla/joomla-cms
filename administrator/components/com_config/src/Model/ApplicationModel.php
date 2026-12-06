@@ -1281,8 +1281,15 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
 
         // Check whether the test mail template overrides the global mail configuration.
         $mailTemplateConfig = ComponentHelper::getParams('com_mails');
-        $template           = MailTemplate::getTemplate('com_config.test_mail', $language);
-        $templateParams     = $template?->params;
+        $templateModel = $app->bootComponent('com_mails')
+            ->getMVCFactory()
+            ->createModel('Template', 'Administrator', ['ignore_request' => true]);
+
+        $templateModel->setState('template.template_id', 'com_config.test_mail');
+        $templateModel->setState('template.language', $language);
+
+        $template = $templateModel->getItem();
+        $templateParams = new Registry($template->params ?? []);
 
         $usesTemplateConfig = (int) $mailTemplateConfig->get('alternative_mailconfig', 0) === 1
             && (int) ($templateParams?->get('alternative_mailconfig', 0) ?? 0) === 1
