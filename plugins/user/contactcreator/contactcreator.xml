@@ -11,6 +11,7 @@
 	<description>PLG_CONTACTCREATOR_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\User\ContactCreator</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="contactcreator">services</folder>
 		<folder>src</folder>
 	</files>

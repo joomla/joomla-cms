@@ -10,8 +10,13 @@
 
 namespace Joomla\Plugin\User\ContactCreator\Extension;
 
+use Joomla\CMS\Event\Model\BatchPrepareFormEvent;
+use Joomla\CMS\Event\Model\BatchProcessEvent;
 use Joomla\CMS\Event\User\AfterSaveEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\User\UserFactoryAwareTrait;
+use Joomla\CMS\User\UserHelper;
 use Joomla\Component\Contact\Administrator\Table\ContactTable;
 use Joomla\Event\SubscriberInterface;
 use Joomla\String\StringHelper;
@@ -29,6 +34,8 @@ use Joomla\String\StringHelper;
  */
 final class ContactCreator extends CMSPlugin implements SubscriberInterface
 {
+    use UserFactoryAwareTrait;
+
     /**
      * Returns an array of events this subscriber will listen to.
      *
@@ -39,7 +46,9 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onUserAfterSave' => 'onUserAfterSave',
+            'onUserAfterSave'    => 'onUserAfterSave',
+            'onBatchPrepareForm' => 'onBatchPrepareForm',
+            'onBatchProcess'     => 'onBatchProcess',
         ];
     }
 
@@ -89,6 +98,126 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        if ($this->createContact($user, $categoryId)) {
+            return;
+        }
+
+        $this->getApplication()->enqueueMessage($this->getApplication()->getLanguage()->_('PLG_CONTACTCREATOR_ERR_FAILED_CREATING_CONTACT'), 'error');
+    }
+
+    /**
+     * Adds the option to create contacts to the batch form of the user list.
+     *
+     * @param   BatchPrepareFormEvent  $event  The event instance.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onBatchPrepareForm(BatchPrepareFormEvent $event): void
+    {
+        if ($event->getContext() !== 'com_users.user' || !$this->canCreateContacts()) {
+            return;
+        }
+
+        $this->loadLanguage();
+
+        $event->getForm()->loadFile(JPATH_PLUGINS . '/' . $this->_type . '/' . $this->_name . '/forms/batch.xml');
+    }
+
+    /**
+     * Creates contacts for the selected users who have no linked contact yet.
+     *
+     * @param   BatchProcessEvent  $event  The event instance.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException
+     */
+    public function onBatchProcess(BatchProcessEvent $event): void
+    {
+        if ($event->getContext() !== 'com_users.user' || empty($event->getCommands()['contactcreator']['create'])) {
+            return;
+        }
+
+        $this->loadLanguage();
+
+        $categoryId = (int) $this->params->get('category', 0);
+
+        if (!$categoryId) {
+            throw new \RuntimeException(Text::_('PLG_CONTACTCREATOR_ERR_NO_CATEGORY'));
+        }
+
+        if (!$this->canCreateContacts()) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_CREATE_RECORD_NOT_PERMITTED'));
+        }
+
+        // Like the other batch options of the user list
+        if (!$this->getApplication()->getIdentity()->authorise('core.admin') && UserHelper::checkSuperUserInUsers($event->getPks())) {
+            throw new \RuntimeException(Text::_('COM_USERS_ERROR_CANNOT_BATCH_SUPERUSER'));
+        }
+
+        $created = 0;
+
+        foreach ($event->getPks() as $userId) {
+            $user = $this->getUserFactory()->loadUserById((int) $userId);
+
+            if (!$user->id || $this->getContactTable()->load(['user_id' => (int) $user->id])) {
+                continue;
+            }
+
+            $data = ['id' => $user->id, 'name' => $user->name, 'username' => $user->username, 'email' => $user->email];
+
+            if (!$this->createContact($data, $categoryId)) {
+                throw new \RuntimeException(Text::_('PLG_CONTACTCREATOR_ERR_FAILED_CREATING_CONTACT'));
+            }
+
+            $created++;
+        }
+
+        if ($created) {
+            $this->getApplication()->enqueueMessage(Text::plural('PLG_CONTACTCREATOR_BATCH_N_CONTACTS_CREATED', $created));
+        } else {
+            $this->getApplication()->enqueueMessage(Text::_('PLG_CONTACTCREATOR_BATCH_NO_CONTACTS_CREATED'), 'notice');
+        }
+
+        $event->addResult(true);
+    }
+
+    /**
+     * Checks if the current user may create contacts, first in the component, then in the category of the plugin.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function canCreateContacts(): bool
+    {
+        $user       = $this->getApplication()->getIdentity();
+        $categoryId = (int) $this->params->get('category', 0);
+
+        if (!$user->authorise('core.create', 'com_contact')) {
+            return false;
+        }
+
+        return !$categoryId || $user->authorise('core.create', 'com_contact.category.' . $categoryId);
+    }
+
+    /**
+     * Creates the contact of a user or updates it when it already exists.
+     *
+     * @param   array    $user        The user data with the keys id, name, username and email.
+     * @param   integer  $categoryId  The category of the contact.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function createContact(array $user, $categoryId): bool
+    {
+        $user_id = (int) $user['id'];
+
         if ($contact = $this->getContactTable()) {
             /**
              * Try to pre-load a contact for this user. Apparently only possible if other plugin creates it
@@ -127,12 +256,10 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
                 $contact->webpage = str_replace($search_array, $replace_array, $autowebpage);
             }
 
-            if ($contact->check() && $contact->store()) {
-                return;
-            }
+            return $contact->check() && $contact->store();
         }
 
-        $this->getApplication()->enqueueMessage($this->getApplication()->getLanguage()->_('PLG_CONTACTCREATOR_ERR_FAILED_CREATING_CONTACT'), 'error');
+        return false;
     }
 
     /**
