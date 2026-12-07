@@ -380,6 +380,9 @@ EOF;
         // Get the indexer state.
         $state = Indexer::getState();
 
+        // The CLI has no time limit per batch.
+        $state->batchMaxTime = 0;
+
         // Setting up plugins.
         $this->ioStyle->text(Text::_('FINDER_CLI_SETTING_UP_PLUGINS'));
 
@@ -389,14 +392,16 @@ EOF;
         // Startup reporting.
         $this->ioStyle->text(Text::sprintf('FINDER_CLI_SETUP_ITEMS', $state->totalItems, round(microtime(true) - $this->time, 3)));
 
-        // Get the number of batches.
-        $t = (int) $state->totalItems;
-        $c = (int) ceil($t / $state->batchSize);
-        $c = $c === 0 ? 1 : $c;
+        /**
+         * A batch can end early because of the memory limit, so we can't precompute the number of batches.
+         * Every batch indexes at least one item, so the number of items limits the number of batches.
+         * The additional batches are a safety margin for adapters whose item count doesn't match.
+         */
+        $maxBatches = (int) $state->totalItems + 10;
 
         try {
-            // Process the batches.
-            for ($i = 0; $i < $c; $i++) {
+            // Process the batches until a batch doesn't index anything.
+            for ($i = 0; $i < $maxBatches; $i++) {
                 // Set the batch start time.
                 $this->qtime = microtime(true);
 
@@ -405,6 +410,16 @@ EOF;
 
                 // Trigger the onBuildIndex event.
                 $dispatcher->dispatch('onBuildIndex', new BuildIndexEvent('onBuildIndex'));
+
+                // Stop when there is nothing left to index.
+                $state = Indexer::getState();
+
+                if ((int) $state->batchOffset === 0) {
+                    break;
+                }
+
+                // Free memory before the next batch.
+                gc_collect_cycles();
 
                 // Batch reporting.
                 $text = Text::sprintf('FINDER_CLI_BATCH_COMPLETE', $i + 1, $processingTime = round(microtime(true) - $this->qtime, 3));
