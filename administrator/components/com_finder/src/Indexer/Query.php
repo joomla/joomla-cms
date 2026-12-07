@@ -911,44 +911,12 @@ class Query
                     $input = preg_replace('#\s+#mi', ' ', $input);
                     $input = trim($input);
 
-                    // Get the number of words in the phrase.
-                    $parts      = explode(' ', $match);
-                    $tuplecount = $params->get('tuplecount', 1);
-
-                    // Check if the phrase is longer than our $tuplecount.
-                    if (\count($parts) > $tuplecount && $tuplecount > 1) {
-                        $chunk = \array_slice($parts, 0, $tuplecount);
-                        $parts = \array_slice($parts, $tuplecount);
-
-                        // If the chunk is not empty, add it as a phrase.
-                        if (\count($chunk)) {
-                            $phrases[] = implode(' ', $chunk);
-                            $terms[]   = implode(' ', $chunk);
-                        }
-
-                        /*
-                         * If the phrase is longer than $tuplecount words, we need to
-                         * break it down into smaller chunks of phrases that
-                         * are less than or equal to $tuplecount words. We overlap
-                         * the chunks so that we can ensure that a match is
-                         * found for the complete phrase and not just portions
-                         * of it.
-                         */
-                        for ($i = 0, $c = \count($parts); $i < $c; $i++) {
-                            array_shift($chunk);
-                            $chunk[] = array_shift($parts);
-
-                            // If the chunk is not empty, add it as a phrase.
-                            if (\count($chunk)) {
-                                $phrases[] = implode(' ', $chunk);
-                                $terms[]   = implode(' ', $chunk);
-                            }
-                        }
-                    } else {
-                        // The phrase is <= $tuplecount words so we can use it as is.
-                        $phrases[] = $match;
-                        $terms[]   = $match;
-                    }
+                    /*
+                     * Keep the phrase as one unit, so that boolean operators apply to the whole phrase.
+                     * It is split into tokens by tokenizePhrase() when it is processed.
+                     */
+                    $phrases[] = $match;
+                    $terms[]   = $match;
                 }
             }
         }
@@ -985,39 +953,31 @@ class Query
                 // Handle the AND operator.
                 if ($op === 'AND' && isset($terms[$i + 2])) {
                     // Tokenize the current term.
-                    $token = Helper::tokenize($terms[$i], $lang, true);
+                    $tokens = $this->filterTokens($this->tokenizePhrase($terms[$i], $lang), $params);
 
-                    // At this point we can only have 0 or 1 tokens in the array, since we are asking for a phrase-token
-                    if (!\count($token)) {
+                    if (!$tokens) {
                         continue;
                     }
 
-                    $token = array_shift($token);
-
-                    if ($params->get('filter_commonwords', 0) && $token->common) {
-                        continue;
+                    // Add the current tokens to the stack, they are required.
+                    foreach ($tokens as $token) {
+                        $pending[] = [$token, true, 'included'];
                     }
-
-                    if ($params->get('filter_numeric', 0) && $token->numeric) {
-                        continue;
-                    }
-
-                    // Add the current token to the stack, it is required.
-                    $pending[] = [$token, true, 'included'];
 
                     // Skip the next token (the mode operator).
                     $this->operators[] = $terms[$i + 1];
 
                     // Tokenize the term after the next term (current plus two).
-                    $other = Helper::tokenize($terms[$i + 2], $lang, true);
-                    if (!$other) {
+                    $others = $this->tokenizePhrase($terms[$i + 2], $lang);
+
+                    if (!$others) {
                         continue;
                     }
 
-                    $other = array_shift($other);
-
-                    // Add the token after the next token to the stack, it is required.
-                    $pending[] = [$other, true, 'included'];
+                    // Add the tokens after the next token to the stack, they are required.
+                    foreach ($others as $other) {
+                        $pending[] = [$other, true, 'included'];
+                    }
 
                     // Remove the processed phrases if possible.
                     if (($pk = array_search($terms[$i], $phrases, true)) !== false) {
@@ -1036,35 +996,31 @@ class Query
                 } elseif ($op === 'OR' && isset($terms[$i + 2])) {
                     // Handle the OR operator.
                     // Tokenize the current term.
-                    $token = Helper::tokenize($terms[$i], $lang, true);
-                    if (!$token) {
-                        continue;
-                    }
-                    $token = array_shift($token);
+                    $tokens = $this->filterTokens($this->tokenizePhrase($terms[$i], $lang), $params);
 
-                    if ($params->get('filter_commonwords', 0) && $token->common) {
+                    if (!$tokens) {
                         continue;
                     }
 
-                    if ($params->get('filter_numeric', 0) && $token->numeric) {
-                        continue;
+                    // Add the current tokens to the stack, they are not required.
+                    foreach ($tokens as $token) {
+                        $pending[] = [$token, false, 'auto'];
                     }
-
-                    // Add the current token to the stack, it is not required.
-                    $pending[] = [$token, false, 'auto'];
 
                     // Skip the next token (the mode operator).
                     $this->operators[] = $terms[$i + 1];
 
                     // Tokenize the term after the next term (current plus two).
-                    $other = Helper::tokenize($terms[$i + 2], $lang, true);
-                    if (!$other) {
+                    $others = $this->tokenizePhrase($terms[$i + 2], $lang);
+
+                    if (!$others) {
                         continue;
                     }
-                    $other = array_shift($other);
 
-                    // Add the token after the next token to the stack, it is not required.
-                    $pending[] = [$other, false, 'auto'];
+                    // Add the tokens after the next token to the stack, they are not required.
+                    foreach ($others as $other) {
+                        $pending[] = [$other, false, 'auto'];
+                    }
 
                     // Remove the processed phrases if possible.
                     if (($pk = array_search($terms[$i], $phrases, true)) !== false) {
@@ -1087,22 +1043,16 @@ class Query
                 $this->operators[] = $terms[$i];
 
                 // Tokenize the next term (current plus one).
-                $other = Helper::tokenize($terms[$i + 1], $lang, true);
-                if (!$other) {
-                    continue;
-                }
-                $other = array_shift($other);
+                $others = $this->filterTokens($this->tokenizePhrase($terms[$i + 1], $lang), $params);
 
-                if ($params->get('filter_commonwords', 0) && $other->common) {
+                if (!$others) {
                     continue;
                 }
 
-                if ($params->get('filter_numeric', 0) && $other->numeric) {
-                    continue;
+                // Add the tokens after the next token to the stack, they are not required.
+                foreach ($others as $other) {
+                    $pending[] = [$other, false, 'auto'];
                 }
-
-                // Add the token after the next token to the stack, it is not required.
-                $pending[] = [$other, false, 'auto'];
 
                 // Remove the processed phrase if possible.
                 if (($pk = array_search($terms[$i + 1], $phrases, true)) !== false) {
@@ -1120,22 +1070,16 @@ class Query
                 $this->operators[] = $terms[$i];
 
                 // Tokenize the next term (current plus one).
-                $other = Helper::tokenize($terms[$i + 1], $lang, true);
-                if (!$other) {
-                    continue;
-                }
-                $other = array_shift($other);
+                $others = $this->filterTokens($this->tokenizePhrase($terms[$i + 1], $lang), $params);
 
-                if ($params->get('filter_commonwords', 0) && $other->common) {
+                if (!$others) {
                     continue;
                 }
 
-                if ($params->get('filter_numeric', 0) && $other->numeric) {
-                    continue;
+                // Add the next tokens to the stack, they are not required.
+                foreach ($others as $other) {
+                    $pending[] = [$other, false, 'excluded'];
                 }
-
-                // Add the next token to the stack, it is not required.
-                $pending[] = [$other, false, 'excluded'];
 
                 // Remove the processed phrase if possible.
                 if (($pk = array_search($terms[$i + 1], $phrases, true)) !== false) {
@@ -1151,37 +1095,29 @@ class Query
         }
 
         /*
-         * Iterate through any search phrases and tokenize them. We handle
-         * phrases as autonomous units and do not break them down into two and
-         * three word combinations.
+         * Iterate through any search phrases and tokenize them. A phrase is split into
+         * overlapping phrase tokens of up to $tuplecount words by tokenizePhrase().
          */
-        for ($i = 0, $c = \count($phrases); $i < $c; $i++) {
+        foreach ($phrases as $pk => $phrase) {
             // Tokenize the phrase.
-            $token = Helper::tokenize($phrases[$i], $lang, true);
-            if (!$token) {
+            $tokens = $this->filterTokens($this->tokenizePhrase($phrase, $lang), $params);
+
+            if (!$tokens) {
                 continue;
             }
 
-            $token = array_shift($token);
-
-            if ($params->get('filter_commonwords', 0) && $token->common) {
-                continue;
+            // Add the tokens to the stack, they are required.
+            foreach ($tokens as $token) {
+                $pending[] = [$token, true, 'included'];
             }
-
-            if ($params->get('filter_numeric', 0) && $token->numeric) {
-                continue;
-            }
-
-            // Add the current token to the stack, it is required.
-            $pending[] = [$token, true, 'included'];
 
             // Remove the processed term if possible.
-            if (($pk = array_search($phrases[$i], $terms, true)) !== false) {
-                unset($terms[$pk]);
+            if (($tk = array_search($phrase, $terms, true)) !== false) {
+                unset($terms[$tk]);
             }
 
             // Remove the processed phrase.
-            unset($phrases[$i]);
+            unset($phrases[$pk]);
         }
 
         /*
@@ -1250,6 +1186,78 @@ class Query
         }
 
         return true;
+    }
+
+    /**
+     * Method to split a term or a quoted phrase of the search query into tokens.
+     *
+     * The phrase is split into words with the same tokenizer the indexer uses, so that punctuation
+     * inside the phrase (dashes, colons, slashes, ...) is handled the same way on both sides.
+     *
+     * - A single word becomes a word token.
+     * - If phrase search is enabled (tuplecount > 1), the words are combined into overlapping phrase
+     *   tokens of up to $tuplecount words, so that an item has to contain all of them.
+     * - If phrase search is disabled, the index has no phrase terms. The words are returned as word
+     *   tokens instead, so that the item has to contain all words of the phrase.
+     *
+     * @param   string  $phrase  The term or phrase.
+     * @param   string  $lang    The language of the search query.
+     *
+     * @return  Token[]  The tokens of the phrase.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function tokenizePhrase($phrase, $lang): array
+    {
+        $tuplecount = (int) ComponentHelper::getParams('com_finder')->get('tuplecount', 1);
+
+        // Get the words of the phrase. Helper::tokenize() adds the derived phrase tokens after the words.
+        $words = array_values(
+            array_filter(
+                Helper::tokenize($phrase, $lang, false),
+                static fn ($token) => !$token->phrase
+            )
+        );
+
+        if (\count($words) < 2 || $tuplecount < 2) {
+            return $words;
+        }
+
+        $length = min($tuplecount, \count($words));
+        $tokens = [];
+
+        for ($i = 0, $n = \count($words) - $length; $i <= $n; $i++) {
+            $chunk = array_column(\array_slice($words, $i, $length), 'term');
+            $token = Helper::tokenize(implode(' ', $chunk), $lang, true);
+
+            if ($token) {
+                $tokens[] = array_shift($token);
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Method to remove the tokens that are filtered by the "Filter Common Words" and
+     * "Filter Numeric Terms" options.
+     *
+     * @param   Token[]   $tokens  The tokens.
+     * @param   Registry  $params  The com_finder options.
+     *
+     * @return  Token[]  The remaining tokens.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function filterTokens(array $tokens, $params): array
+    {
+        return array_values(
+            array_filter(
+                $tokens,
+                static fn ($token) => !($params->get('filter_commonwords', 0) && $token->common)
+                    && !($params->get('filter_numerics', 0) && $token->numeric)
+            )
+        );
     }
 
     /**
