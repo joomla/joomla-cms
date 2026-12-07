@@ -1399,15 +1399,6 @@ ENDDATA;
             $options[]      = $option;
         }
 
-        // Check for a missing native parse_ini_file implementation.
-        $option         = new \stdClass();
-        $option->state  = $this->getIniParserAvailability();
-        $option->label  = $option->state
-            ? Text::_('INSTL_PARSE_INI_FILE_AVAILABLE')
-            : Text::sprintf('COM_JOOMLAUPDATE_VIEW_DEFAULT_PARSE_INI_FILE_NOT_AVAILABLE', Text::_('INSTL_PARSE_INI_FILE_AVAILABLE'));
-        $option->notice = $option->state ? null : Text::_('COM_JOOMLAUPDATE_VIEW_DEFAULT_PARSE_INI_FILE_NOT_AVAILABLE_NOTICE');
-        $options[]      = $option;
-
         // Check for missing native json_encode / json_decode support.
         $option         = new \stdClass();
         $option->state  = \function_exists('json_encode') && \function_exists('json_decode');
@@ -1623,6 +1614,8 @@ ENDDATA;
      * @return  boolean  True if the method exists.
      *
      * @since   3.10.0
+     *
+     * @deprecated 6.3 will be removed in 7.0 without replacement
      */
     public function getIniParserAvailability()
     {
@@ -1644,7 +1637,6 @@ ENDDATA;
 
         return $result;
     }
-
 
     /**
      * Check if database structure is up to date
