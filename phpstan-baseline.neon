@@ -895,7 +895,7 @@ parameters:
 				             Throw an Exception instead of using setError$#
 			'''
 			identifier: method.deprecated
-			count: 7
+			count: 8
 			path: administrator/components/com_contact/src/Model/ContactModel.php
 
 		-
