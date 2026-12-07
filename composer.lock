@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12260229a7a6ee5cffb425f4bda2cfb3",
+    "content-hash": "6813a9b02a879bdebcaeaeadbcce033e",
     "packages": [
         {
             "name": "algo26-matthias/idna-convert",
@@ -1697,16 +1697,16 @@
         },
         {
             "name": "joomla/filter",
-            "version": "3.0.7",
+            "version": "3.0.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/joomla-framework/filter.git",
-                "reference": "e9d5e8c25462f0bf62394893d8707acc5923c71d"
+                "reference": "d6c8a1ca8715b7b0495506d6bd2e9cd44bb89376"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/joomla-framework/filter/zipball/e9d5e8c25462f0bf62394893d8707acc5923c71d",
-                "reference": "e9d5e8c25462f0bf62394893d8707acc5923c71d",
+                "url": "https://api.github.com/repos/joomla-framework/filter/zipball/d6c8a1ca8715b7b0495506d6bd2e9cd44bb89376",
+                "reference": "d6c8a1ca8715b7b0495506d6bd2e9cd44bb89376",
                 "shasum": ""
             },
             "require": {
@@ -1748,9 +1748,9 @@
             ],
             "support": {
                 "issues": "https://github.com/joomla-framework/filter/issues",
-                "source": "https://github.com/joomla-framework/filter/tree/3.0.7"
+                "source": "https://github.com/joomla-framework/filter/tree/3.0.8"
             },
-            "time": "2026-09-29T16:10:51+00:00"
+            "time": "2026-11-24T16:01:43+00:00"
         },
         {
             "name": "joomla/http",
