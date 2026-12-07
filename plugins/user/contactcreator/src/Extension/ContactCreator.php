@@ -158,7 +158,9 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             throw new \RuntimeException(Text::_('COM_USERS_ERROR_CANNOT_BATCH_SUPERUSER'));
         }
 
-        $created = 0;
+        // The option to publish the contacts only applies when the current user may publish contacts in the category
+        $canPublish = $this->getApplication()->getIdentity()->authorise('core.edit.state', 'com_contact.category.' . $categoryId);
+        $created    = 0;
 
         foreach ($event->getPks() as $userId) {
             $user = $this->getUserFactory()->loadUserById((int) $userId);
@@ -169,7 +171,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
 
             $data = ['id' => $user->id, 'name' => $user->name, 'username' => $user->username, 'email' => $user->email];
 
-            if (!$this->createContact($data, $categoryId)) {
+            if (!$this->createContact($data, $categoryId, $canPublish)) {
                 throw new \RuntimeException(Text::_('PLG_CONTACTCREATOR_ERR_FAILED_CREATING_CONTACT'));
             }
 
@@ -209,12 +211,13 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
      *
      * @param   array    $user        The user data with the keys id, name, username and email.
      * @param   integer  $categoryId  The category of the contact.
+     * @param   boolean  $canPublish  False to create the contact unpublished, whatever the option to publish says.
      *
      * @return  boolean  True on success.
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function createContact(array $user, $categoryId): bool
+    private function createContact(array $user, $categoryId, bool $canPublish = true): bool
     {
         $user_id = (int) $user['id'];
 
@@ -224,7 +227,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
              * Note: $user_id is cleaned above
              */
             if (!$contact->load(['user_id' => (int) $user_id])) {
-                $contact->published = $this->params->get('autopublish', 0);
+                $contact->published = $canPublish ? $this->params->get('autopublish', 0) : 0;
             }
 
             $contact->name     = $user['name'];

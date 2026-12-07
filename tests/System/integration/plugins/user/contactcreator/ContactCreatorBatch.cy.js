@@ -7,6 +7,7 @@ describe('Test that the batch option of the contact creator user plugin', () => 
   afterEach(() => {
     cy.task('queryDB', "DELETE FROM #__contact_details WHERE email_to LIKE 'batch%@example.com'");
     cy.task('queryDB', "UPDATE #__assets SET rules = '{}' WHERE name = 'com_contact.category.4'");
+    cy.db_updateExtensionParameter('autopublish', '0', 'plg_user_contactcreator');
     cy.db_enableExtension('0', 'plg_user_contactcreator');
   });
 
@@ -95,6 +96,42 @@ describe('Test that the batch option of the contact creator user plugin', () => 
         // The element joomla-dialog has no size of its own, so wait for the content of the dialog
         cy.get('joomla-dialog').contains('button', 'Process');
         cy.get('joomla-dialog [name="batch[contactcreator][create]"]').should('not.exist');
+      });
+    });
+
+    it('can create published contacts with the permission to publish contacts in the category of the plugin', () => {
+      cy.db_updateExtensionParameter('autopublish', '1', 'plg_user_contactcreator');
+      cy.db_createUser({ name: 'Batch user 1', username: 'batch1', email: 'batch1@example.com' }).then(() => {
+        cy.visit('/administrator/index.php?option=com_users&view=users&filter=');
+        cy.searchForItem('Batch user');
+        cy.checkAllResults();
+        cy.clickToolbarButton('Action');
+        cy.contains('Batch').click();
+        cy.get('joomla-dialog [name="batch[contactcreator][create]"][value="1"]').check({ force: true });
+        cy.get('joomla-dialog').contains('button', 'Process').click();
+
+        cy.checkForSystemMessage('Contact created.');
+        cy.task('queryDB', "SELECT published FROM #__contact_details WHERE email_to = 'batch1@example.com'")
+          .then((contacts) => expect(Number(contacts[0].published)).to.equal(1));
+      });
+    });
+
+    it('creates unpublished contacts without the permission to publish contacts in the category of the plugin', () => {
+      cy.db_updateExtensionParameter('autopublish', '1', 'plg_user_contactcreator');
+      // Deny the group Administrator to publish contacts in the category of the plugin, afterEach resets it
+      cy.task('queryDB', "UPDATE #__assets SET rules = '{\"core.edit.state\":{\"7\":0}}' WHERE name = 'com_contact.category.4'");
+      cy.db_createUser({ name: 'Batch user 1', username: 'batch1', email: 'batch1@example.com' }).then(() => {
+        cy.visit('/administrator/index.php?option=com_users&view=users&filter=');
+        cy.searchForItem('Batch user');
+        cy.checkAllResults();
+        cy.clickToolbarButton('Action');
+        cy.contains('Batch').click();
+        cy.get('joomla-dialog [name="batch[contactcreator][create]"][value="1"]').check({ force: true });
+        cy.get('joomla-dialog').contains('button', 'Process').click();
+
+        cy.checkForSystemMessage('Contact created.');
+        cy.task('queryDB', "SELECT published FROM #__contact_details WHERE email_to = 'batch1@example.com'")
+          .then((contacts) => expect(Number(contacts[0].published)).to.equal(0));
       });
     });
 
