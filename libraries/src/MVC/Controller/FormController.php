@@ -21,6 +21,7 @@ use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Joomla\CMS\MVC\Model\Exception\BatchPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Input\Input;
@@ -277,7 +278,7 @@ class FormController extends BaseController implements FormFactoryAwareInterface
         // Attempt to run the batch operation.
         try {
             $result = $model->batch($vars, $cid, $contexts);
-        } catch (\RuntimeException $e) {
+        } catch (BatchPlugin $e) {
             // A batch option added by a plugin failed
             $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_BATCH_FAILED', $e->getMessage()), 'warning');
 

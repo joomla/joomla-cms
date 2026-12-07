@@ -19,6 +19,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\MVC\Model\Exception\BatchPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\Category;
@@ -397,7 +398,7 @@ abstract class AdminModel extends FormModel
      * @return  boolean  True if a plugin processed one of its options.
      *
      * @since   __DEPLOY_VERSION__
-     * @throws  \RuntimeException
+     * @throws  BatchPlugin
      */
     protected function batchPlugins(array $commands, array $pks, array $contexts): bool
     {
@@ -427,7 +428,10 @@ abstract class AdminModel extends FormModel
             // Do not show the details of a database error
             Log::add($e->getMessage(), Log::ERROR, 'jerror');
 
-            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500, $e);
+            throw new BatchPlugin(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500, $e);
+        } catch (\RuntimeException $e) {
+            // Only the failure of a plugin gets this type, so the controller does not catch other exceptions of the batch
+            throw new BatchPlugin($e->getMessage(), (int) $e->getCode(), $e);
         }
 
         return \in_array(true, $event->getArgument('result', []), true);
