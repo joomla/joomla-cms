@@ -45,7 +45,7 @@ use Joomla\CMS\Router\Route;
                         <span class="text-muted">(<?php echo $this->escape($item->category_title); ?>)</span>
                     <?php endif; ?>
                     <?php if ((int) $item->published === 0) : ?>
-                        <span class="badge bg-warning"><?php echo Text::_('JUNPUBLISHED'); ?></span>
+                        <span class="badge bg-warning text-light"><?php echo Text::_('JUNPUBLISHED'); ?></span>
                     <?php endif; ?>
                     <?php if (!$item->canEdit) : ?>
                         <span class="text-muted"><?php echo Text::_('COM_CONTACT_LINKEDCONTACT_NOT_EDITABLE'); ?></span>
