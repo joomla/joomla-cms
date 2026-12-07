@@ -125,7 +125,7 @@ class Language extends BaseLanguage
     {
         $this->strings = [];
 
-        if ($lang == null) {
+        if ($lang == null || !LanguageHelper::isValidTag($lang)) {
             $lang = $this->default;
         }
 
@@ -813,6 +813,11 @@ class Language extends BaseLanguage
     {
         try {
             $strings = LanguageHelper::parseIniFile($fileName, $this->debug);
+
+            // Parser Errors detected
+            if ($this->debug && is_file($fileName)) {
+                $this->debugFile($fileName);
+            }
         } catch (\RuntimeException $e) {
             $strings = [];
 
