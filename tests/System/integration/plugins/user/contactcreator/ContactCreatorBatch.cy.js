@@ -22,7 +22,8 @@ describe('Test that the batch option of the contact creator user plugin', () => 
         cy.clickToolbarButton('Action');
         cy.contains('Batch').click();
 
-        cy.get('joomla-dialog').should('be.visible');
+        // The element joomla-dialog has no size of its own, so wait for the content of the dialog
+        cy.get('joomla-dialog').contains('button', 'Process');
         cy.get('joomla-dialog [name="batch[contactcreator][create]"]').should('not.exist');
       });
     });
@@ -91,7 +92,8 @@ describe('Test that the batch option of the contact creator user plugin', () => 
         cy.clickToolbarButton('Action');
         cy.contains('Batch').click();
 
-        cy.get('joomla-dialog').should('be.visible');
+        // The element joomla-dialog has no size of its own, so wait for the content of the dialog
+        cy.get('joomla-dialog').contains('button', 'Process');
         cy.get('joomla-dialog [name="batch[contactcreator][create]"]').should('not.exist');
       });
     });
