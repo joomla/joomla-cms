@@ -132,6 +132,13 @@ class ContactModel extends AdminModel implements VersionableModelInterface
      */
     protected function batchLinkedUserCreator($value, $pks, $contexts)
     {
+        // Like in the form, the creator can only be changed with access to the users
+        if (!$this->user->authorise('core.manage', 'com_users')) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+            return false;
+        }
+
         foreach ($pks as $pk) {
             if (!$this->user->authorise('core.edit', $contexts[$pk])) {
                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));

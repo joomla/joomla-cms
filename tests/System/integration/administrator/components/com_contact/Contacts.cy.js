@@ -159,3 +159,28 @@ describe('Test in backend that the contacts list', () => {
       });
   });
 });
+
+describe('Test in backend that the contacts list for a user without access to the users', () => {
+  beforeEach(() => {
+    cy.db_createUser({
+      name: 'Backend manager', username: 'backendmanager', email: 'backendmanager@example.com', group_id: 6,
+    }).then(() => {
+      cy.doAdministratorLogin('backendmanager', 'test', false);
+      // The welcome tour starts on the first login of a user
+      cy.cancelTour();
+      cy.visit('/administrator/index.php?option=com_contact&view=contacts&filter=');
+    });
+  });
+
+  it('has no batch option to set the linked user as creator', () => {
+    cy.db_createContact({ name: 'Test contact' }).then(() => {
+      cy.reload();
+      cy.searchForItem('Test contact');
+      cy.checkAllResults();
+      cy.clickToolbarButton('Action');
+      cy.contains('Batch').click();
+      cy.get('#batch-access').should('exist');
+      cy.get('#batch-linked-creator').should('not.exist');
+    });
+  });
+});
