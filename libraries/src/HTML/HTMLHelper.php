@@ -973,7 +973,19 @@ abstract class HTMLHelper
             return $date->format($format, true);
         }
 
-        return $date->calendar($format, true);
+        try {
+            return $date->calendar($format, true);
+        } catch (\Error $e) {
+            if (str_contains($e->getMessage(), 'gregoriantojd')) {
+                throw new \RuntimeException(
+                    Text::_('JLIB_HTML_ERROR_CALENDAR_FUNCTION_MISSING'),
+                    0,
+                    $e
+                );
+            }
+
+            throw $e;
+        }
     }
 
     /**
