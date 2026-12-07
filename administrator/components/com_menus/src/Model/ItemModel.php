@@ -235,6 +235,15 @@ class ItemModel extends AdminModel
                 continue;
             }
 
+            // Check that the user is allowed to access the item
+            $itemMenuTypeId = (int) $this->getMenuTypeId($table->menutype);
+
+            if ($table->menutype === 'main' || !$user->authorise('core.edit', 'com_menus.menu.' . $itemMenuTypeId)) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+                return false;
+            }
+
             // Copy is a bit tricky, because we also need to copy the children
             $query = $db->createQuery()
                 ->select($db->quoteName('id'))
@@ -529,11 +538,15 @@ class ItemModel extends AdminModel
             // Disable fields for display.
             $form->setFieldAttribute('menuordering', 'disabled', 'true');
             $form->setFieldAttribute('published', 'disabled', 'true');
+            $form->setFieldAttribute('publish_up', 'disabled', 'true');
+            $form->setFieldAttribute('publish_down', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is an article you can edit.
             $form->setFieldAttribute('menuordering', 'filter', 'unset');
             $form->setFieldAttribute('published', 'filter', 'unset');
+            $form->setFieldAttribute('publish_up', 'filter', 'unset');
+            $form->setFieldAttribute('publish_down', 'filter', 'unset');
         }
 
         // Filter available menus
@@ -1067,7 +1080,7 @@ class ItemModel extends AdminModel
         $clientId = $menutype === 'main' ? 1 : 0;
 
         if ($menutype !== 'main') {
-            $clientQuery = $db->getQuery(true)
+            $clientQuery = $db->createQuery()
                 ->select($db->quoteName('client_id'))
                 ->from($db->quoteName('#__menu_types'))
                 ->where($db->quoteName('menutype') . ' = :menutype')
@@ -1075,7 +1088,7 @@ class ItemModel extends AdminModel
             $clientId = (int) $db->setQuery($clientQuery)->loadResult();
         }
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('id'),
