@@ -982,10 +982,6 @@ class Query
                     // @todo: The previous function call may return an array, which seems not to be handled by the next one, which expects an object
                     $token = $this->getTokenData(array_shift($token));
 
-                    if ($params->get('filter_commonwords', 0) && $token->common) {
-                        continue;
-                    }
-
                     // Set the required flag.
                     $token->required = true;
 
@@ -1031,10 +1027,6 @@ class Query
                         continue;
                     }
                     $token = $this->getTokenData(array_shift($token));
-
-                    if ($params->get('filter_commonwords', 0) && $token->common) {
-                        continue;
-                    }
 
                     // Set the required flag.
                     $token->required = false;
@@ -1093,10 +1085,6 @@ class Query
                 }
                 $other = $this->getTokenData(array_shift($other));
 
-                if ($params->get('filter_commonwords', 0) && $other->common) {
-                    continue;
-                }
-
                 // Set the required flag.
                 $other->required = false;
 
@@ -1128,10 +1116,6 @@ class Query
                     continue;
                 }
                 $other = $this->getTokenData(array_shift($other));
-
-                if ($params->get('filter_commonwords', 0) && $other->common) {
-                    continue;
-                }
 
                 // Set the required flag.
                 $other->required = false;
@@ -1169,10 +1153,6 @@ class Query
             }
 
             $token = $this->getTokenData(array_shift($token));
-
-            if ($params->get('filter_commonwords', 0) && $token->common) {
-                continue;
-            }
 
             // Set the required flag.
             $token->required = true;
@@ -1215,10 +1195,6 @@ class Query
 
                 // Get the token data.
                 $token = $this->getTokenData($token);
-
-                if ($params->get('filter_commonwords', 0) && $token->common) {
-                    continue;
-                }
 
                 // Set the required flag for the token.
                 $token->required = $mode === 'AND' ? (!$token->phrase) : false;

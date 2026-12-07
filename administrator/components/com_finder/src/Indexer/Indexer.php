@@ -900,13 +900,6 @@ class Indexer
      */
     private function tokenizeToDbShort($input, $context, $lang, $format, $count)
     {
-        static $filterCommon;
-
-        if (\is_null($filterCommon)) {
-            $params       = ComponentHelper::getParams('com_finder');
-            $filterCommon = $params->get('filter_commonwords', false);
-        }
-
         // Parse the input.
         $input = Helper::parse($input, $format);
 
@@ -933,10 +926,6 @@ class Indexer
             foreach ($tokens as $token) {
                 // Database size for a term field
                 if ($token->length > 75) {
-                    continue;
-                }
-
-                if ($filterCommon && $token->common) {
                     continue;
                 }
 
