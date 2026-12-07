@@ -62,6 +62,15 @@ class HtmlView extends BaseHtmlView
     public $filterForm;
 
     /**
+     * A Form instance with the batch options added by plugins.
+     *
+     * @var    \Joomla\CMS\Form\Form
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public $batchForm;
+
+    /**
      * An array with active filters.
      *
      * @var    array
@@ -95,6 +104,7 @@ class HtmlView extends BaseHtmlView
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
+        $this->batchForm     = $model->getBatchForm();
         $this->canDo         = ContentHelper::getActions('com_users');
 
         // Add form control fields

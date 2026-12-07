@@ -277,6 +277,17 @@ class UsersModel extends ListModel
         return $form;
     }
 
+    /**
+     * Get the form with the batch options added by plugins.
+     *
+     * @return  Form
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getBatchForm(): Form
+    {
+        return $this->getMVCFactory()->createModel('User', 'Administrator', ['ignore_request' => true])->getBatchForm();
+    }
 
     /**
      * Build an SQL query to load the list data.

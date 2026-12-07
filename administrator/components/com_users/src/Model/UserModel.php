@@ -74,7 +74,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                 'event_after_save'    => 'onUserAfterSave',
                 'event_before_delete' => 'onUserBeforeDelete',
                 'event_before_save'   => 'onUserBeforeSave',
-                'events_map'          => ['save' => 'user', 'delete' => 'user', 'validate' => 'user'],
+                'events_map'          => ['save' => 'user', 'delete' => 'user', 'validate' => 'user', 'batch' => 'user'],
             ],
             $config
         );
@@ -709,6 +709,14 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
             }
 
             $done = true;
+        }
+
+        try {
+            $done = $this->batchPlugins($commands, $pks, $contexts) || $done;
+        } catch (\RuntimeException $e) {
+            $this->setError($e->getMessage());
+
+            return false;
         }
 
         if (!$done) {

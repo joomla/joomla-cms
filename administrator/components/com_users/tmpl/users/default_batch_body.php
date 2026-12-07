@@ -12,6 +12,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var \Joomla\Component\Users\Administrator\View\Users\HtmlView $this */
 
@@ -63,6 +64,7 @@ $wa->useScript('joomla.batch-copymove');
             <?php echo HTMLHelper::_('select.radiolist', $resetOptions, 'batch[reset_id]', '', 'value', 'text', ''); ?>
         </fieldset>
     </div>
+    <?php echo LayoutHelper::render('joomla.html.batch.form', ['form' => $this->batchForm]); ?>
 </div>
 <div class="btn-toolbar p-3">
     <joomla-toolbar-button task="user.batch" class="ms-auto">
