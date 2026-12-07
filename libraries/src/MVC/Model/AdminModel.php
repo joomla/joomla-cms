@@ -344,13 +344,8 @@ abstract class AdminModel extends FormModel
             }
         }
 
-        try {
-            $done = $this->batchPlugins($commands, $pks, $contexts) || $done;
-        } catch (\RuntimeException $e) {
-            $this->setError($e->getMessage());
-
-            return false;
-        }
+        // A plugin that fails throws an exception, the controller shows its message
+        $done = $this->batchPlugins($commands, $pks, $contexts) || $done;
 
         if (!$done) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_INSUFFICIENT_BATCH_INFORMATION'));

@@ -275,7 +275,16 @@ class FormController extends BaseController implements FormFactoryAwareInterface
         }
 
         // Attempt to run the batch operation.
-        if ($model->batch($vars, $cid, $contexts)) {
+        try {
+            $result = $model->batch($vars, $cid, $contexts);
+        } catch (\RuntimeException $e) {
+            // A batch option added by a plugin failed
+            $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_BATCH_FAILED', $e->getMessage()), 'warning');
+
+            return false;
+        }
+
+        if ($result) {
             $this->setMessage(Text::_('JLIB_APPLICATION_SUCCESS_BATCH'));
 
             return true;
