@@ -19,6 +19,7 @@ use Joomla\CMS\Event\Application\AfterSaveConfigurationEvent;
 use Joomla\CMS\Event\Application\BeforeSaveConfigurationEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\LanguageFactoryAwareInterface;
 use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Text;
@@ -28,6 +29,7 @@ use Joomla\CMS\Mail\MailerFactoryAwareInterface;
 use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Model\FormModel;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Extension;
 use Joomla\CMS\Uri\Uri;
@@ -1263,6 +1265,16 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
 
         // Prepare email and try to send it
         $language = $user->getParam('language', $app->get('language'));
+        // Generate the link
+        $templateUrl = Route::_(
+            'index.php?option=com_mails&task=template.edit&template_id=com_config.test_mail&language=' . $language
+        );
+
+        $templateLink = HTMLHelper::_(
+            'link',
+            $templateUrl,
+            Text::_('COM_CONFIG_SENDMAIL_TEMPLATE_LINK')
+        );
         $mailer   = new MailTemplate(
             'com_config.test_mail',
             $language,
@@ -1300,7 +1312,7 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         } catch (MailDisabledException | phpMailerException $e) {
             $app->enqueueMessage(
                 $usesTemplateConfig
-                    ? Text::_('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG')
+                    ? Text::sprintf('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG', $templateLink)
                     : Text::_('COM_CONFIG_SENDMAIL_ERROR'),
                 'error'
             );
@@ -1317,7 +1329,7 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
             } else {
                 $app->enqueueMessage(
                     $usesTemplateConfig
-                        ? Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_TEMPLATE_CONFIG', $user->email)
+                        ? Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_TEMPLATE_CONFIG', $user->email, $templateLink)
                         : Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS', $user->email, $methodName),
                     'message'
                 );
