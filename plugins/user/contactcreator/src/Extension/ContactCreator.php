@@ -98,7 +98,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        if ($this->createContact($user, $categoryId)) {
+        if ($this->createContact($user, $categoryId, (int) $this->params->get('autopublish', 0))) {
             return;
         }
 
@@ -160,6 +160,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
 
         // The option to publish the contacts only applies when the current user may publish contacts in the category
         $canPublish = $this->getApplication()->getIdentity()->authorise('core.edit.state', 'com_contact.category.' . $categoryId);
+        $published  = $canPublish ? (int) $this->params->get('autopublish', 0) : 0;
         $created    = 0;
 
         foreach ($event->getPks() as $userId) {
@@ -171,7 +172,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
 
             $data = ['id' => $user->id, 'name' => $user->name, 'username' => $user->username, 'email' => $user->email];
 
-            if (!$this->createContact($data, $categoryId, $canPublish)) {
+            if (!$this->createContact($data, $categoryId, $published)) {
                 throw new \RuntimeException(Text::_('PLG_CONTACTCREATOR_ERR_FAILED_CREATING_CONTACT'));
             }
 
@@ -211,13 +212,13 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
      *
      * @param   array    $user        The user data with the keys id, name, username and email.
      * @param   integer  $categoryId  The category of the contact.
-     * @param   boolean  $canPublish  False to create the contact unpublished, whatever the option to publish says.
+     * @param   integer  $published   The published state of a new contact.
      *
      * @return  boolean  True on success.
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function createContact(array $user, $categoryId, bool $canPublish = true): bool
+    private function createContact(array $user, $categoryId, int $published): bool
     {
         $user_id = (int) $user['id'];
 
@@ -227,7 +228,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
              * Note: $user_id is cleaned above
              */
             if (!$contact->load(['user_id' => (int) $user_id])) {
-                $contact->published = $canPublish ? $this->params->get('autopublish', 0) : 0;
+                $contact->published = $published;
             }
 
             $contact->name     = $user['name'];
