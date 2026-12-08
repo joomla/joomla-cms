@@ -28,6 +28,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Profiler\Profiler;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Component\Users\Administrator\Helper\Mfa as MfaHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Event\ConnectionEvent;
@@ -435,7 +436,41 @@ final class Debug extends CMSPlugin implements SubscriberInterface
             }
         }
 
+        // Do not show the debug information to a user who has not completed Multi-factor Authentication yet.
+        if ($result && !$this->isMultiFactorAuthenticationComplete()) {
+            $result = false;
+        }
+
         return $result;
+    }
+
+    /**
+     * Method to check if the current user has completed Multi-factor Authentication, if it applies to them.
+     *
+     * @return  boolean  True if MFA is complete or does not apply to the current user.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function isMultiFactorAuthenticationComplete(): bool
+    {
+        $app = $this->getApplication();
+
+        // Multi-factor Authentication is only handled in the site and administrator applications.
+        if (!$app->isClient('site') && !$app->isClient('administrator')) {
+            return true;
+        }
+
+        $user = $app->getIdentity();
+
+        if (!$user || $user->guest) {
+            return true;
+        }
+
+        if ((int) $app->getSession()->get('com_users.mfa_checked', 0) === 1) {
+            return true;
+        }
+
+        return !MfaHelper::userMayNeedMfaGate($user);
     }
 
     /**
