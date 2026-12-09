@@ -145,8 +145,6 @@ final class Contacts extends Adapter implements SubscriberInterface
 
         if ($context === 'com_contact.contact') {
             $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
         } else {
             return;
         }
