@@ -16,7 +16,6 @@ use Joomla\CMS\WebAsset\WebAssetManager;
 use Joomla\Preload\PreloadManagerInterface as FrameworkPreloadManagerInterface;
 use Symfony\Component\WebLink\HttpHeaderSerializer;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 
 // Type checks don't autoload, so load the alias of the deprecated interface before it is used. Remove in 8.0.

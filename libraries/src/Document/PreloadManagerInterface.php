@@ -11,7 +11,6 @@ namespace Joomla\CMS\Document;
 
 use Joomla\Preload\PreloadManagerInterface as FrameworkPreloadManagerInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 
 // The interface is an alias of the framework interface, so that both names are interchangeable in type declarations.
