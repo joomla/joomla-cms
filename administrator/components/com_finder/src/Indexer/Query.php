@@ -19,6 +19,7 @@ use Joomla\Component\Finder\Site\Helper\RouteHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
@@ -781,6 +782,16 @@ class Query
         $terms   = [];
         $phrases = [];
 
+        /*
+         * Container for the tokens that have been collected so far. The tokens are
+         * not resolved against the terms table while they are collected, that is
+         * done for the complete set at once further down. Each entry holds the
+         * token, its required flag and the stack it has to be added to, where
+         * "auto" means included if the token is required or has matches and
+         * ignored otherwise.
+         */
+        $pending = [];
+
         // Cleared filter branches.
         $cleared = [];
 
@@ -898,44 +909,12 @@ class Query
                     $input = preg_replace('#\s+#mi', ' ', $input);
                     $input = trim($input);
 
-                    // Get the number of words in the phrase.
-                    $parts      = explode(' ', $match);
-                    $tuplecount = $params->get('tuplecount', 1);
-
-                    // Check if the phrase is longer than our $tuplecount.
-                    if (\count($parts) > $tuplecount && $tuplecount > 1) {
-                        $chunk = \array_slice($parts, 0, $tuplecount);
-                        $parts = \array_slice($parts, $tuplecount);
-
-                        // If the chunk is not empty, add it as a phrase.
-                        if (\count($chunk)) {
-                            $phrases[] = implode(' ', $chunk);
-                            $terms[]   = implode(' ', $chunk);
-                        }
-
-                        /*
-                         * If the phrase is longer than $tuplecount words, we need to
-                         * break it down into smaller chunks of phrases that
-                         * are less than or equal to $tuplecount words. We overlap
-                         * the chunks so that we can ensure that a match is
-                         * found for the complete phrase and not just portions
-                         * of it.
-                         */
-                        for ($i = 0, $c = \count($parts); $i < $c; $i++) {
-                            array_shift($chunk);
-                            $chunk[] = array_shift($parts);
-
-                            // If the chunk is not empty, add it as a phrase.
-                            if (\count($chunk)) {
-                                $phrases[] = implode(' ', $chunk);
-                                $terms[]   = implode(' ', $chunk);
-                            }
-                        }
-                    } else {
-                        // The phrase is <= $tuplecount words so we can use it as is.
-                        $phrases[] = $match;
-                        $terms[]   = $match;
-                    }
+                    /*
+                     * Keep the phrase as one unit, so that boolean operators apply to the whole phrase.
+                     * It is split into tokens by tokenizePhrase() when it is processed.
+                     */
+                    $phrases[] = $match;
+                    $terms[]   = $match;
                 }
             }
         }
@@ -972,44 +951,31 @@ class Query
                 // Handle the AND operator.
                 if ($op === 'AND' && isset($terms[$i + 2])) {
                     // Tokenize the current term.
-                    $token = Helper::tokenize($terms[$i], $lang, true);
-                    if (!$token) {
+                    $tokens = $this->filterTokens($this->tokenizePhrase($terms[$i], $lang), $params);
+
+                    if (!$tokens) {
                         continue;
                     }
 
-                    // @todo: The previous function call may return an array, which seems not to be handled by the next one, which expects an object
-                    $token = $this->getTokenData(array_shift($token));
-
-                    if ($params->get('filter_commonwords', 0) && $token->common) {
-                        continue;
+                    // Add the current tokens to the stack, they are required.
+                    foreach ($tokens as $token) {
+                        $pending[] = [$token, true, 'included'];
                     }
-
-                    if ($params->get('filter_numeric', 0) && $token->numeric) {
-                        continue;
-                    }
-
-                    // Set the required flag.
-                    $token->required = true;
-
-                    // Add the current token to the stack.
-                    $this->addIncluded($token);
 
                     // Skip the next token (the mode operator).
                     $this->operators[] = $terms[$i + 1];
 
                     // Tokenize the term after the next term (current plus two).
-                    $other = Helper::tokenize($terms[$i + 2], $lang, true);
-                    if (!$other) {
+                    $others = $this->tokenizePhrase($terms[$i + 2], $lang);
+
+                    if (!$others) {
                         continue;
                     }
 
-                    $other = $this->getTokenData(array_shift($other));
-
-                    // Set the required flag.
-                    $other->required = true;
-
-                    // Add the token after the next token to the stack.
-                    $this->addIncluded($other);
+                    // Add the tokens after the next token to the stack, they are required.
+                    foreach ($others as $other) {
+                        $pending[] = [$other, true, 'included'];
+                    }
 
                     // Remove the processed phrases if possible.
                     if (($pk = array_search($terms[$i], $phrases, true)) !== false) {
@@ -1028,48 +994,30 @@ class Query
                 } elseif ($op === 'OR' && isset($terms[$i + 2])) {
                     // Handle the OR operator.
                     // Tokenize the current term.
-                    $token = Helper::tokenize($terms[$i], $lang, true);
-                    if (!$token) {
-                        continue;
-                    }
-                    $token = $this->getTokenData(array_shift($token));
+                    $tokens = $this->filterTokens($this->tokenizePhrase($terms[$i], $lang), $params);
 
-                    if ($params->get('filter_commonwords', 0) && $token->common) {
+                    if (!$tokens) {
                         continue;
                     }
 
-                    if ($params->get('filter_numeric', 0) && $token->numeric) {
-                        continue;
-                    }
-
-                    // Set the required flag.
-                    $token->required = false;
-
-                    // Add the current token to the stack.
-                    if ((bool) $token->matches) {
-                        $this->addIncluded($token);
-                    } else {
-                        $this->ignored[] = $token;
+                    // Add the current tokens to the stack, they are not required.
+                    foreach ($tokens as $token) {
+                        $pending[] = [$token, false, 'auto'];
                     }
 
                     // Skip the next token (the mode operator).
                     $this->operators[] = $terms[$i + 1];
 
                     // Tokenize the term after the next term (current plus two).
-                    $other = Helper::tokenize($terms[$i + 2], $lang, true);
-                    if (!$other) {
+                    $others = $this->tokenizePhrase($terms[$i + 2], $lang);
+
+                    if (!$others) {
                         continue;
                     }
-                    $other = $this->getTokenData(array_shift($other));
 
-                    // Set the required flag.
-                    $other->required = false;
-
-                    // Add the token after the next token to the stack.
-                    if ((bool) $other->matches) {
-                        $this->addIncluded($other);
-                    } else {
-                        $this->ignored[] = $other;
+                    // Add the tokens after the next token to the stack, they are not required.
+                    foreach ($others as $other) {
+                        $pending[] = [$other, false, 'auto'];
                     }
 
                     // Remove the processed phrases if possible.
@@ -1093,28 +1041,15 @@ class Query
                 $this->operators[] = $terms[$i];
 
                 // Tokenize the next term (current plus one).
-                $other = Helper::tokenize($terms[$i + 1], $lang, true);
-                if (!$other) {
-                    continue;
-                }
-                $other = $this->getTokenData(array_shift($other));
+                $others = $this->filterTokens($this->tokenizePhrase($terms[$i + 1], $lang), $params);
 
-                if ($params->get('filter_commonwords', 0) && $other->common) {
+                if (!$others) {
                     continue;
                 }
 
-                if ($params->get('filter_numeric', 0) && $other->numeric) {
-                    continue;
-                }
-
-                // Set the required flag.
-                $other->required = false;
-
-                // Add the token after the next token to the stack.
-                if ((bool) $other->matches) {
-                    $this->addIncluded($other);
-                } else {
-                    $this->ignored[] = $other;
+                // Add the tokens after the next token to the stack, they are not required.
+                foreach ($others as $other) {
+                    $pending[] = [$other, false, 'auto'];
                 }
 
                 // Remove the processed phrase if possible.
@@ -1133,28 +1068,15 @@ class Query
                 $this->operators[] = $terms[$i];
 
                 // Tokenize the next term (current plus one).
-                $other = Helper::tokenize($terms[$i + 1], $lang, true);
-                if (!$other) {
-                    continue;
-                }
-                $other = $this->getTokenData(array_shift($other));
+                $others = $this->filterTokens($this->tokenizePhrase($terms[$i + 1], $lang), $params);
 
-                if ($params->get('filter_commonwords', 0) && $other->common) {
+                if (!$others) {
                     continue;
                 }
 
-                if ($params->get('filter_numeric', 0) && $other->numeric) {
-                    continue;
-                }
-
-                // Set the required flag.
-                $other->required = false;
-
-                // Add the next token to the stack.
-                if ((bool) $other->matches) {
-                    $this->excluded[] = $other;
-                } else {
-                    $this->ignored[] = $other;
+                // Add the next tokens to the stack, they are not required.
+                foreach ($others as $other) {
+                    $pending[] = [$other, false, 'excluded'];
                 }
 
                 // Remove the processed phrase if possible.
@@ -1171,40 +1093,29 @@ class Query
         }
 
         /*
-         * Iterate through any search phrases and tokenize them. We handle
-         * phrases as autonomous units and do not break them down into two and
-         * three word combinations.
+         * Iterate through any search phrases and tokenize them. A phrase is split into
+         * overlapping phrase tokens of up to $tuplecount words by tokenizePhrase().
          */
-        for ($i = 0, $c = \count($phrases); $i < $c; $i++) {
+        foreach ($phrases as $pk => $phrase) {
             // Tokenize the phrase.
-            $token = Helper::tokenize($phrases[$i], $lang, true);
-            if (!$token) {
+            $tokens = $this->filterTokens($this->tokenizePhrase($phrase, $lang), $params);
+
+            if (!$tokens) {
                 continue;
             }
 
-            $token = $this->getTokenData(array_shift($token));
-
-            if ($params->get('filter_commonwords', 0) && $token->common) {
-                continue;
+            // Add the tokens to the stack, they are required.
+            foreach ($tokens as $token) {
+                $pending[] = [$token, true, 'included'];
             }
-
-            if ($params->get('filter_numeric', 0) && $token->numeric) {
-                continue;
-            }
-
-            // Set the required flag.
-            $token->required = true;
-
-            // Add the current token to the stack.
-            $this->addIncluded($token);
 
             // Remove the processed term if possible.
-            if (($pk = array_search($phrases[$i], $terms, true)) !== false) {
-                unset($terms[$pk]);
+            if (($tk = array_search($phrase, $terms, true)) !== false) {
+                unset($terms[$tk]);
             }
 
             // Remove the processed phrase.
-            unset($phrases[$i]);
+            unset($phrases[$pk]);
         }
 
         /*
@@ -1218,7 +1129,7 @@ class Query
             // Make sure we are working with an array.
             $tokens = \is_array($tokens) ? $tokens : [$tokens];
 
-            // Get the token data and required state for all the tokens.
+            // Get the required state for all the tokens.
             $processed = [];
 
             foreach ($tokens as $token) {
@@ -1231,9 +1142,6 @@ class Query
 
                 $processed[$tokenId] = true;
 
-                // Get the token data.
-                $token = $this->getTokenData($token);
-
                 if ($params->get('filter_commonwords', 0) && $token->common) {
                     continue;
                 }
@@ -1242,19 +1150,112 @@ class Query
                     continue;
                 }
 
-                // Set the required flag for the token.
-                $token->required = $mode === 'AND' ? (!$token->phrase) : false;
-
                 // Add the token to the appropriate stack.
-                if ($token->required || (bool) $token->matches) {
-                    $this->addIncluded($token);
+                $pending[] = [$token, $mode === 'AND' ? (!$token->phrase) : false, 'auto'];
+            }
+        }
+
+        /*
+         * Now that all tokens of the query are known, resolve them against the
+         * terms table in one go instead of running a query per token.
+         */
+        $this->getTokensData(array_column($pending, 0));
+
+        // Distribute the tokens over the stacks in the order they were collected.
+        foreach ($pending as [$token, $required, $stack]) {
+            // Set the required flag for the token.
+            $token->required = $required;
+
+            if ($stack === 'excluded') {
+                if ((bool) $token->matches) {
+                    $this->excluded[] = $token;
                 } else {
                     $this->ignored[] = $token;
                 }
+
+                continue;
+            }
+
+            if ($stack === 'included' || $token->required || (bool) $token->matches) {
+                $this->addIncluded($token);
+            } else {
+                $this->ignored[] = $token;
             }
         }
 
         return true;
+    }
+
+    /**
+     * Method to split a term or a quoted phrase of the search query into tokens.
+     *
+     * The phrase is split into words with the same tokenizer the indexer uses, so that punctuation
+     * inside the phrase (dashes, colons, slashes, ...) is handled the same way on both sides.
+     *
+     * - A single word becomes a word token.
+     * - If phrase search is enabled (tuplecount > 1), the words are combined into overlapping phrase
+     *   tokens of up to $tuplecount words, so that an item has to contain all of them.
+     * - If phrase search is disabled, the index has no phrase terms. The words are returned as word
+     *   tokens instead, so that the item has to contain all words of the phrase.
+     *
+     * @param   string  $phrase  The term or phrase.
+     * @param   string  $lang    The language of the search query.
+     *
+     * @return  Token[]  The tokens of the phrase.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function tokenizePhrase($phrase, $lang): array
+    {
+        $tuplecount = (int) ComponentHelper::getParams('com_finder')->get('tuplecount', 1);
+
+        // Get the words of the phrase. Helper::tokenize() adds the derived phrase tokens after the words.
+        $words = array_values(
+            array_filter(
+                Helper::tokenize($phrase, $lang, false),
+                static fn ($token) => !$token->phrase
+            )
+        );
+
+        if (\count($words) < 2 || $tuplecount < 2) {
+            return $words;
+        }
+
+        $length = min($tuplecount, \count($words));
+        $tokens = [];
+
+        for ($i = 0, $n = \count($words) - $length; $i <= $n; $i++) {
+            $chunk = array_column(\array_slice($words, $i, $length), 'term');
+            $token = Helper::tokenize(implode(' ', $chunk), $lang, true);
+
+            if ($token) {
+                $tokens[] = array_shift($token);
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Method to remove the tokens that are filtered by the "Filter Common Words" and
+     * "Filter Numeric Terms" options.
+     *
+     * @param   Token[]   $tokens  The tokens.
+     * @param   Registry  $params  The com_finder options.
+     *
+     * @return  Token[]  The remaining tokens.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function filterTokens(array $tokens, $params): array
+    {
+        return array_values(
+            array_filter(
+                $tokens,
+                static fn ($token) => !($params->get('filter_commonwords', 0) && $token->common)
+                    && !($params->get('filter_numerics', 0) && $token->numeric)
+            )
+        );
     }
 
     /**
@@ -1296,85 +1297,299 @@ class Query
      *
      * @since   2.5
      * @throws  \Exception on database error.
+     *
+     * @see     Query::getTokensData()  Resolves a whole set of tokens at once.
      */
     protected function getTokenData($token)
     {
+        $this->getTokensData([$token]);
+
+        return $token;
+    }
+
+    /**
+     * Method to get the base and similar term ids and, if necessary, suggested
+     * term data for a whole set of tokens at once.
+     *
+     * This does the same as getTokenData() does for a single token, but it
+     * resolves the complete set with a fixed number of queries instead of one
+     * query per token plus another one for every token without a match. The
+     * rows are distributed back onto the tokens in PHP.
+     *
+     * @param   Token[]  $tokens  An array of Token objects.
+     *
+     * @return  Token[]  The array of Token objects.
+     *
+     * @since   6.2.0
+     * @throws  \Exception on database error.
+     */
+    protected function getTokensData(array $tokens)
+    {
         /*
-         * Helper::tokenize() returns the same cached Token object for a repeated word. Load the data of
-         * a token only once, otherwise its matches grow with every repetition in the search query.
+         * Reduce the set to the distinct token instances. The tokenizer caches its
+         * tokens, so the same instance can be part of the set more than once and
+         * must not be resolved twice. A token whose data has been loaded by an
+         * earlier call is skipped as well, otherwise its matches would grow with
+         * every call.
          */
         $this->loadedTokens ??= new \WeakMap();
 
-        if (isset($this->loadedTokens[$token])) {
-            return $token;
+        $unique = [];
+
+        foreach ($tokens as $token) {
+            if ($token instanceof Token && !isset($this->loadedTokens[$token])) {
+                $this->loadedTokens[$token]     = true;
+                $unique[spl_object_id($token)]  = $token;
+            }
         }
 
-        $this->loadedTokens[$token] = true;
+        if (!$unique) {
+            return $tokens;
+        }
 
-        // Get the database object.
-        $db = $this->getDatabase();
+        // Phrases and words are matched with different rules, so they need their own query.
+        $phrases = [];
+        $words   = [];
 
-        // Create a database query to build match the token.
-        $query = $db->createQuery()
-            ->select('t.term, t.term_id')
-            ->from('#__finder_terms AS t');
-
-        if ($token->phrase) {
-            // Add the phrase to the query.
-            $query->where('t.term = ' . $db->quote($token->term))
-                ->where('t.phrase = 1');
-        } else {
-            // Add the term to the query.
-
-            $searchTerm = $token->term;
-            $searchStem = $token->stem;
-            $term       = $db->quoteName('t.term');
-            $stem       = $db->quoteName('t.stem');
-
-            if ($this->wordmode === 'begin') {
-                $searchTerm .= '%';
-                $searchStem .= '%';
-                $query->where('(' . $term . ' LIKE :searchTerm OR ' . $stem . ' LIKE :searchStem)');
-            } elseif ($this->wordmode === 'fuzzy') {
-                $searchTerm = '%' . $searchTerm . '%';
-                $searchStem = '%' . $searchStem . '%';
-                $query->where('(' . $term . ' LIKE :searchTerm OR ' . $stem . ' LIKE :searchStem)');
+        foreach ($unique as $token) {
+            if ($token->phrase) {
+                $phrases[] = $token;
             } else {
-                $query->where('(' . $term . ' = :searchTerm OR ' . $stem . ' = :searchStem)');
+                $words[] = $token;
+            }
+        }
+
+        if ($phrases) {
+            $db     = $this->getDatabase();
+            $query  = $db->createQuery();
+
+            $bound = [];
+            $terms = [];
+            $cases = [];
+
+            foreach ($phrases as $token) {
+                $placeholder = $this->bindTerm($query, $token->term, $bound);
+
+                $terms[$placeholder] = $placeholder;
+                $cases[]             = $db->quoteName('t.term') . ' = ' . $placeholder;
             }
 
-            $query->bind(':searchTerm', $searchTerm, ParameterType::STRING)
-                ->bind(':searchStem', $searchStem, ParameterType::STRING);
+            $query->select($db->quoteName(['t.term', 't.term_id']))
+                ->select($this->buildTokenMarker($cases))
+                ->from($db->quoteName('#__finder_terms', 't'))
+                ->where($db->quoteName('t.phrase') . ' = 1')
+                ->where($db->quoteName('t.term') . ' IN (' . implode(',', $terms) . ')');
 
-            $query->where('t.phrase = 0')
-                ->where('t.language IN (\'*\',' . $db->quote($token->language) . ')');
-        }
+            $db->setQuery($query);
 
-        // Get the terms.
-        $db->setQuery($query);
-        $matches = $db->loadObjectList();
-
-        // Check the matching terms.
-        if ((bool) $matches) {
-            // Add the matches to the token.
-            foreach ($matches as $item) {
-                if (!isset($token->matches[$item->term])) {
-                    $token->matches[$item->term] = [];
+            foreach ($db->loadObjectList() as $match) {
+                if ((string) $match->finder_tokens === '') {
+                    continue;
                 }
 
-                $token->matches[$item->term][] = (int) $item->term_id;
+                foreach (explode(',', $match->finder_tokens) as $index) {
+                    if (isset($phrases[(int) $index])) {
+                        $this->addMatch($phrases[(int) $index], $match);
+                    }
+                }
             }
         }
 
-        // If no matches were found, try to find a similar but better token.
-        if (empty($token->matches)) {
-            // Create a database query to get the similar terms.
-            $query->clear()
-                ->select('DISTINCT t.term_id AS id, t.term AS term')
-                ->from('#__finder_terms AS t')
-                // ->where('t.soundex = ' . soundex($db->quote($token->term)))
-                ->where('t.soundex = SOUNDEX(' . $db->quote($token->term) . ')')
-                ->where('t.phrase = ' . (int) $token->phrase);
+        if ($words) {
+            $db     = $this->getDatabase();
+            $query  = $db->createQuery();
+
+            $term = $db->quoteName('t.term');
+            $stem = $db->quoteName('t.stem');
+
+            $bound = [];
+
+            // The language neutral index, it is a candidate for every token.
+            $neutral = $this->bindTerm($query, '*', $bound);
+
+            $conditions = [];
+            $languages  = [$neutral => $neutral];
+            $cases      = [];
+
+            foreach ($words as $token) {
+                $searchTerm = $token->term;
+                $searchStem = $token->stem;
+
+                if ($this->wordmode === 'begin') {
+                    $searchTerm = $searchTerm . '%';
+                    $searchStem = $searchStem . '%';
+                    $operator   = ' LIKE ';
+                } elseif ($this->wordmode === 'fuzzy') {
+                    $searchTerm = '%' . $searchTerm . '%';
+                    $searchStem = '%' . $searchStem . '%';
+                    $operator   = ' LIKE ';
+                } else {
+                    $operator = ' = ';
+                }
+
+                $termCondition = $term . $operator . $this->bindTerm($query, $searchTerm, $bound);
+                $stemCondition = $stem . $operator . $this->bindTerm($query, $searchStem, $bound);
+
+                $conditions[$termCondition] = $termCondition;
+                $conditions[$stemCondition] = $stemCondition;
+
+                $language             = $this->bindTerm($query, $token->language, $bound);
+                $languages[$language] = $language;
+
+                $cases[] = '(' . $termCondition . ' OR ' . $stemCondition . ')'
+                    . ' AND ' . $db->quoteName('t.language') . ' IN (' . $neutral . ', ' . $language . ')';
+            }
+
+            $query->select($db->quoteName(['t.term', 't.term_id']))
+                ->select($this->buildTokenMarker($cases))
+                ->from($db->quoteName('#__finder_terms', 't'))
+                ->where($db->quoteName('t.phrase') . ' = 0')
+                ->where($db->quoteName('t.language') . ' IN (' . implode(',', $languages) . ')')
+                ->where('(' . implode(' OR ', $conditions) . ')');
+
+            $db->setQuery($query);
+
+            foreach ($db->loadObjectList() as $match) {
+                if ((string) $match->finder_tokens === '') {
+                    continue;
+                }
+
+                foreach (explode(',', $match->finder_tokens) as $index) {
+                    if (isset($words[(int) $index])) {
+                        $this->addMatch($words[(int) $index], $match);
+                    }
+                }
+            }
+        }
+
+        /*
+         * For the tokens that did not match anything we know that we will not be able
+         * to return any results, so we try to find a similar term that we can suggest
+         * as an alternative search query to the user.
+         */
+        $unmatched = [];
+
+        foreach ($unique as $token) {
+            if (empty($token->matches)) {
+                $unmatched[] = $token;
+            }
+        }
+
+        if ($unmatched) {
+            $this->suggestTokens($unmatched);
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Method to bind a value to the query and return the placeholder for it. The same
+     * value is only bound once, its placeholder can be used in more than one clause.
+     *
+     * @param   QueryInterface  $query  The query to bind the value to.
+     * @param   string          $value  The value to bind.
+     * @param   array           $bound  The values already bound to the query.
+     *
+     * @return  string  The placeholder of the bound value.
+     *
+     * @since   6.2.0
+     */
+    private function bindTerm(QueryInterface $query, $value, array &$bound)
+    {
+        if (!isset($bound[$value])) {
+            $bound[$value] = $query->bindArray([$value], ParameterType::STRING)[0];
+        }
+
+        return $bound[$value];
+    }
+
+    /**
+     * Method to build the column that tells for every returned row which of the tokens
+     * matched it. The conditions of the individual tokens are evaluated on the rows the
+     * query returns, so the rows can be distributed without having to reproduce the
+     * comparison rules of the database collation in PHP.
+     *
+     * @param   string[]  $cases  The match condition of every token, in token order.
+     *
+     * @return  string  The select expression including its column alias.
+     *
+     * @since   6.2.0
+     */
+    private function buildTokenMarker(array $cases)
+    {
+        $db = $this->getDatabase();
+
+        foreach ($cases as $index => $case) {
+            $cases[$index] = 'CASE WHEN ' . $case . ' THEN ' . $db->quote((string) $index) . ' END';
+        }
+
+        return 'CONCAT_WS(' . $db->quote(',') . ', ' . implode(', ', $cases) . ') AS ' . $db->quoteName('finder_tokens');
+    }
+
+    /**
+     * Method to add a matched term to a token.
+     *
+     * @param   Token   $token  The token to add the match to.
+     * @param   object  $match  The row returned by the term query.
+     *
+     * @return  void
+     *
+     * @since   6.2.0
+     */
+    private function addMatch(Token $token, $match)
+    {
+        if (!isset($token->matches[$match->term])) {
+            $token->matches[$match->term] = [];
+        }
+
+        $token->matches[$match->term][] = (int) $match->term_id;
+    }
+
+    /**
+     * Method to find a similar but better term for the tokens that did not match
+     * anything, so that we can suggest an alternative search query to the user.
+     *
+     * @param   Token[]  $tokens  An array of Token objects without matches.
+     *
+     * @return  void
+     *
+     * @since   6.2.0
+     * @throws  \Exception on database error.
+     */
+    private function suggestTokens(array $tokens)
+    {
+        $db = $this->getDatabase();
+
+        // Phrases and words share the table but are never suggested for each other.
+        $groups = [];
+
+        foreach ($tokens as $token) {
+            $groups[(int) $token->phrase][] = $token;
+        }
+
+        foreach ($groups as $phrase => $group) {
+            $query = $db->createQuery();
+            $bound = [];
+
+            $codes = [];
+            $cases = [];
+
+            /*
+             * The soundex column is filled by the database function, so the codes of
+             * the tokens are calculated by the database as well to be comparable.
+             */
+            foreach ($group as $token) {
+                $code = 'SOUNDEX(' . $this->bindTerm($query, $token->term, $bound) . ')';
+
+                $codes[$code] = $code;
+                $cases[]      = $db->quoteName('t.soundex') . ' = ' . $code;
+            }
+
+            $query->select('DISTINCT ' . implode(', ', $db->quoteName(['t.term_id', 't.term'], ['id', 'term'])))
+                ->select($this->buildTokenMarker($cases))
+                ->from($db->quoteName('#__finder_terms', 't'))
+                ->where($db->quoteName('t.phrase') . ' = ' . (int) $phrase)
+                ->where($db->quoteName('t.soundex') . ' IN (' . implode(',', $codes) . ')');
 
             // Get the terms.
             $db->setQuery($query);
@@ -1382,34 +1597,40 @@ class Query
 
             // Check if any similar terms were found.
             if (empty($results)) {
-                return $token;
+                continue;
             }
 
-            // Stack for sorting the similar terms.
+            // Stacks for sorting the similar terms, one per token of the group.
             $suggestions = [];
 
             // Get the levenshtein distance for all suggested terms.
             foreach ($results as $sk => $st) {
-                // Get the levenshtein distance between terms.
-                $distance = levenshtein($st->term, $token->term);
+                if ((string) $st->finder_tokens === '') {
+                    continue;
+                }
 
-                // Make sure the levenshtein distance isn't over 50.
-                if ($distance < 50) {
-                    $suggestions[$sk] = $distance;
+                foreach (explode(',', $st->finder_tokens) as $index) {
+                    if (!isset($group[(int) $index])) {
+                        continue;
+                    }
+
+                    // Get the levenshtein distance between terms.
+                    $distance = levenshtein($st->term, $group[(int) $index]->term);
+
+                    // Make sure the levenshtein distance isn't over 50.
+                    if ($distance < 50) {
+                        $suggestions[(int) $index][$sk] = $distance;
+                    }
                 }
             }
 
-            // Sort the suggestions.
-            asort($suggestions, SORT_NUMERIC);
+            foreach ($suggestions as $index => $distances) {
+                // Sort the suggestions.
+                asort($distances, SORT_NUMERIC);
 
-            // Get the closest match.
-            $keys = array_keys($suggestions);
-            $key  = $keys[0];
-
-            // Add the suggested term.
-            $token->suggestion = $results[$key]->term;
+                // Add the closest match as the suggested term.
+                $group[$index]->suggestion = $results[array_key_first($distances)]->term;
+            }
         }
-
-        return $token;
     }
 }
