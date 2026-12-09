@@ -149,10 +149,14 @@
 
 <script>
 import { getSmoothStepPath, EdgeLabelRenderer } from '@vue-flow/core';
+import { roundedPath } from '../../utils/untangle.es6.js';
 
 export default {
   name: 'CustomEdge',
   components: { EdgeLabelRenderer },
+  inject: {
+    workflowRoutes: { from: 'workflowRoutes', default: null },
+  },
   props: {
     id: { type: String, default: '' },
     sourceX: { type: Number, default: 0 },
@@ -175,7 +179,16 @@ export default {
     };
   },
   computed: {
+    route() {
+      const routes = this.workflowRoutes?.value ?? this.workflowRoutes;
+      return routes?.[this.id] ?? null;
+    },
     edgeData() {
+      // A route from the canvas: its own ports, lane and label place
+      if (this.route) {
+        return [roundedPath(this.route.points, 10), this.route.label.x, this.route.label.y];
+      }
+
       // Use offsetIndex to curve the edge away from overlapping others
       const offsetIndex = this.data?.offsetIndex || 0;
 
@@ -209,9 +222,11 @@ export default {
       return this.edgeData[0];
     },
     labelX() {
+      if (this.route) return this.edgeData[1];
       return this.edgeData[1] + ((this.data?.isBiDirectional && this.sourceY < this.targetY && this.data?.offsetIndex ? this.data?.offsetIndex : 0) || 0) * this.maxWidth;
     },
     labelY() {
+      if (this.route) return this.edgeData[2];
       return this.edgeData[2] + ((this.data?.isBiDirectional && this.sourceY > this.targetY && this.data?.offsetIndex ? this.data?.offsetIndex : 0) || 0) * 75;
     },
     sourceStageTitle() {
