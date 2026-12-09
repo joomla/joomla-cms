@@ -11,9 +11,7 @@ namespace Joomla\CMS\Uri;
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Uri Class
@@ -251,6 +249,11 @@ class Uri extends \Joomla\Uri\Uri
         $uri  = static::getInstance($url);
         $base = $uri->toString(['scheme', 'host', 'port', 'path']);
         $host = $uri->toString(['scheme', 'host', 'port']);
+
+        // XSS-Related plausibility checks
+        if (preg_match('/["\' <>]/', $url)) {
+            return false;
+        }
 
         // @see UriTest
         if (

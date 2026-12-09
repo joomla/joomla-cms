@@ -29,9 +29,7 @@ use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\Path;
 use PHPMailer\PHPMailer\Exception as MailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This plugin implements email notification functionality for Tasks configured through the Scheduler component.
@@ -337,7 +335,8 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
                     $template,
                     $app->getLanguage()->getTag(),
                     $this->getMailerFactory()->createMailer(),
-                    $this->getLanguageFactory()
+                    $this->getLanguageFactory(),
+                    $this->getDatabase()
                 );
                 $mailer->addTemplateData($data);
                 $mailer->addRecipient($user->email);

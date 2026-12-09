@@ -17,9 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Plugin\Editors\TinyMCE\Provider\TinyMCEProvider;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the TinyMCE editor.
@@ -144,8 +142,8 @@ class TinymcebuilderField extends FormField
 
         // Check for TinyMCE language file
         $language      = Factory::getLanguage();
-        $languageFile1 = 'media/vendor/tinymce/langs/' . $language->getTag() . (JDEBUG ? '.js' : '.min.js');
-        $languageFile2 = 'media/vendor/tinymce/langs/' . substr($language->getTag(), 0, strpos($language->getTag(), '-')) . (JDEBUG ? '.js' : '.min.js');
+        $languageFile1 = 'media/vendor/tinymce/langs/' . $language->getTag() . '.js';
+        $languageFile2 = 'media/vendor/tinymce/langs/' . substr($language->getTag(), 0, strpos($language->getTag(), '-')) . '.js';
 
         $data['languageFile'] = '';
 

@@ -41,9 +41,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Example Content Plugin
@@ -202,10 +200,12 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
                         'plg_content_joomla.newarticle',
                         $receiver->getParam('admin_language', $this->getLanguage()->getTag()),
                         $this->getMailerFactory()->createMailer(),
-                        $this->getLanguageFactory()
+                        $this->getLanguageFactory(),
+                        $this->getDatabase()
                     );
                     $mailer->addTemplateData($templateData);
                     $mailer->addRecipient($receiver->email, $receiver->name);
+                    $mailer->addUnsafeTags(['name']);
 
                     $mailer->send();
                 } catch (MailDisabledException | phpMailerException $exception) {

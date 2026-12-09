@@ -16,9 +16,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Transition table
@@ -56,6 +54,27 @@ class TransitionTable extends Table
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__workflow_transitions', 'id', $db, $dispatcher);
+    }
+
+    /**
+     * Overloaded check function
+     *
+     * @return  boolean  True on success
+     *
+     * @see     Table::check()
+     * @since   6.1.4
+     */
+    public function check(): bool
+    {
+        if (!parent::check()) {
+            return false;
+        }
+
+        if (empty($this->options)) {
+            $this->options = '{}';
+        }
+
+        return true;
     }
 
     /**

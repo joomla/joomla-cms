@@ -21,9 +21,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Item List Model for Menus.
@@ -32,6 +30,15 @@ use Joomla\Database\QueryInterface;
  */
 class ItemsModel extends ListModel
 {
+    /**
+     * The menu type and the client are set by populateState() with their own checks, they must not be overridden
+     * by the filter array of the request.
+     *
+     * @var    array
+     * @since  6.2.1
+     */
+    protected $filterForbiddenList = ['menutype', 'client_id'];
+
     /**
      * Constructor.
      *

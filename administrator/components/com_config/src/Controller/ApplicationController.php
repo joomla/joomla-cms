@@ -20,9 +20,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Controller for global configuration
@@ -243,6 +241,7 @@ class ApplicationController extends BaseController
      * @return  void
      *
      * @since   3.5
+     * @deprecated  6.2  Use the MailController instead.
      */
     public function sendtestmail()
     {

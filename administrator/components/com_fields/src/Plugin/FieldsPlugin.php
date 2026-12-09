@@ -21,9 +21,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Filesystem\Folder;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Abstract Fields Plugin
@@ -165,11 +163,6 @@ abstract class FieldsPlugin extends CMSPlugin
 
             if ($app->getLanguage()->hasKey('PLG_FIELDS_' . $key . '_LABEL')) {
                 $data['label'] = Text::sprintf('PLG_FIELDS_' . $key . '_LABEL', strtolower($key));
-
-                // Fix wrongly set parentheses in RTL languages
-                if ($app->getLanguage()->isRtl()) {
-                    $data['label'] .= '&#x200E;';
-                }
             } else {
                 $data['label'] = $key;
             }

@@ -35,9 +35,7 @@ use Joomla\CMS\User\UserHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User model.
@@ -548,10 +546,12 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                 'com_users.registration.user.admin_activated',
                 $langTag,
                 $this->getMailerFactory()->createMailer(),
-                $this->getLanguageFactory()
+                $this->getLanguageFactory(),
+                $this->getDatabase()
             );
             $mailer->addTemplateData($mailData);
             $mailer->addRecipient($userData['email']);
+            $mailer->addUnsafeTags(['username', 'name']);
 
             try {
                 $return = $mailer->send();

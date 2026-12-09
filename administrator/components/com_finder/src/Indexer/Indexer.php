@@ -20,9 +20,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Filesystem\File;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Main indexer class for the Finder indexer package.
@@ -734,8 +732,13 @@ class Indexer
         $query2->select('COUNT(lt.link_id)')
             ->from($db->quoteName('#__finder_links_terms', 'lt'))
             ->where($db->quoteName('lt.term_id') . ' = ' . $db->quoteName('t.term_id'));
-        $query->update($db->quoteName('#__finder_terms', 't'))
-            ->set($db->quoteName('t.links') . ' = (' . $query2 . ')');
+        if ($serverType === 'mysql') {
+            $query->update($db->quoteName('#__finder_terms', 't'))
+                ->set($db->quoteName('t.links') . ' = (' . $query2 . ')');
+        } else {
+            $query->update($db->quoteName('#__finder_terms', 't'))
+                ->set($db->quoteName('links') . ' = (' . $query2 . ')');
+        }
         $db->setQuery($query);
         $db->execute();
 

@@ -27,9 +27,7 @@ use Joomla\Component\Actionlogs\Administrator\Helper\ActionlogsHelper;
 use Joomla\Utilities\IpHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of Actionlog records.
@@ -192,7 +190,8 @@ class ActionlogModel extends BaseDatabaseModel implements UserFactoryAwareInterf
             'com_actionlogs.notification',
             $app->getLanguage()->getTag(),
             $this->getMailerFactory()->createMailer(),
-            $this->getLanguageFactory()
+            $this->getLanguageFactory(),
+            $this->getDatabase()
         );
         $mailer->addTemplateData($templateData);
         $mailer->addTemplateData($templateDataPlain, true);

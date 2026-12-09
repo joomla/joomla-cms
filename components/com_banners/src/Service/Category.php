@@ -12,9 +12,7 @@ namespace Joomla\Component\Banners\Site\Service;
 
 use Joomla\CMS\Categories\Categories;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Banners Component Category Tree
@@ -32,8 +30,9 @@ class Category extends Categories
      */
     public function __construct($options = [])
     {
-        $options['table']     = '#__banners';
-        $options['extension'] = 'com_banners';
+        $options['table']       = '#__banners';
+        $options['extension']   = 'com_banners';
+        $options['check_dates'] = true;
 
         parent::__construct($options);
     }

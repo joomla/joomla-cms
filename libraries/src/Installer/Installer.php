@@ -34,9 +34,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla base installer class
@@ -1330,7 +1328,7 @@ class Installer implements DatabaseAwareInterface
                     $db->setQuery($query)->execute();
                 } catch (\RuntimeException $e) {
                     if (!$canFail) {
-                        $errorMessage = Text::sprintf('JLIB_INSTALLER_ERROR_SQL_ERROR', $e->getMessage());
+                        $errorMessage = Text::sprintf('JLIB_INSTALLER_ERROR_SQL_ERROR', $e->getMessage() . ' (' . $file . ')');
 
                         // Log the error in the update log file
                         Log::add(Text::sprintf('JLIB_INSTALLER_UPDATE_LOG_QUERY', $file, $queryString), Log::INFO, 'Update');

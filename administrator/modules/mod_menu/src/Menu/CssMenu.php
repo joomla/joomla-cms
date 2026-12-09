@@ -25,9 +25,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tree based class to render the admin menu
@@ -281,7 +279,7 @@ class CssMenu implements DatabaseAwareInterface
         $language   = $this->application->getLanguage();
         $dispatcher = $this->application->getDispatcher();
 
-        $noSeparator = true;
+        $noSeparator = false;
         $children    = $parent->getChildren();
 
         /**
@@ -496,6 +494,15 @@ class CssMenu implements DatabaseAwareInterface
 
         if ($last && $last->type === 'separator' && $last->getSibling(false) && $last->getSibling(false)->type === 'separator') {
             $parent->removeChild($last);
+        }
+
+        // If only separators are left, remove them too, so that the caller removes the then empty heading or container
+        $children = $parent->getChildren();
+
+        if ($children && !array_filter($children, static fn ($child) => $child->type !== 'separator')) {
+            foreach ($children as $child) {
+                $parent->removeChild($child);
+            }
         }
     }
 

@@ -27,9 +27,7 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Users mail model.
@@ -178,7 +176,8 @@ class MailModel extends AdminModel implements MailerFactoryAwareInterface, Langu
             'com_users.massmail.mail',
             $language->getTag(),
             $this->getMailerFactory()->createMailer(),
-            $this->getLanguageFactory()
+            $this->getLanguageFactory(),
+            $this->getDatabase()
         );
         $params = ComponentHelper::getParams('com_users');
 

@@ -18,9 +18,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Guidedtours\Administrator\Model\StepsModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class for a list of guidedtour_steps.
@@ -141,7 +139,7 @@ class HtmlView extends BaseHtmlView
         $tour  = $tourModel->getItem($this->state->get('filter.tour_id', -1));
         $title = !empty($tour->title) ? $tour->title : '';
 
-        ToolbarHelper::title(Text::sprintf('COM_GUIDEDTOURS_STEPS_LIST', Text::_($title)), 'map-signs');
+        ToolbarHelper::title(Text::sprintf('COM_GUIDEDTOURS_STEPS_LIST', $this->escape(Text::_($title))), 'map-signs');
         $arrow  = $this->getLanguage()->isRtl() ? 'arrow-right' : 'arrow-left';
 
         ToolbarHelper::link(

@@ -34,16 +34,14 @@ use Joomla\Input\Input;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Factory to create MVC objects based on a namespace.
  *
  * @since  3.10.0
  */
-class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, SiteRouterAwareInterface, UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
+class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, SiteRouterAwareInterface, UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface, DispatcherAwareInterface, CacheControllerFactoryAwareInterface, DatabaseAwareInterface
 {
     use FormFactoryAwareTrait;
     use DispatcherAwareTrait;

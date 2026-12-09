@@ -33,9 +33,7 @@ use Joomla\Component\Privacy\Administrator\Table\RequestTable;
 use Joomla\Database\Exception\ExecutionFailureException;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Request item model class.
@@ -328,7 +326,8 @@ class RequestModel extends AdminModel implements UserFactoryAwareInterface, Mail
                         'com_privacy.notification.admin.export',
                         $app->getLanguage()->getTag(),
                         $this->getMailerFactory()->createMailer(),
-                        $this->getLanguageFactory()
+                        $this->getLanguageFactory(),
+                        $this->getDatabase()
                     );
 
                     break;
@@ -338,7 +337,8 @@ class RequestModel extends AdminModel implements UserFactoryAwareInterface, Mail
                         'com_privacy.notification.admin.remove',
                         $app->getLanguage()->getTag(),
                         $this->getMailerFactory()->createMailer(),
-                        $this->getLanguageFactory()
+                        $this->getLanguageFactory(),
+                        $this->getDatabase()
                     );
 
                     break;

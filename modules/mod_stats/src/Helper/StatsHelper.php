@@ -20,9 +20,7 @@ use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_stats
@@ -58,7 +56,7 @@ class StatsHelper implements DatabaseAwareInterface
         if ($serverinfo) {
             $rows[$i]        = new \stdClass();
             $rows[$i]->title = Text::_('MOD_STATS_OS');
-            $rows[$i]->data  = substr(php_uname(), 0, 7);
+            $rows[$i]->data  = \function_exists('php_uname') ? substr(php_uname(), 0, 7) : '';
             $i++;
 
             $rows[$i]        = new \stdClass();

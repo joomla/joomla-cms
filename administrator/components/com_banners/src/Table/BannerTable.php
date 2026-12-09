@@ -21,9 +21,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Banner table
@@ -95,9 +93,6 @@ class BannerTable extends Table
 
             return false;
         }
-
-        // Set name
-        $this->name = htmlspecialchars_decode($this->name, ENT_QUOTES);
 
         // Set alias
         if (trim($this->alias) == '') {

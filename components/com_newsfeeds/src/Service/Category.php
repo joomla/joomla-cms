@@ -12,9 +12,7 @@ namespace Joomla\Component\Newsfeeds\Site\Service;
 
 use Joomla\CMS\Categories\Categories;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeed Component Category Tree
@@ -34,6 +32,7 @@ class Category extends Categories
         $options['extension']   = 'com_newsfeeds';
         $options['accessfield'] = 'access';
         $options['statefield']  = 'published';
+        $options['check_dates'] = true;
 
         parent::__construct($options);
     }
