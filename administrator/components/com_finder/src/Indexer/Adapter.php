@@ -221,8 +221,13 @@ abstract class Adapter extends CMSPlugin
         $iState = Indexer::getState();
         $aState = $iState->pluginState[$this->context];
 
+        // A new batch starts, so set its start time.
+        if ($iState->batchOffset == 0) {
+            $iState->batchStart = microtime(true);
+        }
+
         // Check the progress of the indexer and the adapter.
-        if ($iState->batchOffset == $iState->batchSize || $aState['offset'] == $aState['total']) {
+        if (Indexer::isBatchFull($iState) || $aState['offset'] == $aState['total']) {
             return true;
         }
 
@@ -247,8 +252,13 @@ abstract class Adapter extends CMSPlugin
         $iState = Indexer::getState();
         $aState = $iState->pluginState[$this->context];
 
+        // A new batch starts, so set its start time.
+        if ($iState->batchOffset == 0) {
+            $iState->batchStart = microtime(true);
+        }
+
         // Check the progress of the indexer and the adapter.
-        if ($iState->batchOffset == $iState->batchSize || $aState['offset'] == $aState['total']) {
+        if (Indexer::isBatchFull($iState) || $aState['offset'] == $aState['total']) {
             return true;
         }
 
@@ -268,6 +278,11 @@ abstract class Adapter extends CMSPlugin
             $offset++;
             $iState->batchOffset++;
             $iState->totalItems--;
+
+            // Stop when the batch is full, the remaining items are fetched again in the next batch.
+            if (Indexer::isBatchFull($iState)) {
+                break;
+            }
         }
 
         // Update the indexer state.
