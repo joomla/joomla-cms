@@ -8945,6 +8945,16 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method setResult\(\) of class Joomla\\CMS\\Event\\Model\\BatchProcessEvent\:
+				4\.4\.0 will be removed in 7\.0
+				               Use counterpart with onSet prefix$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: libraries/src/Event/Model/BatchProcessEvent.php
+
+		-
+			message: '''
 				#^Call to deprecated method setResult\(\) of class Joomla\\CMS\\Event\\Model\\BeforeChangeStateEvent\:
 				4\.4\.0 will be removed in 7\.0
 				               Use counterpart with onSet prefix$#

@@ -72,7 +72,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                 'event_after_save'    => 'onUserAfterSave',
                 'event_before_delete' => 'onUserBeforeDelete',
                 'event_before_save'   => 'onUserBeforeSave',
-                'events_map'          => ['save' => 'user', 'delete' => 'user', 'validate' => 'user'],
+                'events_map'          => ['save' => 'user', 'delete' => 'user', 'validate' => 'user', 'batch' => 'user'],
             ],
             $config
         );
@@ -708,6 +708,9 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
 
             $done = true;
         }
+
+        // A plugin that fails throws an exception, the controller shows its message
+        $done = $this->batchPlugins($commands, $pks, $contexts) || $done;
 
         if (!$done) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_INSUFFICIENT_BATCH_INFORMATION'));
