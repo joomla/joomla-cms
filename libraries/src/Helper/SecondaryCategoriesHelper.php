@@ -202,6 +202,12 @@ class SecondaryCategoriesHelper extends CMSHelper
             return;
         }
 
+        if (!static::isEnabled($this->typeAlias)) {
+            $query->where($this->buildPrimaryCategoryCondition($db->quoteName($tableAlias . '.' . $categoryColumn), implode(',', $categoryIds), $categoryIds, $includeSubcategories, $levels));
+
+            return;
+        }
+
         $primary = $db->createQuery()
             ->select($db->quoteName('p.' . $keyColumn, 'item_id'))
             ->from($db->quoteName($itemTable, 'p'))
@@ -211,15 +217,6 @@ class SecondaryCategoriesHelper extends CMSHelper
         // query is embedded in this outer query, so its alias must be unique
         // when more than one membership filter is applied.
         $alias = 'catmatch' . self::$membershipAliasCounter++;
-
-        if (!static::isEnabled($this->typeAlias)) {
-            $query->innerJoin(
-                '(' . $primary . ') AS ' . $db->quoteName($alias),
-                $db->quoteName($alias . '.item_id') . ' = ' . $db->quoteName($tableAlias . '.' . $keyColumn)
-            );
-
-            return;
-        }
 
         $secondary = $this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels);
 
@@ -245,10 +242,7 @@ class SecondaryCategoriesHelper extends CMSHelper
     private function buildPrimaryCategoryCondition(string $catidColumn, string $boundedIds, array $categoryIds, bool $includeSubcategories, int $levels): string
     {
         if ($includeSubcategories) {
-            $descendantsQuery = $this->getDescendantCategoryIdsQuery($categoryIds, $levels);
-
-            return '(' . $catidColumn . ' IN (' . $boundedIds . ')'
-                . ' OR ' . $catidColumn . ' IN (' . $descendantsQuery . '))';
+            return $catidColumn . ' IN (' . $this->getDescendantCategoryIdsQuery($categoryIds, $levels, true) . ')';
         }
 
         return $catidColumn . ' IN (' . $boundedIds . ')';
@@ -552,12 +546,13 @@ class SecondaryCategoriesHelper extends CMSHelper
      *
      * @param   integer|array  $categoryIds  Category id(s).
      * @param   integer        $levels       Descendant depth.
+     * @param   boolean        $includeSelf  Also return the given categories.
      *
      * @return  QueryInterface
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function getDescendantCategoryIdsQuery(int|array $categoryIds, int $levels = 1): QueryInterface
+    public function getDescendantCategoryIdsQuery(int|array $categoryIds, int $levels = 1, bool $includeSelf = false): QueryInterface
     {
         $db = $this->getDb();
 
@@ -568,8 +563,8 @@ class SecondaryCategoriesHelper extends CMSHelper
             ->from($db->quoteName('#__categories', 'sub'))
             ->innerJoin(
                 $db->quoteName('#__categories', 'parent'),
-                $db->quoteName('sub.lft') . ' > ' . $db->quoteName('parent.lft')
-                    . ' AND ' . $db->quoteName('sub.rgt') . ' < ' . $db->quoteName('parent.rgt')
+                $db->quoteName('sub.lft') . ($includeSelf ? ' >= ' : ' > ') . $db->quoteName('parent.lft')
+                    . ' AND ' . $db->quoteName('sub.rgt') . ($includeSelf ? ' <= ' : ' < ') . $db->quoteName('parent.rgt')
             );
 
         if (empty($categoryIds)) {
@@ -618,12 +613,7 @@ class SecondaryCategoriesHelper extends CMSHelper
         $categoryIdsSql = implode(',', $categoryIds);
 
         if ($includeSubcategories) {
-            $descendantsQuery = $this->getDescendantCategoryIdsQuery($categoryIds, $levels);
-
-            $query->where(
-                '(' . $db->quoteName('m.category_id') . ' IN (' . $categoryIdsSql . ')'
-                    . ' OR ' . $db->quoteName('m.category_id') . ' IN (' . $descendantsQuery . ')' . ')'
-            );
+            $query->where($db->quoteName('m.category_id') . ' IN (' . $this->getDescendantCategoryIdsQuery($categoryIds, $levels, true) . ')');
         } else {
             $query->where($db->quoteName('m.category_id') . ' IN (' . $categoryIdsSql . ')');
         }

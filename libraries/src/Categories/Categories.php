@@ -411,10 +411,11 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
 
             // Items whose primary category is one of the loaded categories.
             $primaryQuery = $db->createQuery()
-                ->select($db->quoteName($db->escape('i.' . $this->_field), 'category_id') . ', COUNT(*) AS ' . $db->quoteName('item_count'))
-                ->from($db->quoteName($db->escape($this->_table), 'i'))
-                ->where($db->quoteName($db->escape('i.' . $this->_field)) . ' IN (' . $categoryIds . ')')
-                ->group($db->quoteName($db->escape('i.' . $this->_field)));
+                ->select($db->quoteName('cc.id', 'category_id') . ', COUNT(*) AS ' . $db->quoteName('item_count'))
+                ->from($db->quoteName('#__categories', 'cc'))
+                ->innerJoin($db->quoteName($db->escape($this->_table), 'i'), $db->quoteName($db->escape('i.' . $this->_field)) . ' = ' . $db->quoteName('cc.id'))
+                ->where($db->quoteName('cc.id') . ' IN (' . $categoryIds . ')')
+                ->group($db->quoteName('cc.id'));
             $applyItemConditions($primaryQuery);
             $primaryCounts = $db->setQuery($primaryQuery)->loadAssocList('category_id', 'item_count');
 
