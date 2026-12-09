@@ -326,7 +326,7 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
             // Get the selected category
             $selected = $db->setQuery(
                 $db->createQuery()
-                    ->select($db->quoteName(['lft', 'rgt', 'parent_id', 'path']))
+                    ->select($db->quoteName(['lft', 'rgt', 'parent_id', 'level', 'path']))
                     ->from($db->quoteName('#__categories'))
                     ->where($db->quoteName('id') . ' = :id')
                     ->bind(':id', $id, ParameterType::INTEGER)
@@ -363,16 +363,18 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
                 // Follow the parents up to the root to check that all ancestors were found
                 $chain    = $ancestors;
                 $parentId = (int) $selected->parent_id;
+                $found    = 0;
 
                 while (isset($chain[$parentId])) {
                     $next     = (int) $chain[$parentId];
                     unset($chain[$parentId]);
                     $parentId = $next;
+                    $found++;
                 }
 
                 $conditions = [];
 
-                if ($parentId !== 0) {
+                if ($parentId !== 0 || $found !== (int) $selected->level) {
                     // A path is out of date, for example after a batch move, so use the nested set as before
                     if ($multilang) {
                         $conditions[] = '(' . $db->quoteName('c.lft') . ' <= :ancestorLft AND ' . $db->quoteName('c.rgt') . ' >= :ancestorRgt)';
