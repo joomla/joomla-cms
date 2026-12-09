@@ -176,6 +176,8 @@ class InstallCommand extends AbstractCommand
 
             /** @var AutomatedUpdatesModel $automatedUpdatesModel */
             $automatedUpdatesModel = $app->getMVCFactory()->createModel('AutomatedUpdates', 'Installation');
+
+            $automatedUpdatesModel->setDatabase($db);
             $automatedUpdatesModel->disable();
 
             $this->ioStyle->writeln('OK');
