@@ -42,18 +42,25 @@ $isUnpublished = ($this->item->state == ContentComponent::CONDITION_UNPUBLISHED 
 
     <?php echo LayoutHelper::render('joomla.content.blog_style_default_item_title', $this->item); ?>
 
-    <?php if ($canEdit) : ?>
-        <?php echo LayoutHelper::render('joomla.content.icons', ['params' => $params, 'item' => $this->item]); ?>
-    <?php endif; ?>
-
     <?php // @todo Not that elegant would be nice to group the params ?>
     <?php $useDefList = ($params->get('show_modify_date') || $params->get('show_publish_date') || $params->get('show_create_date')
         || $params->get('show_hits') || $params->get('show_category') || $params->get('show_parent_category') || $params->get('show_author') || $assocParam); ?>
+    <?php $showTagsAbove = $info == 0 && $params->get('show_tags', 1) && !empty($this->item->tags->itemTags); ?>
+
+    <?php if ($canEdit) : ?>
+        <?php if ($showTagsAbove && !$useDefList) : ?>
+            <div class="clearfix">
+                <?php echo LayoutHelper::render('joomla.content.icons', ['params' => $params, 'item' => $this->item]); ?>
+            </div>
+        <?php else : ?>
+            <?php echo LayoutHelper::render('joomla.content.icons', ['params' => $params, 'item' => $this->item]); ?>
+        <?php endif; ?>
+    <?php endif; ?>
 
     <?php if ($useDefList && ($info == 0 || $info == 2)) : ?>
         <?php echo LayoutHelper::render('joomla.content.info_block', ['item' => $this->item, 'params' => $params, 'position' => 'above']); ?>
     <?php endif; ?>
-    <?php if ($info == 0 && $params->get('show_tags', 1) && !empty($this->item->tags->itemTags)) : ?>
+    <?php if ($showTagsAbove) : ?>
         <?php echo LayoutHelper::render('joomla.content.tags', $this->item->tags->itemTags); ?>
     <?php endif; ?>
 
