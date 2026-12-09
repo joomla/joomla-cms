@@ -326,7 +326,7 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
             // Get the selected category
             $selected = $db->setQuery(
                 $db->createQuery()
-                    ->select($db->quoteName(['lft', 'rgt', 'path', 'extension']))
+                    ->select($db->quoteName(['lft', 'rgt', 'parent_id', 'path']))
                     ->from($db->quoteName('#__categories'))
                     ->where($db->quoteName('id') . ' = :id')
                     ->bind(':id', $id, ParameterType::INTEGER)
@@ -337,42 +337,70 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
             if ($selected === null) {
                 $query->where('1 = 0');
             } else {
-                $lft = (int) $selected->lft;
-                $rgt = (int) $selected->rgt;
+                $lft       = (int) $selected->lft;
+                $rgt       = (int) $selected->rgt;
+                $multilang = $app->isClient('site') && Multilanguage::isEnabled();
 
-                // Find the ancestors by their indexed path, for another extension only the root
-                $ancestorPaths = [''];
+                // Find the ancestors by their indexed path, the nested set condition reads most of the table
+                $segments = explode('/', $selected->path);
+                $paths    = [''];
 
-                if ($selected->extension === $extension) {
-                    $segments = explode('/', $selected->path);
-
-                    for ($i = 1; $i < \count($segments); $i++) {
-                        $ancestorPaths[] = implode('/', \array_slice($segments, 0, $i));
-                    }
+                for ($i = 1; $i < \count($segments); $i++) {
+                    $paths[] = implode('/', \array_slice($segments, 0, $i));
                 }
 
-                $ancestors = $db->quoteName('c.path') . ' IN (' . implode(',', $query->bindArray($ancestorPaths, ParameterType::STRING)) . ')';
+                $ancestors = $db->setQuery(
+                    $db->createQuery()
+                        ->select($db->quoteName(['id', 'parent_id']))
+                        ->from($db->quoteName('#__categories'))
+                        ->whereIn($db->quoteName('path'), $paths, ParameterType::STRING)
+                        ->where($db->quoteName('lft') . ' < :lft')
+                        ->where($db->quoteName('rgt') . ' > :rgt')
+                        ->bind(':lft', $lft, ParameterType::INTEGER)
+                        ->bind(':rgt', $rgt, ParameterType::INTEGER)
+                )->loadAssocList('id', 'parent_id');
 
-                $query->bind(':lft', $lft, ParameterType::INTEGER)
-                    ->bind(':rgt', $rgt, ParameterType::INTEGER);
+                // Follow the parents up to the root to check that all ancestors were found
+                $chain    = $ancestors;
+                $parentId = (int) $selected->parent_id;
 
-                if ($app->isClient('site') && Multilanguage::isEnabled()) {
-                    $query->where(
-                        '(' . $db->quoteName('c.id') . ' = :id'
-                        . ' OR (' . $db->quoteName('c.lft') . ' > :lft'
+                while (isset($chain[$parentId])) {
+                    $next     = (int) $chain[$parentId];
+                    unset($chain[$parentId]);
+                    $parentId = $next;
+                }
+
+                $conditions = [];
+
+                if ($parentId !== 0) {
+                    // A path is out of date, for example after a batch move, so use the nested set as before
+                    if ($multilang) {
+                        $conditions[] = '(' . $db->quoteName('c.lft') . ' <= :ancestorLft AND ' . $db->quoteName('c.rgt') . ' >= :ancestorRgt)';
+                    } else {
+                        $conditions[] = '(' . $db->quoteName('c.lft') . ' < :ancestorLft AND ' . $db->quoteName('c.rgt') . ' > :ancestorRgt)';
+                    }
+
+                    $query->bind(':ancestorLft', $lft, ParameterType::INTEGER)
+                        ->bind(':ancestorRgt', $rgt, ParameterType::INTEGER);
+                } elseif ($ancestors) {
+                    $conditions[] = $db->quoteName('c.id') . ' IN (' . implode(',', $query->bindArray(array_keys($ancestors))) . ')';
+                }
+
+                if ($multilang) {
+                    $conditions[] = $db->quoteName('c.id') . ' = :id';
+                    $conditions[] = '(' . $db->quoteName('c.lft') . ' > :lft'
                         . ' AND ' . $db->quoteName('c.lft') . ' < :rgt'
                         . ' AND ' . $db->quoteName('c.language')
-                        . ' IN (' . implode(',', $query->bindArray([Factory::getLanguage()->getTag(), '*'], ParameterType::STRING)) . '))'
-                        . ' OR ' . $ancestors . ')'
-                    )
-                        ->bind(':id', $id, ParameterType::INTEGER);
+                        . ' IN (' . implode(',', $query->bindArray([Factory::getLanguage()->getTag(), '*'], ParameterType::STRING)) . '))';
+
+                    $query->bind(':id', $id, ParameterType::INTEGER);
                 } else {
-                    $query->where(
-                        '((' . $db->quoteName('c.lft') . ' >= :lft'
-                        . ' AND ' . $db->quoteName('c.lft') . ' < :rgt)'
-                        . ' OR ' . $ancestors . ')'
-                    );
+                    $conditions[] = '(' . $db->quoteName('c.lft') . ' >= :lft AND ' . $db->quoteName('c.lft') . ' < :rgt)';
                 }
+
+                $query->where('(' . implode(' OR ', $conditions) . ')')
+                    ->bind(':lft', $lft, ParameterType::INTEGER)
+                    ->bind(':rgt', $rgt, ParameterType::INTEGER);
             }
         } else {
             $query->from($db->quoteName('#__categories', 'c'));
