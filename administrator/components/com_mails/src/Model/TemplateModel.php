@@ -399,7 +399,7 @@ class TemplateModel extends AdminModel
     {
         parent::populateState();
 
-        $template_id = Factory::getApplication()->getInput()->getCmd('template_id');
+        $template_id = Factory::getApplication()->getInput()->getString('template_id');
         $this->setState($this->getName() . '.template_id', $template_id);
 
         $language = Factory::getApplication()->getInput()->getCmd('language');
