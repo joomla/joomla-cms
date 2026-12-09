@@ -5,7 +5,7 @@ describe('Test in frontend that the contact form view', () => {
     cy.doFrontendLogin();
     cy.visit('/index.php?option=com_contact&view=form&layout=edit');
     cy.get('#jform_name').type('test contact 1');
-    cy.get('.mb-2 > .btn-primary').click();
+    cy.get('joomla-toolbar-button[task="contact.save"] button').click();
 
     cy.task('queryDB', 'SELECT catid FROM #__contact_details WHERE name = \'test contact 1\'').then((id) => {
       cy.visit(`/index.php?option=com_contact&view=category&id=${id[0].catid}`);
