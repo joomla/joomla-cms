@@ -340,8 +340,7 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
                 $lft = (int) $selected->lft;
                 $rgt = (int) $selected->rgt;
 
-                // Find the ancestors through their indexed path, the nested set condition reads most of the table.
-                // A category of another extension only has the root as ancestor in this extension.
+                // Find the ancestors by their indexed path, for another extension only the root
                 $ancestorPaths = [''];
 
                 if ($selected->extension === $extension) {
