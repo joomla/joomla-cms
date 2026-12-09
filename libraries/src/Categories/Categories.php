@@ -324,13 +324,14 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
 
         if ($id !== 'root') {
             // Get the selected category
-            $selected = $db->setQuery(
-                $db->createQuery()
-                    ->select($db->quoteName(['lft', 'rgt', 'parent_id', 'level', 'path']))
-                    ->from($db->quoteName('#__categories'))
-                    ->where($db->quoteName('id') . ' = :id')
-                    ->bind(':id', $id, ParameterType::INTEGER)
-            )->loadObject();
+            $selectedQuery = $db->createQuery()
+                ->select($db->quoteName(['lft', 'rgt', 'parent_id', 'level', 'path']))
+                ->from($db->quoteName('#__categories'))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER);
+
+            $db->setQuery($selectedQuery);
+            $selected = $db->loadObject();
 
             $query->from($db->quoteName('#__categories', 'c'));
 
@@ -349,16 +350,17 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
                     $paths[] = implode('/', \array_slice($segments, 0, $i));
                 }
 
-                $ancestors = $db->setQuery(
-                    $db->createQuery()
-                        ->select($db->quoteName(['id', 'parent_id']))
-                        ->from($db->quoteName('#__categories'))
-                        ->whereIn($db->quoteName('path'), $paths, ParameterType::STRING)
-                        ->where($db->quoteName('lft') . ' < :lft')
-                        ->where($db->quoteName('rgt') . ' > :rgt')
-                        ->bind(':lft', $lft, ParameterType::INTEGER)
-                        ->bind(':rgt', $rgt, ParameterType::INTEGER)
-                )->loadAssocList('id', 'parent_id');
+                $ancestorsQuery = $db->createQuery()
+                    ->select($db->quoteName(['id', 'parent_id']))
+                    ->from($db->quoteName('#__categories'))
+                    ->whereIn($db->quoteName('path'), $paths, ParameterType::STRING)
+                    ->where($db->quoteName('lft') . ' < :lft')
+                    ->where($db->quoteName('rgt') . ' > :rgt')
+                    ->bind(':lft', $lft, ParameterType::INTEGER)
+                    ->bind(':rgt', $rgt, ParameterType::INTEGER);
+
+                $db->setQuery($ancestorsQuery);
+                $ancestors = $db->loadAssocList('id', 'parent_id');
 
                 // Follow the parents up to the root to check that all ancestors were found
                 $chain    = $ancestors;
