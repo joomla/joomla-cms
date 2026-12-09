@@ -884,7 +884,7 @@ parameters:
 				             Catch thrown Exceptions instead of getError$#
 			'''
 			identifier: method.deprecated
-			count: 1
+			count: 2
 			path: administrator/components/com_contact/src/Model/ContactModel.php
 
 		-
@@ -895,7 +895,7 @@ parameters:
 				             Throw an Exception instead of using setError$#
 			'''
 			identifier: method.deprecated
-			count: 5
+			count: 8
 			path: administrator/components/com_contact/src/Model/ContactModel.php
 
 		-
