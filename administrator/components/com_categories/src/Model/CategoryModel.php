@@ -1072,6 +1072,13 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
 
                 return false;
             }
+
+            // Rebuild the paths of the category's children.
+            if (!$this->table->rebuild($this->table->id, $this->table->lft, $this->table->level, $this->table->path)) {
+                $this->setError($this->table->getError());
+
+                return false;
+            }
         }
 
         // Process the child rows
