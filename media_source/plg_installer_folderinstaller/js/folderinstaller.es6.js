@@ -25,5 +25,7 @@ Joomla = window.Joomla || {};
         form.submit();
       }
     };
+
+    document.querySelector('#installbutton_directory:not([onclick])')?.addEventListener('click', Joomla.submitbuttonfolder);
   });
 })(Joomla);

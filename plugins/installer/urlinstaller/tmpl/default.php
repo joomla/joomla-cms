@@ -29,7 +29,7 @@ $this->getApplication()->getDocument()->getWebAssetManager()
 </div>
 <div class="control-group">
     <div class="controls">
-        <button type="button" class="btn btn-primary" id="installbutton_url" onclick="Joomla.submitbuttonurl()">
+        <button type="button" class="btn btn-primary" id="installbutton_url">
             <?php echo Text::_('PLG_INSTALLER_URLINSTALLER_BUTTON'); ?>
         </button>
     </div>
