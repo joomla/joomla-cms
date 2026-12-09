@@ -10,6 +10,7 @@
 
 namespace Joomla\Tests\Unit\Component\Finder\Administrator\Indexer;
 
+use Joomla\Component\Finder\Administrator\Indexer\Indexer;
 use Joomla\Component\Finder\Administrator\Indexer\Result;
 use Joomla\Tests\Unit\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversMethod;
@@ -23,6 +24,9 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(Result::class, 'serialize')]
 #[CoversMethod(Result::class, '__serialize')]
 #[CoversMethod(Result::class, '__unserialize')]
+#[CoversMethod(Result::class, 'addInstruction')]
+#[CoversMethod(Result::class, 'removeInstruction')]
+#[CoversMethod(Result::class, 'getPropertyFormats')]
 class ResultTest extends UnitTestCase
 {
     /**
@@ -55,6 +59,114 @@ class ResultTest extends UnitTestCase
             'MyTitle2',
             unserialize(serialize($obj))->title
         );
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAddInstructionWithFormat(): void
+    {
+        /** @var Result $obj */
+        $obj = $this->createNoConstructorMock();
+
+        $this->assertSame([], $obj->getPropertyFormats());
+
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'file', 'rtf');
+
+        $this->assertContains('file', $obj->getInstructions()[Indexer::TEXT_CONTEXT]);
+        $this->assertSame(['file' => 'rtf'], $obj->getPropertyFormats());
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAddInstructionWithoutFormatKeepsTheFormat(): void
+    {
+        /** @var Result $obj */
+        $obj = $this->createNoConstructorMock();
+
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'notes');
+
+        $this->assertContains('notes', $obj->getInstructions()[Indexer::TEXT_CONTEXT]);
+        $this->assertSame([], $obj->getPropertyFormats(), 'Without a format the property uses the default of the indexer');
+
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'notes', 'txt');
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'notes');
+
+        $this->assertSame(['notes' => 'txt'], $obj->getPropertyFormats());
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAddInstructionChangesTheFormatOfADefaultProperty(): void
+    {
+        /** @var Result $obj */
+        $obj = $this->createNoConstructorMock();
+
+        $before = $obj->getInstructions();
+
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'body', 'rtf');
+
+        $this->assertSame($before, $obj->getInstructions(), 'The property is not added a second time');
+        $this->assertSame(['body' => 'rtf'], $obj->getPropertyFormats());
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAddInstructionIgnoresUnknownGroups(): void
+    {
+        /** @var Result $obj */
+        $obj = $this->createNoConstructorMock();
+
+        $before = $obj->getInstructions();
+
+        $obj->addInstruction(99, 'file', 'rtf');
+
+        $this->assertSame($before, $obj->getInstructions());
+        $this->assertSame([], $obj->getPropertyFormats());
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testRemoveInstructionRemovesTheFormat(): void
+    {
+        /** @var Result $obj */
+        $obj = $this->createNoConstructorMock();
+
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'file', 'rtf');
+        $obj->addInstruction(Indexer::META_CONTEXT, 'file');
+
+        $obj->removeInstruction(Indexer::TEXT_CONTEXT, 'file');
+
+        $this->assertNotContains('file', $obj->getInstructions()[Indexer::TEXT_CONTEXT]);
+        $this->assertSame(['file' => 'rtf'], $obj->getPropertyFormats(), 'The property is still processed in another group');
+
+        $obj->removeInstruction(Indexer::META_CONTEXT, 'file');
+
+        $this->assertSame([], $obj->getPropertyFormats());
     }
 
     /**
