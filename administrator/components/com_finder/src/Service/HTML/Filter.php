@@ -471,7 +471,9 @@ class Filter
                 $idxQuery->when1,
                 'finder-filter-w1'
             );
-            $html .= HTMLHelper::_('calendar', $idxQuery->date1, 'd1', 'filter_date1', '%Y-%m-%d', $attribs);
+            // The date is stored in UTC, but entered in the time zone of the site.
+            $date = $idxQuery->date1 ? HTMLHelper::date($idxQuery->date1, 'Y-m-d', false, true) : '';
+            $html .= HTMLHelper::_('calendar', $date, 'd1', 'filter_date1', '%Y-%m-%d', $attribs);
             $html .= '</li>';
 
             // End date filter.
@@ -493,7 +495,9 @@ class Filter
                 $idxQuery->when2,
                 'finder-filter-w2'
             );
-            $html .= HTMLHelper::_('calendar', $idxQuery->date2, 'd2', 'filter_date2', '%Y-%m-%d', $attribs);
+            // The date is stored in UTC, but entered in the time zone of the site.
+            $date = $idxQuery->date2 ? HTMLHelper::date($idxQuery->date2, 'Y-m-d', false, true) : '';
+            $html .= HTMLHelper::_('calendar', $date, 'd2', 'filter_date2', '%Y-%m-%d', $attribs);
             $html .= '</li>';
 
             // Close the widget.
