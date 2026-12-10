@@ -164,8 +164,7 @@ const setupField = (container) => {
     }
 
     handle.then(() => {
-      // Perform checkin when needed. The item may have been checked out again by "Save" in the
-      // dialog, that applies to a newly created item as well.
+      // Perform checkin when needed. The item may have been checked out again by "Save" in the dialog.
       if (button.dataset.checkinUrl && inputValue.value && !wasCheckedOut) {
         const chckUrl = button.dataset.checkinUrl;
         const url = chckUrl.indexOf('http') === 0 ? new URL(chckUrl) : new URL(chckUrl, window.location.origin);
