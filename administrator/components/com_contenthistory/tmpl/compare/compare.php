@@ -49,7 +49,16 @@ $wa->useScript('com_contenthistory.admin-compare-compare');
                     <?php $value2 = $object2[$name]; ?>
                     <?php
                     if (is_array($value1)) : ?>
-                        <?php if (is_array($value1['value'])) : ?>
+                        <?php if ($name === 'secondary_categories' && is_array($value1['value'])) : ?>
+                            <tr>
+                                <th scope="row">
+                                    <?php echo $this->escape($value1['label']); ?>
+                                </th>
+                                <td class="original"><?php echo $this->escape(implode(', ', $value1['value'])); ?></td>
+                                <td class="changed"><?php echo $this->escape(is_array($value2['value']) ? implode(', ', $value2['value']) : $value2['value']); ?></td>
+                                <td class="diff">&nbsp;</td>
+                            </tr>
+                        <?php elseif (is_array($value1['value'])) : ?>
                             <tr>
                                 <td colspan="4">
                                     <strong><?php echo $this->escape($value1['label']); ?></strong>
