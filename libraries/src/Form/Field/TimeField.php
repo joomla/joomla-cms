@@ -11,6 +11,7 @@ namespace Joomla\CMS\Form\Field;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
+use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -165,11 +166,125 @@ class TimeField extends FormField
 
         $value = trim((string) $value);
 
-        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $value)) {
+        if ($this->normaliseTime($value) === null) {
             return null;
         }
 
         return $value;
+    }
+
+    /**
+     * Method to bring a time to the format HH:MM:SS, so that times can be compared as strings.
+     *
+     * @param   string  $value  A time as HH:MM or HH:MM:SS (24-hour clock).
+     *
+     * @return  string|null  The time as HH:MM:SS, or null when the value is not a valid time.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function normaliseTime(string $value): ?string
+    {
+        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $value)) {
+            return null;
+        }
+
+        return \strlen($value) === 5 ? $value . ':00' : $value;
+    }
+
+    /**
+     * Method to validate the field value: on top of the validation of every field,
+     * the time must be between the min and max times of the field.
+     *
+     * When min is later than max, the range runs past midnight: min="22:00" max="06:00"
+     * allows a time from 22:00 until 06:00, as in the HTML time input.
+     *
+     * @param   mixed      $value  The value to validate.
+     * @param   string     $group  The dot-separated form group path on which to find the field.
+     * @param   ?Registry  $input  An optional Registry object with the entire data set to validate
+     *                             against the entire form.
+     *
+     * @return  boolean|\Exception  Boolean true if field value is valid, Exception on failure.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function validate($value, $group = null, ?Registry $input = null)
+    {
+        $valid = parent::validate($value, $group, $input);
+
+        if ($valid !== true || ($this->min === null && $this->max === null)) {
+            return $valid;
+        }
+
+        $time = $this->getTimeOfDay($value);
+
+        if ($time === null) {
+            return true;
+        }
+
+        $min = $this->min === null ? null : $this->normaliseTime($this->min);
+        $max = $this->max === null ? null : $this->normaliseTime($this->max);
+
+        if ($min !== null && $max !== null && $min > $max) {
+            $tooEarly = $time < $min && $time > $max;
+            $tooLate  = false;
+        } else {
+            $tooEarly = $min !== null && $time < $min;
+            $tooLate  = $max !== null && $time > $max;
+        }
+
+        if (!$tooEarly && !$tooLate) {
+            return true;
+        }
+
+        if ((string) $this->element['message'] !== '') {
+            return new \UnexpectedValueException(Text::_((string) $this->element['message']));
+        }
+
+        return new \UnexpectedValueException(Text::_($tooEarly ? 'JLIB_FORM_FIELD_INVALID_MIN_TIME' : 'JLIB_FORM_FIELD_INVALID_MAX_TIME'));
+    }
+
+    /**
+     * Method to get the time of day of a submitted value, as the user entered it.
+     *
+     * With the filter SERVER_UTC or USER_UTC the value is already converted to a UTC date and time;
+     * it is converted back to the time zone it was entered in.
+     *
+     * @param   mixed  $value  The submitted value.
+     *
+     * @return  string|null  The time as HH:MM:SS, or null when the value is not a time.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getTimeOfDay($value): ?string
+    {
+        if (!\is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $value = trim($value);
+
+        switch (strtoupper($this->filter)) {
+            case 'SERVER_UTC':
+                $timezone = Factory::getApplication()->get('offset');
+                break;
+
+            case 'USER_UTC':
+                $app      = Factory::getApplication();
+                $timezone = $app->getIdentity()->getParam('timezone', $app->get('offset'));
+                break;
+
+            default:
+                return $this->normaliseTime($value);
+        }
+
+        try {
+            $date = Factory::getDate($value, 'UTC');
+            $date->setTimezone(new \DateTimeZone($timezone));
+        } catch (\Exception $e) {
+            return null;
+        }
+
+        return $date->format('H:i:s', true, false);
     }
 
     /**
