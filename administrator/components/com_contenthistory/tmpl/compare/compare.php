@@ -49,7 +49,16 @@ $wa->useScript('com_contenthistory.admin-compare-compare');
                     <?php $value2 = $object2[$name]; ?>
                     <?php
                     if (is_array($value1)) : ?>
-                        <?php if (is_array($value1['value'])) : ?>
+                        <?php if ($name === 'secondary_categories' && is_array($value1['value'])) : ?>
+                            <tr>
+                                <th scope="row">
+                                    <?php echo $this->escape($value1['label']); ?>
+                                </th>
+                                <td class="original"><?php echo $this->escape(implode(', ', $value1['value'])); ?></td>
+                                <td class="changed"><?php echo $this->escape(is_array($value2['value']) ? implode(', ', $value2['value']) : $value2['value']); ?></td>
+                                <td class="diff">&nbsp;</td>
+                            </tr>
+                        <?php elseif (is_array($value1['value'])) : ?>
                             <tr>
                                 <td colspan="4">
                                     <strong><?php echo $this->escape($value1['label']); ?></strong>
@@ -68,24 +77,28 @@ $wa->useScript('com_contenthistory.admin-compare-compare');
                                         <td class="original">
                                             <?php if (isset($value1['value'][$key])) : ?>
                                                 <?php $currentvalue1 = $value1['value'][$key]; ?>
+                                                <?php $prefix1 = ArrayHelper::isAssociative($value1['value']) ? $key . ': ' : ''; ?>
                                                 <?php if (is_array($currentvalue1)) : ?>
                                                     <?php $currentvalue1 = ArrayHelper::isAssociative($currentvalue1) ? json_encode($currentvalue1) : implode(' | ', $currentvalue1); ?>
-                                                    <?php echo $this->escape($key . ': ' . $currentvalue1); ?>
+                                                    <?php echo htmlspecialchars($prefix1 . $currentvalue1, ENT_COMPAT, 'UTF-8'); ?>
                                                 <?php else : ?>
-                                                    <?php echo $this->escape($key . ': ' . $currentvalue1); ?>
+                                                    <?php echo htmlspecialchars($prefix1 . $currentvalue1, ENT_COMPAT, 'UTF-8'); ?>
                                                 <?php endif;?>
                                             <?php endif; ?>
                                         </td>
                                         <td class="changed">
                                             <?php if (isset($value2['value'][$key])) : ?>
                                                 <?php $currentvalue2 = $value2['value'][$key]; ?>
+                                                <?php $prefix2 = ArrayHelper::isAssociative($value2['value']) ? $key . ': ' : ''; ?>
                                                 <?php if (is_array($currentvalue2)) : ?>
                                                     <?php $currentvalue2 = ArrayHelper::isAssociative($currentvalue2) ? json_encode($currentvalue2) : implode(' | ', $currentvalue2); ?>
-                                                    <?php echo $this->escape($key . ': ' . $currentvalue2); ?>
+                                                    <?php echo htmlspecialchars($prefix2 . $currentvalue2, ENT_COMPAT, 'UTF-8'); ?>
                                                 <?php else : ?>
-                                                    <?php echo $this->escape($key . ': ' . $currentvalue2); ?>
+                                                    <?php echo htmlspecialchars($prefix2 . $currentvalue2, ENT_COMPAT, 'UTF-8'); ?>
+
                                                 <?php endif;?>
                                             <?php endif; ?>
+                                        </td>
                                         <td class="diff">&nbsp;</td>
                                     </tr>
                                 <?php endforeach; ?>
