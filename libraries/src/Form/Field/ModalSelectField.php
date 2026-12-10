@@ -300,8 +300,6 @@ class ModalSelectField extends FormField
     /**
      * Method to load the data of the item related to the field value.
      *
-     * The title and the check out state are selected with one query, the result is cached in memory.
-     *
      * @return  \stdClass|null  The item data, null when there is no value or the required info is missing.
      *
      * @since   __DEPLOY_VERSION__
@@ -379,9 +377,7 @@ class ModalSelectField extends FormField
         $data['modalTitles'] = $this->modalTitles;
         $data['buttonIcons'] = $this->buttonIcons;
 
-        // An item which is checked out by another user must not be editable. The edit action itself stays
-        // enabled, the layout hides the button and the field script keeps it in sync when another item gets
-        // selected, without the round trip which would be needed to ask the server again.
+        // The layout hides the edit button for such an item, the field script keeps it in sync
         $data['checkedOut'] = !empty($this->canDo['edit']) && $this->isValueCheckedOut();
 
         return $data;

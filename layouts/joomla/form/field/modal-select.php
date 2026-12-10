@@ -60,10 +60,8 @@ if (!$readonly && !$disabled) {
 
 $titleClass = $required ? ' required' : '';
 
-// The check out note is rendered whenever the field allows editing at all, the field script toggles it
 $checkedOutNoteId = !$readonly && !$disabled && !empty($canDo['edit']) ? $id . '-checked-out' : '';
 
-// The value is shown in a read only input, describe it with the field description and the check out note
 $describedBy = [];
 
 if (!empty($description)) {

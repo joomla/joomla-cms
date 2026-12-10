@@ -20,8 +20,7 @@ const setValues = (data, inputValue, inputTitle, container) => {
   if (inputTitle) {
     inputTitle.value = data.title || inputValue.value;
   }
-  // The selected item reports whether it is checked out by someone else. A list which does not
-  // report it at all counts as not checked out, same as before.
+  // A select list which does not report the state counts as not checked out
   if (container) {
     container.dataset.checkedOut = data.checkedOut && data.checkedOut !== '0' ? '1' : '0';
   }
@@ -131,8 +130,7 @@ const setupField = (container) => {
     const dialogConfig = button.dataset.modalConfig ? JSON.parse(button.dataset.modalConfig) : {};
     const keyName = container.dataset.keyName || 'id';
     const token = Joomla.getOptions('csrf.token', '');
-    // When the item is checked out by someone else then the dialog was not able to check it out for
-    // us, and closing it must not release the lock of that other user.
+    // Checked out by someone else: closing the dialog must not release that lock
     const wasCheckedOut = container.dataset.checkedOut === '1';
 
     // Handle requested action
@@ -164,7 +162,7 @@ const setupField = (container) => {
     }
 
     handle.then(() => {
-      // Perform checkin when needed. The item may have been checked out again by "Save" in the dialog.
+      // Perform checkin when needed
       if (button.dataset.checkinUrl && inputValue.value && !wasCheckedOut) {
         const chckUrl = button.dataset.checkinUrl;
         const url = chckUrl.indexOf('http') === 0 ? new URL(chckUrl) : new URL(chckUrl, window.location.origin);
@@ -184,8 +182,7 @@ const setupField = (container) => {
       // Keep the view in sync, also when the same item was selected again
       updateView(inputValue, container);
 
-      // The dialog returns the focus to the button which opened it. When that button is hidden by
-      // now, move the focus to the next available one instead of losing it to the document.
+      // The dialog returns the focus to its opener. When that is hidden by now, focus the next button.
       if (button.hasAttribute('hidden')) {
         const nextButton = container.querySelector('[data-button-action]:not([hidden])');
         (nextButton || inputTitle || inputValue).focus();
