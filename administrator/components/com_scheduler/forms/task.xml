@@ -82,7 +82,6 @@
 				name="type"
 				type="text"
 				label="COM_SCHEDULER_FIELD_TASK_TYPE"
-				required="true"
 				readonly="true"
 				maxlength="1024"
 			/>
