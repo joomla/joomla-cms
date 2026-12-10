@@ -85,7 +85,7 @@ use Joomla\CMS\WebAsset\WebAssetManager;
                 'position' => ++$itemsCounter,
                 'item'     => [
                         '@id'  => Route::_($homeCrumb->link, true, Route::TLS_IGNORE, true),
-                        'name' => $homeCrumb->name,
+                        'name' => htmlspecialchars_decode($homeCrumb->name, ENT_COMPAT),
                 ],
         ];
     }
@@ -98,7 +98,7 @@ use Joomla\CMS\WebAsset\WebAssetManager;
                     'position' => ++$itemsCounter,
                     'item'     => [
                             '@id'  => Route::_($item->link, true, Route::TLS_IGNORE, true),
-                            'name' => $item->name,
+                            'name' => htmlspecialchars_decode($item->name, ENT_COMPAT),
                     ],
             ];
         } elseif ($key === $last_item_key) {
@@ -108,7 +108,7 @@ use Joomla\CMS\WebAsset\WebAssetManager;
                     '@type'    => 'ListItem',
                     'position' => ++$itemsCounter,
                     'item'     => [
-                            'name' => $item->name,
+                            'name' => htmlspecialchars_decode($item->name, ENT_COMPAT),
                     ],
             ];
         }
