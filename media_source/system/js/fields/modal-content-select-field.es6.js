@@ -36,9 +36,10 @@ const setValues = (data, inputValue, inputTitle, container) => {
  * @param {HTMLInputElement} inputTitle
  * @param {Object} dialogConfig
  * @param {HTMLElement} container
- * @returns {Promise}
+ * @param {String} keyName
+ * @returns {Promise} Resolves with the id of the item shown in the dialog, if any
  */
-const doSelect = (inputValue, inputTitle, dialogConfig, container) => {
+const doSelect = (inputValue, inputTitle, dialogConfig, container, keyName = 'id') => {
   // Use a JoomlaExpectingPostMessage flag to be able to distinct legacy methods
   // @TODO: This should be removed after full transition to postMessage()
   window.JoomlaExpectingPostMessage = true;
@@ -62,10 +63,19 @@ const doSelect = (inputValue, inputTitle, dialogConfig, container) => {
 
     // Clear all when dialog is closed
     dialog.addEventListener('joomla-dialog:close', () => {
+      // "Save" reloads the edit view without a message to the field, take the id from its address
+      let itemId = '';
+      try {
+        const frame = dialog.getBodyContent();
+        itemId = new URL(frame.contentWindow.location.href).searchParams.get(keyName) || '';
+      } catch (error) {
+        // The dialog content is not accessible, nothing to check in
+      }
+
       delete window.JoomlaExpectingPostMessage;
       window.removeEventListener('message', msgListener);
       dialog.destroy();
-      resolve();
+      resolve(itemId === '0' ? '' : itemId);
     });
 
     // Wait for message
@@ -141,7 +151,7 @@ const setupField = (container) => {
         const url = dialogConfig.src.indexOf('http') === 0 ? new URL(dialogConfig.src) : new URL(dialogConfig.src, window.location.origin);
         url.searchParams.set(token, '1');
         dialogConfig.src = url.toString();
-        handle = doSelect(inputValue, inputTitle, dialogConfig, container);
+        handle = doSelect(inputValue, inputTitle, dialogConfig, container, keyName);
         break;
       }
       case 'edit': {
@@ -161,18 +171,20 @@ const setupField = (container) => {
         throw new Error(`Unknown action ${action} for Modal select field`);
     }
 
-    handle.then(() => {
-      // Perform checkin when needed
-      if (button.dataset.checkinUrl && inputValue.value && !wasCheckedOut) {
+    handle.then((dialogItemId) => {
+      // Perform checkin when needed, also for a new item which was saved but not selected
+      const checkinId = inputValue.value || (action === 'create' ? dialogItemId : '');
+
+      if (button.dataset.checkinUrl && checkinId && !wasCheckedOut) {
         const chckUrl = button.dataset.checkinUrl;
         const url = chckUrl.indexOf('http') === 0 ? new URL(chckUrl) : new URL(chckUrl, window.location.origin);
         // Add value to request
-        url.searchParams.set(keyName, inputValue.value);
-        url.searchParams.set('cid[]', inputValue.value);
+        url.searchParams.set(keyName, checkinId);
+        url.searchParams.set('cid[]', checkinId);
         // Also add value to POST, because Controller may expect it from there
         const data = new FormData();
-        data.append('id', inputValue.value);
-        data.append('cid[]', inputValue.value);
+        data.append('id', checkinId);
+        data.append('cid[]', checkinId);
 
         Joomla.request({
           url: url.toString(), method: 'POST', promise: true, data,
