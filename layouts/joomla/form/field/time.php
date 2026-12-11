@@ -10,6 +10,8 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
+
 /**
  * @var  array $displayData Array with values.
  */
@@ -48,16 +50,23 @@ extract($displayData);
  * @var   array   $dataAttributes Miscellaneous data attribute for eg, data-*.
  */
 
+// The form validator checks min and max before the form is submitted
+$hasRange = isset($min) || isset($max);
+
+if ($hasRange) {
+    Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('field.time');
+}
+
 $attributes = [
-    !empty($class) ? 'class="form-control ' . $class . '"' : 'class="form-control"',
+    'class="form-control' . (!empty($class) ? ' ' . $class : '') . ($hasRange ? ' validate-time-range' : '') . '"',
     !empty($description) ? 'aria-describedby="' . ($id ?: $name) . '-desc"' : '',
     $disabled ? 'disabled' : '',
     $readonly ? 'readonly' : '',
     strlen($hint) ? 'placeholder="' . htmlspecialchars($hint, ENT_COMPAT, 'UTF-8') . '"' : '',
     !empty($onchange) ? 'onchange="' . $onchange . '"' : '',
-    isset($max) ? 'max="' . $max . '"' : '',
-    isset($step) ? 'step="' . $step . '"' : '',
-    isset($min) ? 'min="' . $min . '"' : '',
+    isset($max) ? 'max="' . htmlspecialchars($max, ENT_COMPAT, 'UTF-8') . '"' : '',
+    isset($step) ? 'step="' . (int) $step . '"' : '',
+    isset($min) ? 'min="' . htmlspecialchars($min, ENT_COMPAT, 'UTF-8') . '"' : '',
     $required ? 'required' : '',
     $autofocus ? 'autofocus' : '',
     $dataAttribute,
