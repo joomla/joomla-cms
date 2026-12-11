@@ -907,14 +907,35 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
         );
         $this->getDispatcher()->dispatch('onTableBeforeStore', $event);
 
-        $currentAssetId = 0;
+        $currentAssetId   = 0;
+        $isNew            = false;
+        $originalKeys     = [];
+        $previousRow      = null;
+        $hadAssetProperty = false;
+        $originalAssetId  = null;
 
         if (!empty($this->asset_id)) {
             $currentAssetId = $this->asset_id;
         }
 
-        // The asset id field is managed privately by this class.
         if ($this->_trackAssets) {
+            $isNew            = !$this->hasPrimaryKey();
+            $hadAssetProperty = property_exists($this, 'asset_id');
+            $originalAssetId  = $hadAssetProperty ? $this->asset_id : null;
+
+            foreach ($k as $key) {
+                $originalKeys[$key] = $this->$key;
+            }
+
+            if (!$isNew) {
+                $query = $db->createQuery()
+                    ->select('*')
+                    ->from($db->quoteName($this->_tbl));
+                $this->appendPrimaryKeys($query);
+                $previousRow = $db->setQuery($query)->loadObject();
+            }
+
+            // The asset id field is managed privately by this class.
             unset($this->asset_id);
         }
 
@@ -936,8 +957,12 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
 
         $this->typeAlias = $typeAlias;
 
+        if (!$result && $this->_trackAssets) {
+            $this->restoreAssetProperty($hadAssetProperty, $originalAssetId);
+        }
+
         // If the table is not set to track assets return true.
-        if ($this->_trackAssets) {
+        if ($result && $this->_trackAssets) {
             if ($this->_locked) {
                 $this->_unlock();
             }
@@ -945,57 +970,80 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
             /*
              * Asset Tracking
              */
-            $parentId = $this->_getAssetParentId();
-            $name     = $this->_getAssetName();
-            $title    = $this->_getAssetTitle();
-            $asset    = new Asset($this->getDatabase(), $this->getDispatcher());
+            $createdAsset = false;
 
-            $asset->loadByName($name);
+            try {
+                $parentId = $this->_getAssetParentId();
+                $name     = $this->_getAssetName();
+                $title    = $this->_getAssetTitle();
+                $asset    = new Asset($this->getDatabase(), $this->getDispatcher());
 
-            // Re-inject the asset id.
-            $this->asset_id = $asset->id;
+                $asset->loadByName($name);
 
-            // Check for an error.
-            $error = $asset->getError();
+                // Re-inject the asset id.
+                $this->asset_id = $asset->id;
 
-            if ($error) {
-                $this->setError($error);
+                // Check for an error.
+                $error = $asset->getError();
 
-                return false;
-            }
+                if ($error) {
+                    $this->rollbackStore($isNew, $originalKeys, $previousRow, $hadAssetProperty, $originalAssetId);
+                    $this->setError($error);
 
-            // Specify how a new or moved node asset is inserted into the tree.
-            if (empty($this->asset_id) || $asset->parent_id != $parentId) {
-                $asset->setLocation($parentId, 'last-child');
-            }
+                    return false;
+                }
 
-            // Prepare the asset to be stored.
-            $asset->parent_id = $parentId;
-            $asset->name      = $name;
+                // Specify how a new or moved node asset is inserted into the tree.
+                if (empty($this->asset_id) || $asset->parent_id != $parentId) {
+                    $asset->setLocation($parentId, 'last-child');
+                }
 
-            // Respect the table field limits
-            $asset->title = StringHelper::substr($title, 0, 100);
+                // Prepare the asset to be stored.
+                $asset->parent_id = $parentId;
+                $asset->name      = $name;
 
-            if ($this->_rules instanceof Rules) {
-                $asset->rules = (string) $this->_rules;
-            }
+                // Respect the table field limits
+                $asset->title = StringHelper::substr($title, 0, 100);
 
-            if (!$asset->check() || !$asset->store()) {
-                $this->setError($asset->getError());
+                if ($this->_rules instanceof Rules) {
+                    $asset->rules = (string) $this->_rules;
+                }
 
-                return false;
-            }
+                $isNewAsset = empty($this->asset_id);
 
-            // Create an asset_id or heal one that is corrupted.
-            if (empty($this->asset_id) || ($currentAssetId != $this->asset_id && !empty($this->asset_id))) {
-                // Update the asset_id field in this table.
-                $this->asset_id = (int) $asset->id;
+                if (!$asset->check() || !$asset->store()) {
+                    $error = $asset->getError();
+                    $this->rollbackStore($isNew, $originalKeys, $previousRow, $hadAssetProperty, $originalAssetId);
+                    $this->setError($error);
 
-                $query = $db->createQuery()
-                    ->update($db->quoteName($this->_tbl))
-                    ->set('asset_id = ' . (int) $this->asset_id);
-                $this->appendPrimaryKeys($query);
-                $db->setQuery($query)->execute();
+                    return false;
+                }
+
+                $createdAsset = $isNewAsset;
+
+                // Create an asset_id or heal one that is corrupted.
+                if (empty($this->asset_id) || ($currentAssetId != $this->asset_id && !empty($this->asset_id))) {
+                    // Update the asset_id field in this table.
+                    $this->asset_id = (int) $asset->id;
+
+                    $query = $db->createQuery()
+                        ->update($db->quoteName($this->_tbl))
+                        ->set('asset_id = ' . (int) $this->asset_id);
+                    $this->appendPrimaryKeys($query);
+                    $db->setQuery($query)->execute();
+                }
+            } catch (\Throwable $e) {
+                if ($createdAsset && isset($asset) && !empty($asset->id)) {
+                    try {
+                        $asset->delete();
+                    } catch (\Throwable) {
+                        // Preserve the original failure.
+                    }
+                }
+
+                $this->rollbackStore($isNew, $originalKeys, $previousRow, $hadAssetProperty, $originalAssetId);
+
+                throw $e;
             }
         }
 
@@ -1010,6 +1058,60 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
         $this->getDispatcher()->dispatch('onTableAfterStore', $event);
 
         return $result;
+    }
+
+    /**
+     * Roll back the row write when asset tracking fails during store().
+     *
+     * @param   bool     $isNew             True if store() inserted a new row.
+     * @param   array    $originalKeys      Original primary key values before store().
+     * @param   ?object  $previousRow       Database row snapshot captured before updateObject().
+     * @param   bool     $hadAssetProperty  Whether the instance had an asset_id property before store().
+     * @param   mixed    $originalAssetId   Original asset_id value before store().
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function rollbackStore(bool $isNew, array $originalKeys, ?object $previousRow, bool $hadAssetProperty, $originalAssetId): void
+    {
+        $db = $this->getDatabase();
+
+        if ($isNew) {
+            if ($this->hasPrimaryKey()) {
+                $query = $db->createQuery()
+                    ->delete($db->quoteName($this->_tbl));
+                $this->appendPrimaryKeys($query);
+                $db->setQuery($query)->execute();
+            }
+
+            foreach ($originalKeys as $key => $value) {
+                $this->$key = $value;
+            }
+        } elseif ($previousRow !== null) {
+            $db->updateObject($this->_tbl, $previousRow, $this->_tbl_keys, true);
+        }
+
+        $this->restoreAssetProperty($hadAssetProperty, $originalAssetId);
+    }
+
+    /**
+     * Restore the asset_id property on the table instance.
+     *
+     * @param   bool   $hadAssetProperty  Whether the instance had an asset_id property before store().
+     * @param   mixed  $originalAssetId   Original asset_id value before store().
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function restoreAssetProperty(bool $hadAssetProperty, $originalAssetId): void
+    {
+        if ($hadAssetProperty) {
+            $this->asset_id = $originalAssetId;
+        } else {
+            unset($this->asset_id);
+        }
     }
 
     /**
