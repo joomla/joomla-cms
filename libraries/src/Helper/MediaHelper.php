@@ -316,8 +316,10 @@ class MediaHelper
     }
 
     /**
-     * Converts a file name to ASCII. A transliterator provided by the active language is used first,
-     * then the Joomla transliteration of Latin characters and finally the PHP intl extension when available.
+     * Converts a file name to ASCII. The PHP intl extension is used first when available, as File::makeSafe()
+     * did before, so names stay the same as before and don't depend on the language of the user.
+     * Only characters intl couldn't convert go to the Joomla transliteration of Latin characters
+     * and then to a transliterator provided by the active language.
      * Characters which can't be converted are left in place, the caller removes them.
      *
      * @param   string  $value  The value to transliterate
@@ -328,6 +330,20 @@ class MediaHelper
      */
     private static function transliterateFileName(string $value): string
     {
+        if (\function_exists('transliterator_transliterate')) {
+            $value = transliterator_transliterate('Any-Latin; Latin-ASCII', $value) ?: $value;
+        }
+
+        if (!preg_match('/[^\x00-\x7F]/', $value)) {
+            return $value;
+        }
+
+        $value = Transliterate::utf8_latin_to_ascii($value);
+
+        if (!preg_match('/[^\x00-\x7F]/', $value)) {
+            return $value;
+        }
+
         try {
             $transliterator = Factory::getApplication()->getLanguage()->getTransliterator();
         } catch (\Exception) {
@@ -336,12 +352,6 @@ class MediaHelper
 
         if (\is_callable($transliterator)) {
             $value = (string) \call_user_func($transliterator, $value);
-        }
-
-        $value = Transliterate::utf8_latin_to_ascii($value);
-
-        if (preg_match('/[^\x00-\x7F]/', $value) && \function_exists('transliterator_transliterate')) {
-            $value = transliterator_transliterate('Any-Latin; Latin-ASCII', $value) ?: $value;
         }
 
         return $value;

@@ -10,9 +10,12 @@
 
 namespace Joomla\Tests\Unit\Libraries\Cms\Helper;
 
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Component\ComponentRecord;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\MediaHelper;
+use Joomla\CMS\Language\Language;
 use Joomla\Registry\Registry;
 use Joomla\Tests\Unit\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -239,6 +242,41 @@ class MediaHelperTest extends UnitTestCase
         }
 
         $this->assertSame('zapros.png', MediaHelper::sanitizeFileName('запрос.png', new Registry(['filename_format' => 'url'])));
+    }
+
+    /**
+     * File::makeSafe() transliterated with intl before this option existed. The transliterator of the
+     * active language may lower case the name, as ru-RU does, so it only gets what intl couldn't convert.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('transliterates like before and independent of the language of the user')]
+    public function testSanitizeFileNameTransliteratesLikeBefore()
+    {
+        if (!\function_exists('transliterator_transliterate')) {
+            $this->markTestSkipped('The intl extension is needed to transliterate like File::makeSafe()');
+        }
+
+        $language = $this->createStub(Language::class);
+        $language->method('getTransliterator')->willReturn(static fn (string $value): string => mb_strtolower($value));
+
+        $application = $this->createStub(CMSApplication::class);
+        $application->method('getLanguage')->willReturn($language);
+
+        $previous             = Factory::$application;
+        Factory::$application = $application;
+
+        try {
+            $params = new Registry(['filename_format' => 'original', 'unicode_filenames' => 0]);
+
+            $this->assertSame('Angstrom Strasse.jpg', MediaHelper::sanitizeFileName('Ångström Straße.jpg', $params));
+            $this->assertSame('Zapros Foto.png', MediaHelper::sanitizeFileName('Запрос Фото.png', $params));
+            $this->assertSame('My Holiday Photo 2025.jpg', MediaHelper::sanitizeFileName('My Holiday Photo 2025.JPG', $params));
+        } finally {
+            Factory::$application = $previous;
+        }
     }
 
     /**
