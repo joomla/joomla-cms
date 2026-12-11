@@ -82,7 +82,6 @@
 				name="type"
 				type="text"
 				label="COM_SCHEDULER_FIELD_TASK_TYPE"
-				required="true"
 				readonly="true"
 				maxlength="1024"
 			/>
@@ -237,7 +236,6 @@
 			label="COM_SCHEDULER_LABEL_TASK_PRIORITY"
 			description="COM_SCHEDULER_DESCRIPTION_TASK_PRIORITY"
 			validate="options"
-			required="true"
 			default="0"
 			>
 			<option value="-1">COM_SCHEDULER_LABEL_TASK_PRIORITY_LOW</option>
@@ -248,25 +246,24 @@
 
 	<fields name="params">
 		<fieldset name="logging">
-				<field
-					name="individual_log"
-					type="radio"
-					label="COM_SCHEDULER_FIELD_LABEL_INDIVIDUAL_LOG"
-					layout="joomla.form.field.radio.switcher"
-					default="0"
-					required="true"
-					filter="boolean"
-					>
-					<option value="0">JDISABLED</option>
-					<option value="1">JENABLED</option>
-				</field>
-				<field
-					name="log_file"
-					type="text"
-					label="COM_SCHEDULER_FIELD_LABEL_LOG_FILE"
-					showon="individual_log:1"
-					hint="COM_SCHEDULER_FIELD_HINT_LOG_FILE_AUTO"
-				/>
+			<field
+				name="individual_log"
+				type="radio"
+				label="COM_SCHEDULER_FIELD_LABEL_INDIVIDUAL_LOG"
+				layout="joomla.form.field.radio.switcher"
+				default="0"
+				filter="boolean"
+				>
+				<option value="0">JDISABLED</option>
+				<option value="1">JENABLED</option>
+			</field>
+			<field
+				name="log_file"
+				type="text"
+				label="COM_SCHEDULER_FIELD_LABEL_LOG_FILE"
+				showon="individual_log:1"
+				hint="COM_SCHEDULER_FIELD_HINT_LOG_FILE_AUTO"
+			/>
 		</fieldset>
 	</fields>
 </form>
