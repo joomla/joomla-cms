@@ -13,9 +13,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the Joomla Platform.
@@ -70,7 +68,7 @@ class TimeField extends FormField
      *
      * @var string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.0.0
      */
     protected $filter = '';
 
@@ -235,7 +233,7 @@ class TimeField extends FormField
      *
      * @return  mixed   The filtered value.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.0.0
      */
     public function filter($value, $group = null, ?Registry $input = null)
     {

@@ -12,9 +12,7 @@ namespace Joomla\CMS\Event\Contact;
 use Joomla\CMS\Event\AbstractImmutableEvent;
 use Joomla\CMS\Event\ReshapeArgumentsAware;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Contact events
@@ -31,7 +29,7 @@ class SubmitContactEvent extends AbstractImmutableEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['subject', 'data'];
 
@@ -63,8 +61,8 @@ class SubmitContactEvent extends AbstractImmutableEvent
         }
 
         // For backward compatibility make sure the content is referenced
-        // @todo: Remove in Joomla 6
-        // @deprecated: Passing argument by reference is deprecated, and will not work in Joomla 6
+        // @todo: Remove in Joomla 7
+        // @deprecated: Passing argument by reference is deprecated, and will not work in Joomla 7
         if (key($arguments) === 0) {
             $this->arguments['data'] = &$arguments[1];
         } elseif (\array_key_exists('data', $arguments)) {

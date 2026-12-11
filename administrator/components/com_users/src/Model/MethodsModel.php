@@ -18,9 +18,7 @@ use Joomla\CMS\User\User;
 use Joomla\Component\Users\Administrator\Helper\Mfa as MfaHelper;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Multi-factor Authentication Methods list page's model
@@ -97,7 +95,7 @@ class MethodsModel extends BaseDatabaseModel
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__user_mfa'))
             ->where($db->quoteName('user_id') . ' = :user_id')
             ->bind(':user_id', $user->id, ParameterType::INTEGER);
@@ -187,7 +185,7 @@ class MethodsModel extends BaseDatabaseModel
     {
         $db         = $this->getDatabase();
         $profileKey = 'mfa.dontshow';
-        $query      = $db->getQuery(true)
+        $query      = $db->createQuery()
             ->select($db->quoteName('profile_value'))
             ->from($db->quoteName('#__user_profiles'))
             ->where($db->quoteName('user_id') . ' = :user_id')

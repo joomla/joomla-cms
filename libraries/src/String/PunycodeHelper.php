@@ -14,9 +14,7 @@ use Algo26\IdnaConvert\ToIdn;
 use Algo26\IdnaConvert\ToUnicode;
 use Joomla\Uri\UriHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla Platform String Punycode Class
@@ -196,7 +194,7 @@ abstract class PunycodeHelper
     public static function emailToPunycode($email)
     {
         if ($email === null) {
-            @trigger_error(\sprintf('Passing null value is deprecated in %s and will throw an exception in 6.0.', __METHOD__), E_USER_DEPRECATED);
+            @trigger_error(\sprintf('Passing null value is deprecated in %s and will throw an exception in 7.0.', __METHOD__), E_USER_DEPRECATED);
             return '';
         }
 

@@ -10,14 +10,13 @@
 
 namespace Joomla\Component\Content\Api\Controller;
 
+use Joomla\CMS\Categories\CategoryChangeTrait;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\MVC\Controller\ApiController;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The article controller
@@ -26,6 +25,8 @@ use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
  */
 class ArticlesController extends ApiController
 {
+    use CategoryChangeTrait;
+
     /**
      * The content type of the item.
      *
@@ -90,6 +91,14 @@ class ArticlesController extends ApiController
             $this->modelState->set('filter.modified_end', $filter->clean($apiFilterInfo['modified_end'], 'STRING'));
         }
 
+        if (\array_key_exists('checked_out', $apiFilterInfo)) {
+            $this->modelState->set('filter.checked_out', $filter->clean($apiFilterInfo['checked_out'], 'INT'));
+        }
+
+        if (\array_key_exists('stage', $apiFilterInfo)) {
+            $this->modelState->set('filter.stage', $filter->clean($apiFilterInfo['stage'], 'INT'));
+        }
+
         $apiListInfo = $this->input->get('list', [], 'array');
 
         if (\array_key_exists('ordering', $apiListInfo)) {
@@ -130,5 +139,46 @@ class ArticlesController extends ApiController
         }
 
         return $data;
+    }
+
+    /**
+     * Method to check if you can add a new record.
+     *
+     * Like in the administrator, the create permission is checked in the target category.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  boolean
+     *
+     * @since   6.2.1
+     */
+    protected function allowAdd($data = [])
+    {
+        if (!$this->allowCategoryAdd($data)) {
+            return false;
+        }
+
+        return parent::allowAdd($data);
+    }
+
+    /**
+     * Method to check if you can edit an existing record.
+     *
+     * Moving a record to another category requires the create permission in the target category.
+     *
+     * @param   array   $data  An array of input data.
+     * @param   string  $key   The name of the key for the primary key; default is id.
+     *
+     * @return  boolean
+     *
+     * @since   6.2.1
+     */
+    protected function allowEdit($data = [], $key = 'id')
+    {
+        return parent::allowEdit($data, $key) && $this->allowCategoryChange(
+            $this->getModel('article')->getTable(),
+            isset($data[$key]) ? (int) $data[$key] : 0,
+            $this->input->get('data', json_decode($this->input->json->getRaw(), true), 'array')
+        );
     }
 }

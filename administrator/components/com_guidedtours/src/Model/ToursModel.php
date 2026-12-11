@@ -19,9 +19,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model class for Tours
@@ -113,7 +111,7 @@ class ToursModel extends ListModel
     {
         // Create a new query object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Select the required fields from the table.
         $query->select(
@@ -123,7 +121,7 @@ class ToursModel extends ListModel
             )
         );
 
-        $subQuery = $db->getQuery(true)
+        $subQuery = $db->createQuery()
             ->select('COUNT(' . $db->quoteName('s.id') . ')')
             ->from($db->quoteName('#__guidedtour_steps', 's'))
             ->where(

@@ -13,14 +13,11 @@ namespace Joomla\Component\Plugins\Administrator\View\Plugin;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Plugins\Administrator\Model\PluginModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a plugin.
@@ -70,6 +67,7 @@ class HtmlView extends BaseHtmlView
     {
         /** @var PluginModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         $this->state = $model->getState();
         $this->item  = $model->getItem();
@@ -81,10 +79,9 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         if ($this->getLayout() !== 'modal') {
             $this->addToolbar();

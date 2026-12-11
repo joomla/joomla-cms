@@ -12,9 +12,7 @@ namespace Joomla\CMS\HTML\Helpers;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility class for jQuery JavaScript behaviors
@@ -44,7 +42,7 @@ abstract class Jquery
      *
      * @since   3.0
      *
-     * @deprecated  4.0 will be removed in 6.0
+     * @deprecated  4.0 will be removed in 7.0
      *              Use webasset manager instead
      *              Example:
      *              $wa = Factory::getApplication()->getDocument()->getWebAssetManager();

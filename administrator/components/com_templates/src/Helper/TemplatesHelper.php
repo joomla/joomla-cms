@@ -17,9 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Templates component helper.
@@ -54,7 +52,7 @@ class TemplatesHelper
     {
         // Build the filter options.
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('element', 'value'))
             ->select($db->quoteName('name', 'text'))

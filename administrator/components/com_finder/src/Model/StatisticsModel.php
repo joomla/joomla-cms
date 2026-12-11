@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Plugin\PluginHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Statistics model class for Finder.
@@ -36,7 +34,7 @@ class StatisticsModel extends BaseDatabaseModel
     {
         // Initialise
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $data  = new \stdClass();
 
         $query->select('COUNT(term_id)')

@@ -21,9 +21,7 @@ use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Shortcut plugin to add accessible keyboard shortcuts to the administrator templates.
@@ -110,7 +108,11 @@ final class Shortcut extends CMSPlugin implements SubscriberInterface, Dispatche
             ['hotkeysjs', 'joomla.dialog']
         );
 
-        $timeout = $this->params->get('timeout', 2000);
+        $timeout = $app->getIdentity()->getParam('a11y_shortcut_timeout');
+
+        if (!is_numeric($timeout)) {
+            $timeout = $this->params->get('timeout', 2000);
+        }
 
         $document->addScriptOptions('plg_system_shortcut.shortcuts', $shortcuts);
         $document->addScriptOptions('plg_system_shortcut.timeout', $timeout);

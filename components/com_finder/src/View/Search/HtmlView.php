@@ -28,9 +28,7 @@ use Joomla\Component\Finder\Site\Helper\FinderHelper;
 use Joomla\Component\Finder\Site\Model\SearchModel;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Search HTML view class for the Finder package.
@@ -274,7 +272,7 @@ class HtmlView extends BaseHtmlView implements SiteRouterAwareInterface
         // Create hidden input elements for each part of the URI.
         foreach ($elements as $n => $v) {
             if (\is_scalar($v)) {
-                $fields .= '<input type="hidden" name="' . $n . '" value="' . $v . '">';
+                $fields .= '<input type="hidden" name="' . $this->escape($n) . '" value="' . $this->escape($v) . '">';
             }
         }
 

@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event\User;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for User save event
@@ -26,7 +24,7 @@ abstract class AbstractSaveEvent extends UserEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['subject', 'isNew'];
 

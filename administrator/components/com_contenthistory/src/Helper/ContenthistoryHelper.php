@@ -18,10 +18,9 @@ use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
+use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories helper.
@@ -75,8 +74,18 @@ class ContenthistoryHelper
 
         if (\is_object($object)) {
             foreach ($object as $name => $value) {
-                if (!\is_null($value) && $subObject = json_decode($value)) {
-                    $object->$name = $subObject;
+                if (!\is_null($value)) {
+                    if (\is_object($value)) {
+                        $object->$name = ArrayHelper::fromObject($value);
+                        continue;
+                    }
+
+                    if (str_starts_with($value, '{')) {
+                        $object->$name = json_decode($value);
+                        continue;
+                    }
+
+                    $object->$name = $value;
                 }
             }
         }
@@ -191,7 +200,7 @@ class ContenthistoryHelper
         if (isset($lookup->sourceColumn, $lookup->targetTable, $lookup->targetColumn, $lookup->displayColumn)) {
             $db    = Factory::getDbo();
             $value = (int) $value;
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->select($db->quoteName($lookup->displayColumn))
                 ->from($db->quoteName($lookup->targetTable))
                 ->where($db->quoteName($lookup->targetColumn) . ' = :value')
@@ -350,8 +359,24 @@ class ContenthistoryHelper
                     $sourceColumn = $lookup->sourceColumn ?? false;
                     $sourceValue  = $object->$sourceColumn->value ?? false;
 
-                    if ($sourceColumn && $sourceValue && ($lookupValue = static::getLookupValue($lookup, $sourceValue))) {
-                        $object->$sourceColumn->value = $lookupValue;
+                    if (!\is_array($sourceValue)) {
+                        if ($sourceColumn && $sourceValue && ($lookupValue = static::getLookupValue($lookup, $sourceValue))) {
+                            $object->$sourceColumn->value = $lookupValue;
+                        }
+
+                        continue;
+                    }
+
+                    if (\is_array($sourceValue)) {
+                        $result = [];
+
+                        foreach ($sourceValue as $key => $subValue) {
+                            if ($sourceColumn && $subValue && ($lookupValue = static::getLookupValue($lookup, $subValue))) {
+                                $result[$key] = $lookupValue;
+                            }
+
+                            $object->$sourceColumn->value = $result;
+                        }
                     }
                 }
             }

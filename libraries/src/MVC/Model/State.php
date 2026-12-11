@@ -11,9 +11,7 @@ namespace Joomla\CMS\MVC\Model;
 
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * A simple state holder class. This class acts for transition from CMSObject to Registry
@@ -21,7 +19,7 @@ use Joomla\Registry\Registry;
  *
  * @since  5.0.0
  *
- * @deprecated  7.0 Use the Registry directly
+ * @deprecated  5.0.0 will be removed in 7.0, use the Registry directly
  */
 class State extends Registry
 {
@@ -70,7 +68,7 @@ class State extends Registry
       *
       * @since   5.0.0
       *
-      * @deprecated  7.0 Use toArray instead
+      * @deprecated  5.0.0 will be removed in 7.0, use toArray instead
       */
     public function getProperties()
     {

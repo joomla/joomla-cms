@@ -17,9 +17,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Editor menu button
@@ -71,7 +69,7 @@ final class Menu extends CMSPlugin implements SubscriberInterface
      *
      * @since  3.7.0
      *
-     * @deprecated  5.0 Use onEditorButtonsSetup event
+     * @deprecated  5.0 Use onEditorButtonsSetup event instead, will be removed in 7.0
      */
     public function onDisplay($name)
     {
@@ -103,6 +101,16 @@ final class Menu extends CMSPlugin implements SubscriberInterface
                     'name' => $this->_type . '_' . $this->_name,
                 ]
             );
+
+            // Register as a link source for editors that offer a link picker (e.g. TinyMCE)
+            $this->getApplication()->getDocument()->addScriptOptions('editor-link-providers', [
+                $this->_name => [
+                    'title'  => Text::_('PLG_EDITORS-XTD_MENU_BUTTON_MENU'),
+                    'icon'   => 'list',
+                    'src'    => 'index.php?option=com_menus&view=items&layout=modal&tmpl=component',
+                    'select' => 'content',
+                ],
+            ], true);
 
             return $button;
         }

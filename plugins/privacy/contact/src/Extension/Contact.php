@@ -15,9 +15,7 @@ use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Privacy plugin managing Joomla user contact data
@@ -67,7 +65,7 @@ final class Contact extends PrivacyPlugin implements SubscriberInterface
         $domains[] = $domain;
         $db        = $this->getDatabase();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__contact_details'))
             ->order($db->quoteName('ordering') . ' ASC');

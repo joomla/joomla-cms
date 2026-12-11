@@ -12,9 +12,7 @@ namespace Joomla\CMS\Component\Router;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Component\Router\Rules\RulesInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View-based component routing class
@@ -266,7 +264,7 @@ abstract class RouterView extends RouterBase
             $r = null;
 
             if (!preg_match('/(.*)Router/i', \get_class($this), $r)) {
-                throw new \Exception('JLIB_APPLICATION_ERROR_ROUTER_GET_NAME', 500);
+                throw new \Exception(\sprintf($this->app->getLanguage()->_('JLIB_APPLICATION_ERROR_GET_NAME'), __METHOD__), 500);
             }
 
             $this->name = str_replace('com_', '', ComponentHelper::getComponentName($this, strtolower($r[1])));

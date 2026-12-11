@@ -11,9 +11,7 @@ namespace Joomla\CMS\Form\Field;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field to load a list of predefined values
@@ -31,7 +29,7 @@ abstract class PredefinedlistField extends ListField
     protected $type = 'Predefinedlist';
 
     /**
-     * Cached array of the category items.
+     * Cached array of the predefined items.
      *
      * @var    array[]
      * @since  3.2
@@ -98,7 +96,7 @@ abstract class PredefinedlistField extends ListField
     protected function getOptions()
     {
         // Hash for caching
-        $hash = md5($this->element);
+        $hash = md5($this->element->asXML());
         $type = strtolower($this->type);
 
         if (!isset(static::$options[$type][$hash]) && !empty($this->predefinedOptions)) {

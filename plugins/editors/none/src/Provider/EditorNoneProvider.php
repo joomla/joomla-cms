@@ -14,6 +14,8 @@ use Joomla\CMS\Editor\AbstractEditorProvider;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
+\defined('_JEXEC') or die;
+
 /**
  * Editor provider class
  *
@@ -89,6 +91,14 @@ final class EditorNoneProvider extends AbstractEditorProvider
         $asset    = $params['asset'] ?? 0;
         $author   = $params['author'] ?? 0;
         $readonly = !empty($params['readonly']) ? ' readonly disabled' : '';
+
+        if (!$width && !$col) {
+            $width = '100%';
+        }
+
+        if (!$height && !$row) {
+            $height = '500px';
+        }
 
         if (!$id) {
             $id = $name;

@@ -13,13 +13,11 @@ namespace Joomla\Component\Installer\Administrator\View\Update;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\Component\Installer\Administrator\Helper\InstallerHelper as CmsInstallerHelper;
+use Joomla\Component\Installer\Administrator\Helper\InstallerHelper;
 use Joomla\Component\Installer\Administrator\Model\UpdateModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Update View
@@ -99,12 +97,12 @@ class HtmlView extends InstallerViewDefault
         }
 
         // Find if there are any updates which require but are missing a Download Key
-        if (!class_exists('Joomla\Component\Installer\Administrator\Helper\InstallerHelper')) {
-            require_once JPATH_COMPONENT_ADMINISTRATOR . '/Helper/InstallerHelper.php';
+        if (!class_exists(InstallerHelper::class)) {
+            require_once JPATH_ADMINISTRATOR . '/components/com_installer/src/Helper/InstallerHelper.php';
         }
 
         $mappingCallback = function ($item) {
-            $dlkeyInfo                  = CmsInstallerHelper::getDownloadKey($item);
+            $dlkeyInfo                  = InstallerHelper::getDownloadKey($item);
             $item->isMissingDownloadKey = $dlkeyInfo['supported'] && !$dlkeyInfo['valid'];
 
             if ($item->isMissingDownloadKey) {
@@ -120,6 +118,11 @@ class HtmlView extends InstallerViewDefault
             $msg = Text::plural('COM_INSTALLER_UPDATE_MISSING_DOWNLOADKEY_LABEL_N', $this->missingDownloadKeys, $url);
             Factory::getApplication()->enqueueMessage($msg, CMSApplication::MSG_WARNING);
         }
+
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         parent::display($tpl);
     }

@@ -12,16 +12,13 @@ namespace Joomla\Component\Workflow\Administrator\View\Stage;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Workflow\Administrator\Helper\StageHelper;
 use Joomla\Component\Workflow\Administrator\Model\StageModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class to add or edit a stage of a workflow
@@ -84,16 +81,12 @@ class HtmlView extends BaseHtmlView
     {
         /** @var StageModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         // Get the Data
         $this->state = $model->getState();
         $this->form  = $model->getForm();
         $this->item  = $model->getItem();
-
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
 
         $extension = $this->state->get('filter.extension');
 
@@ -104,6 +97,10 @@ class HtmlView extends BaseHtmlView
         if (!empty($parts)) {
             $this->section = array_shift($parts);
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task', 'stage.edit');
 
         // Set the toolbar
         $this->addToolbar();

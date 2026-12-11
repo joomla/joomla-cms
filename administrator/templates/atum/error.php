@@ -8,14 +8,14 @@
  * @since       4.0.0
  */
 
-defined('_JEXEC') or die;
+\defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 
 /** @var \Joomla\CMS\Document\ErrorDocument $this */
 
 // Authenticated versus guest have different displays
-$user = Factory::getUser();
+$user = Factory::getApplication()->getIdentity();
 
 if ($user->guest) {
     require __DIR__ . '/error_login.php';

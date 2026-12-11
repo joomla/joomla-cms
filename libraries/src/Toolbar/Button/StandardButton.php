@@ -11,9 +11,7 @@ namespace Joomla\CMS\Toolbar\Button;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Renders a standard button
@@ -67,7 +65,7 @@ class StandardButton extends BasicButton
      *
      * @since   3.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Use render() instead.
      */
     public function fetchButton($type = 'Standard', $name = '', $text = '', $task = '', $list = true, $formId = null)

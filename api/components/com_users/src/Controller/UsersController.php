@@ -14,12 +14,11 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\ApiController;
+use Joomla\CMS\User\UserHelper;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The users controller
@@ -69,6 +68,10 @@ class UsersController extends ApiController
 
             if (!\array_key_exists('password', $body)) {
                 unset($data['password']);
+            }
+
+            if (!isset($data['groups'])) {
+                $data['groups'] = UserHelper::getUserGroups($data['id']);
             }
         }
 

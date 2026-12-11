@@ -23,9 +23,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Categories\Administrator\Model\CategoriesModel;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories view class for the Category package.
@@ -105,6 +103,7 @@ class HtmlView extends BaseHtmlView
     {
         /** @var CategoriesModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         $this->state         = $model->getState();
         $this->items         = $model->getItems();
@@ -116,11 +115,6 @@ class HtmlView extends BaseHtmlView
         // Written this way because we only want to call IsEmptyState if no items, to prevent always calling it when not needed.
         if (!\count($this->items) && $this->isEmptyState = $model->getIsEmptyState()) {
             $this->setLayout('emptystate');
-        }
-
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
         }
 
         // Preprocess the list of items to find ordering divisions.
@@ -160,7 +154,7 @@ class HtmlView extends BaseHtmlView
         // Add form control fields
         $this->filterForm
             ->addControlField('extension', $this->state->get('filter.extension', ''))
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('boxchecked', '0');
 
         parent::display($tpl);

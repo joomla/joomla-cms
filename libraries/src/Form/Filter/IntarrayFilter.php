@@ -14,9 +14,7 @@ use Joomla\CMS\Form\FormFilterInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Filter class for integer arrays
@@ -43,7 +41,7 @@ class IntarrayFilter implements FormFilterInterface
     public function filter(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null)
     {
         if (strtoupper((string) $element['filter']) === 'INT_ARRAY') {
-            @trigger_error('`INT_ARRAY` form filter is deprecated and will be removed in 5.0. Use `Intarray` instead', E_USER_DEPRECATED);
+            @trigger_error('`INT_ARRAY` form filter is deprecated and will be removed in 7.0. Use `Intarray` instead', E_USER_DEPRECATED);
         }
 
         if (\is_object($value)) {

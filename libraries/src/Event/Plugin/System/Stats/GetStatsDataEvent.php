@@ -15,9 +15,7 @@ use Joomla\CMS\Event\Result\ResultAware;
 use Joomla\CMS\Event\Result\ResultAwareInterface;
 use Joomla\CMS\Event\Result\ResultTypeArrayAware;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Stats plugin.
@@ -38,7 +36,7 @@ class GetStatsDataEvent extends AbstractImmutableEvent implements ResultAwareInt
      * @var array
      *
      * @since  5.3.0
-     * @deprecated 5.3.0 will be removed in 6.0
+     * @deprecated 5.3.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['context'];
 

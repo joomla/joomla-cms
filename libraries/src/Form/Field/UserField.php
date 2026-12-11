@@ -13,9 +13,7 @@ use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Field to select a user ID from a modal list.
@@ -37,7 +35,7 @@ class UserField extends FormField
      *
      * @var   array
      * @since 3.5
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $groups = null;
 
@@ -46,7 +44,7 @@ class UserField extends FormField
      *
      * @var   array
      * @since 3.5
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $excluded = null;
 

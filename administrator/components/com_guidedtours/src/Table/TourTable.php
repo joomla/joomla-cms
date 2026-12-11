@@ -20,9 +20,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tours table class.
@@ -175,7 +173,7 @@ class TourTable extends Table implements CurrentUserInterface
      */
     protected function ensureUniqueUid()
     {
-        $table  = new TourTable($this->_db);
+        $table  = new TourTable($this->getDatabase());
         $unique = false;
         // Alter the title & uid
         while (!$unique) {

@@ -5,8 +5,6 @@
  *
  * @copyright  (C) 2007 Open Source Matters, Inc. <https://www.joomla.org>
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
- *
- * @phpcs:disable PSR1.Files.SideEffects
  */
 
 namespace Joomla\CMS\Utility;
@@ -65,7 +63,7 @@ class BufferStreamHandler
     public static function stream_register()
     {
         if (!self::$registered) {
-            stream_wrapper_register('buffer', '\\Joomla\\CMS\\Utility\\BufferStreamHandler');
+            stream_wrapper_register('buffer', BufferStreamHandler::class);
 
             self::$registered = true;
         }

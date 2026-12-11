@@ -10,13 +10,10 @@
 
 namespace Joomla\Component\Installer\Administrator\View\Discover;
 
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\Component\Installer\Administrator\Model\DiscoverModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Discover View
@@ -78,6 +75,7 @@ class HtmlView extends InstallerViewDefault
     {
         /** @var DiscoverModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         // Run discover from the model.
         if (!$model->checkExtensions()) {
@@ -94,10 +92,10 @@ class HtmlView extends InstallerViewDefault
             $this->setLayout('emptystate');
         }
 
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         parent::display($tpl);
     }

@@ -12,9 +12,7 @@ namespace Joomla\Component\Plugins\Administrator\Field;
 
 use Joomla\CMS\Form\Field\OrderingField;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Supports an HTML select list of plugins.
@@ -42,7 +40,7 @@ class PluginorderingField extends OrderingField
         $folder = $this->form->getValue('folder');
 
         // Build the query for the ordering list.
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('ordering', 'value'),

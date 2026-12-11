@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Abstract Extension Model.
@@ -126,7 +124,7 @@ class InstallerModel extends ListModel
                 $this->setState('list.limitstart', 0);
             }
 
-            return \array_slice($result, $limitstart, $limit ?: null);
+            return \array_slice($result, $limitstart ?: 0, $limit ?: null);
         }
 
         // Process searching, ordering and pagination for regular database fields.

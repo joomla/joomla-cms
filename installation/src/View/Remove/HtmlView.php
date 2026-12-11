@@ -15,9 +15,7 @@ use Joomla\CMS\Installation\Model\LanguagesModel;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Version;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The HTML Joomla Core Install Remove View
@@ -67,6 +65,14 @@ class HtmlView extends BaseHtmlView
     protected $installed_languages;
 
     /**
+     * If updates are disabled, we hide the box
+     *
+     * @var    boolean
+     * @since  5.4.1
+     */
+    protected $autoUpdatesDisabled = false;
+
+    /**
      * Execute and display a template script.
      *
      * @param   string|null  $tpl  The name of the template file to parse; automatically searches through the template paths.
@@ -91,6 +97,8 @@ class HtmlView extends BaseHtmlView
         $checksModel       = $this->getModel('Checks');
         $this->phpoptions  = $checksModel->getPhpOptions();
         $this->phpsettings = $checksModel->getPhpSettings();
+
+        $this->autoUpdatesDisabled = $checksModel->getAutoUpdatesDisabled();
 
         parent::display($tpl);
     }

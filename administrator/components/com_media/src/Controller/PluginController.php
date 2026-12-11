@@ -15,9 +15,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Media\Administrator\Event\OAuthCallbackEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Plugin Controller for OAuth2.0 callbacks
@@ -59,14 +57,15 @@ class PluginController extends BaseController
             }
 
             // Only import our required plugin, not entire group
-            PluginHelper::importPlugin('filesystem', $pluginName);
+            $dispatcher = $this->getDispatcher();
+            PluginHelper::importPlugin('filesystem', $pluginName, true, $dispatcher);
 
             // Event parameters
             $eventParameters = ['context' => $pluginName, 'input' => $this->input];
             $event           = new OAuthCallbackEvent('onFileSystemOAuthCallback', $eventParameters);
 
             // Get results from event
-            $eventResults = (array) $this->app->triggerEvent('onFileSystemOAuthCallback', $event);
+            $eventResults = (array) $dispatcher->dispatch('onFileSystemOAuthCallback', $event)->getArgument('result', []);
 
             // If event was not triggered in the selected Plugin, raise a warning and fallback to Control Panel
             if (!$eventResults) {

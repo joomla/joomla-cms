@@ -17,9 +17,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Banners component helper.
@@ -42,7 +40,7 @@ class BannersHelper extends ContentHelper
         $app     = Factory::getApplication();
         $user    = $app->getIdentity();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__banners'))
             ->where(
@@ -110,7 +108,7 @@ class BannersHelper extends ContentHelper
             }
 
             // Update the row ordering field.
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->update($db->quoteName('#__banners'))
                 ->set(
                     [
@@ -147,7 +145,7 @@ class BannersHelper extends ContentHelper
         $options = [];
 
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('id', 'value'),

@@ -16,9 +16,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Transition table
@@ -59,6 +57,27 @@ class TransitionTable extends Table
     }
 
     /**
+     * Overloaded check function
+     *
+     * @return  boolean  True on success
+     *
+     * @see     Table::check()
+     * @since   6.1.4
+     */
+    public function check(): bool
+    {
+        if (!parent::check()) {
+            return false;
+        }
+
+        if (empty($this->options)) {
+            $this->options = '{}';
+        }
+
+        return true;
+    }
+
+    /**
      * Method to bind an associative array or object to the Table instance.
      * This method only binds properties that are publicly accessible and optionally
      * takes an array of properties to ignore when binding.
@@ -94,7 +113,7 @@ class TransitionTable extends Table
     protected function _getAssetName()
     {
         $k        = $this->_tbl_key;
-        $workflow = new WorkflowTable($this->getDbo(), $this->getDispatcher());
+        $workflow = new WorkflowTable($this->getDatabase(), $this->getDispatcher());
         $workflow->load($this->workflow_id);
 
         $parts = explode('.', $workflow->extension);
@@ -128,9 +147,10 @@ class TransitionTable extends Table
      */
     protected function _getAssetParentId(?Table $table = null, $id = null)
     {
-        $asset = new Asset($this->getDbo(), $this->getDispatcher());
+        $db    = $this->getDatabase();
+        $asset = new Asset($db, $this->getDispatcher());
 
-        $workflow = new WorkflowTable($this->getDbo(), $this->getDispatcher());
+        $workflow = new WorkflowTable($db, $this->getDispatcher());
         $workflow->load($this->workflow_id);
 
         $parts = explode('.', $workflow->extension);

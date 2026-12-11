@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event\Result;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This Trait partially implements the ResultAwareInterface for type checking.
@@ -37,7 +35,7 @@ trait ResultTypeFloatAware
      * @var    boolean
      * @since  4.2.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              You should use nullable values or exceptions instead of returning boolean false results.
      */
     protected $resultIsFalseable = false;

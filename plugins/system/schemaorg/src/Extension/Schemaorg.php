@@ -10,6 +10,8 @@
 
 namespace Joomla\Plugin\System\Schemaorg\Extension;
 
+use Joomla\CMS\Document\ErrorDocument;
+use Joomla\CMS\Event\Application\BeforeCompileHeadEvent as BeforeCompileHeadApplicationEvent;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Event\Plugin\System\Schemaorg\BeforeCompileHeadEvent;
 use Joomla\CMS\Event\Plugin\System\Schemaorg\PrepareDataEvent;
@@ -26,6 +28,7 @@ use Joomla\CMS\Schemaorg\SchemaorgPrepareImageTrait;
 use Joomla\CMS\Schemaorg\SchemaorgServiceInterface;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryAwareTrait;
+use Joomla\CMS\WebAsset\Exception\UnknownAssetException;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherAwareInterface;
@@ -33,9 +36,7 @@ use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Schemaorg System Plugin
@@ -95,7 +96,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         if ($itemId > 0) {
             $db = $this->getDatabase();
 
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select('*')
                 ->from($db->quoteName('#__schemaorg'))
                 ->where($db->quoteName('itemId') . '= :itemId')
@@ -159,11 +160,11 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
             $user = $this->getApplication()->getIdentity();
 
-            $infoText = Text::_('PLG_SYSTEM_SCHEMAORG_FIELD_SCHEMA_DESCRIPTION_NOT_CONFIGURATED');
+            $infoText = Text::_('PLG_SYSTEM_SCHEMAORG_FIELD_SCHEMA_DESCRIPTION_NOT_CONFIGURED');
 
             // If edit permission are available, offer a link
             if ($user->authorise('core.edit', 'com_plugins')) {
-                $infoText = Text::sprintf('PLG_SYSTEM_SCHEMAORG_FIELD_SCHEMA_DESCRIPTION_NOT_CONFIGURATED_ADMIN', (int) $plugin->id);
+                $infoText = Text::sprintf('PLG_SYSTEM_SCHEMAORG_FIELD_SCHEMA_DESCRIPTION_NOT_CONFIGURED_ADMIN', (int) $plugin->id);
             }
 
             $form->setFieldAttribute('schemainfo', 'description', $infoText, 'schema');
@@ -201,7 +202,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $app     = $this->getApplication();
         $db      = $this->getDatabase();
 
-        if (!$app->isClient('administrator') || !$this->isSupported($context)) {
+        if (!$app->isClient('administrator') && !$app->isClient('api') || !$this->isSupported($context)) {
             return;
         }
 
@@ -212,7 +213,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select('*')
             ->from($db->quoteName('#__schemaorg'))
@@ -268,9 +269,11 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
      *
      * @since   5.0.0
      */
-    public function onBeforeCompileHead(): void
+    public function onBeforeCompileHead(BeforeCompileHeadApplicationEvent $event): void
     {
-        $app      = $this->getApplication();
+        $app      = $event->getApplication();
+        $doc      = $event->getDocument();
+        $wa       = $doc->getWebAssetManager();
         $baseType = $this->params->get('baseType', 'organization');
 
         $itemId  = (int) $app->getInput()->getInt('id');
@@ -281,6 +284,11 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         // We need the plugin configured at least once to add structured data
         if (!$app->isClient('site') || !\in_array($baseType, ['organization', 'person']) || !$this->isSupported($context)) {
             return;
+        }
+
+        // Do not add the item schema when the item is not shown (error page, 403 response)
+        if ($doc instanceof ErrorDocument || $this->getResponseStatus() >= 400) {
+            $itemId = 0;
         }
 
         $domain = Uri::root();
@@ -317,14 +325,21 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $siteSchema['url'] = $domain;
 
         // Image
-        $image = $this->params->get('image') ? HTMLHelper::_('cleanimageUrl', $this->params->get('image')) : false;
+        $image = $this->params->get('image') ? HTMLHelper::_('cleanImageUrl', $this->params->get('image')) : false;
 
         if ($image !== false) {
+            $logoUrl = $image->url;
+
+            // Ensure absolute URL for schema logo
+            if (!preg_match('#^(https?:)?//#i', $logoUrl)) {
+                $logoUrl = Uri::root() . ltrim($logoUrl, '/');
+            }
+
             $siteSchema['logo'] = [
                 '@type'      => 'ImageObject',
                 '@id'        => $domain . '#/schema/ImageObject/logo',
-                'url'        => $image->url,
-                'contentUrl' => $image->url,
+                'url'        => $logoUrl,
+                'contentUrl' => $logoUrl,
                 'width'      => $image->attributes['width'] ?? 0,
                 'height'     => $image->attributes['height'] ?? 0,
             ];
@@ -383,11 +398,30 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $webPageSchema['about']       = ['@id' => $baseId];
         $webPageSchema['inLanguage']  = $app->getLanguage()->getTag();
 
-        // We support Breadcrumb linking
-        $breadcrumbs = ModuleHelper::getModule('mod_breadcrumbs');
+        // Support Breadcrumb Schema linking
+        try {
+            try {
+                $breadcrumbsAsset = $wa->getRegistry()->get('script', 'inline.breadcrumbs-schemaorg');
+            } catch (UnknownAssetException $e) {
+                // Fallback for older versions of the breadcrumbs module
+                $breadcrumbsAsset = $wa->getRegistry()->get('script', 'inline.mod_breadcrumbs-schemaorg');
+                trigger_deprecation(
+                    'joomla/schemaorg',
+                    '5.4',
+                    'The inline.mod_breadcrumbs-schemaorg asset name is deprecated. Please use the generic inline.breadcrumbs-schemaorg asset name instead.'
+                );
+            }
 
-        if (!empty($breadcrumbs->id)) {
-            $webPageSchema['breadcrumb'] = ['@id' => $domain . '#/schema/BreadcrumbList/' . (int) $breadcrumbs->id];
+            $breadcrumbs = json_decode($breadcrumbsAsset->getOption('content'), true, 512, JSON_THROW_ON_ERROR);
+
+            if ($breadcrumbs['@type'] !== 'BreadcrumbList') {
+                trigger_error('The breadcrumbs schema is not of type BreadcrumbList', E_USER_WARNING);
+                throw new UnknownAssetException();
+            }
+
+            $webPageSchema['breadcrumb'] = ['@id' => $breadcrumbs['@id']];
+        } catch (UnknownAssetException $e) {
+            // No Breadcrumbs Schema found, so we don't add it
         }
 
         $baseSchema['@graph'][] = $webPageSchema;
@@ -395,7 +429,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         if ($itemId > 0) {
             // Load the table data from the database
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select('*')
                 ->from($db->quoteName('#__schemaorg'))
                 ->where($db->quoteName('itemId') . ' = :itemId')
@@ -412,6 +446,14 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
                 $localSchema->set('isPartOf', ['@id' => $webPageId]);
 
                 $itemSchema = $localSchema->toArray();
+
+                if (!empty($itemSchema['image'])) {
+                    $url = $itemSchema['image'] ?? '';
+
+                    if (!preg_match('#^(https?:)?//#i', $url)) {
+                        $itemSchema['image'] = Uri::root() . HTMLHelper::_('cleanImageUrl', $url)->url;
+                    }
+                }
 
                 $baseSchema['@graph'][] = $itemSchema;
             }
@@ -437,10 +479,16 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $schema->set('@graph', $data);
 
         $prettyPrint  = JDEBUG ? JSON_PRETTY_PRINT : 0;
-        $schemaString = $schema->toString('JSON', ['bitmask' => JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | $prettyPrint]);
+        $bitmask      = JSON_UNESCAPED_SLASHES
+            | JSON_HEX_TAG
+            | JSON_HEX_AMP
+            | JSON_HEX_APOS
+            | JSON_HEX_QUOT
+            | JSON_UNESCAPED_UNICODE
+            | $prettyPrint;
+        $schemaString = $schema->toString('JSON', ['bitmask' => $bitmask]);
 
         if ($schemaString !== '{}') {
-            $wa = $this->getApplication()->getDocument()->getWebAssetManager();
             $wa->addInlineScript($schemaString, ['name' => 'inline.schemaorg'], ['type' => 'application/ld+json']);
         }
     }
@@ -508,6 +556,26 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     }
 
     /**
+     * Returns the HTTP status code set on the application response
+     *
+     * @return  integer
+     *
+     * @since   6.2.1
+     */
+    private function getResponseStatus(): int
+    {
+        $status = 200;
+
+        foreach ($this->getApplication()->getHeaders() as $header) {
+            if (strtolower($header['name']) === 'status') {
+                $status = (int) $header['value'];
+            }
+        }
+
+        return $status;
+    }
+
+    /**
      * Check if the current plugin should execute schemaorg related activities
      *
      * @param   string  $context
@@ -544,11 +612,14 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
      */
     public function onContentAfterDelete(Model\AfterDeleteEvent $event)
     {
-        if (!$this->isSupported($event->getContext())) {
+        $context = $event->getContext();
+        $itemId  = $event->getItem()->id ?? 0;
+
+        if (!$itemId || !$this->isSupported($context)) {
             return;
         }
 
-        $this->deleteSchemaOrg($event->getItem()->id, $event->getContext());
+        $this->deleteSchemaOrg($itemId, $context);
     }
 
     /**
@@ -564,7 +635,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     public function deleteSchemaOrg($itemId, $context)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->delete($db->quoteName('#__schemaorg'))
             ->where($db->quoteName('itemId') . '= :itemId')

@@ -11,9 +11,7 @@ namespace Joomla\CMS\Form\Field;
 
 use Joomla\CMS\HTML\HTMLHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the Joomla! CMS.
@@ -39,7 +37,7 @@ class HeadertagField extends ListField
      */
     protected function getOptions()
     {
-        $options = [];
+        $options = parent::getOptions();
         $tags    = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div'];
 
         // Create one new option object for each tag

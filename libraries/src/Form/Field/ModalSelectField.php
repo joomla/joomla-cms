@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Form\Field;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
@@ -272,7 +270,7 @@ class ModalSelectField extends FormField
         if ($this->value && $this->sql_title_table && $this->sql_title_column && $this->sql_title_key) {
             try {
                 $db    = $this->getDatabase();
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select($db->quoteName($this->sql_title_column))
                     ->from($db->quoteName($this->sql_title_table))
                     ->where($db->quoteName($this->sql_title_key) . ' = :value')

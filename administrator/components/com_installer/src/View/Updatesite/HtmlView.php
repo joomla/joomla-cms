@@ -14,16 +14,13 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Installer\Administrator\Helper\InstallerHelper;
 use Joomla\Component\Installer\Administrator\Model\UpdatesiteModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit an update site.
@@ -64,7 +61,9 @@ class HtmlView extends InstallerViewDefault
     public function display($tpl = null): void
     {
         /** @var UpdatesiteModel $model */
-        $model      = $this->getModel();
+        $model = $this->getModel();
+        $model->setUseExceptions(true);
+
         $this->form = $model->getForm();
         $this->item = $model->getItem();
 
@@ -76,10 +75,9 @@ class HtmlView extends InstallerViewDefault
             $this->form->removeField('extra_query');
         }
 
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         parent::display($tpl);
     }
@@ -113,14 +111,8 @@ class HtmlView extends InstallerViewDefault
 
         // Can't save the record if it's checked out and editable
         if (!$checkedOut && $itemEditable && $this->form->getField('extra_query')) {
-            $saveGroup = $toolbar->dropdownButton('save-group');
-
-            $saveGroup->configure(
-                function (Toolbar $childBar) {
-                    $childBar->apply('updatesite.apply');
-                    $childBar->save('updatesite.save');
-                }
-            );
+            $toolbar->apply('updatesite.apply');
+            $toolbar->save('updatesite.save');
         }
 
         $toolbar->cancel('updatesite.cancel');

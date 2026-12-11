@@ -12,9 +12,7 @@ namespace Joomla\CMS\Pathway;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class to maintain a pathway.
@@ -59,7 +57,7 @@ class Pathway
      * @since       1.5
      * @throws      \RuntimeException
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Get the instance from the application
      *              Example:
      *              $app->getPathway()

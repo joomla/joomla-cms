@@ -20,9 +20,7 @@ use Joomla\Component\Content\Administrator\Model\ArticlesModel;
 use Joomla\Input\Input;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Articles list controller class.
@@ -162,7 +160,7 @@ class ArticlesController extends AdminController
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.0.0
      */
     public function getQuickiconFeatured()
     {

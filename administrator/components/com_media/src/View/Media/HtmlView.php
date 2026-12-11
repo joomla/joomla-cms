@@ -19,9 +19,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Media\Administrator\Model\MediaModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media List View
@@ -106,7 +104,7 @@ class HtmlView extends BaseHtmlView
             $toolbar->divider();
 
             // Add the create folder button
-            $layout = new FileLayout('toolbar.create-folder', JPATH_COMPONENT_ADMINISTRATOR . '/layouts');
+            $layout = new FileLayout('toolbar.create-folder', JPATH_ADMINISTRATOR . '/components/com_media/layouts');
 
             $toolbar->customButton('new')
                 ->html($layout->render([]));

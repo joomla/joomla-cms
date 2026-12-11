@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Component Dispatcher
@@ -85,7 +83,7 @@ class ComponentDispatcher extends Dispatcher
     {
         // Load common and local language files.
         $this->app->getLanguage()->load($this->option, JPATH_BASE) ||
-        $this->app->getLanguage()->load($this->option, JPATH_COMPONENT);
+        $this->app->getLanguage()->load($this->option, JPATH_BASE . '/components/' . $this->option);
     }
 
     /**
@@ -171,7 +169,7 @@ class ComponentDispatcher extends Dispatcher
 
         // Check if the controller could be created
         if (!$controller) {
-            throw new \InvalidArgumentException(Text::sprintf('JLIB_APPLICATION_ERROR_INVALID_CONTROLLER_CLASS', $name));
+            throw new \InvalidArgumentException(Text::sprintf('JLIB_APPLICATION_ERROR_INVALID_CONTROLLER_CLASS', $name), 404);
         }
 
         return $controller;

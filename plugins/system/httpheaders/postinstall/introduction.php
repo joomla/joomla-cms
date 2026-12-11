@@ -10,9 +10,7 @@
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Checks if the plugin is enabled. If not it returns true, meaning that the
@@ -39,7 +37,7 @@ function httpheaders_postinstall_action()
     // Enable the plugin
     $db = Factory::getDbo();
 
-    $query = $db->getQuery(true)
+    $query = $db->createQuery()
         ->update($db->quoteName('#__extensions'))
         ->set($db->quoteName('enabled') . ' = 1')
         ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
@@ -48,7 +46,7 @@ function httpheaders_postinstall_action()
     $db->setQuery($query);
     $db->execute();
 
-    $query = $db->getQuery(true)
+    $query = $db->createQuery()
         ->select('extension_id')
         ->from($db->quoteName('#__extensions'))
         ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))

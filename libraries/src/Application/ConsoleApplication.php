@@ -31,9 +31,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The Joomla! CMS Console Application
@@ -158,7 +156,7 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
      *
      * @since       4.0.0
      *
-     * @deprecated  4.0 will be removed in 6.0
+     * @deprecated  4.0 will be removed in 7.0
      *              This is a B/C proxy for deprecated read accesses, use getInput() method instead
      *              Example:
      *              $app->getInput();
@@ -209,14 +207,15 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
             self::MSG_EMERGENCY => 'caution',
             self::MSG_ERROR     => 'error',
             self::MSG_INFO      => 'note',
+            self::MSG_MESSAGE   => 'success', // consistent with joomla.system.message layout
             self::MSG_NOTICE    => 'note',
+            self::MSG_SUCCESS   => 'success',
             self::MSG_WARNING   => 'warning',
         ];
 
         // Output any enqueued messages before the app exits
         foreach ($this->getMessageQueue() as $type => $messages) {
             $method = $methodMap[$type] ?? 'comment';
-
             $style->$method($messages);
         }
 
@@ -298,6 +297,8 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
         return array_merge(
             parent::getDefaultCommands(),
             [
+                new Console\AutomatedUpdatesRegisterCommand(),
+                new Console\AutomatedUpdatesUnregisterCommand(),
                 new Console\CleanCacheCommand(),
                 new Console\CheckUpdatesCommand(),
                 new Console\CheckJoomlaUpdatesCommand(),
@@ -457,7 +458,7 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
      *
      * @throws     \InvalidArgumentException
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Inject the router or load it from the dependency injection container
      *              Example: Factory::getContainer()->get(ApiRouter::class);
      */

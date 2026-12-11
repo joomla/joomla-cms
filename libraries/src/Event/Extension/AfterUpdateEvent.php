@@ -11,9 +11,7 @@ namespace Joomla\CMS\Event\Extension;
 
 use Joomla\CMS\Installer\Installer;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Extension events
@@ -28,7 +26,7 @@ class AfterUpdateEvent extends AbstractExtensionEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['installer', 'eid'];
 

@@ -22,9 +22,7 @@ use Joomla\Event\EventInterface;
 use Joomla\Filesystem\Path;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility trait for plugins that offer `com_scheduler` compatible task routines. This trait defines a lot
@@ -169,6 +167,10 @@ trait TaskPluginTrait
     {
         $options = [];
 
+        // In case if the plugin is lazy loaded we might not initialise the object
+        // That means autoloading the language is not executed
+        $this->loadLanguage();
+
         foreach (self::TASKS_MAP as $routineId => $details) {
             // Sanity check against non-compliant plugins
             if (isset($details['langConstPrefix'])) {
@@ -296,8 +298,6 @@ trait TaskPluginTrait
             }
 
             try {
-                // Enable invocation of private/protected methods.
-                $method->setAccessible(true);
                 $exitCode = $method->invoke($this, $event);
             } catch (\ReflectionException $e) {
                 // @todo replace with language string (?)

@@ -25,9 +25,7 @@ use Joomla\Plugin\Editors\TinyMCE\PluginTraits\KnownButtons;
 use Joomla\Plugin\Editors\TinyMCE\PluginTraits\ToolbarPresets;
 use Joomla\Plugin\Editors\TinyMCE\Provider\TinyMCEProvider;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * TinyMCE Editor Plugin
@@ -39,7 +37,7 @@ final class TinyMCE extends CMSPlugin implements SubscriberInterface, Dispatcher
     use DatabaseAwareTrait;
     use DispatcherAwareTrait;
 
-    // @todo: KnownButtons, ToolbarPresets for backward compatibility. Remove in Joomla 6
+    // @todo: KnownButtons, ToolbarPresets for backward compatibility. Remove in Joomla 7
     use KnownButtons;
     use ToolbarPresets;
 

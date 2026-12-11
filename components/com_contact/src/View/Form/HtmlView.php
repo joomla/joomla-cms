@@ -18,9 +18,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Component\Contact\Administrator\Helper\ContactHelper;
 use Joomla\Component\Contact\Site\Model\FormModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML Contact View class for the Contact component
@@ -116,7 +114,7 @@ class HtmlView extends BaseHtmlView
         }
 
         // Create a shortcut to the parameters.
-        $this->params = $this->state->params;
+        $this->params = $this->state->get('params');
 
         // Escape strings for HTML output
         $this->pageclass_sfx = htmlspecialchars($this->params->get('pageclass_sfx', ''));
@@ -129,6 +127,11 @@ class HtmlView extends BaseHtmlView
             $lang = $this->getLanguage()->getTag();
             $this->form->setFieldAttribute('language', 'default', $lang);
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task')
+            ->addControlField('return', $this->return_page);
 
         $this->_prepareDocument();
 

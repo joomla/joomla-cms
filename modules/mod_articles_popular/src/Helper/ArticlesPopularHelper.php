@@ -22,9 +22,7 @@ use Joomla\Component\Content\Site\Helper\RouteHelper;
 use Joomla\Component\Content\Site\Model\ArticlesModel;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_articles_popular
@@ -66,7 +64,10 @@ class ArticlesPopularHelper
      */
     public function getArticles(Registry $moduleParams, SiteApplication $app)
     {
-        $cacheKey = md5(serialize([$moduleParams->toString(), $this->module->module, $this->module->id]));
+        $access     = !ComponentHelper::getParams('com_content')->get('show_noauth');
+        $authorised = Access::getAuthorisedViewLevels($app->getIdentity()->id);
+
+        $cacheKey = md5(serialize([$moduleParams->toString(), $this->module->module, $this->module->id, $access, $authorised]));
 
         /** @var OutputController $cache */
         $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
@@ -93,7 +94,6 @@ class ArticlesPopularHelper
             $articlesModel->setState('load_tags', false);
 
             // Access filter
-            $access = !ComponentHelper::getParams('com_content')->get('show_noauth');
             $articlesModel->setState('filter.access', $access);
 
             // Category filter
@@ -121,7 +121,7 @@ class ArticlesPopularHelper
             $items      = [];
             $itemParams = new \stdClass();
 
-            $itemParams->authorised = Access::getAuthorisedViewLevels($app->getIdentity()->id);
+            $itemParams->authorised = $authorised;
             $itemParams->access     = $access;
 
             foreach ($articlesModel->getItems() as $item) {
@@ -171,7 +171,7 @@ class ArticlesPopularHelper
      *
      * @since  4.3.0
      *
-     * @deprecated 4.3 will be removed in 6.0
+     * @deprecated 4.3 will be removed in 7.0
      *             Use the non-static method getArticles
      *             Example: Factory::getApplication()->bootModule('mod_articles_popular', 'site')
      *                          ->getHelper('ArticlesPopularHelper')

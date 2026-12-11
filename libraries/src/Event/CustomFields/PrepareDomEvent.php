@@ -11,9 +11,7 @@ namespace Joomla\CMS\Event\CustomFields;
 
 use Joomla\CMS\Form\Form;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for CustomFields events
@@ -28,7 +26,7 @@ class PrepareDomEvent extends CustomFieldsEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['subject', 'fieldset', 'form'];
 

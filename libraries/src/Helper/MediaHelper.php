@@ -18,9 +18,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Filesystem\File;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media helper class
@@ -56,7 +54,7 @@ class MediaHelper
     {
         static $imageTypes = 'xcf|odg|gif|jpg|jpeg|png|bmp|webp|avif';
 
-        return preg_match("/\.(?:$imageTypes)$/i", $fileName);
+        return (bool) preg_match("/\.(?:$imageTypes)$/i", $fileName);
     }
 
     /**
@@ -89,9 +87,9 @@ class MediaHelper
         $mime = false;
 
         try {
-            if ($isImage && \function_exists('exif_imagetype')) {
+            if ($isImage && \function_exists('exif_imagetype') && filesize($file) > 12) {
                 $mime = image_type_to_mime_type(exif_imagetype($file));
-            } elseif ($isImage && \function_exists('getimagesize')) {
+            } elseif ($isImage && \function_exists('getimagesize') && filesize($file) > 12) {
                 $imagesize = getimagesize($file);
                 $mime      = $imagesize['mime'] ?? false;
             } elseif (\function_exists('mime_content_type')) {
@@ -165,6 +163,11 @@ class MediaHelper
      * @return  boolean  true if it passes the checks else false
      *
      * @since   4.0.0
+     *
+     * @deprecated  6.2.1 will be removed in 8.0
+     *              Only the given extension is checked, executable extensions buried in the
+     *              file name (e.g. "image.php.gif") are not detected.
+     *              Use MediaHelper::checkFileName() with the full file name instead.
      */
     public static function checkFileExtension($extension, $component = 'com_media', $allowedExecutables = []): bool
     {
@@ -194,11 +197,60 @@ class MediaHelper
     }
 
     /**
+     * Checks whether the file name is allowed for media files: no dot-separated extension segment
+     * may be a blocked executable extension (e.g. "image.php.gif"), and the final extension must
+     * be one of the allowed or ignored extensions of the component.
+     *
+     * @param   string    $fileName            The file name (basename) to check
+     * @param   string    $component           The optional name for the component storing the parameters
+     * @param   string[]  $allowedExecutables  Array of executable file types that shall be allowed
+     *
+     * @return  boolean  true if it passes the checks else false
+     *
+     * @since   6.2.1
+     */
+    public static function checkFileName(string $fileName, string $component = 'com_media', array $allowedExecutables = []): bool
+    {
+        $filetypes = explode('.', $fileName);
+
+        if (\count($filetypes) < 2) {
+            // There seems to be no extension
+            return false;
+        }
+
+        // Drop the name part, only the extension segments are relevant
+        array_shift($filetypes);
+
+        // Ensure lowercase extensions
+        $filetypes = array_map('strtolower', $filetypes);
+
+        // Media file names should never have executable extensions buried in them.
+        $executables = array_merge(self::EXECUTABLES, InputFilter::FORBIDDEN_FILE_EXTENSIONS);
+
+        // Remove allowed executables from array
+        if (\count($allowedExecutables)) {
+            $executables = array_diff($executables, $allowedExecutables);
+        }
+
+        if (!empty(array_intersect($filetypes, $executables))) {
+            return false;
+        }
+
+        $extension = array_pop($filetypes);
+
+        $params    = ComponentHelper::getParams($component);
+        $allowable = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,ppt,txt,xcf,xls,csv')));
+        $ignored   = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
+
+        return $extension !== '' && (\in_array($extension, $allowable, true) || \in_array($extension, $ignored, true));
+    }
+
+    /**
      * Checks if the file can be uploaded
      *
      * @param   array     $file                File information
      * @param   string    $component           The option name for the component storing the parameters
-     * @param   string[]  $allowedExecutables  Array of executable file types that shall be whitelisted
+     * @param   string[]  $allowedExecutables  Array of executable file types that shall be allowed
      *
      * @return  boolean
      *
@@ -230,37 +282,15 @@ class MediaHelper
             return false;
         }
 
-        array_shift($filetypes);
-
-        // Media file names should never have executable extensions buried in them.
-        $executables = array_merge(self::EXECUTABLES, InputFilter::FORBIDDEN_FILE_EXTENSIONS);
-
-        // Remove allowed executables from array
-        if (\count($allowedExecutables)) {
-            $executables = array_diff($executables, $allowedExecutables);
-        }
-
-        // Ensure lowercase extension
-        $filetypes = array_map('strtolower', $filetypes);
-
-        $check = array_intersect($filetypes, $executables);
-
-        if (!empty($check)) {
+        // No executable extensions buried in the name and an allowed final extension
+        if (!self::checkFileName($file['name'], $component, (array) $allowedExecutables)) {
             $app->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE'), 'error');
 
             return false;
         }
 
-        $filetype = array_pop($filetypes);
-
-        $allowable = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,png,ppt,txt,xcf,xls,csv')));
-        $ignored   = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
-
-        if ($filetype === '' || !$filetype || (!\in_array($filetype, $allowable) && !\in_array($filetype, $ignored))) {
-            $app->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE'), 'error');
-
-            return false;
-        }
+        // Also needed after the restrict_uploads block for the SVG check
+        $filetype = strtolower(array_pop($filetypes));
 
         $maxSize = (int) ($params->get('upload_maxsize', 0) * 1024 * 1024);
 
@@ -271,6 +301,7 @@ class MediaHelper
         }
 
         if ($params->get('restrict_uploads', 1)) {
+            $ignored           = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
             $allowedExtensions = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,png,ppt,txt,xcf,xls,csv')));
 
             if (\in_array($filetype, $allowedExtensions)) {
@@ -500,7 +531,7 @@ class MediaHelper
         $svgErrors = $sanitizer->getXmlIssues();
 
         /**
-         * We allow comments and temp fix for bugs in svg-santitizer
+         * We allow comments and temp fix for bugs in svg-sanitizer
          * https://github.com/darylldoyle/svg-sanitizer/issues/64
          * https://github.com/darylldoyle/svg-sanitizer/issues/63
          * https://github.com/darylldoyle/svg-sanitizer/pull/65
@@ -519,7 +550,22 @@ class MediaHelper
 
         if ($isValid === false || \count($svgErrors)) {
             if ($shouldLogErrors) {
-                Factory::getApplication()->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNIEXSS'), 'error');
+                $messages = [];
+
+                foreach ($svgErrors as $error) {
+                    $messages[] = Text::sprintf(
+                        'JLIB_MEDIA_ERROR_SVG_ISSUE',
+                        htmlspecialchars($error['message'] ?? Text::_('JLIB_MEDIA_ERROR_SVG_UNKNOWN'), ENT_QUOTES, 'UTF-8')
+                    );
+                }
+
+                $messageText = Text::_('JLIB_MEDIA_ERROR_WARNIEXSS');
+
+                if (!empty($messages)) {
+                    $messageText .= '<br>' . implode('<br>', $messages);
+                }
+
+                Factory::getApplication()->enqueueMessage($messageText, 'error');
             }
 
             return false;

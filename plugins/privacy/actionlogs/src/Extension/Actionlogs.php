@@ -16,9 +16,7 @@ use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Privacy plugin managing Joomla actionlogs data
@@ -63,7 +61,7 @@ final class Actionlogs extends PrivacyPlugin implements SubscriberInterface
         $db     = $this->getDatabase();
         $userId = (int) $user->id;
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(['a.*', $db->quoteName('u.name')])
             ->from($db->quoteName('#__action_logs', 'a'))
             ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('a.user_id') . ' = ' . $db->quoteName('u.id'))

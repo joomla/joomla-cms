@@ -17,9 +17,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Editor Module button
@@ -71,7 +69,7 @@ final class Module extends CMSPlugin implements SubscriberInterface
      *
      * @since   3.5
      *
-     * @deprecated  5.0 Use onEditorButtonsSetup event
+     * @deprecated  5.0 Use onEditorButtonsSetup event instead, will be removed in 7.0
      */
     public function onDisplay($name)
     {

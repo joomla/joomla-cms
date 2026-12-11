@@ -12,16 +12,13 @@ namespace Joomla\Component\Workflow\Administrator\View\Workflow;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Workflow\Administrator\Helper\WorkflowHelper;
 use Joomla\Component\Workflow\Administrator\Model\WorkflowModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class to add or edit a workflow
@@ -89,15 +86,11 @@ class HtmlView extends BaseHtmlView
     {
         /** @var WorkflowModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         $this->state      = $model->getState();
         $this->form       = $model->getForm();
         $this->item       = $model->getItem();
-
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
 
         $extension = $this->state->get('filter.extension');
 
@@ -108,6 +101,10 @@ class HtmlView extends BaseHtmlView
         if (!empty($parts)) {
             $this->section = array_shift($parts);
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task', 'workflow.edit');
 
         // Set the toolbar
         $this->addToolbar();

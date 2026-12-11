@@ -26,9 +26,7 @@ use Joomla\Component\Finder\Administrator\Indexer\DebugIndexer;
 use Joomla\Component\Finder\Administrator\Indexer\Indexer;
 use Joomla\Component\Finder\Administrator\Response\Response;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Indexer controller class for Finder.
@@ -57,7 +55,6 @@ class IndexerController extends BaseController
         $dispatcher = $this->getDispatcher();
 
         if ($params->get('enable_logging', '0')) {
-            $options['format']    = '{DATE}\t{TIME}\t{LEVEL}\t{CODE}\t{MESSAGE}';
             $options['text_file'] = 'indexer.php';
             Log::addLogger($options);
         }
@@ -129,7 +126,6 @@ class IndexerController extends BaseController
         $dispatcher = $this->getDispatcher();
 
         if ($params->get('enable_logging', '0')) {
-            $options['format']    = '{DATE}\t{TIME}\t{LEVEL}\t{CODE}\t{MESSAGE}';
             $options['text_file'] = 'indexer.php';
             Log::addLogger($options);
         }
@@ -284,7 +280,6 @@ class IndexerController extends BaseController
         $params = ComponentHelper::getParams('com_finder');
 
         if ($params->get('enable_logging', '0')) {
-            $options['format']    = '{DATE}\t{TIME}\t{LEVEL}\t{CODE}\t{MESSAGE}';
             $options['text_file'] = 'indexer.php';
             Log::addLogger($options);
         }
@@ -354,9 +349,14 @@ class IndexerController extends BaseController
         try {
             // Import the finder plugins.
             class_alias(DebugAdapter::class, Adapter::class);
-            $plugin = $this->app->bootPlugin($this->app->getInput()->get('plugin'), 'finder');
+            $plugin             = $this->app->bootPlugin($this->app->getInput()->get('plugin'), 'finder');
+            DebugIndexer::$item = null;
             $plugin->setIndexer(new DebugIndexer());
             $plugin->debug($this->app->getInput()->get('id'));
+
+            if (DebugIndexer::$item === null) {
+                throw new \UnexpectedValueException(Text::_('COM_FINDER_INDEXER_ERROR_NO_ITEM'));
+            }
 
             $output = '';
 

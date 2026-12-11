@@ -1,11 +1,12 @@
 
 includes:
+	- phpstan-baseline.neon
 	- libraries/vendor/phpstan/phpstan-deprecation-rules/rules.neon
 	- build/phpstan/phpstan.neon
 
 parameters:
 	level: 0
-	phpVersion: 80100
+	phpVersion: 80300
 	reportUnmatchedIgnoredErrors: false
 	scanDirectories:
 		- libraries/php-encryption
@@ -23,6 +24,9 @@ parameters:
 		- administrator/cache
 		- administrator/components/com_joomlaupdate/finalisation.php
 	ignoreErrors:
+		-
+			identifier: joomla.jexecCheck
+			path: administrator/components/com_joomlaupdate/extract.php
 		-
 			message: '#Access to protected property [a-zA-Z0-9\\_]+\\HtmlView::\$[a-zA-Z0-9\\_]+.#'
 			paths:

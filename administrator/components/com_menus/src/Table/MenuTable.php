@@ -14,9 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Menu;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu table
@@ -41,8 +39,8 @@ class MenuTable extends Menu
 
         if ($return) {
             // Delete key from the #__modules_menu table
-            $db    = $this->getDbo();
-            $query = $db->getQuery(true)
+            $db    = $this->getDatabase();
+            $query = $db->createQuery()
                 ->delete($db->quoteName('#__modules_menu'))
                 ->where($db->quoteName('menuid') . ' = :pk')
                 ->bind(':pk', $pk, ParameterType::INTEGER);

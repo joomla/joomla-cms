@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories view base class.
@@ -102,7 +100,7 @@ class CategoriesView extends HtmlView
             return false;
         }
 
-        $params = &$state->params;
+        $params = $state->get('params');
 
         $items = [$parent->id => $items];
 

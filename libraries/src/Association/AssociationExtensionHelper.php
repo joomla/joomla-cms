@@ -11,9 +11,7 @@ namespace Joomla\CMS\Association;
 
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Association Extension Helper
@@ -25,7 +23,7 @@ abstract class AssociationExtensionHelper implements AssociationExtensionInterfa
     /**
      * The extension name
      *
-     * @var     array  $extension
+     * @var     string  $extension
      *
      * @since   3.7.0
      */
@@ -114,11 +112,12 @@ abstract class AssociationExtensionHelper implements AssociationExtensionInterfa
         $title   = '';
 
         return [
-            'fields'  => $fields,
-            'support' => $support,
-            'tables'  => $tables,
-            'joins'   => $joins,
-            'title'   => $title,
+            'fields'     => $fields,
+            'support'    => $support,
+            'tables'     => $tables,
+            'joins'      => $joins,
+            'title'      => $title,
+            'urlOptions' => $this->getUrlOptions($typeName),
         ];
     }
 
@@ -245,6 +244,20 @@ abstract class AssociationExtensionHelper implements AssociationExtensionInterfa
         }
 
         return substr($tmp, $pos + 1);
+    }
+
+    /**
+     * Get a table field name for a type
+     *
+     * @param   string  $typeName   The item type
+     *
+     * @return  array
+     *
+     * @since   6.1.0
+     */
+    public function getUrlOptions($type = '')
+    {
+        return [];
     }
 
     /**

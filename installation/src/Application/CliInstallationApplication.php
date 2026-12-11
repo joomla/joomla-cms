@@ -33,6 +33,8 @@ use Joomla\Session\SessionInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+\defined('_JEXEC') or die;
+
 /**
  * Joomla! Installation Application class.
  *
@@ -120,10 +122,6 @@ final class CliInstallationApplication extends Application implements CMSApplica
 
         // Store the debug value to config based on the JDEBUG flag.
         $this->config->set('debug', JDEBUG);
-
-        \define('JPATH_COMPONENT', JPATH_BASE);
-        \define('JPATH_COMPONENT_SITE', JPATH_SITE);
-        \define('JPATH_COMPONENT_ADMINISTRATOR', JPATH_ADMINISTRATOR);
 
         // Register the config to Factory.
         Factory::$config   = $this->config;

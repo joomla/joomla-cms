@@ -16,9 +16,7 @@ use Joomla\CMS\Event\Result\ResultTypeArrayAware;
 use Joomla\Component\Users\Administrator\Table\MfaTable;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Concrete Event class for the onUserMultifactorSaveSetup event
@@ -59,7 +57,7 @@ class SaveSetup extends AbstractImmutableEvent implements ResultAwareInterface
      * @return  MfaTable
      * @since   4.2.0
      *
-     * @deprecated 4.4.0 will be removed in 6.0
+     * @deprecated 4.4.0 will be removed in 7.0
      *                Use counterpart with onSet prefix
      */
     public function setRecord(MfaTable $value): MfaTable
@@ -79,7 +77,7 @@ class SaveSetup extends AbstractImmutableEvent implements ResultAwareInterface
      * @return  Input
      * @since   4.2.0
      *
-     * @deprecated 4.4.0 will be removed in 6.0
+     * @deprecated 4.4.0 will be removed in 7.0
      *                Use counterpart with onSet prefix
      */
     public function setInput(Input $value): Input

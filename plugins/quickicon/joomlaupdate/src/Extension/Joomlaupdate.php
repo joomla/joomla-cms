@@ -15,13 +15,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Event\DispatcherInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Module\Quickicon\Administrator\Event\QuickIconsEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! update notification plugin
@@ -64,7 +61,6 @@ class Joomlaupdate extends CMSPlugin implements SubscriberInterface
     /**
      * Constructor
      *
-     * @param   DispatcherInterface  $dispatcher   The object to observe
      * @param   Document             $document     The document
      * @param   array                $config       An optional associative array of configuration settings.
      *                                             Recognized key values include 'name', 'group', 'params', 'language'
@@ -72,9 +68,9 @@ class Joomlaupdate extends CMSPlugin implements SubscriberInterface
      *
      * @since   4.0.0
      */
-    public function __construct($dispatcher, Document $document, array $config = [])
+    public function __construct(Document $document, array $config = [])
     {
-        parent::__construct($dispatcher, $config);
+        parent::__construct($config);
 
         $this->document = $document;
     }
@@ -108,6 +104,7 @@ class Joomlaupdate extends CMSPlugin implements SubscriberInterface
         Text::script('ERROR');
         Text::script('INFO');
         Text::script('WARNING');
+        Text::script('SUCCESS');
 
         $this->document->addScriptOptions(
             'js-joomla-update',

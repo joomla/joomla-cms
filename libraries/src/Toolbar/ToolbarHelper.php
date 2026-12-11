@@ -15,9 +15,7 @@ use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Table\ContentType;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility class for the button bar.
@@ -47,7 +45,7 @@ abstract class ToolbarHelper
         $app                  = Factory::getApplication();
         // @deprecated 5.2.0 will be removed in 7.0 as this property is not used anymore see WebApplication
         $app->JComponentTitle = $html;
-        $title                = strip_tags($title) . ' - ' . $app->get('sitename');
+        $title                = strip_tags(html_entity_decode($title, ENT_QUOTES, 'UTF-8')) . ' - ' . $app->get('sitename');
 
         if ($app->isClient('administrator')) {
             $title .= ' - ' . Text::_('JADMINISTRATION');
@@ -93,7 +91,7 @@ abstract class ToolbarHelper
      *
      * @param   string  $task        The task to perform (picked up by the switch($task) blocks).
      * @param   string  $icon        The image to display.
-     * @param   string  $iconOver    @deprecated 4.3 will be removed in 6.0
+     * @param   string  $iconOver    @deprecated 4.3 will be removed in 7.0
      * @param   string  $alt         The alt text for the icon image.
      * @param   bool    $listSelect  True if required to check that a standard list item is checked.
      * @param   string  $formId      The id of action form.

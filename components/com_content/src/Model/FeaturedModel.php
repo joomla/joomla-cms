@@ -17,9 +17,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Frontpage Component Model
@@ -59,7 +57,7 @@ class FeaturedModel extends ArticlesModel
         $limitstart = $input->getUint('limitstart', 0);
         $this->setState('list.start', $limitstart);
 
-        $params = $this->state->params;
+        $params = $this->state->get('params');
 
         if ($menu = $app->getMenu()->getActive()) {
             $menuParams = $menu->getParams();

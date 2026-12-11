@@ -23,9 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Console command to remove a user from a group
@@ -119,7 +117,7 @@ class RemoveUserFromGroupCommand extends AbstractCommand
         $this->userGroups = $this->getGroups($user);
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('title'))
             ->from($db->quoteName('#__usergroups'))
             ->where($db->quoteName('id') . ' = :userGroup');
@@ -131,7 +129,7 @@ class RemoveUserFromGroupCommand extends AbstractCommand
             $result = $db->loadResult();
 
             if (Access::checkGroup($userGroup, 'core.admin')) {
-                $queryUser = $db->getQuery(true);
+                $queryUser = $db->createQuery();
                 $queryUser->select('COUNT(*)')
                     ->from($db->quoteName('#__users', 'u'))
                     ->leftJoin(
@@ -188,7 +186,7 @@ class RemoveUserFromGroupCommand extends AbstractCommand
         $userGroups = Access::getGroupsByUser($user->id, false);
 
         if (!$option) {
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('title'))
                 ->from($db->quoteName('#__usergroups'))
                 ->whereIn($db->quoteName('id'), $userGroups);
@@ -242,7 +240,7 @@ class RemoveUserFromGroupCommand extends AbstractCommand
     protected function getGroupId($groupName)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__usergroups'))
             ->where($db->quoteName('title') . '= :groupName')

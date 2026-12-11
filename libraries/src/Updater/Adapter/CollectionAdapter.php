@@ -17,9 +17,7 @@ use Joomla\CMS\Table\Update;
 use Joomla\CMS\Updater\UpdateAdapter;
 use Joomla\CMS\Version;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Collection Update Adapter Class
@@ -224,7 +222,7 @@ class CollectionAdapter extends UpdateAdapter
         $this->xmlParser = xml_parser_create('');
         xml_set_element_handler($this->xmlParser, [$this, '_startElement'], [$this, '_endElement']);
 
-        if (!xml_parse($this->xmlParser, $response->body)) {
+        if (!xml_parse($this->xmlParser, (string) $response->getBody())) {
             // If the URL is missing the .xml extension, try appending it and retry loading the update
             if (!$this->appendExtension && (!str_ends_with($this->_url, '.xml'))) {
                 $options['append_extension'] = true;

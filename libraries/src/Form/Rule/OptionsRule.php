@@ -13,9 +13,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform.
@@ -69,8 +67,16 @@ class OptionsRule extends FormRule
                 $options[] = $opt->value;
             }
         } else {
+            // Handle direct <option> children
             foreach ($element->option as $opt) {
-                $options[] = $opt->attributes()->value;
+                $options[] = (string) $opt->attributes()->value;
+            }
+
+            // Handle <group> children for groupedlist fields
+            foreach ($element->group as $groupNode) {
+                foreach ($groupNode->option as $opt) {
+                    $options[] = (string) $opt->attributes()->value;
+                }
             }
         }
 

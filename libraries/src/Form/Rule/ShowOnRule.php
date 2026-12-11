@@ -13,9 +13,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform.
@@ -31,7 +29,7 @@ class ShowOnRule extends FormRule
      * @var    string
      * @since  5.0.0
      */
-    protected $regex = '^[A-Za-z0-9-]+((:.+)|(!:.*))$';
+    protected $regex = '^[A-Za-z0-9-]+((:.*)|(!:.*))$';
 
     /**
      * Method to test the value.

@@ -24,9 +24,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User class.  Handles all application interaction with a user
@@ -292,7 +290,7 @@ class User
      * @return  User  The User object.
      *
      * @since       1.7.0
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Load the user service from the dependency injection container or via $app->getIdentity()
      *              Example: Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id)
      */
@@ -393,10 +391,10 @@ class User
             // Check for the configuration file failsafe.
             $rootUser = Factory::getApplication()->get('root_user');
 
-            // The root_user variable can be a numeric user ID or a username.
-            if (is_numeric($rootUser) && $this->id > 0 && $this->id == $rootUser) {
+            // The root_user variable can be a user ID (integer) or a username (string).
+            if (\is_int($rootUser) && $this->id > 0 && $this->id === $rootUser) {
                 $this->isRoot = true;
-            } elseif ($this->username && $this->username == $rootUser) {
+            } elseif (\is_string($rootUser) && $this->username && $this->username === $rootUser) {
                 $this->isRoot = true;
             } elseif ($this->id > 0) {
                 // Get all groups against which the user is mapped.
@@ -430,7 +428,7 @@ class User
         // @todo: Modify the way permissions are stored in the db to allow for faster implementation and better scaling
         $db = Factory::getDbo();
 
-        $subQuery = $db->getQuery(true)
+        $subQuery = $db->createQuery()
             ->select($db->quoteName(['id', 'asset_id']))
             ->from($db->quoteName('#__categories'))
             ->where(
@@ -440,7 +438,7 @@ class User
                 ]
             );
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['c.id', 'a.name']))
             ->from('(' . $subQuery . ') AS ' . $db->quoteName('c'))
             ->join('INNER', $db->quoteName('#__assets', 'a'), $db->quoteName('c.asset_id') . ' = ' . $db->quoteName('a.id'))
@@ -704,7 +702,7 @@ class User
         // Create the user table object
         $table        = static::getTable();
         $this->params = (string) $this->_params;
-        $table->bind($this->getProperties());
+        $table->bind(ArrayHelper::fromObject($this, false));
 
         // Allow an exception to be thrown.
         try {
@@ -730,7 +728,8 @@ class User
             }
 
             // Get the old user
-            $oldUser = new User($this->id);
+            $oldUser         = new User($this->id);
+            $passwordChanged = !$isNew && $this->password !== $oldUser->password;
 
             // Access Checks
 
@@ -763,8 +762,9 @@ class User
                 }
             }
 
-            // Unset the activation token, if the mail address changes - that affects both, activation and PW resets
-            if ($this->email !== $oldUser->email && $this->id !== 0 && !empty($this->activation) && !$this->block) {
+            // Unset the activation token, if the mail address or the password changes - that affects both, activation and PW resets.
+            // A blocked user (pending registration activation) keeps the token.
+            if (!$isNew && !empty($this->activation) && !$this->block && ($passwordChanged || $this->email !== $oldUser->email)) {
                 $table->activation = '';
             }
 
@@ -773,9 +773,9 @@ class User
             PluginHelper::importPlugin('user', null, true, $dispatcher);
 
             $saveEvent = new BeforeSaveEvent('onUserBeforeSave', [
-                'subject' => $oldUser->getProperties(),
+                'subject' => ArrayHelper::fromObject($oldUser, false),
                 'isNew'   => $isNew,
-                'data'    => $this->getProperties(),
+                'data'    => ArrayHelper::fromObject($this, false),
             ]);
             $dispatcher->dispatch('onUserBeforeSave', $saveEvent);
             $result = $saveEvent['result'] ?? [];
@@ -800,7 +800,7 @@ class User
 
             // Fire the onUserAfterSave event
             $dispatcher->dispatch('onUserAfterSave', new AfterSaveEvent('onUserAfterSave', [
-                'subject'      => $this->getProperties(),
+                'subject'      => ArrayHelper::fromObject($this),
                 'isNew'        => $isNew,
                 'savingResult' => $result,
                 'errorMessage' => $this->getError() ?? '',
@@ -828,7 +828,7 @@ class User
 
         // Trigger the onUserBeforeDelete event
         $dispatcher->dispatch('onUserBeforeDelete', new BeforeDeleteEvent('onUserBeforeDelete', [
-            'subject' => $this->getProperties(),
+            'subject' => ArrayHelper::fromObject($this, false),
         ]));
 
         // Create the user table object
@@ -840,7 +840,7 @@ class User
 
         // Trigger the onUserAfterDelete event
         $dispatcher->dispatch('onUserAfterDelete', new AfterDeleteEvent('onUserAfterDelete', [
-            'subject'        => $this->getProperties(),
+            'subject'        => ArrayHelper::fromObject($this, false),
             'deletingResult' => $result,
             'errorMessage'   => $this->getError() ?? '',
         ]));

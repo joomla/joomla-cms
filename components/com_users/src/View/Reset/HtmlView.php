@@ -16,9 +16,7 @@ use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Component\Users\Site\Model\ResetModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Reset view class for Users.
@@ -87,7 +85,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->state  = $model->getState();
-        $this->params = $this->state->params;
+        $this->params = $this->state->get('params');
 
         // Check for errors.
         if (\count($errors = $model->getErrors())) {

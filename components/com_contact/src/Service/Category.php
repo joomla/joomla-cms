@@ -12,9 +12,7 @@ namespace Joomla\Component\Contact\Site\Service;
 
 use Joomla\CMS\Categories\Categories;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Contact Component Category Tree
@@ -32,9 +30,11 @@ class Category extends Categories
      */
     public function __construct($options = [])
     {
-        $options['table']      = '#__contact_details';
-        $options['extension']  = 'com_contact';
-        $options['statefield'] = 'published';
+        $options['table']       = '#__contact_details';
+        $options['extension']   = 'com_contact';
+        $options['accessfield'] = 'access';
+        $options['statefield']  = 'published';
+        $options['check_dates'] = true;
 
         parent::__construct($options);
     }

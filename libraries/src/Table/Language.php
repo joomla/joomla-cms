@@ -13,9 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Languages table.
@@ -74,7 +72,7 @@ class Language extends Table
      */
     public function store($updateNulls = false)
     {
-        $table = new self($this->getDbo(), $this->getDispatcher());
+        $table = new self($this->getDatabase(), $this->getDispatcher());
 
         // Verify that the language code is unique
         if ($table->load(['lang_code' => $this->lang_code]) && ($table->lang_id != $this->lang_id || $this->lang_id == 0)) {
@@ -143,7 +141,7 @@ class Language extends Table
     protected function _getAssetParentId(?Table $table = null, $id = null)
     {
         $assetId = null;
-        $asset   = new Asset($this->getDbo(), $this->getDispatcher());
+        $asset   = new Asset($this->getDatabase(), $this->getDispatcher());
 
         if ($asset->loadByName('com_languages')) {
             $assetId = $asset->id;

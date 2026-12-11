@@ -11,9 +11,7 @@ namespace Joomla\CMS\Event\Installer;
 
 use Joomla\CMS\Installer\Installer as ExtensionInstaller;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Installer events
@@ -28,7 +26,7 @@ class AfterInstallerEvent extends InstallerEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['subject', 'package', 'installer', 'installerResult', 'message'];
 
@@ -59,8 +57,8 @@ class AfterInstallerEvent extends InstallerEvent
         }
 
         // For backward compatibility make sure the values is referenced
-        // @todo: Remove in Joomla 6
-        // @deprecated: Passing argument by reference is deprecated, and will not work in Joomla 6
+        // @todo: Remove in Joomla 7
+        // @deprecated: Passing argument by reference is deprecated, and will not work in Joomla 7
         if (key($arguments) === 0) {
             $this->arguments['installerResult'] = &$arguments[3];
             $this->arguments['message']         = &$arguments[4];

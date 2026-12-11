@@ -14,9 +14,7 @@ use Joomla\CMS\Event\Privacy\ExportRequestEvent;
 use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Privacy plugin managing Joomla user content data
@@ -65,7 +63,7 @@ final class Content extends PrivacyPlugin implements SubscriberInterface
         $domains[] = $domain;
         $db        = $this->getDatabase();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__content'))
             ->where($db->quoteName('created_by') . ' = ' . (int) $user->id)

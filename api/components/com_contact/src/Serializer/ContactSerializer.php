@@ -17,9 +17,7 @@ use Tobscure\JsonApi\Collection;
 use Tobscure\JsonApi\Relationship;
 use Tobscure\JsonApi\Resource;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Temporary serializer
@@ -48,7 +46,7 @@ class ContactSerializer extends JoomlaSerializer
 
         foreach ($model->associations as $association) {
             $resources[] = (new Resource($association, $serializer))
-                ->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/contact/' . $association->id));
+                ->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/contacts/' . $association->id));
         }
 
         $collection = new Collection($resources, $serializer);
@@ -70,7 +68,7 @@ class ContactSerializer extends JoomlaSerializer
         $serializer = new JoomlaSerializer('categories');
 
         $resource = (new Resource($model->catid, $serializer))
-            ->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/content/categories/' . $model->catid));
+            ->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/contacts/categories/' . $model->catid));
 
         return new Relationship($resource);
     }

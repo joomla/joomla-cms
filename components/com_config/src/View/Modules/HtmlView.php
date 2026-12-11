@@ -16,9 +16,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Component\Config\Site\Model\ModulesModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a module.
@@ -80,6 +78,12 @@ class HtmlView extends BaseHtmlView
 
         if ($this->form) {
             $this->form->bind($moduleData);
+
+            // Add form control fields
+            $this->form
+                ->addControlField('task')
+                ->addControlField('return', Factory::getApplication()->getInput()->get('return', null, 'base64'))
+                ->addControlField('id', $this->item['id']);
         }
 
         $this->_prepareDocument();
@@ -97,6 +101,8 @@ class HtmlView extends BaseHtmlView
     protected function _prepareDocument()
     {
         // There is no menu item for this so we have to use the title from the component
-        $this->setDocumentTitle(Text::_('COM_CONFIG_MODULES_SETTINGS_TITLE'));
+        $this->setDocumentTitle(
+            Text::_('COM_CONFIG_MODULES_SETTINGS_TITLE') . ': ' . $this->item['title']
+        );
     }
 }
