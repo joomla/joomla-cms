@@ -51,10 +51,14 @@ class RouteHelper extends CMSRouteHelper
     {
         $link           = '';
         $explodedAlias  = explode('.', $typeAlias);
-        $explodedRouter = explode('::', $routerName);
 
-        if (file_exists($routerFile = JPATH_BASE . '/components/' . $explodedAlias[0] . '/helpers/route.php')) {
-            \JLoader::register($explodedRouter[0], $routerFile);
+        if ($routerName) {
+            $explodedRouter = explode('::', $routerName);
+
+            if (file_exists($routerFile = JPATH_BASE . '/components/' . $explodedAlias[0] . '/helpers/route.php')) {
+                \JLoader::register($explodedRouter[0], $routerFile);
+            }
+
             $routerClass  = $explodedRouter[0];
             $routerMethod = $explodedRouter[1];
 
