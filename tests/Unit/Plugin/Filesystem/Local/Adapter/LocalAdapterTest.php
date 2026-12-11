@@ -301,6 +301,43 @@ class LocalAdapterTest extends UnitTestCase
     }
 
     /**
+     * With Unicode File Names enabled, the default of a new installation, uploads keep letters of any script.
+     * Renaming, moving and copying such a file must keep them too, instead of refusing the name or
+     * transliterating it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('renames, moves and copies files with Unicode names when Unicode file names are enabled')]
+    public function testMoveAndCopyKeepUnicodeNames()
+    {
+        $record = new ComponentRecord(['option' => 'com_media', 'enabled' => 1]);
+        $record->setParams(new Registry(['filename_format' => 'url', 'unicode_filenames' => 1]));
+        (new \ReflectionProperty(ComponentHelper::class, 'components'))->setValue(null, ['com_media' => $record]);
+
+        file_put_contents($this->workDir . '/café-crème.jpg', 'inert');
+        file_put_contents($this->workDir . '/запрос-фото.png', 'inert');
+        mkdir($this->workDir . '/other');
+
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        // Rename
+        $adapter->move('/café-crème.jpg', '/café-crème-2.jpg');
+        $this->assertFileExists($this->workDir . '/café-crème-2.jpg');
+        $this->assertFileDoesNotExist($this->workDir . '/café-crème.jpg');
+
+        // Move to another folder under the same name
+        $adapter->move('/запрос-фото.png', '/other/запрос-фото.png');
+        $this->assertFileExists($this->workDir . '/other/запрос-фото.png');
+
+        // Copy to another folder under the same name
+        $adapter->copy('/café-crème-2.jpg', '/other/café-crème-2.jpg');
+        $this->assertFileExists($this->workDir . '/other/café-crème-2.jpg');
+        $this->assertFileDoesNotExist($this->workDir . '/other/cafe-creme-2.jpg');
+    }
+
+    /**
      * Creates a media root below the work directory, with one file inside and one file next to it.
      *
      * @return  LocalAdapter
