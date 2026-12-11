@@ -529,10 +529,25 @@ class Cache
             }
         }
 
+        // A CSP nonce must be unique per response, so the nonce of the cached request is replaced with the current one.
+        $cachedNonce  = (string) ($data['csp_nonce'] ?? '');
+        $currentNonce = (string) $app->get('csp_nonce');
+        $replaceNonce = $cachedNonce !== '' && $currentNonce !== '';
+
+        if ($replaceNonce && isset($data['body'])) {
+            $data['body'] = str_replace($cachedNonce, $currentNonce, $data['body']);
+        }
+
         // Set cached headers.
         if (isset($data['headers']) && $data['headers']) {
             foreach ($data['headers'] as $header) {
-                $app->setHeader($header['name'], $header['value']);
+                $value = $header['value'];
+
+                if ($replaceNonce) {
+                    $value = str_replace($cachedNonce, $currentNonce, $value);
+                }
+
+                $app->setHeader($header['name'], $value);
             }
         }
 
@@ -657,6 +672,13 @@ class Cache
         // Headers data
         if (isset($options['headers']) && $options['headers']) {
             $cached['headers'] = $app->getHeaders();
+        }
+
+        // CSP nonce of this request, getWorkarounds() replaces it when the cached data is used
+        $nonce = $app->get('csp_nonce');
+
+        if ($nonce) {
+            $cached['csp_nonce'] = $nonce;
         }
 
         return $cached;
