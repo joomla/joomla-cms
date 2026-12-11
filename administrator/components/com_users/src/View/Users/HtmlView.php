@@ -153,9 +153,9 @@ class HtmlView extends BaseHtmlView
                 ->listCheck(true);
 
             if ($canDo->get('core.edit') && $this->sendMailEnabled) {
-                $childBar->popupButton('key', 'COM_USERS_TOOLBAR_SEND_NEW_PASSWORD')
+                $childBar->popupButton('key', 'COM_USERS_TOOLBAR_RESET_PASSWORD')
                     ->popupType('inline')
-                    ->textHeader(Text::_('COM_USERS_TOOLBAR_SEND_NEW_PASSWORD'))
+                    ->textHeader(Text::_('COM_USERS_TOOLBAR_RESET_PASSWORD'))
                     ->url('#joomla-dialog-newpassword')
                     ->modalWidth('800px')
                     ->modalHeight('fit-content')

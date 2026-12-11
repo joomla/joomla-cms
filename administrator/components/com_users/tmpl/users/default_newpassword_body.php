@@ -75,6 +75,6 @@ $modeDescription = '<span data-showon="' . $showOn('password') . '">' . Text::_(
 </div>
 <div class="btn-toolbar p-3">
     <joomla-toolbar-button task="users.sendNewPassword" class="ms-auto">
-        <button type="button" class="btn btn-danger"><?php echo Text::_('COM_USERS_TOOLBAR_SEND_NEW_PASSWORD'); ?></button>
+        <button type="button" class="btn btn-danger"><?php echo Text::_('COM_USERS_TOOLBAR_RESET_PASSWORD'); ?></button>
     </joomla-toolbar-button>
 </div>
