@@ -21,6 +21,7 @@ use Joomla\CMS\Router\Route;
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
+    ->useScript('webcomponent.toolbar-button')
     ->useScript('form.validate');
 
 $this->tab_name         = 'com-contact-form';
@@ -68,14 +69,18 @@ $this->useCoreUI        = true;
             <?php echo $this->form->renderControlFields(); ?>
         </fieldset>
         <div class="d-grid gap-2 d-sm-block mb-2">
-            <button type="button" class="btn btn-primary" onclick="Joomla.submitbutton('contact.save')">
-                <span class="icon-check" aria-hidden="true"></span>
-                <?php echo Text::_('JSAVE'); ?>
-            </button>
-            <button type="button" class="btn btn-danger" onclick="Joomla.submitbutton('contact.cancel')">
-                <span class="icon-times" aria-hidden="true"></span>
-                <?php echo Text::_('JCANCEL'); ?>
-            </button>
+            <joomla-toolbar-button class="d-grid d-sm-inline-block" task="contact.save" form="adminForm" form-validation>
+                <button type="button" class="btn btn-primary">
+                    <span class="icon-check" aria-hidden="true"></span>
+                    <?php echo Text::_('JSAVE'); ?>
+                </button>
+            </joomla-toolbar-button>
+            <joomla-toolbar-button class="d-grid d-sm-inline-block" task="contact.cancel" form="adminForm">
+                <button type="button" class="btn btn-danger">
+                    <span class="icon-times" aria-hidden="true"></span>
+                    <?php echo Text::_('JCANCEL'); ?>
+                </button>
+            </joomla-toolbar-button>
             <?php if ($this->params->get('save_history', 0) && $this->item->id && ComponentHelper::isEnabled('com_contenthistory')) : ?>
                 <?php echo $this->form->getInput('contenthistory'); ?>
             <?php endif; ?>
