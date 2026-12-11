@@ -14,6 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 use Joomla\Component\Finder\Administrator\Indexer\Query as IndexerQuery;
+use Joomla\Component\Finder\Administrator\Indexer\Token;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -134,14 +135,14 @@ class Query
             // Replace the ignored keyword suggestions.
             foreach (array_reverse($query->ignored) as $token) {
                 if (isset($token->suggestion)) {
-                    $suggested = str_ireplace($token->term, $token->suggestion, $suggested);
+                    $suggested = self::replaceToken($suggested, $token);
                 }
             }
 
             // Replace the included keyword suggestions.
             foreach (array_reverse($query->included) as $token) {
                 if (isset($token->suggestion)) {
-                    $suggested = str_ireplace($token->term, $token->suggestion, $suggested);
+                    $suggested = self::replaceToken($suggested, $token);
                 }
             }
 
@@ -152,5 +153,28 @@ class Query
         }
 
         return $suggested;
+    }
+
+    /**
+     * Replace a token using Unicode-aware case-insensitive matching.
+     *
+     * @param   string  $input  The query string being updated.
+     * @param   Token   $token  The query token and its suggestion.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function replaceToken(string $input, Token $token): string
+    {
+        $pattern = '/' . preg_quote($token->term, '/') . '/iu';
+
+        return preg_replace_callback(
+            $pattern,
+            static function () use ($token) {
+                return $token->suggestion;
+            },
+            $input
+        ) ?? $input;
     }
 }
