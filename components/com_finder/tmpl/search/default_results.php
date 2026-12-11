@@ -63,6 +63,7 @@ use Joomla\CMS\Uri\Uri;
             [[
                     'class'      => 'js-highlight',
                     'highLight'  => array_slice($this->query->highlight, 0, 10),
+                    'wordMatch'  => $this->query->wordmode,
             ]]
         );
     ?>
