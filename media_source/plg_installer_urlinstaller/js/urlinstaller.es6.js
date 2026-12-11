@@ -20,5 +20,7 @@ Joomla = window.Joomla || {};
       form.installtype.value = 'url';
       form.submit();
     };
+
+    document.querySelector('#installbutton_url:not([onclick])')?.addEventListener('click', Joomla.submitbuttonurl);
   });
 })(Joomla);
