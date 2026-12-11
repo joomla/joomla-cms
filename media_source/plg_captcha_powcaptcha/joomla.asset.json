@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_captcha_powcaptcha",
+  "version": "7.0.0",
+  "description": "Proof of work CAPTCHA",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "plg_captcha_powcaptcha",
+      "type": "script",
+      "uri": "plg_captcha_powcaptcha/powcaptcha.min.js",
+      "dependencies": [
+        "core",
+        "altcha"
+      ],
+      "attributes": {
+        "defer": true,
+        "type": "module"
+      }
+    },
+    {
+      "name": "plg_captcha_powcaptcha",
+      "type": "preset",
+      "dependencies": [
+        "altcha#preset",
+        "plg_captcha_powcaptcha#script"
+      ]
+    }
+  ]
+}
