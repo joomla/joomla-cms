@@ -196,7 +196,7 @@ abstract class Tag
         Factory::getDocument()->addScriptOptions(
             'ajax-chosen',
             [
-                'url'            => Uri::root() . 'index.php?option=com_tags&task=tags.searchAjax',
+                'url'            => Uri::base() . 'index.php?option=com_tags&task=tags.searchAjax',
                 'debug'          => JDEBUG,
                 'selector'       => $selector,
                 'type'           => 'GET',

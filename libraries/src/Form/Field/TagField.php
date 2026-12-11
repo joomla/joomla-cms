@@ -166,6 +166,25 @@ class TagField extends ListField
 
         $query->where($db->quoteName('a.lft') . ' > 0');
 
+        // Filter on the access levels of the current user, but keep the tags already assigned to the item
+        $viewLevels      = ArrayHelper::toInteger($this->getCurrentUser()->getAuthorisedViewLevels());
+        $accessCondition = $viewLevels
+            ? $db->quoteName('a.access') . ' IN (' . implode(',', $query->bindArray($viewLevels)) . ')'
+            : '0 = 1';
+
+        $selectedIds = (!empty($this->value) && \is_array($this->value))
+            ? array_filter(ArrayHelper::toInteger($this->value))
+            : [];
+
+        if ($selectedIds) {
+            $query->where(
+                '(' . $accessCondition . ' OR '
+                . $db->quoteName('a.id') . ' IN (' . implode(',', $query->bindArray($selectedIds)) . '))'
+            );
+        } else {
+            $query->where($accessCondition);
+        }
+
         // Filter on the published state
         if (is_numeric($published)) {
             $published = (int) $published;
