@@ -251,7 +251,8 @@ class LocalAdapter implements AdapterInterface
      */
     public function createFile(string $name, string $path, $data): string
     {
-        $name      = $this->getSafeName($name);
+        // Uploads use the sanitizing of the Media Manager options, which can keep letters of any script
+        $name      = MediaHelper::sanitizeFileName($name);
         $localPath = $this->getLocalPath($path . '/' . $name);
 
         $this->checkContent($localPath, $data);
@@ -487,7 +488,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         $name     = $this->getFileName($destinationPath);
-        $safeName = $this->getSafeName($name);
+        $safeName = $this->getSafeDestinationName($name, is_dir($sourcePath));
 
         // If the safe name is different normalise the file name
         if ($safeName != $name) {
@@ -599,7 +600,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         $name     = $this->getFileName($destinationPath);
-        $safeName = $this->getSafeName($name);
+        $safeName = $this->getSafeDestinationName($name, is_dir($sourcePath));
 
         // If transliterating could not happen, and all characters except of the file extension are filtered out, then throw an error.
         if ($safeName === pathinfo($sourcePath, PATHINFO_EXTENSION)) {
@@ -607,7 +608,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         // Check for special characters that would be sanitized (except for case differences in extensions)
-        if (strtolower($name) !== strtolower($safeName)) {
+        if (mb_strtolower($name, 'UTF-8') !== mb_strtolower($safeName, 'UTF-8')) {
             // There are differences other than case in the extension
             throw new \Exception(Text::_('JLIB_MEDIA_ERROR_WARNFILENAME'));
         }
@@ -859,6 +860,24 @@ class LocalAdapter implements AdapterInterface
         $nameWithoutExtension = substr($name, 0, \strlen($name) - \strlen($extension));
 
         return $nameWithoutExtension . $extension;
+    }
+
+    /**
+     * Returns the safe name for the destination of a copy or move. File names get the same sanitizing as an
+     * upload, so a name the Media Manager stored (for example with Unicode letters) stays valid when it is
+     * renamed, moved or copied. Folder names keep the sanitizing used when a folder is created.
+     *
+     * @param   string  $name   The file or folder name
+     * @param   bool    $isDir  True when the name is a folder name
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    private function getSafeDestinationName(string $name, bool $isDir): string
+    {
+        return $isDir ? $this->getSafeName($name) : MediaHelper::sanitizeFileName($name);
     }
 
     /**

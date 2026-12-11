@@ -10,9 +10,12 @@
 
 namespace Joomla\Tests\Unit\Libraries\Cms\Helper;
 
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Component\ComponentRecord;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\MediaHelper;
+use Joomla\CMS\Language\Language;
 use Joomla\Registry\Registry;
 use Joomla\Tests\Unit\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -143,6 +146,190 @@ class MediaHelperTest extends UnitTestCase
         $this->assertTrue(MediaHelper::checkFileName('x.foo'));
         $this->assertFalse(MediaHelper::checkFileName('x.jpg'));
         $this->assertFalse(MediaHelper::checkFileName('x.php.foo'));
+    }
+
+    /**
+     * File names and their sanitized form for each combination of the File Name Format and Unicode File Names options.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function sanitizeFileNameProvider(): array
+    {
+        $original = ['filename_format' => 'original', 'unicode_filenames' => 0];
+        $unicode  = ['filename_format' => 'original', 'unicode_filenames' => 1];
+        $url      = ['filename_format' => 'url', 'unicode_filenames' => 1];
+        $urlAscii = ['filename_format' => 'url', 'unicode_filenames' => 0];
+
+        return [
+            // As Uploaded without Unicode, the defaults for an updated site
+            'as uploaded: spaces and capitals are kept' => [$original, 'My Holiday Photo 2025.JPG', 'My Holiday Photo 2025.jpg'],
+            'as uploaded: underscores are kept'         => [$original, 'my_holiday__photo.jpg', 'my_holiday__photo.jpg'],
+            'as uploaded: special characters'           => [$original, 'report (final) & copy!.pdf', 'report final copy.pdf'],
+            'as uploaded: repeated white space'         => [$original, "  a \t b  .png", 'a b.png'],
+            'as uploaded: accents are transliterated'   => [$original, 'Café Crème.jpg', 'Cafe Creme.jpg'],
+            'as uploaded: leading dot'                  => [$original, '.hidden.jpg', 'hidden.jpg'],
+            'as uploaded: double dots'                  => [$original, 'a..b.jpg', 'a.b.jpg'],
+            'as uploaded: path separators'              => [$original, '../etc/passwd.jpg', 'etcpasswd.jpg'],
+            'as uploaded: nothing usable left'          => [$original, '!!!.jpg', null],
+            // As Uploaded with Unicode
+            'unicode: cyrillic is kept'                => [$unicode, 'Запрос Фото.png', 'Запрос Фото.png'],
+            'unicode: decomposed accents are composed' => [$unicode, "Cafe\u{0301}.jpg", 'Café.jpg'],
+            // URL-Friendly with Unicode, the defaults for a new installation
+            'url: spaces and capitals'  => [$url, 'My Holiday Photo 2025.JPG', 'my-holiday-photo-2025.jpg'],
+            'url: underscores'          => [$url, 'my_holiday__photo.jpg', 'my-holiday-photo.jpg'],
+            'url: special characters'   => [$url, 'report (final) & copy!.pdf', 'report-final-copy.pdf'],
+            'url: repeated separators'  => [$url, '  a -- b  .png', 'a-b.png'],
+            'url: cyrillic is kept'     => [$url, 'Запрос Фото.png', 'запрос-фото.png'],
+            'url: arabic is kept'       => [$url, 'صورة جديدة.png', 'صورة-جديدة.png'],
+            'url: accents are kept'     => [$url, 'Café Crème.jpg', 'café-crème.jpg'],
+            'url: no extension'         => [$url, 'Read Me', 'read-me'],
+            'url: extension is cleaned' => [$url, 'photo.J P G', 'photo.jpg'],
+            'url: nothing usable left'  => [$url, '!!!.jpg', null],
+            // URL-Friendly without Unicode
+            'url ascii: accents are transliterated' => [$urlAscii, 'Café Crème.jpg', 'cafe-creme.jpg'],
+        ];
+    }
+
+    /**
+     * @param   array    $options   The Media Manager options
+     * @param   string   $fileName  The file name to sanitize
+     * @param   ?string  $expected  The expected result, null for a generated fallback name
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('sanitizeFileNameProvider')]
+    #[TestDox('sanitizes the file name "$fileName"')]
+    public function testSanitizeFileName(array $options, string $fileName, ?string $expected)
+    {
+        $params = new Registry($options);
+        $result = MediaHelper::sanitizeFileName($fileName, $params);
+
+        if ($expected === null) {
+            $this->assertMatchesRegularExpression('/^file-[0-9a-f]{8}\.jpg$/', $result);
+        } else {
+            $this->assertSame($expected, $result);
+        }
+
+        // Sanitizing a sanitized name doesn't change it, the model and the adapter both sanitize
+        $this->assertSame($result, MediaHelper::sanitizeFileName($result, $params));
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('treats an unknown file name format as As Uploaded')]
+    public function testSanitizeFileNameWithUnknownFormat()
+    {
+        $this->assertSame('My Photo.jpg', MediaHelper::sanitizeFileName('My Photo.JPG', new Registry(['filename_format' => 'foo'])));
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('transliterates other scripts when Unicode file names are disabled')]
+    public function testSanitizeFileNameTransliteratesOtherScripts()
+    {
+        if (!\function_exists('transliterator_transliterate')) {
+            $this->markTestSkipped('The intl extension is needed to transliterate Cyrillic');
+        }
+
+        $this->assertSame('zapros.png', MediaHelper::sanitizeFileName('запрос.png', new Registry(['filename_format' => 'url'])));
+    }
+
+    /**
+     * File::makeSafe() transliterated with intl before this option existed. The transliterator of the
+     * active language may lower case the name, as ru-RU does, so it only gets what intl couldn't convert.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('transliterates like before and independent of the language of the user')]
+    public function testSanitizeFileNameTransliteratesLikeBefore()
+    {
+        if (!\function_exists('transliterator_transliterate')) {
+            $this->markTestSkipped('The intl extension is needed to transliterate like File::makeSafe()');
+        }
+
+        $language = $this->createStub(Language::class);
+        $language->method('getTransliterator')->willReturn(static fn (string $value): string => mb_strtolower($value));
+
+        $application = $this->createStub(CMSApplication::class);
+        $application->method('getLanguage')->willReturn($language);
+
+        $previous             = Factory::$application;
+        Factory::$application = $application;
+
+        try {
+            $params = new Registry(['filename_format' => 'original', 'unicode_filenames' => 0]);
+
+            $this->assertSame('Angstrom Strasse.jpg', MediaHelper::sanitizeFileName('Ångström Straße.jpg', $params));
+            $this->assertSame('Zapros Foto.png', MediaHelper::sanitizeFileName('Запрос Фото.png', $params));
+            $this->assertSame('My Holiday Photo 2025.jpg', MediaHelper::sanitizeFileName('My Holiday Photo 2025.JPG', $params));
+        } finally {
+            Factory::$application = $previous;
+        }
+    }
+
+    /**
+     * An updated site has no stored values for the options, so the Media options form shows the defaults
+     * from config.xml. Those must match the behaviour before the options existed, otherwise saving the
+     * Media options would change how uploaded files are named.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('keeps the previous behaviour in the Media options form when no value is stored, as on an updated site')]
+    public function testOptionsFormDefaultsKeepPreviousBehaviour()
+    {
+        $config = simplexml_load_file(JPATH_ADMINISTRATOR . '/components/com_media/config.xml');
+
+        $this->assertSame('original', (string) $config->xpath('//field[@name="filename_format"]')[0]['default']);
+        $this->assertSame('0', (string) $config->xpath('//field[@name="unicode_filenames"]')[0]['default']);
+    }
+
+    /**
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function installationSqlProvider(): array
+    {
+        return [
+            'MySQL'      => ['installation/sql/mysql/base.sql'],
+            'PostgreSQL' => ['installation/sql/postgresql/base.sql'],
+        ];
+    }
+
+    /**
+     * @param   string  $file  The installation SQL file, relative to the root
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('installationSqlProvider')]
+    #[TestDox('uses URL-friendly Unicode file names for a new installation in $file')]
+    public function testNewInstallationsUseUrlFriendlyUnicodeFileNames(string $file)
+    {
+        $sql   = file_get_contents(JPATH_ROOT . '/' . $file);
+        $found = preg_match("/'com_media', 'component', 'com_media',[^\\n]*?'(\\{[^\\n]*?\\})'/", $sql, $matches);
+
+        $this->assertSame(1, $found, 'The com_media row was not found in ' . $file);
+
+        $params = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame('url', $params['filename_format'] ?? null);
+        $this->assertSame('1', $params['unicode_filenames'] ?? null);
     }
 
     /**
