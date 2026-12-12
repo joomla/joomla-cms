@@ -84,11 +84,16 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
         $app = $this->getApplication();
 
-        if ($app->isClient('site') || !$this->isSupported($context)) {
+        if (($app->isClient('site') && !$this->isSiteArticleForm($context)) || !$this->isSupported($context)) {
             return;
         }
 
         $data = (object) $data;
+
+        if ($app->isClient('site') && isset($data->schema)) {
+            // Keep the submitted values when redisplaying a form after a validation error.
+            return;
+        }
 
         $itemId = $data->id ?? 0;
 
@@ -141,7 +146,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $context = $form->getName();
         $app     = $this->getApplication();
 
-        if (!$app->isClient('administrator') || !$this->isSupported($context)) {
+        if ((!$app->isClient('administrator') && !$this->isSiteArticleForm($context)) || !$this->isSupported($context)) {
             return;
         }
 
@@ -175,6 +180,12 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
+        if ($app->isClient('site')) {
+            // An unavailable saved type must not fall back to "None" and be removed.
+            $form->setFieldAttribute('schemaType', 'header', 'JSELECT', 'schema');
+            $form->setFieldAttribute('schemaType', 'default', '', 'schema');
+        }
+
         $dispatcher = $this->getDispatcher();
         $event      = new PrepareFormEvent('onSchemaPrepareForm', [
             'subject' => $form,
@@ -202,7 +213,18 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $app     = $this->getApplication();
         $db      = $this->getDatabase();
 
-        if (!$app->isClient('administrator') && !$app->isClient('api') || !$this->isSupported($context)) {
+        if ($app->isClient('site')) {
+            // FormModel saves as com_content.form; both editors share the article's schema record.
+            if ($context !== 'com_content.form' || !$this->isSiteArticleForm('com_content.article') || empty($data['schema']['schemaType'])) {
+                return;
+            }
+
+            $context = 'com_content.article';
+        } elseif (!$app->isClient('administrator') && !$app->isClient('api')) {
+            return;
+        }
+
+        if (!$this->isSupported($context)) {
             return;
         }
 
@@ -573,6 +595,25 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         }
 
         return $status;
+    }
+
+    /**
+     * Check whether schema fields can be used by the site article form.
+     *
+     * @param   string  $context  The form context.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function isSiteArticleForm(string $context): bool
+    {
+        $app = $this->getApplication();
+
+        return $context === 'com_content.article'
+            && $app->isClient('site')
+            && !$app->getIdentity()->guest
+            && $this->params->get('baseType');
     }
 
     /**
