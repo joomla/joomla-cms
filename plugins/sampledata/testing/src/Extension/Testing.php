@@ -14,12 +14,16 @@ use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\SampleData\GetOverviewEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\UserHelper;
 use Joomla\Component\Categories\Administrator\Model\CategoryModel;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Registry\Registry;
 
 \defined('_JEXEC') or die;
 
@@ -31,6 +35,15 @@ use Joomla\Event\SubscriberInterface;
 final class Testing extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
+
+    /**
+     * The password of the test users
+     *
+     * @var    string
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private const TEST_USER_PASSWORD = 'joomla-testing';
 
     /**
      * Affects constructor behavior. If true, language files will be loaded automatically.
@@ -71,16 +84,19 @@ final class Testing extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onSampledataGetOverview'    => 'onSampledataGetOverview',
-            'onAjaxSampledataApplyStep1' => 'onAjaxSampledataApplyStep1',
-            'onAjaxSampledataApplyStep2' => 'onAjaxSampledataApplyStep2',
-            'onAjaxSampledataApplyStep3' => 'onAjaxSampledataApplyStep3',
-            'onAjaxSampledataApplyStep4' => 'onAjaxSampledataApplyStep4',
-            'onAjaxSampledataApplyStep5' => 'onAjaxSampledataApplyStep5',
-            'onAjaxSampledataApplyStep6' => 'onAjaxSampledataApplyStep6',
-            'onAjaxSampledataApplyStep7' => 'onAjaxSampledataApplyStep7',
-            'onAjaxSampledataApplyStep8' => 'onAjaxSampledataApplyStep8',
-            'onAjaxSampledataApplyStep9' => 'onAjaxSampledataApplyStep9',
+            'onSampledataGetOverview'     => 'onSampledataGetOverview',
+            'onAjaxSampledataApplyStep1'  => 'onAjaxSampledataApplyStep1',
+            'onAjaxSampledataApplyStep2'  => 'onAjaxSampledataApplyStep2',
+            'onAjaxSampledataApplyStep3'  => 'onAjaxSampledataApplyStep3',
+            'onAjaxSampledataApplyStep4'  => 'onAjaxSampledataApplyStep4',
+            'onAjaxSampledataApplyStep5'  => 'onAjaxSampledataApplyStep5',
+            'onAjaxSampledataApplyStep6'  => 'onAjaxSampledataApplyStep6',
+            'onAjaxSampledataApplyStep7'  => 'onAjaxSampledataApplyStep7',
+            'onAjaxSampledataApplyStep8'  => 'onAjaxSampledataApplyStep8',
+            'onAjaxSampledataApplyStep9'  => 'onAjaxSampledataApplyStep9',
+            'onAjaxSampledataApplyStep10' => 'onAjaxSampledataApplyStep10',
+            'onAjaxSampledataApplyStep11' => 'onAjaxSampledataApplyStep11',
+            'onAjaxSampledataApplyStep12' => 'onAjaxSampledataApplyStep12',
         ];
     }
 
@@ -100,7 +116,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         $data->title       = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_OVERVIEW_TITLE');
         $data->description = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_OVERVIEW_DESC');
         $data->icon        = 'bolt';
-        $data->steps       = 9;
+        $data->steps       = 12;
 
         $event->addResult($data);
     }
@@ -196,6 +212,38 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         }
 
         $tagIds[] = $model->getState('tag.id');
+
+        // Create a fifth tag as child of the fourth and an unpublished sixth tag.
+        foreach ([4 => ['parent_id' => $tagIds[3], 'published' => 1], 5 => ['parent_id' => 1, 'published' => 0]] as $i => $values) {
+            $title = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_TAG_' . $i . '_TITLE');
+            $tag   = [
+                'id'              => 0,
+                'title'           => $title,
+                'alias'           => ApplicationHelper::stringURLSafe($title),
+                'parent_id'       => $values['parent_id'],
+                'published'       => $values['published'],
+                'access'          => $access,
+                'created_user_id' => $user->id,
+                'language'        => '*',
+                'description'     => '',
+            ];
+
+            try {
+                if (!$model->save($tag)) {
+                    $this->getApplication()->getLanguage()->load('com_tags');
+                    throw new \Exception($this->getApplication()->getLanguage()->_($model->getError()));
+                }
+            } catch (\Exception $e) {
+                $response            = [];
+                $response['success'] = false;
+                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 1, $e->getMessage());
+
+                $event->addResult($response);
+                return;
+            }
+
+            $tagIds[] = $model->getState('tag.id');
+        }
 
         // Storing IDs in UserState for later usage.
         $this->getApplication()->setUserState('sampledata.testing.tags', $tagIds);
@@ -343,16 +391,55 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             'ordering'    => 3,
             'params'      => '{"imageurl":"images/banners/white.png","width":"","height":"","alt":""}',
         ];
+        $banners[] = [
+            'cid'              => $clientIds[0],
+            'name'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_4_NAME'),
+            'clickurl'         => 'https://volunteers.joomla.org',
+            'catid'            => $catIds[0],
+            'description'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_4_DESC'),
+            'ordering'         => 4,
+            'type'             => 1,
+            'custombannercode' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_4_CODE'),
+            'params'           => '{"imageurl":"","width":"","height":"","alt":""}',
+        ];
+        $banners[] = [
+            'cid'          => $clientIds[1],
+            'name'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_5_NAME'),
+            'clickurl'     => 'https://shop.joomla.org',
+            'catid'        => $catIds[0],
+            'description'  => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_5_DESC'),
+            'ordering'     => 5,
+            'sticky'       => 1,
+            'imptotal'     => 1000,
+            'impmade'      => 250,
+            'clicks'       => 12,
+            'publish_up'   => Factory::getDate('-1 month')->toSql(),
+            'publish_down' => Factory::getDate('+1 month')->toSql(),
+            'params'       => '{"imageurl":"images/banners/osmbanner1.png","width":"","height":"","alt":"Open Source Matters"}',
+        ];
+        $banners[] = [
+            'cid'           => $clientIds[2],
+            'name'          => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_6_NAME'),
+            'clickurl'      => 'https://www.joomla.org',
+            'catid'         => $catIds[0],
+            'description'   => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_6_DESC'),
+            'ordering'      => 6,
+            'purchase_type' => 3,
+            'publish_up'    => Factory::getDate('-2 months')->toSql(),
+            'publish_down'  => Factory::getDate('-1 day')->toSql(),
+            'params'        => '{"imageurl":"images/banners/osmbanner2.png","width":"","height":"","alt":"Open Source Matters"}',
+        ];
+        $bannerIds = [];
 
         foreach ($banners as $banner) {
             // Set values which are always the same.
             $banner['id']               = 0;
-            $banner['type']             = 0;
+            $banner['type']             = $banner['type'] ?? 0;
             $banner['state']            = 1;
             $banner['alias']            = ApplicationHelper::stringURLSafe($banner['name']);
-            $banner['custombannercode'] = '';
+            $banner['custombannercode'] = $banner['custombannercode'] ?? '';
             $banner['metakey']          = '';
-            $banner['purchase_type']    = -1;
+            $banner['purchase_type']    = $banner['purchase_type'] ?? -1;
             $banner['created_by']       = $user->id;
             $banner['created_by_alias'] = 'Joomla';
             $banner['language']         = 'en-GB';
@@ -370,6 +457,22 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 $event->addResult($response);
                 return;
             }
+
+            $bannerIds[] = (int) $bannerModel->getState('banner.id');
+        }
+
+        // Some impressions and clicks of the last days for the tracks view
+        for ($day = 1; $day <= 3; $day++) {
+            foreach ([1 => 40 * $day, 2 => 3 * $day] as $type => $count) {
+                $track = (object) [
+                    'track_date' => Factory::getDate('-' . $day . ' days')->format('Y-m-d H:00:00'),
+                    'track_type' => $type,
+                    'banner_id'  => $bannerIds[4],
+                    'count'      => $count,
+                ];
+
+                $this->getDatabase()->insertObject('#__banner_tracks', $track);
+            }
         }
 
         $response            = [];
@@ -380,7 +483,134 @@ final class Testing extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Third step to enter the sampledata. Content 1/2
+     * Third step to enter the sampledata. Users, user groups, access levels and user notes
+     *
+     * @param   AjaxEvent  $event  Event instance
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onAjaxSampledataApplyStep3(AjaxEvent $event): void
+    {
+        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+            return;
+        }
+
+        if (!ComponentHelper::isEnabled('com_users') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_users')) {
+            $response            = [];
+            $response['success'] = true;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 3, 'com_users');
+
+            $event->addResult($response);
+            return;
+        }
+
+        try {
+            [$groupId, $accessLevel] = $this->addAccessLevel();
+
+            $userIds = $this->addUsers($groupId);
+
+            $noteCatIds = $this->addCategories(
+                [
+                    [
+                        'title'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_USERS_CATEGORY_0_TITLE'),
+                        'parent_id' => 1,
+                    ],
+                ],
+                'com_users',
+                1
+            );
+
+            $this->addUserNotes($userIds, $noteCatIds[0]);
+        } catch (\Exception $e) {
+            $response            = [];
+            $response['success'] = false;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 3, $e->getMessage());
+
+            $event->addResult($response);
+            return;
+        }
+
+        $this->getApplication()->setUserState('sampledata.testing.accesslevel', $accessLevel);
+        $this->getApplication()->setUserState('sampledata.testing.users', $userIds);
+
+        $response            = [];
+        $response['success'] = true;
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP3_SUCCESS');
+
+        $event->addResult($response);
+    }
+
+    /**
+     * Fourth step to enter the sampledata. Custom fields
+     *
+     * @param   AjaxEvent  $event  Event instance
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onAjaxSampledataApplyStep4(AjaxEvent $event): void
+    {
+        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+            return;
+        }
+
+        if (!ComponentHelper::isEnabled('com_fields') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_fields')) {
+            $response            = [];
+            $response['success'] = true;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 4, 'com_fields');
+
+            $event->addResult($response);
+            return;
+        }
+
+        $contexts = [
+            'article'  => 'com_content.article',
+            'category' => 'com_content.categories',
+            'contact'  => 'com_contact.contact',
+            'user'     => 'com_users.user',
+        ];
+        $fieldIds = [];
+
+        try {
+            foreach ($contexts as $key => $context) {
+                $fieldIds[$key] = $this->addFields($key, $context);
+            }
+
+            // The users exist already, so their values can be stored right away
+            $userIds = (array) $this->getApplication()->getUserState('sampledata.testing.users', []);
+
+            if (isset($userIds['author'], $userIds['customer'])) {
+                $this->addFieldValues(
+                    $fieldIds['user'],
+                    [
+                        $userIds['author']   => ['text' => 'Wombat Avenue 1, Canberra', 'list' => '1', 'calendar' => '1980-04-12 00:00:00'],
+                        $userIds['customer'] => ['text' => 'Orange Grove 7, Mildura', 'list' => '3', 'calendar' => '1995-11-30 00:00:00'],
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            $response            = [];
+            $response['success'] = false;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 4, $e->getMessage());
+
+            $event->addResult($response);
+            return;
+        }
+
+        $this->getApplication()->setUserState('sampledata.testing.fields', $fieldIds);
+
+        $response            = [];
+        $response['success'] = true;
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP4_SUCCESS');
+
+        $event->addResult($response);
+    }
+
+    /**
+     * Fifth step to enter the sampledata. Content categories
      *
      * @param AjaxEvent $event Event instance
      *
@@ -388,7 +618,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  3.8.0
      */
-    public function onAjaxSampledataApplyStep3(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep5(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -397,10 +627,28 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_content') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_content')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 3, 'com_content');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 5, 'com_content');
 
             $event->addResult($response);
             return;
+        }
+
+        $tagIds     = (array) $this->getApplication()->getUserState('sampledata.testing.tags', []);
+        $fieldIds   = (array) $this->getApplication()->getUserState('sampledata.testing.fields', []);
+        $workflowId = 0;
+
+        // The workflow is created in this step, so that its ID doesn't have to be passed to the next request
+        if (ComponentHelper::isEnabled('com_workflow') && $this->getApplication()->getIdentity()->authorise('core.edit', 'com_workflow')) {
+            try {
+                [$workflowId] = $this->addWorkflow();
+            } catch (\Exception $e) {
+                $response            = [];
+                $response['success'] = false;
+                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
+
+                $event->addResult($response);
+                return;
+            }
         }
 
         // Insert first level of categories.
@@ -415,7 +663,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 3, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -435,6 +683,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         $categories[] = [
             'title'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_CATEGORY_0_2_TITLE'),
             'parent_id' => $catIdsLevel1[0],
+            'tags'      => array_map('strval', \array_slice($tagIds, 1, 2)),
+        ];
+        $categories[] = [
+            'title'       => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_CATEGORY_0_3_TITLE'),
+            'description' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_CATEGORY_0_3_DESC'),
+            'parent_id'   => $catIdsLevel1[0],
         ];
 
         try {
@@ -442,7 +696,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 3, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -477,6 +731,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             'title'       => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_CATEGORY_0_2_4_TITLE'),
             'description' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_CATEGORY_0_2_4_DESC'),
             'parent_id'   => $catIdsLevel2[2],
+            'params'      => $workflowId ? ['workflow_id' => (string) $workflowId] : [],
         ];
 
         try {
@@ -484,7 +739,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 3, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -533,7 +788,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 3, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -587,10 +842,21 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 3, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
 
             $event->addResult($response);
             return;
+        }
+
+        // Values of the category fields
+        if (!empty($fieldIds['category'])) {
+            $this->addFieldValues(
+                $fieldIds['category'],
+                [
+                    $catIdsLevel2[1] => ['text' => 'Australia', 'list' => '1', 'calendar' => '2010-01-01 00:00:00'],
+                    $catIdsLevel2[2] => ['text' => 'Mildura', 'list' => '2'],
+                ]
+            );
         }
 
         $this->getApplication()->setUserState('sampledata.testing.articles.catids1', $catIdsLevel1);
@@ -601,13 +867,13 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP3_SUCCESS');
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP5_SUCCESS');
 
         $event->addResult($response);
     }
 
     /**
-     * Fourth step to enter the sampledata. Content 2/2
+     * Sixth step to enter the sampledata. Articles
      *
      * @param AjaxEvent $event Event instance
      *
@@ -615,7 +881,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  4.0.0
      */
-    public function onAjaxSampledataApplyStep4(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep6(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -624,7 +890,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_content') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_content')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 4, 'com_content');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 6, 'com_content');
 
             $event->addResult($response);
             return;
@@ -636,6 +902,10 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         $catIdsLevel4 = $this->getApplication()->getUserState('sampledata.testing.articles.catids4');
         $catIdsLevel5 = $this->getApplication()->getUserState('sampledata.testing.articles.catids5');
         $tagIds       = $this->getApplication()->getUserState('sampledata.testing.tags', []);
+        $userIds      = (array) $this->getApplication()->getUserState('sampledata.testing.users', []);
+        $fieldIds     = (array) $this->getApplication()->getUserState('sampledata.testing.fields', []);
+        $stageIds     = $this->getWorkflowStages((int) $catIdsLevel3[4]);
+        $authorId     = $userIds['author'] ?? $this->getApplication()->getIdentity()->id;
 
         $articles = [
             // Articles 0 - 9
@@ -713,12 +983,39 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'ordering' => 2,
             ],
             [
-                'catid'    => $catIdsLevel3[1],
-                'ordering' => 2,
+                'catid'            => $catIdsLevel3[1],
+                'ordering'         => 2,
+                'created_by'       => $authorId,
+                'created_by_alias' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_AUTHOR_ALIAS'),
+                'urls'             => json_encode(
+                    [
+                        'urla'     => 'https://www.australia.com',
+                        'urlatext' => 'Australia',
+                        'targeta'  => '1',
+                        'urlb'     => 'https://parksaustralia.gov.au',
+                        'urlbtext' => 'Parks Australia',
+                        'targetb'  => '',
+                        'urlc'     => 'https://www.joomla.org',
+                        'urlctext' => '',
+                        'targetc'  => '',
+                    ]
+                ),
+                'metadata' => [
+                    'robots' => 'noindex, follow',
+                    'author' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_AUTHOR_ALIAS'),
+                    'rights' => 'CC BY-SA 4.0',
+                ],
             ],
             [
-                'catid'    => $catIdsLevel3[1],
-                'ordering' => 1,
+                'catid'      => $catIdsLevel3[1],
+                'ordering'   => 1,
+                'created_by' => $authorId,
+                'attribs'    => [
+                    'show_author'      => '0',
+                    'show_create_date' => '0',
+                    'show_hits'        => '1',
+                    'urls_position'    => '1',
+                ],
             ],
             [
                 'catid'    => $catIdsLevel5[2],
@@ -1010,6 +1307,61 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'catid'    => $catIdsLevel4[0],
                 'ordering' => 11,
             ],
+            // Articles 73 - 78: publishing states, the dates are relative to the installation
+            [
+                'catid'    => $catIdsLevel2[3],
+                'ordering' => 1,
+                'state'    => 0,
+            ],
+            [
+                'catid'    => $catIdsLevel2[3],
+                'ordering' => 2,
+                'state'    => -2,
+            ],
+            [
+                'catid'      => $catIdsLevel2[3],
+                'ordering'   => 3,
+                'publish_up' => Factory::getDate('+1 month')->toSql(),
+            ],
+            [
+                'catid'        => $catIdsLevel2[3],
+                'ordering'     => 4,
+                'publish_up'   => Factory::getDate('-2 months')->toSql(),
+                'publish_down' => Factory::getDate('-1 month')->toSql(),
+            ],
+            [
+                'catid'         => $catIdsLevel2[3],
+                'ordering'      => 5,
+                'featured'      => 1,
+                'featured_up'   => Factory::getDate('-1 day')->toSql(),
+                'featured_down' => Factory::getDate('+1 month')->toSql(),
+            ],
+            [
+                'catid'         => $catIdsLevel2[3],
+                'ordering'      => 6,
+                'featured'      => 1,
+                'featured_up'   => Factory::getDate('-2 months')->toSql(),
+                'featured_down' => Factory::getDate('-1 month')->toSql(),
+            ],
+            // Articles 79 - 80: recipes in the sample workflow
+            [
+                'catid'    => $catIdsLevel3[4],
+                'ordering' => 1,
+            ],
+            [
+                'catid'    => $catIdsLevel3[4],
+                'ordering' => 2,
+                'state'    => 0,
+            ],
+            // Articles 81 - 82: mod_articles and template positions
+            [
+                'catid'    => $catIdsLevel5[0],
+                'ordering' => 9,
+            ],
+            [
+                'catid'    => $catIdsLevel4[2],
+                'ordering' => 1,
+            ],
         ];
 
         // Create the articles without workflow and restore the setting afterwards
@@ -1019,10 +1371,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         try {
             $ids = $this->addArticles($articles);
+
+            $this->addArticleDetails($ids, $fieldIds['article'] ?? [], $stageIds);
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 4, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 6, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1030,18 +1384,19 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $contentParams->set('workflow_enabled', $workflowEnabled);
         }
 
+
         $articleNamespace = (array) $this->getApplication()->getUserState('sampledata.testing.articles');
         $this->getApplication()->setUserState('sampledata.testing.articles', array_merge($ids, $articleNamespace));
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP4_SUCCESS');
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP6_SUCCESS');
 
         $event->addResult($response);
     }
 
     /**
-     * Fifth step to enter the sampledata. Contacts
+     * Seventh step to enter the sampledata. Contacts
      *
      * @param AjaxEvent $event Event instance
      *
@@ -1049,7 +1404,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  3.8.0
      */
-    public function onAjaxSampledataApplyStep5(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep7(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -1058,15 +1413,18 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_contact') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_contact')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 5, 'com_contact');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 7, 'com_contact');
 
             $event->addResult($response);
             return;
         }
 
-        $model  = $this->getApplication()->bootComponent('com_contact')->getMVCFactory()->createModel('Contact', 'Administrator', ['ignore_request' => true]);
-        $access = (int) $this->getApplication()->get('access', 1);
-        $user   = $this->getApplication()->getIdentity();
+        $model    = $this->getApplication()->bootComponent('com_contact')->getMVCFactory()->createModel('Contact', 'Administrator', ['ignore_request' => true]);
+        $access   = (int) $this->getApplication()->get('access', 1);
+        $user     = $this->getApplication()->getIdentity();
+        $userIds  = (array) $this->getApplication()->getUserState('sampledata.testing.users', []);
+        $tagIds   = (array) $this->getApplication()->getUserState('sampledata.testing.tags', []);
+        $fieldIds = (array) $this->getApplication()->getUserState('sampledata.testing.fields', []);
 
         // Insert first level of categories.
         $categories   = [];
@@ -1080,7 +1438,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1102,7 +1460,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1126,7 +1484,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1148,7 +1506,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1174,6 +1532,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'default_con'  => 1,
                 'featured'     => 1,
                 'catid'        => $catIdsLevel1[0],
+                'user_id'      => $userIds['manager'] ?? 0,
                 'params'       => [
                     'show_links' => 1,
                     'linka_name' => 'Twitter',
@@ -1212,6 +1571,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'country'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_COUNTRY'),
                 'misc'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_MISC'),
                 'image'        => 'images/sampledata/fruitshop/bananas_2.jpg',
+                'tags'         => array_map('strval', \array_slice($tagIds, 1, 1)),
                 'catid'        => $catIdsLevel4[1],
                 'params'       => [
                     'show_contact_category' => 'show_with_link',
@@ -1239,6 +1599,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'country'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_COUNTRY'),
                 'misc'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_MISC'),
                 'image'        => 'images/sampledata/fruitshop/apple.jpg',
+                'tags'         => array_map('strval', array_intersect_key($tagIds, [0 => 0, 2 => 2])),
                 'catid'        => $catIdsLevel4[0],
                 'params'       => [
                     'show_links' => 1,
@@ -1286,6 +1647,13 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'misc'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_7_MISC'),
                 'catid'     => $catIdsLevel2[1],
             ],
+            [
+                'name'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_8_NAME'),
+                'con_position' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_8_POSITION'),
+                'misc'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_8_MISC'),
+                'catid'        => $catIdsLevel3[0],
+                'published'    => 0,
+            ],
         ];
         $contactIds = [];
 
@@ -1295,7 +1663,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $contact['access']       = $access;
             $contact['created_by']   = $user->id;
             $contact['alias']        = ApplicationHelper::stringURLSafe($contact['name']);
-            $contact['published']    = 1;
+            $contact['published']    = $contact['published'] ?? 1;
             $contact['language']     = '*';
             $contact['associations'] = [];
 
@@ -1347,7 +1715,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             } catch (\Exception $e) {
                 $response            = [];
                 $response['success'] = false;
-                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 5, $e->getMessage());
+                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
 
                 $event->addResult($response);
                 return;
@@ -1355,6 +1723,16 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
             // Get ID from category we just added
             $contactIds[] = $model->getItem()->id;
+        }
+
+        if (!empty($fieldIds['contact'])) {
+            $this->addFieldValues(
+                $fieldIds['contact'],
+                [
+                    $contactIds[0] => ['text' => '+61 2 1234 5678', 'list' => '1', 'calendar' => '2015-06-01 00:00:00'],
+                    $contactIds[4] => ['text' => 'Musa', 'list' => '2'],
+                ]
+            );
         }
 
         // Storing IDs in UserState for later usage.
@@ -1366,13 +1744,13 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP5_SUCCESS');
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP7_SUCCESS');
 
         $event->addResult($response);
     }
 
     /**
-     * Sixth step to enter the sampledata. Newsfeed.
+     * Eighth step to enter the sampledata. Newsfeeds
      *
      * @param AjaxEvent $event Event instance
      *
@@ -1380,7 +1758,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  3.8.0
      */
-    public function onAjaxSampledataApplyStep6(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep8(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -1389,7 +1767,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_newsfeeds') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_newsfeeds')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 6, 'com_newsfeeds');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 8, 'com_newsfeeds');
 
             $event->addResult($response);
             return;
@@ -1409,20 +1787,40 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         try {
             $catIdsLevel1 = $this->addCategories($categories, 'com_newsfeeds', 1);
+            $catIdsLevel2 = $this->addCategories(
+                [
+                    [
+                        'title'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_CATEGORY_1_TITLE'),
+                        'parent_id' => $catIdsLevel1[0],
+                    ],
+                ],
+                'com_newsfeeds',
+                2
+            );
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 6, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 8, $e->getMessage());
 
             $event->addResult($response);
             return;
         }
 
+        $tagIds = (array) $this->getApplication()->getUserState('sampledata.testing.tags', []);
+
         $newsfeeds    = [
             [
-                'name'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_NEWSFEED_0_NAME'),
-                'link'     => 'https://www.joomla.org/announcements.feed?type=rss',
-                'ordering' => 1,
+                'name'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_NEWSFEED_0_NAME'),
+                'link'        => 'https://www.joomla.org/announcements.feed?type=rss',
+                'ordering'    => 1,
+                'description' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_NEWSFEED_0_DESC'),
+                'images'      => [
+                    'image_first'         => 'images/joomla_black.png',
+                    'float_first'         => 'right',
+                    'image_first_alt'     => 'Joomla!',
+                    'image_first_caption' => '',
+                ],
+                'tags' => array_map('strval', \array_slice($tagIds, 0, 1)),
             ],
             [
                 'name'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_NEWSFEED_1_NAME'),
@@ -1437,7 +1835,15 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             [
                 'name'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_NEWSFEED_3_NAME'),
                 'link'     => 'https://community.joomla.org/blogs/community.feed',
-                'ordering' => 3,
+                'ordering' => 1,
+                'catid'    => $catIdsLevel2[0],
+            ],
+            [
+                'name'     => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_NEWSFEEDS_NEWSFEED_4_NAME'),
+                'link'     => 'https://community.joomla.org/blogs/community.feed',
+                'ordering' => 2,
+                'catid'    => $catIdsLevel2[0],
+                'rtl'      => 2,
             ],
         ];
         $newsfeedsIds = [];
@@ -1453,10 +1859,10 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $newsfeed['associations'] = [];
             $newsfeed['numarticles']  = 5;
             $newsfeed['cache_time']   = 3600;
-            $newsfeed['rtl']          = 0;
-            $newsfeed['description']  = '';
-            $newsfeed['images']       = '';
-            $newsfeed['catid']        = $catIdsLevel1[0];
+            $newsfeed['rtl']          = $newsfeed['rtl'] ?? 0;
+            $newsfeed['description']  = $newsfeed['description'] ?? '';
+            $newsfeed['images']       = $newsfeed['images'] ?? '';
+            $newsfeed['catid']        = $newsfeed['catid'] ?? $catIdsLevel1[0];
             $newsfeed['metakey']      = '';
             $newsfeed['metadesc']     = '';
             $newsfeed['metadata']     = '{}';
@@ -1470,7 +1876,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             } catch (\Exception $e) {
                 $response            = [];
                 $response['success'] = false;
-                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 6, $e->getMessage());
+                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 8, $e->getMessage());
 
                 $event->addResult($response);
                 return;
@@ -1483,16 +1889,17 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         // Storing IDs in UserState for later usage.
         $this->getApplication()->setUserState('sampledata.testing.newsfeeds', $newsfeedsIds);
         $this->getApplication()->setUserState('sampledata.testing.newsfeeds.catids', $catIdsLevel1);
+        $this->getApplication()->setUserState('sampledata.testing.newsfeeds.catids2', $catIdsLevel2);
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP6_SUCCESS');
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP8_SUCCESS');
 
         $event->addResult($response);
     }
 
     /**
-     * Seventh step to enter the sampledata. Menus.
+     * Ninth step to enter the sampledata. Menus
      *
      * @param AjaxEvent $event Event instance
      *
@@ -1500,7 +1907,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  3.8.0
      */
-    public function onAjaxSampledataApplyStep7(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep9(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -1509,7 +1916,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_menus') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_menus')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 7, 'com_menus');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 9, 'com_menus');
 
             $event->addResult($response);
             return;
@@ -1539,7 +1946,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             } catch (\Exception $e) {
                 $response            = [];
                 $response['success'] = false;
-                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
                 $event->addResult($response);
                 return;
@@ -1551,20 +1958,19 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         // Storing IDs in UserState for later usage.
         $this->getApplication()->setUserState('sampledata.testing.menutypes', $menuTypes);
 
-        // Add the template styles used by some menu items and the access level used for restricted items.
+        // Add the template styles used by some menu items.
         try {
-            $styleIds    = $this->addTemplateStyles();
-            $accessLevel = $this->addAccessLevel();
+            $styleIds = $this->addTemplateStyles();
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
         }
 
-        $this->getApplication()->setUserState('sampledata.testing.accesslevel', $accessLevel);
+        $accessLevel = (int) $this->getApplication()->getUserState('sampledata.testing.accesslevel', $this->getApplication()->get('access', 1));
 
         // Get previously entered Data from UserStates
         $contactIds      = $this->getApplication()->getUserState('sampledata.testing.contacts');
@@ -1625,7 +2031,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1772,7 +2178,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1939,7 +2345,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -1951,7 +2357,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -2317,7 +2723,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -2414,7 +2820,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -2478,7 +2884,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             $response            = [];
             $response['success'] = false;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 9, $e->getMessage());
 
             $event->addResult($response);
             return;
@@ -2494,7 +2900,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP7_SUCCESS');
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP9_SUCCESS');
 
         $event->addResult($response);
     }
@@ -2609,6 +3015,17 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'params'       => [
                             'maxLevel'          => -1,
                             'show_links'        => 1,
+                            'show_page_heading' => 1,
+                            'secure'            => 0,
+                        ],
+                    ],
+                    [
+                        'menutype'     => $menuTypes[6],
+                        'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_113_TITLE'),
+                        'link'         => 'index.php?option=com_contact&view=form&layout=edit',
+                        'component_id' => ComponentHelper::getComponent('com_contact')->id,
+                        'access'       => 2,
+                        'params'       => [
                             'show_page_heading' => 1,
                             'secure'            => 0,
                         ],
@@ -3121,6 +3538,16 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     ],
                     [
                         'menutype'     => $menuTypes[6],
+                        'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_114_TITLE'),
+                        'link'         => 'index.php?option=com_users&view=login&layout=logout&task=user.menulogout',
+                        'component_id' => ComponentHelper::getComponent('com_users')->id,
+                        'access'       => 2,
+                        'params'       => [
+                            'logout' => '',
+                        ],
+                    ],
+                    [
+                        'menutype'     => $menuTypes[6],
                         'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_28_TITLE'),
                         'link'         => 'index.php?option=com_content&view=article&id=' . $articleIds[62],
                         'component_id' => ComponentHelper::getComponent('com_content')->id,
@@ -3286,13 +3713,70 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
                 'sampledata_module' => 'mod_languages',
             ],
+            // Heading with a separator and the views for publishing states, mod_articles and the template positions
+            [
+                'menutype'     => $menuTypes[6],
+                'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_116_TITLE'),
+                'type'         => 'heading',
+                'link'         => '',
+                'component_id' => 0,
+                'params'       => [
+                    'menu_text' => 1,
+                ],
+                'children' => [
+                    [
+                        'menutype'     => $menuTypes[6],
+                        'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_115_TITLE'),
+                        'link'         => 'index.php?option=com_content&view=category&id=' . $articleCatids2[3],
+                        'component_id' => ComponentHelper::getComponent('com_content')->id,
+                        'params'       => [
+                            'show_headings'     => 1,
+                            'list_show_date'    => 'published',
+                            'show_page_heading' => 1,
+                            'secure'            => 0,
+                        ],
+                    ],
+                    [
+                        'menutype'     => $menuTypes[6],
+                        'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_117_TITLE'),
+                        'type'         => 'separator',
+                        'link'         => '',
+                        'component_id' => 0,
+                        'params'       => [
+                            'menu_text' => 1,
+                        ],
+                    ],
+                    [
+                        'menutype'     => $menuTypes[6],
+                        'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_118_TITLE'),
+                        'link'         => 'index.php?option=com_content&view=article&id=' . $articleIds[81],
+                        'component_id' => ComponentHelper::getComponent('com_content')->id,
+                        'params'       => [
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
+                        ],
+                        'sampledata_module' => 'mod_articles',
+                    ],
+                    [
+                        'menutype'     => $menuTypes[6],
+                        'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_119_TITLE'),
+                        'link'         => 'index.php?option=com_content&view=article&id=' . $articleIds[82],
+                        'component_id' => ComponentHelper::getComponent('com_content')->id,
+                        'params'       => [
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
+                        ],
+                        'sampledata_module' => 'template_positions',
+                    ],
+                ],
+            ],
         ];
 
         return $this->addMenuItems($menuItems, 1);
     }
 
     /**
-     * Eighth step to enter the sampledata. Modules.
+     * Tenth step to enter the sampledata. Modules
      *
      * @param AjaxEvent $event Event instance
      *
@@ -3300,7 +3784,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  3.8.0
      */
-    public function onAjaxSampledataApplyStep8(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep10(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -3309,7 +3793,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_modules') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_modules')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 8, 'com_modules');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 10, 'com_modules');
 
             $event->addResult($response);
             return;
@@ -4172,6 +4656,259 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
                 'client_id' => 1,
             ],
+            // Variants of the articles module, loaded in the "Articles Module" article
+            [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_58_TITLE'),
+                'ordering'   => 1,
+                'module'     => 'mod_articles',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['mod_articles'],
+                ],
+                'params' => [
+                    'catid'           => [$articleCatids3[1]],
+                    'count'           => 5,
+                    'show_author'     => 1,
+                    'show_date'       => 1,
+                    'show_introtext'  => 1,
+                    'introtext_limit' => 100,
+                ],
+            ],
+            [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_59_TITLE'),
+                'ordering'   => 2,
+                'module'     => 'mod_articles',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['mod_articles'],
+                ],
+                'params' => [
+                    'catid'           => [$articleCatids4[5], $articleCatids4[6]],
+                    'count'           => 6,
+                    'articles_layout' => 1,
+                    'layout_columns'  => 3,
+                    'image'           => 1,
+                    'img_intro_full'  => 'intro',
+                    'show_introtext'  => 0,
+                ],
+            ],
+            [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_60_TITLE'),
+                'ordering'   => 3,
+                'module'     => 'mod_articles',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['mod_articles'],
+                ],
+                'params' => [
+                    'count'                      => 10,
+                    'title_only'                 => 1,
+                    'article_ordering'           => 'a.hits',
+                    'article_ordering_direction' => 'DESC',
+                ],
+            ],
+            [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_61_TITLE'),
+                'ordering'   => 4,
+                'module'     => 'mod_articles',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['mod_articles'],
+                ],
+                'params' => [
+                    'catid'                        => [$articleCatids4[1]],
+                    'show_child_category_articles' => 1,
+                    'levels'                       => 1,
+                    'count'                        => 20,
+                    'title_only'                   => 1,
+                    'article_grouping'             => 'category_title',
+                ],
+            ],
+            // One module in each position of Cassiopeia, shown on the "Template Positions" menu item. The error positions are only used on error pages.
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'topbar'),
+                'content'    => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_CONTENT', 'topbar'),
+                'ordering'   => 1,
+                'position'   => 'topbar',
+                'module'     => 'mod_custom',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'below-top'),
+                'content'    => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_CONTENT', 'below-top'),
+                'ordering'   => 1,
+                'position'   => 'below-top',
+                'module'     => 'mod_custom',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'style' => 'Cassiopeia-card',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'search'),
+                'ordering'   => 1,
+                'position'   => 'search',
+                'module'     => 'mod_finder',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'show_autosuggest' => 1,
+                    'show_label'       => 0,
+                    'show_button'      => 1,
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'banner'),
+                'content'    => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_CONTENT', 'banner'),
+                'ordering'   => 1,
+                'position'   => 'banner',
+                'module'     => 'mod_custom',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'backgroundimage' => 'images/sampledata/parks/banner_cradle.jpg',
+                    'layout'          => 'cassiopeia:banner',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'menu'),
+                'ordering'   => 1,
+                'position'   => 'menu',
+                'module'     => 'mod_menu',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'menutype' => $menuTypes[3],
+                    'layout'   => 'cassiopeia:dropdown-metismenu',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'top-a'),
+                'ordering'   => 1,
+                'position'   => 'top-a',
+                'module'     => 'mod_menu',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'menutype' => $menuTypes[5],
+                    'layout'   => 'cassiopeia:collapse-metismenu',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'top-b'),
+                'ordering'   => 1,
+                'position'   => 'top-b',
+                'module'     => 'mod_tags_popular',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'maximum' => 10,
+                    'layout'  => '_:cloud',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'main-bottom'),
+                'ordering'   => 1,
+                'position'   => 'main-bottom',
+                'module'     => 'mod_articles_news',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'catid'  => [$articleCatids3[1]],
+                    'count'  => 3,
+                    'layout' => '_:horizontal',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'breadcrumbs'),
+                'ordering'   => 1,
+                'position'   => 'breadcrumbs',
+                'module'     => 'mod_breadcrumbs',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'showHere' => 1,
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'bottom-b'),
+                'ordering'   => 1,
+                'position'   => 'bottom-b',
+                'module'     => 'mod_articles_news',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+                'params' => [
+                    'catid'  => [$articleCatids3[1]],
+                    'count'  => 2,
+                    'style'  => 'Cassiopeia-noCard',
+                    'layout' => '_:vertical',
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'footer'),
+                'ordering'   => 1,
+                'position'   => 'footer',
+                'module'     => 'mod_footer',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
+                    $menuMapping['template_positions'],
+                ],
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'error-403'),
+                'content'    => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_CONTENT', 'error-403'),
+                'ordering'   => 1,
+                'position'   => 'error-403',
+                'module'     => 'mod_custom',
+                'access'     => $access,
+                'assignment' => 0,
+            ],
+            [
+                'title'      => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_TITLE', 'error-404'),
+                'content'    => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_POSITION_CONTENT', 'error-404'),
+                'ordering'   => 1,
+                'position'   => 'error-404',
+                'module'     => 'mod_custom',
+                'access'     => $access,
+                'assignment' => 0,
+            ],
         ];
 
         foreach ($modules as $module) {
@@ -4217,7 +4954,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 $this->getApplication()->getLanguage()->load('com_modules');
                 $response            = [];
                 $response['success'] = false;
-                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 8, $this->getApplication()->getLanguage()->_($model->getError()));
+                $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 10, $this->getApplication()->getLanguage()->_($model->getError()));
 
                 $event->addResult($response);
                 return;
@@ -4226,9 +4963,278 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP8_SUCCESS');
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP10_SUCCESS');
 
         $event->addResult($response);
+    }
+
+    /**
+     * Eleventh step to enter the sampledata. Privacy, scheduler, redirects, smart search filters and messages
+     *
+     * @param   AjaxEvent  $event  Event instance
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onAjaxSampledataApplyStep11(AjaxEvent $event): void
+    {
+        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+            return;
+        }
+
+        $userIds = (array) $this->getApplication()->getUserState('sampledata.testing.users', []);
+        $skipped = [];
+
+        try {
+            foreach (
+                [
+                    'com_privacy'   => 'addPrivacyData',
+                    'com_scheduler' => 'addSchedulerTasks',
+                    'com_redirect'  => 'addRedirects',
+                    'com_finder'    => 'addSmartSearchFilters',
+                    'com_messages'  => 'addMessages',
+                ] as $component => $method
+            ) {
+                if (!ComponentHelper::isEnabled($component) || !$this->getApplication()->getIdentity()->authorise('core.edit', $component)) {
+                    $skipped[] = $component;
+
+                    continue;
+                }
+
+                $this->$method($userIds);
+            }
+        } catch (\Exception $e) {
+            $response            = [];
+            $response['success'] = false;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 11, $e->getMessage());
+
+            $event->addResult($response);
+            return;
+        }
+
+        $response            = [];
+        $response['success'] = true;
+        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP11_SUCCESS');
+
+        if ($skipped) {
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 11, implode(', ', $skipped));
+        }
+
+        $event->addResult($response);
+    }
+
+    /**
+     * Adds privacy requests in different states and privacy consents of the test users.
+     *
+     * @param   array  $userIds  IDs of the test users, keyed by their role.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addPrivacyData(array $userIds): void
+    {
+        $db       = $this->getDatabase();
+        $requests = [
+            ['email' => 'test-registered@example.com', 'type' => 'export', 'status' => 0, 'date' => '-2 days'],
+            ['email' => 'test-author@example.com', 'type' => 'export', 'status' => 1, 'date' => '-10 days'],
+            ['email' => 'test-editor@example.com', 'type' => 'remove', 'status' => 2, 'date' => '-40 days'],
+            ['email' => 'former-customer@example.com', 'type' => 'remove', 'status' => -1, 'date' => '-60 days'],
+        ];
+
+        foreach ($requests as $request) {
+            $row = (object) [
+                'email'                    => $request['email'],
+                'requested_at'             => Factory::getDate($request['date'])->toSql(),
+                'status'                   => $request['status'],
+                'request_type'             => $request['type'],
+                'confirm_token'            => '',
+                'confirm_token_created_at' => null,
+            ];
+
+            $db->insertObject('#__privacy_requests', $row);
+        }
+
+        // Consents: valid, obsolete (0) and revoked (-1)
+        foreach (['registered' => 1, 'customer' => 0, 'author' => -1] as $user => $state) {
+            if (empty($userIds[$user])) {
+                continue;
+            }
+
+            $row = (object) [
+                'user_id' => (int) $userIds[$user],
+                'state'   => $state,
+                'created' => Factory::getDate('-1 month')->toSql(),
+                'subject' => 'PLG_SYSTEM_PRIVACYCONSENT_SUBJECT',
+                'body'    => Text::sprintf('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_PRIVACY_CONSENT_BODY', 'test-' . $user),
+                'remind'  => 0,
+                'token'   => '',
+            ];
+
+            $db->insertObject('#__privacy_consents', $row);
+        }
+    }
+
+    /**
+     * Adds disabled scheduler tasks of different types.
+     *
+     * @param   array  $userIds  IDs of the test users, keyed by their role.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addSchedulerTasks(array $userIds): void
+    {
+        $lang  = $this->getApplication()->getLanguage();
+        $tasks = [
+            'plg_task_requests_task_get'      => ['url' => 'https://www.joomla.org', 'timeout' => 120, 'auth' => 0, 'authType' => '', 'authKey' => ''],
+            'plg_task_globalcheckin_task_get' => ['delay' => 1],
+            'delete.actionlogs'               => ['logDeletePeriod' => 30],
+            'checkfiles.imagesize'            => ['path' => 'images', 'dimension' => 'width', 'limit' => 1080, 'numImages' => 1],
+        ];
+        $i = 0;
+
+        foreach ($tasks as $type => $taskParams) {
+            /** @var \Joomla\Component\Scheduler\Administrator\Table\TaskTable $table */
+            $table = $this->getApplication()->bootComponent('com_scheduler')->getMVCFactory()->createTable('Task', 'Administrator');
+
+            $data = [
+                'title'           => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_SCHEDULER_TASK_' . $i . '_TITLE'),
+                'type'            => $type,
+                'execution_rules' => json_encode(['rule-type' => 'interval-days', 'interval-days' => '1', 'exec-day' => '1', 'exec-time' => '03:00']),
+                'cron_rules'      => json_encode(['type' => 'interval', 'exp' => 'P1D']),
+                'state'           => 0,
+                'next_execution'  => Factory::getDate('tomorrow 03:00')->toSql(),
+                'params'          => json_encode(
+                    array_merge(
+                        [
+                            'individual_log' => false,
+                            'log_file'       => '',
+                            'notifications'  => [
+                                'success_mail'       => '0',
+                                'failure_mail'       => '0',
+                                'fatal_failure_mail' => '0',
+                                'orphan_mail'        => '0',
+                            ],
+                        ],
+                        $taskParams
+                    )
+                ),
+                'note' => '',
+            ];
+
+            if (!$table->bind($data) || !$table->check() || !$table->store()) {
+                $lang->load('com_scheduler');
+                throw new \Exception($lang->_($table->getError()));
+            }
+
+            $i++;
+        }
+    }
+
+    /**
+     * Adds redirect links: a published and an unpublished redirect and a recorded 404 error without a target.
+     *
+     * @param   array  $userIds  IDs of the test users, keyed by their role.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addRedirects(array $userIds): void
+    {
+        $db    = $this->getDatabase();
+        $root  = Uri::root();
+        $now   = Factory::getDate()->toSql();
+        $links = [
+            ['old' => 'old-parks-page', 'new' => 'index.php?option=com_content&view=featured', 'published' => 1, 'header' => 301, 'hits' => 12],
+            ['old' => 'old-fruit-shop', 'new' => 'index.php', 'published' => 0, 'header' => 301, 'hits' => 0],
+            ['old' => 'missing-page', 'new' => '', 'published' => 0, 'header' => 301, 'hits' => 5],
+        ];
+
+        foreach ($links as $link) {
+            $row = (object) [
+                'old_url'       => $root . $link['old'],
+                'new_url'       => $link['new'],
+                'referer'       => '',
+                'comment'       => '',
+                'hits'          => $link['hits'],
+                'published'     => $link['published'],
+                'created_date'  => $now,
+                'modified_date' => $now,
+                'header'        => $link['header'],
+            ];
+
+            $db->insertObject('#__redirect_links', $row);
+        }
+    }
+
+    /**
+     * Adds a Smart Search filter for articles. The taxonomy only exists when content has been indexed already.
+     *
+     * @param   array  $userIds  IDs of the test users, keyed by their role.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addSmartSearchFilters(array $userIds): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('t.id'))
+            ->from($db->quoteName('#__finder_taxonomy', 't'))
+            ->join('INNER', $db->quoteName('#__finder_taxonomy', 'p'), $db->quoteName('p.id') . ' = ' . $db->quoteName('t.parent_id'))
+            ->where($db->quoteName('p.title') . ' = ' . $db->quote('Type'))
+            ->where($db->quoteName('t.title') . ' = ' . $db->quote('Article'));
+
+        $taxonomyIds = $db->setQuery($query)->loadColumn();
+        $now         = Factory::getDate()->toSql();
+        $title       = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_FINDER_FILTER_0_TITLE');
+
+        $row = (object) [
+            'title'       => $title,
+            'alias'       => ApplicationHelper::stringURLSafe($title),
+            'state'       => 1,
+            'created'     => $now,
+            'created_by'  => $this->getApplication()->getIdentity()->id,
+            'modified'    => $now,
+            'modified_by' => $this->getApplication()->getIdentity()->id,
+            'map_count'   => \count($taxonomyIds),
+            'data'        => implode(',', $taxonomyIds),
+            'params'      => '{}',
+        ];
+
+        $db->insertObject('#__finder_filters', $row);
+    }
+
+    /**
+     * Adds a private message from the test manager to the current user.
+     *
+     * @param   array  $userIds  IDs of the test users, keyed by their role.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addMessages(array $userIds): void
+    {
+        $row = (object) [
+            'user_id_from' => (int) ($userIds['manager'] ?? $this->getApplication()->getIdentity()->id),
+            'user_id_to'   => (int) $this->getApplication()->getIdentity()->id,
+            'folder_id'    => 0,
+            'date_time'    => Factory::getDate()->toSql(),
+            'state'        => 0,
+            'priority'     => 0,
+            'subject'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MESSAGES_MESSAGE_0_SUBJECT'),
+            'message'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MESSAGES_MESSAGE_0_BODY'),
+        ];
+
+        $this->getDatabase()->insertObject('#__messages', $row);
     }
 
     /**
@@ -4240,7 +5246,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @since  4.0.0
      */
-    public function onAjaxSampledataApplyStep9(AjaxEvent $event): void
+    public function onAjaxSampledataApplyStep12(AjaxEvent $event): void
     {
         if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
@@ -4251,7 +5257,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         $response            = [];
         $response['success'] = true;
-        $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP9_SUCCESS');
+        $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP12_SUCCESS', self::TEST_USER_PASSWORD);
 
         $event->addResult($response);
     }
@@ -4354,13 +5360,13 @@ final class Testing extends CMSPlugin implements SubscriberInterface
     /**
      * Adds a user group and an access level for restricted items of the sample data.
      *
-     * @return  integer  ID of the inserted access level.
+     * @return  array  IDs of the inserted user group and access level.
      *
      * @throws  \Exception
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function addAccessLevel(): int
+    private function addAccessLevel(): array
     {
         $lang    = $this->getApplication()->getLanguage();
         $factory = $this->getApplication()->bootComponent('com_users')->getMVCFactory();
@@ -4395,7 +5401,361 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             throw new \Exception($lang->_($levelModel->getError()));
         }
 
-        return (int) $levelModel->getState('level.id');
+        return [$groupId, (int) $levelModel->getState('level.id')];
+    }
+
+    /**
+     * Adds a test user for each of the core user groups and the customer group. All of them get the same password.
+     *
+     * @param   integer  $customerGroupId  ID of the customer group.
+     *
+     * @return  array  IDs of the inserted users, keyed by their role.
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addUsers(int $customerGroupId): array
+    {
+        $lang  = $this->getApplication()->getLanguage();
+        $users = [
+            'registered'    => 2,
+            'author'        => 3,
+            'editor'        => 4,
+            'publisher'     => 5,
+            'manager'       => 6,
+            'administrator' => 7,
+            'customer'      => $customerGroupId,
+        ];
+        $ids = [];
+
+        foreach ($users as $key => $groupId) {
+            $table = new \Joomla\CMS\Table\User($this->getDatabase());
+
+            $data = [
+                'name'         => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_USERS_USER_' . strtoupper($key) . '_NAME'),
+                'username'     => 'test-' . $key,
+                'email'        => 'test-' . $key . '@example.com',
+                'password'     => UserHelper::hashPassword(self::TEST_USER_PASSWORD),
+                'block'        => 0,
+                'sendEmail'    => 0,
+                'registerDate' => Factory::getDate()->toSql(),
+                'activation'   => '',
+                'params'       => '{}',
+                'groups'       => [$groupId],
+            ];
+
+            // Users are stored with the table, so that no "new account" mails are sent to the example addresses
+            if (!$table->bind($data) || !$table->check() || !$table->store()) {
+                $lang->load('com_users');
+                throw new \Exception($lang->_($table->getError()));
+            }
+
+            $ids[$key] = (int) $table->id;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Adds notes for some of the test users.
+     *
+     * @param   array    $userIds     IDs of the test users, keyed by their role.
+     * @param   integer  $categoryId  ID of the user notes category.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addUserNotes(array $userIds, int $categoryId): void
+    {
+        $lang  = $this->getApplication()->getLanguage();
+        $notes = [
+            ['user' => 'customer', 'review_time' => Factory::getDate('+1 month')->toSql()],
+            ['user' => 'author', 'review_time' => null],
+        ];
+
+        foreach ($notes as $i => $note) {
+            /** @var \Joomla\Component\Users\Administrator\Table\NoteTable $table */
+            $table = $this->getApplication()->bootComponent('com_users')->getMVCFactory()->createTable('Note', 'Administrator');
+
+            $data = [
+                'user_id'     => $userIds[$note['user']],
+                'catid'       => $categoryId,
+                'subject'     => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_USERS_NOTE_' . $i . '_SUBJECT'),
+                'body'        => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_USERS_NOTE_' . $i . '_BODY'),
+                'state'       => 1,
+                'review_time' => $note['review_time'],
+            ];
+
+            if (!$table->bind($data) || !$table->check() || !$table->store()) {
+                $lang->load('com_users');
+                throw new \Exception($lang->_($table->getError()));
+            }
+        }
+    }
+
+    /**
+     * Adds the sample workflow for the recipes with its stages and transitions.
+     *
+     * @return  array  ID of the workflow and IDs of its stages, keyed by their name.
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addWorkflow(): array
+    {
+        $lang = $this->getApplication()->getLanguage();
+        $db   = $this->getDatabase();
+        $user = $this->getApplication()->getIdentity();
+
+        $this->getApplication()->bootComponent('com_workflow');
+
+        $workflowTable = new \Joomla\Component\Workflow\Administrator\Table\WorkflowTable($db);
+
+        $workflowTable->default         = 0;
+        $workflowTable->title           = $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_WORKFLOW_TITLE');
+        $workflowTable->description     = $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_WORKFLOW_DESCRIPTION');
+        $workflowTable->published       = 1;
+        $workflowTable->access          = (int) $this->getApplication()->get('access', 1);
+        $workflowTable->created_user_id = $user->id;
+        $workflowTable->extension       = 'com_content.article';
+
+        if (!$workflowTable->store()) {
+            throw new \Exception($lang->_($workflowTable->getError()));
+        }
+
+        $workflowId = (int) $workflowTable->id;
+
+        // Stages, the first one is the default stage for new recipes
+        $stageIds = [];
+
+        foreach (['submitted', 'review', 'published', 'rejected'] as $i => $stage) {
+            $stageTable = new \Joomla\Component\Workflow\Administrator\Table\StageTable($db);
+
+            $stageTable->id          = 0;
+            $stageTable->title       = $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_WORKFLOW_STAGE_' . $i . '_TITLE');
+            $stageTable->description = $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_WORKFLOW_STAGE_' . $i . '_DESCRIPTION');
+            $stageTable->published   = 1;
+            $stageTable->ordering    = $i + 1;
+            $stageTable->default     = $i === 0 ? 1 : 0;
+            $stageTable->workflow_id = $workflowId;
+
+            if (!$stageTable->store()) {
+                throw new \Exception($lang->_($stageTable->getError()));
+            }
+
+            $stageIds[$stage] = (int) $stageTable->id;
+        }
+
+        // Transitions with the publishing state they set: 0 = unpublished, 1 = published
+        $transitions = [
+            ['from' => 'submitted', 'to' => 'review', 'publishing' => 0],
+            ['from' => 'review', 'to' => 'published', 'publishing' => 1],
+            ['from' => 'review', 'to' => 'rejected', 'publishing' => 0],
+            ['from' => 'rejected', 'to' => 'submitted', 'publishing' => 0],
+            ['from' => 'published', 'to' => 'review', 'publishing' => 0],
+        ];
+
+        foreach ($transitions as $i => $transition) {
+            $transitionTable = new \Joomla\Component\Workflow\Administrator\Table\TransitionTable($db);
+
+            $transitionTable->id            = 0;
+            $transitionTable->title         = $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_WORKFLOW_TRANSITION_' . $i . '_TITLE');
+            $transitionTable->description   = '';
+            $transitionTable->published     = 1;
+            $transitionTable->ordering      = $i + 1;
+            $transitionTable->workflow_id   = $workflowId;
+            $transitionTable->from_stage_id = $stageIds[$transition['from']];
+            $transitionTable->to_stage_id   = $stageIds[$transition['to']];
+            $transitionTable->options       = json_encode(
+                [
+                    'publishing'             => $transition['publishing'],
+                    'featuring'              => 0,
+                    'notification_send_mail' => false,
+                ]
+            );
+
+            if (!$transitionTable->store()) {
+                throw new \Exception($lang->_($transitionTable->getError()));
+            }
+        }
+
+        return [$workflowId, $stageIds];
+    }
+
+    /**
+     * Reads the stages of the workflow of a category.
+     *
+     * @param   integer  $categoryId  ID of the category.
+     *
+     * @return  array  IDs of the stages, keyed by their name.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getWorkflowStages(int $categoryId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('params'))
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('id') . ' = :categoryid')
+            ->bind(':categoryid', $categoryId, ParameterType::INTEGER);
+
+        $workflowId = (int) (new Registry((string) $db->setQuery($query)->loadResult()))->get('workflow_id', 0);
+
+        if (!$workflowId) {
+            return [];
+        }
+
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__workflow_stages'))
+            ->where($db->quoteName('workflow_id') . ' = :workflowid')
+            ->order($db->quoteName('ordering'))
+            ->bind(':workflowid', $workflowId, ParameterType::INTEGER);
+
+        $ids   = $db->setQuery($query)->loadColumn();
+        $names = ['submitted', 'review', 'published', 'rejected'];
+
+        if (\count($ids) !== \count($names)) {
+            return [];
+        }
+
+        return array_combine($names, array_map('intval', $ids));
+    }
+
+    /**
+     * Adds a field group with a text, a list and a calendar field for the given context.
+     *
+     * @param   string  $key      Short name of the context, used for the language strings and field names.
+     * @param   string  $context  The context of the fields, e.g. com_content.article.
+     *
+     * @return  array  IDs of the inserted fields, keyed by their type.
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addFields(string $key, string $context): array
+    {
+        $lang       = $this->getApplication()->getLanguage();
+        $access     = (int) $this->getApplication()->get('access', 1);
+        $mvcFactory = $this->getApplication()->bootComponent('com_fields')->getMVCFactory();
+        $prefix     = 'PLG_SAMPLEDATA_TESTING_SAMPLEDATA_FIELDS_' . strtoupper($key);
+
+        /** @var \Joomla\Component\Fields\Administrator\Model\GroupModel $groupModel */
+        $groupModel = $mvcFactory->createModel('Group', 'Administrator', ['ignore_request' => true]);
+
+        $group = [
+            'id'          => 0,
+            'title'       => $lang->_($prefix . '_GROUP_TITLE'),
+            'context'     => $context,
+            'state'       => 1,
+            'access'      => $access,
+            'language'    => '*',
+            'note'        => '',
+            'description' => '',
+            'params'      => '{"display_readonly":"1"}',
+        ];
+
+        if (!$groupModel->save($group)) {
+            $lang->load('com_fields');
+            throw new \Exception($lang->_($groupModel->getError()));
+        }
+
+        $groupId = (int) $groupModel->getState($groupModel->getName() . '.id');
+
+        $fields = [
+            'text' => [
+                'type'        => 'text',
+                'fieldparams' => ['filter' => '', 'maxlength' => ''],
+            ],
+            'list' => [
+                'type'        => 'list',
+                'fieldparams' => [
+                    'multiple' => 0,
+                    'options'  => [
+                        'options0' => ['name' => $lang->_($prefix . '_LIST_OPTION_1'), 'value' => '1'],
+                        'options1' => ['name' => $lang->_($prefix . '_LIST_OPTION_2'), 'value' => '2'],
+                        'options2' => ['name' => $lang->_($prefix . '_LIST_OPTION_3'), 'value' => '3'],
+                    ],
+                ],
+            ],
+            'calendar' => [
+                'type'        => 'calendar',
+                'fieldparams' => ['showtime' => 0],
+            ],
+        ];
+        $ids = [];
+
+        foreach ($fields as $type => $field) {
+            /** @var \Joomla\Component\Fields\Administrator\Model\FieldModel $fieldModel */
+            $fieldModel = $mvcFactory->createModel('Field', 'Administrator', ['ignore_request' => true]);
+            $title      = $lang->_($prefix . '_' . strtoupper($type) . '_TITLE');
+
+            $field['id']            = 0;
+            $field['title']         = $title;
+            $field['name']          = 'testing-' . $key . '-' . $type;
+            $field['label']         = $title;
+            $field['description']   = '';
+            $field['note']          = '';
+            $field['default_value'] = '';
+            $field['group_id']      = $groupId;
+            $field['state']         = 1;
+            $field['required']      = 0;
+            $field['language']      = '*';
+            $field['access']        = $access;
+            $field['context']       = $context;
+            $field['params']        = [
+                'showlabel'        => '1',
+                'display'          => '2',
+                'display_readonly' => '2',
+            ];
+
+            if (!$fieldModel->save($field)) {
+                $lang->load('com_fields');
+                throw new \Exception($lang->_($fieldModel->getError()));
+            }
+
+            $ids[$type] = (int) $fieldModel->getState($fieldModel->getName() . '.id');
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Stores values of custom fields.
+     *
+     * @param   array  $fieldIds  IDs of the fields, keyed by their type.
+     * @param   array  $values    The values, keyed by the item ID and then by the field type.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addFieldValues(array $fieldIds, array $values): void
+    {
+        $db = $this->getDatabase();
+
+        foreach ($values as $itemId => $itemValues) {
+            foreach ($itemValues as $type => $value) {
+                if (empty($fieldIds[$type])) {
+                    continue;
+                }
+
+                $row = (object) [
+                    'field_id' => (int) $fieldIds[$type],
+                    'item_id'  => (string) $itemId,
+                    'value'    => $value,
+                ];
+
+                $db->insertObject('#__fields_values', $row);
+            }
+        }
     }
 
     /**
@@ -4499,7 +5859,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             // Set values which are always the same.
             $article['id']           = 0;
             $article['access']       = $access;
-            $article['created_by']   = $user->id;
+            $article['created_by']   = $article['created_by'] ?? $user->id;
             $article['alias']        = ApplicationHelper::stringURLSafe($article['title']);
             $article['language']     = '*';
             $article['associations'] = [];
@@ -4534,6 +5894,100 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         }
 
         return $ids;
+    }
+
+    /**
+     * Adds details to some of the articles: custom field values, ratings, a second version and the workflow stages.
+     *
+     * @param   array  $ids       IDs of the articles.
+     * @param   array  $fieldIds  IDs of the article fields, keyed by their type.
+     * @param   array  $stageIds  IDs of the stages of the sample workflow, keyed by their name.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addArticleDetails(array $ids, array $fieldIds, array $stageIds): void
+    {
+        $db = $this->getDatabase();
+
+        if ($fieldIds) {
+            $this->addFieldValues(
+                $fieldIds,
+                [
+                    $ids[16] => ['text' => 'Cradle Mountain', 'list' => '2', 'calendar' => '2011-03-14 00:00:00'],
+                    $ids[17] => ['text' => 'Ormiston Pound', 'list' => '1'],
+                    $ids[79] => ['text' => 'Lemons', 'list' => '3', 'calendar' => '2024-08-01 00:00:00'],
+                ]
+            );
+        }
+
+        // Hits, which are reset by the table for new articles
+        foreach ([16 => 120, 17 => 45, 22 => 30, 55 => 8] as $index => $hits) {
+            $itemId = (int) $ids[$index];
+            $query  = $db->createQuery()
+                ->update($db->quoteName('#__content'))
+                ->set($db->quoteName('hits') . ' = :hits')
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':hits', $hits, ParameterType::INTEGER)
+                ->bind(':id', $itemId, ParameterType::INTEGER);
+
+            $db->setQuery($query)->execute();
+        }
+
+        // Ratings for the vote plugin
+        foreach ([16 => [18, 4], 22 => [9, 2], 55 => [5, 1]] as $index => [$sum, $count]) {
+            $rating = (object) [
+                'content_id'   => (int) $ids[$index],
+                'rating_sum'   => $sum,
+                'rating_count' => $count,
+                'lastip'       => '',
+            ];
+
+            $db->insertObject('#__content_rating', $rating);
+        }
+
+        // Save the first blog post a second time, so that it has two versions in the history
+        /** @var \Joomla\Component\Content\Administrator\Model\ArticleModel $model */
+        $model = $this->getApplication()->bootComponent('com_content')->getMVCFactory()
+            ->createModel('Article', 'Administrator', ['ignore_request' => true]);
+        $item  = $model->getItem((int) $ids[16]);
+
+        $data = [
+            'id'        => (int) $ids[16],
+            'title'     => $item->title,
+            'alias'     => $item->alias,
+            'catid'     => (int) $item->catid,
+            'introtext' => $item->introtext . $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_ARTICLE_16_UPDATE'),
+            'fulltext'  => $item->fulltext,
+            'language'  => $item->language,
+        ];
+
+        if (!$model->save($data)) {
+            $this->getApplication()->getLanguage()->load('com_content');
+            throw new \Exception($this->getApplication()->getLanguage()->_($model->getError()));
+        }
+
+        // Move the recipes to the stages of the sample workflow
+        foreach ([79 => 'published', 80 => 'review'] as $index => $stage) {
+            if (empty($stageIds[$stage])) {
+                continue;
+            }
+
+            $itemId  = (int) $ids[$index];
+            $stageId = (int) $stageIds[$stage];
+            $query   = $db->createQuery()
+                ->update($db->quoteName('#__workflow_associations'))
+                ->set($db->quoteName('stage_id') . ' = :stageid')
+                ->where($db->quoteName('item_id') . ' = :itemid')
+                ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content.article'))
+                ->bind(':stageid', $stageId, ParameterType::INTEGER)
+                ->bind(':itemid', $itemId, ParameterType::INTEGER);
+
+            $db->setQuery($query)->execute();
+        }
     }
 
     /**

@@ -13368,7 +13368,7 @@ parameters:
 				             Catch thrown Exceptions instead of getError$#
 			'''
 			identifier: method.deprecated
-			count: 13
+			count: 17
 			path: plugins/sampledata/testing/src/Extension/Testing.php
 
 		-
@@ -13379,7 +13379,7 @@ parameters:
 				             Catch thrown Exceptions instead of getError$#
 			'''
 			identifier: method.deprecated
-			count: 1
+			count: 7
 			path: plugins/sampledata/testing/src/Extension/Testing.php
 
 		-
