@@ -14,6 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 use Joomla\Component\Finder\Administrator\Indexer\Query as IndexerQuery;
+use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -129,28 +130,158 @@ class Query
 
         // Check if there were any ignored or included keywords.
         if (\count($query->ignored) || \count($query->included)) {
-            $suggested = $query->input;
-
-            // Replace the ignored keyword suggestions.
-            foreach (array_reverse($query->ignored) as $token) {
-                if (isset($token->suggestion)) {
-                    $suggested = str_ireplace($token->term, $token->suggestion, $suggested);
-                }
-            }
-
-            // Replace the included keyword suggestions.
-            foreach (array_reverse($query->included) as $token) {
-                if (isset($token->suggestion)) {
-                    $suggested = str_ireplace($token->term, $token->suggestion, $suggested);
-                }
-            }
+            $suggested = self::replaceQueryTokens($query->input, array_merge($query->ignored, $query->included));
 
             // Check if we made any changes.
-            if ($suggested == $query->input) {
+            if ($suggested === $query->input) {
                 $suggested = false;
             }
         }
 
         return $suggested;
+    }
+
+    /**
+     * Replace Finder token terms in the raw query string in a single pass using Unicode-aware
+     * case folding aligned with Language::tokenise().
+     *
+     * @param   string  $input   The raw query string.
+     * @param   array   $tokens  The Finder token objects.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function replaceQueryTokens(string $input, array $tokens): string
+    {
+        // Split on non-word characters so replacement respects Unicode word boundaries and matches
+        // StringHelper::strtolower() per token (handling multi-codepoint case folding such as Turkish İ).
+        $inputParts = preg_split('/([^\p{L}\p{M}\p{N}]+)/u', $input, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        if ($inputParts === false) {
+            return $input;
+        }
+
+        $rules = [];
+
+        foreach ($tokens as $token) {
+            if (!isset($token->term) || $token->term === '' || trim($token->term) === '') {
+                continue;
+            }
+
+            $hasSuggestion = isset($token->suggestion) && $token->suggestion !== '';
+
+            // Preserve non-derived multi-part valid tokens (e.g. hyphenated words or phrases) intact
+            // so shorter single-word suggestions do not rewrite sub-parts inside them.
+            if (!$hasSuggestion && !empty($token->derived)) {
+                continue;
+            }
+
+            $termParts = self::splitTermParts($token->term);
+
+            if ($termParts === null || (!$hasSuggestion && \count($termParts) <= 1)) {
+                continue;
+            }
+
+            $rules[] = [
+                'parts'       => $termParts,
+                'count'       => \count($termParts),
+                'replacement' => $hasSuggestion ? $token->suggestion : null,
+            ];
+        }
+
+        if ($rules === []) {
+            return $input;
+        }
+
+        // Match longer multi-part tokens/phrases before single-word tokens.
+        usort(
+            $rules,
+            static fn (array $a, array $b): int => $b['count'] <=> $a['count']
+        );
+
+        $inputCount = \count($inputParts);
+        $result     = [];
+
+        for ($i = 0; $i < $inputCount; $i++) {
+            $matchedRule = null;
+
+            foreach ($rules as $rule) {
+                if ($i + $rule['count'] <= $inputCount && self::matchesTokenParts($inputParts, $i, $rule['parts'])) {
+                    $matchedRule = $rule;
+                    break;
+                }
+            }
+
+            if ($matchedRule !== null) {
+                $result[] = $matchedRule['replacement'] ?? implode('', \array_slice($inputParts, $i, $matchedRule['count']));
+                $i += $matchedRule['count'] - 1;
+                continue;
+            }
+
+            $result[] = $inputParts[$i];
+        }
+
+        return implode('', $result);
+    }
+
+    /**
+     * Split a token term on non-word characters, trimming empty leading/trailing segments.
+     *
+     * @param   string  $term  The token term.
+     *
+     * @return  string[]|null
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function splitTermParts(string $term): ?array
+    {
+        $termParts = preg_split('/([^\p{L}\p{M}\p{N}]+)/u', $term, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        if ($termParts === false) {
+            return null;
+        }
+
+        while (\count($termParts) > 1 && $termParts[0] === '') {
+            array_shift($termParts);
+        }
+
+        while (\count($termParts) > 1 && end($termParts) === '') {
+            array_pop($termParts);
+        }
+
+        return $termParts;
+    }
+
+    /**
+     * Check whether a slice of split input parts matches the split token term parts.
+     *
+     * @param   string[]  $inputParts  The split input parts.
+     * @param   int       $offset      The starting offset in $inputParts.
+     * @param   string[]  $termParts   The split token term parts.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function matchesTokenParts(array $inputParts, int $offset, array $termParts): bool
+    {
+        foreach ($termParts as $j => $termPart) {
+            $inputPart = $inputParts[$offset + $j];
+
+            if ($inputPart === '' && $termPart !== '') {
+                return false;
+            }
+
+            if (preg_match('/^\s+$/u', $termPart) === 1 && preg_match('/^\s+$/u', $inputPart) === 1) {
+                continue;
+            }
+
+            if (StringHelper::strtolower($inputPart) !== StringHelper::strtolower($termPart)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
