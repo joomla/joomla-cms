@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\SampleData\GetOverviewEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Categories\Administrator\Model\CategoryModel;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
@@ -41,13 +42,13 @@ final class Testing extends CMSPlugin implements SubscriberInterface
     protected $autoloadLanguage = true;
 
     /**
-     * Holds the category model
+     * Holds the category models, one per extension
      *
-     * @var    CategoryModel
+     * @var    CategoryModel[]
      *
-     * @since  3.8.0
+     * @since  __DEPLOY_VERSION__
      */
-    private $categoryModel;
+    private $categoryModels = [];
 
     /**
      * Holds the menuitem model
@@ -308,8 +309,10 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 return;
             }
 
-            $clientIds[] = $clientModel->getState('banner.id');
+            $clientIds[] = $clientModel->getState('client.id');
         }
+
+        $this->getApplication()->setUserState('sampledata.testing.banners.clientids', $clientIds);
 
         // Add Banners.
         $banners   = [];
@@ -320,7 +323,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             'catid'       => $catIds[0],
             'description' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_1_DESC'),
             'ordering'    => 1,
-            'params'      => '{"imageurl":"images/banners/white.png","width":"","height":"","alt":"Joomla! Books"}',
+            'params'      => '{"imageurl":"images/banners/shop-ad-books.jpg","width":"","height":"","alt":"Joomla! Books"}',
         ];
         $banners[] = [
             'cid'         => $clientIds[1],
@@ -329,7 +332,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             'catid'       => $catIds[0],
             'description' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_BANNERS_BANNER_2_DESC'),
             'ordering'    => 2,
-            'params'      => '{"imageurl":"images/banners/white.png","width":"","height":"","alt":"Joomla! Shop"}',
+            'params'      => '{"imageurl":"images/banners/shop-ad.jpg","width":"","height":"","alt":"Joomla! Shop"}',
         ];
         $banners[] = [
             'cid'         => $clientIds[0],
@@ -627,8 +630,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        ComponentHelper::getParams('com_content')->set('workflow_enabled', 0);
-
         $catIdsLevel1 = $this->getApplication()->getUserState('sampledata.testing.articles.catids1');
         $catIdsLevel2 = $this->getApplication()->getUserState('sampledata.testing.articles.catids2');
         $catIdsLevel3 = $this->getApplication()->getUserState('sampledata.testing.articles.catids3');
@@ -685,10 +686,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'images' => [
                     'image_intro'            => 'images/sampledata/parks/landscape/250px_cradle_mountain_seen_from_barn_bluff.jpg',
                     'image_intro_alt'        => 'Cradle Mountain',
-                    'image_fulltext'         => 'images/sampledata/parks/landscape/250px_cradle_mountain_seen_from_barn_bluff.jpg',
+                    'image_fulltext'         => 'images/sampledata/parks/landscape/800px_cradle_mountain_seen_from_barn_bluff.jpg',
                     'image_fulltext_alt'     => 'Cradle Mountain',
-                    'image_fulltext_caption' => 'Source: https://commons.wikimedia.org/wiki/File:Rainforest,bluemountainsNSW.jpg'
-                        . ' Author: Alan J.W.C. License: GNU Free Documentation License v. 1.2 or later',
+                    'image_fulltext_caption' => 'Source: https://commons.wikimedia.org/wiki/File:Cradle_Mountain_Seen_From_Barn_Bluff.jpg',
                 ],
                 'ordering' => 1,
             ],
@@ -748,7 +748,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'featured' => 1,
             ],
             [
-                'catid'  => $catIdsLevel5[4],
+                'catid'  => $catIdsLevel4[5],
                 'images' => [
                     'image_intro'            => 'images/sampledata/parks/animals/180px_koala_ag1.jpg',
                     'image_intro_alt'        => 'Koala Thumbnail',
@@ -789,7 +789,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'ordering' => 10,
             ],
             [
-                'catid'  => $catIdsLevel5[4],
+                'catid'  => $catIdsLevel4[5],
                 'images' => [
                     'image_intro'            => 'images/sampledata/parks/animals/200px_phyllopteryx_taeniolatus1.jpg',
                     'image_intro_alt'        => 'Phyllopteryx',
@@ -804,9 +804,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'catid'  => $catIdsLevel4[6],
                 'images' => [
                     'image_intro'            => 'images/sampledata/parks/landscape/120px_pinnacles_western_australia.jpg',
-                    'image_intro_alt'        => 'Kings Canyon',
+                    'image_intro_alt'        => 'Pinnacles',
                     'image_fulltext'         => 'images/sampledata/parks/landscape/800px_pinnacles_western_australia.jpg',
-                    'image_fulltext_alt'     => 'Kings Canyon',
+                    'image_fulltext_alt'     => 'Pinnacles',
                     'image_fulltext_caption' => 'Source: https://commons.wikimedia.org/wiki/File:Pinnacles_Western_Australia.jpg'
                         . ' Author: Martin Gloss License: GNU Free Documentation license v 1.2 or later.',
                 ],
@@ -847,7 +847,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'ordering' => 1,
             ],
             [
-                'catid'  => $catIdsLevel5[4],
+                'catid'  => $catIdsLevel4[5],
                 'images' => [
                     'image_intro'            => 'images/sampledata/parks/animals/220px_spottedquoll_2005_seanmcclean.jpg',
                     'image_intro_alt'        => 'Spotted Quoll',
@@ -905,12 +905,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'ordering' => 1,
             ],
             [
-                'catid'  => $catIdsLevel5[4],
+                'catid'  => $catIdsLevel4[5],
                 'images' => [
                     'image_intro'            => 'images/sampledata/parks/animals/180px_wobbegong.jpg',
-                    'image_intro_alt'        => 'Wobbegon',
+                    'image_intro_alt'        => 'Wobbegong',
                     'image_fulltext'         => 'images/sampledata/parks/animals/800px_wobbegong.jpg',
-                    'image_fulltext_alt'     => 'Wobbegon',
+                    'image_fulltext_alt'     => 'Wobbegong',
                     'image_fulltext_caption' => 'Source: https://en.wikipedia.org/wiki/File:Wobbegong.jpg'
                         . ' Author: Richard Ling License: GNU Free Documentation License v 1.2 or later',
                 ],
@@ -959,7 +959,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'image_fulltext'         => 'images/sampledata/parks/landscape/800px_ormiston_pound.jpg',
                     'image_fulltext_alt'     => 'Ormiston Pound',
                     'image_fulltext_caption' => 'Source: https://commons.wikimedia.org/wiki/File:Ormiston_Pound.JPG'
-                        . ' Author: License: GNU Free Public Documentation License',
+                        . ' License: GNU Free Public Documentation License',
                 ],
                 'ordering' => 3,
             ],
@@ -974,7 +974,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             ],
             [
                 'catid'    => $catIdsLevel4[4],
-                'ordering' => 1,
+                'ordering' => 8,
             ],
             [
                 'catid'    => $catIdsLevel4[4],
@@ -994,19 +994,28 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'ordering' => 0,
             ],
             [
-                'catid'    => $catIdsLevel5[0],
-                'ordering' => 0,
+                'catid'    => $catIdsLevel4[0],
+                'ordering' => 8,
             ],
             // Articles 70 -
             [
-                'catid'    => $catIdsLevel5[0],
-                'ordering' => 0,
+                'catid'    => $catIdsLevel4[0],
+                'ordering' => 9,
             ],
             [
-                'catid'    => $catIdsLevel5[0],
-                'ordering' => 0,
+                'catid'    => $catIdsLevel4[0],
+                'ordering' => 10,
+            ],
+            [
+                'catid'    => $catIdsLevel4[0],
+                'ordering' => 11,
             ],
         ];
+
+        // Create the articles without workflow and restore the setting afterwards
+        $contentParams   = ComponentHelper::getParams('com_content');
+        $workflowEnabled = $contentParams->get('workflow_enabled');
+        $contentParams->set('workflow_enabled', 0);
 
         try {
             $ids = $this->addArticles($articles);
@@ -1017,6 +1026,8 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
             $event->addResult($response);
             return;
+        } finally {
+            $contentParams->set('workflow_enabled', $workflowEnabled);
         }
 
         $articleNamespace = (array) $this->getApplication()->getUserState('sampledata.testing.articles');
@@ -1173,7 +1184,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'linkc'      => 'https://www.facebook.com/joomla',
                     'linkd_name' => 'LinkedIn',
                     'linkd'      => 'https://www.linkedin.com/company/joomla',
-                    'linke_name' => 'Scribed',
+                    'linke_name' => 'Scribd',
                     'linke'      => 'https://www.scribd.com/people/view/504592-joomla',
                 ],
             ],
@@ -1198,12 +1209,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'con_position' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_POSITION'),
                 'address'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_ADDRESS'),
                 'state'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_STATE'),
+                'country'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_COUNTRY'),
                 'misc'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_4_MISC'),
                 'image'        => 'images/sampledata/fruitshop/bananas_2.jpg',
                 'catid'        => $catIdsLevel4[1],
                 'params'       => [
                     'show_contact_category' => 'show_with_link',
-                    'presentation_style'    => 'plain',
                     'show_position'         => 1,
                     'show_state'            => 1,
                     'show_country'          => 1,
@@ -1218,7 +1229,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'linkd'                 => 'https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%BD%D0%B0%D0%BD',
                     'linke_name'            => '',
                     'linke'                 => '',
-                    'contact_layout'        => 'beez5:encyclopedia',
                 ],
             ],
             [
@@ -1226,23 +1236,22 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'con_position' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_POSITION'),
                 'address'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_ADDRESS'),
                 'state'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_STATE'),
+                'country'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_COUNTRY'),
                 'misc'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_5_MISC'),
                 'image'        => 'images/sampledata/fruitshop/apple.jpg',
                 'catid'        => $catIdsLevel4[0],
                 'params'       => [
-                    'presentation_style' => 'plain',
-                    'show_links'         => 1,
-                    'linka_name'         => 'Wikipedia: Apples English',
-                    'linka'              => 'https://en.wikipedia.org/wiki/Apple',
-                    'linkb_name'         => 'Wikipedia: Manzana Español',
-                    'linkb'              => 'https://es.wikipedia.org/wiki/Manzana',
-                    'linkc_name'         => 'Wikipedia: 苹果 中文',
-                    'linkc'              => 'https://zh.wikipedia.org/zh/苹果',
-                    'linkd_name'         => 'Wikipedia: Tofaa Kiswahili',
-                    'linkd'              => 'https://sw.wikipedia.org/wiki/Tofaa',
-                    'linke_name'         => '',
-                    'linke'              => '',
-                    'contact_layout'     => 'beez5:encyclopedia',
+                    'show_links' => 1,
+                    'linka_name' => 'Wikipedia: Apples English',
+                    'linka'      => 'https://en.wikipedia.org/wiki/Apple',
+                    'linkb_name' => 'Wikipedia: Manzana Español',
+                    'linkb'      => 'https://es.wikipedia.org/wiki/Manzana',
+                    'linkc_name' => 'Wikipedia: 苹果 中文',
+                    'linkc'      => 'https://zh.wikipedia.org/zh/苹果',
+                    'linkd_name' => 'Wikipedia: Tofaa Kiswahili',
+                    'linkd'      => 'https://sw.wikipedia.org/wiki/Tofaa',
+                    'linke_name' => '',
+                    'linke'      => '',
                 ],
             ],
             [
@@ -1250,23 +1259,22 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'con_position' => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_6_POSITION'),
                 'address'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_6_ADDRESS'),
                 'state'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_6_STATE'),
+                'country'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_6_COUNTRY'),
                 'misc'         => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTACT_CONTACT_6_MISC'),
                 'image'        => 'images/sampledata/fruitshop/tamarind.jpg',
                 'catid'        => $catIdsLevel4[19],
                 'params'       => [
-                    'presentation_style' => 'plain',
-                    'show_links'         => 1,
-                    'linka_name'         => 'Wikipedia: Tamarind English',
-                    'linka'              => 'https://en.wikipedia.org/wiki/Tamarind',
-                    'linkb_name'         => 'Wikipedia: তেঁতুল  বাংলা',
-                    'linkb'              => 'https://bn.wikipedia.org/wiki/তেঁতুল',
-                    'linkc_name'         => 'Wikipedia: Tamarinier Français',
-                    'linkc'              => 'https://fr.wikipedia.org/wiki/Tamarinier',
-                    'linkd_name'         => 'Wikipedia:Tamaline lea faka-Tonga',
-                    'linkd'              => 'https://to.wikipedia.org/wiki/Tamaline',
-                    'linke_name'         => '',
-                    'linke'              => '',
-                    'contact_layout'     => 'beez5:encyclopedia',
+                    'show_links' => 1,
+                    'linka_name' => 'Wikipedia: Tamarind English',
+                    'linka'      => 'https://en.wikipedia.org/wiki/Tamarind',
+                    'linkb_name' => 'Wikipedia: তেঁতুল  বাংলা',
+                    'linkb'      => 'https://bn.wikipedia.org/wiki/তেঁতুল',
+                    'linkc_name' => 'Wikipedia: Tamarinier Français',
+                    'linkc'      => 'https://fr.wikipedia.org/wiki/Tamarinier',
+                    'linkd_name' => 'Wikipedia:Tamaline lea faka-Tonga',
+                    'linkd'      => 'https://to.wikipedia.org/wiki/Tamaline',
+                    'linke_name' => '',
+                    'linke'      => '',
                 ],
             ],
             [
@@ -1283,19 +1291,18 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         foreach ($contacts as $contact) {
             // Set values which are always the same.
-            $contact['id']              = 0;
-            $contact['access']          = $access;
-            $contact['created_user_id'] = $user->id;
-            $contact['alias']           = ApplicationHelper::stringURLSafe($contact['name']);
-            $contact['published']       = 1;
-            $contact['language']        = '*';
-            $contact['associations']    = [];
+            $contact['id']           = 0;
+            $contact['access']       = $access;
+            $contact['created_by']   = $user->id;
+            $contact['alias']        = ApplicationHelper::stringURLSafe($contact['name']);
+            $contact['published']    = 1;
+            $contact['language']     = '*';
+            $contact['associations'] = [];
 
             // Reset some fields if not specified.
             $fields = ['con_position', 'address', 'suburb', 'state', 'country', 'postcode', 'telephone', 'fax',
                 'misc', 'sortname1', 'sortname2', 'sortname3', 'email_to', 'image', ];
 
-            // Temporary, they are waiting for PR #14112
             $fields[]            = 'metakey';
             $fields[]            = 'metadesc';
             $contact['metadata'] = '{}';
@@ -1382,7 +1389,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         if (!ComponentHelper::isEnabled('com_newsfeeds') || !$this->getApplication()->getIdentity()->authorise('core.edit', 'com_newsfeeds')) {
             $response            = [];
             $response['success'] = true;
-            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 6, 'com_newsfeed');
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', 6, 'com_newsfeeds');
 
             $event->addResult($response);
             return;
@@ -1437,26 +1444,23 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         foreach ($newsfeeds as $newsfeed) {
             // Set values which are always the same.
-            $newsfeed['id']              = 0;
-            $newsfeed['access']          = $access;
-            $newsfeed['created_user_id'] = $user->id;
-            $newsfeed['alias']           = ApplicationHelper::stringURLSafe($newsfeed['name']);
-            $newsfeed['published']       = 1;
-            $newsfeed['language']        = '*';
-            $newsfeed['associations']    = [];
-            $newsfeed['numarticles']     = 5;
-            $newsfeed['cache_time']      = 3600;
-            $newsfeed['rtl']             = 1;
-            $newsfeed['description']     = '';
-            $newsfeed['images']          = '';
-            $newsfeed['catid']           = $catIdsLevel1[0];
-
-            // Temporary, it should be fixed in other place
-            $newsfeed['metakey']         = '';
-            $newsfeed['metadesc']        = '';
-            $newsfeed['xreference']      = '';
-            $newsfeed['metadata']        = '{}';
-            $newsfeed['params']          = '{}';
+            $newsfeed['id']           = 0;
+            $newsfeed['access']       = $access;
+            $newsfeed['created_by']   = $user->id;
+            $newsfeed['alias']        = ApplicationHelper::stringURLSafe($newsfeed['name']);
+            $newsfeed['published']    = 1;
+            $newsfeed['language']     = '*';
+            $newsfeed['associations'] = [];
+            $newsfeed['numarticles']  = 5;
+            $newsfeed['cache_time']   = 3600;
+            $newsfeed['rtl']          = 0;
+            $newsfeed['description']  = '';
+            $newsfeed['images']       = '';
+            $newsfeed['catid']        = $catIdsLevel1[0];
+            $newsfeed['metakey']      = '';
+            $newsfeed['metadesc']     = '';
+            $newsfeed['metadata']     = '{}';
+            $newsfeed['params']       = '{}';
 
             try {
                 if (!$model->save($newsfeed)) {
@@ -1517,7 +1521,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         $modelItem = $factory->createModel('Item', 'Administrator', ['ignore_request' => true]);
         $menuTypes = [];
 
-        for ($i = 0; $i <= 7; $i++) {
+        for ($i = 0; $i <= 6; $i++) {
             $menu = [
                 'id'          => 0,
                 'title'       => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_MENU_' . $i . '_TITLE'),
@@ -1528,9 +1532,11 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $menu['menutype'] = ApplicationHelper::stringURLSafe($menu['title']);
 
             try {
-                $model->save($menu);
+                if (!$model->save($menu)) {
+                    $this->getApplication()->getLanguage()->load('com_menus');
+                    throw new \Exception($this->getApplication()->getLanguage()->_($model->getError()));
+                }
             } catch (\Exception $e) {
-                $this->getApplication()->getLanguage()->load('com_menus');
                 $response            = [];
                 $response['success'] = false;
                 $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
@@ -1544,6 +1550,21 @@ final class Testing extends CMSPlugin implements SubscriberInterface
 
         // Storing IDs in UserState for later usage.
         $this->getApplication()->setUserState('sampledata.testing.menutypes', $menuTypes);
+
+        // Add the template styles used by some menu items and the access level used for restricted items.
+        try {
+            $styleIds    = $this->addTemplateStyles();
+            $accessLevel = $this->addAccessLevel();
+        } catch (\Exception $e) {
+            $response            = [];
+            $response['success'] = false;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+
+            $event->addResult($response);
+            return;
+        }
+
+        $this->getApplication()->setUserState('sampledata.testing.accesslevel', $accessLevel);
 
         // Get previously entered Data from UserStates
         $contactIds      = $this->getApplication()->getUserState('sampledata.testing.contacts');
@@ -1617,7 +1638,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_4_TITLE'),
                 'link'              => 'index.php?option=com_content&view=category&layout=blog&id=' . $articleCatids3[1],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 114,
+                'template_style_id' => $styleIds['parks'],
                 'params'            => [
                     'show_description'       => 1,
                     'show_description_image' => 1,
@@ -1637,7 +1658,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'link'              => 'index.php?option=com_content&view=form&layout=edit',
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
                 'access'            => 3,
-                'template_style_id' => 114,
+                'template_style_id' => $styleIds['parks'],
                 'params'            => [
                     'enable_category'   => 0,
                     'show_page_heading' => 0,
@@ -1649,7 +1670,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_7_TITLE'),
                 'link'              => 'index.php?option=com_content&view=article&id=' . $articleIds[5],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 114,
+                'template_style_id' => $styleIds['parks'],
                 'params'            => [
                     'show_title'           => 0,
                     'show_category'        => 0,
@@ -1659,8 +1680,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'show_modify_date'     => 0,
                     'show_publish_date'    => 0,
                     'show_item_navigation' => 0,
-                    'show_print_icon'      => 0,
-                    'show_email_icon'      => 0,
                     'show_hits'            => 0,
                     'show_page_heading'    => 0,
                     'secure'               => 0,
@@ -1671,16 +1690,14 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_8_TITLE'),
                 'link'              => 'index.php?option=com_content&view=categories&id=' . $articleCatids3[2],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 114,
+                'template_style_id' => $styleIds['parks'],
                 'params'            => [
                     'show_base_description'  => 1,
-                    'drill_down_layout'      => 1,
                     'show_description'       => 1,
                     'show_description_image' => 1,
                     'maxLevel'               => -1,
                     'num_leading_articles'   => 1,
                     'num_intro_articles'     => 4,
-                    'num_columns'            => 2,
                     'num_links'              => 4,
                     'show_page_heading'      => 0,
                     'secure'                 => 0,
@@ -1691,7 +1708,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_8_1_TITLE'),
                         'link'              => 'index.php?option=com_content&view=category&layout=blog&id=' . $articleCatids4[5],
                         'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                        'template_style_id' => 114,
+                        'template_style_id' => $styleIds['parks'],
                         'params'            => [
                             'show_description'       => 1,
                             'show_description_image' => 0,
@@ -1717,9 +1734,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     [
                         'menutype'          => $menuTypes[3],
                         'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_8_2_TITLE'),
-                        'link'              => 'index.php?option=com_content&view=category&layout=blog&id=' . $articleCatids4[5],
+                        'link'              => 'index.php?option=com_content&view=category&layout=blog&id=' . $articleCatids4[6],
                         'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                        'template_style_id' => 114,
+                        'template_style_id' => $styleIds['parks'],
                         'params'            => [
                             'show_description'       => 0,
                             'show_description_image' => 0,
@@ -1740,9 +1757,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                             'show_publish_date'      => 0,
                             'show_item_navigation'   => 1,
                             'show_readmore'          => 1,
-                            'show_icons'             => 0,
-                            'show_print_icon'        => 0,
-                            'show_email_icon'        => 0,
                             'show_hits'              => 0,
                             'show_feed_link'         => 1,
                             'show_page_heading'      => 0,
@@ -1771,7 +1785,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_56_TITLE'),
                 'link'              => 'index.php?option=com_content&view=article&id=' . $articleIds[19],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'show_title'           => 0,
                     'link_titles'          => 0,
@@ -1783,9 +1797,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'show_modify_date'     => 0,
                     'show_publish_date'    => 0,
                     'show_item_navigation' => 0,
-                    'show_icons'           => 0,
-                    'show_print_icon'      => 0,
-                    'show_email_icon'      => 0,
                     'show_hits'            => 0,
                     'menu_text'            => 1,
                     'show_page_heading'    => 0,
@@ -1797,7 +1808,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_55_TITLE'),
                 'link'              => 'index.php?option=com_contact&view=categories&id=' . $contactCatids3[1],
                 'component_id'      => ComponentHelper::getComponent('com_contact')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'show_base_description'   => 1,
                     'show_description'        => 1,
@@ -1822,7 +1833,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_57_TITLE'),
                 'link'              => 'index.php?option=com_contact&view=category&id=' . $contactCatids3[0],
                 'component_id'      => ComponentHelper::getComponent('com_contact')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'maxLevel'          => -1,
                     'show_headings'     => 0,
@@ -1838,7 +1849,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_58_TITLE'),
                 'link'              => 'index.php?option=com_content&view=category&layout=blog&id=' . $articleCatids3[3],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'layout_type'          => 'blog',
                     'show_category_title'  => 1,
@@ -1868,7 +1879,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_59_TITLE'),
                 'link'              => 'index.php?option=com_users&view=login',
                 'component_id'      => ComponentHelper::getComponent('com_users')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'logindescription_show'  => 1,
                     'logoutdescription_show' => 1,
@@ -1882,7 +1893,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_60_TITLE'),
                 'link'              => 'index.php?option=com_content&view=article&id=' . $articleIds[12],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'menu_text'         => 1,
                     'show_page_heading' => 0,
@@ -1894,11 +1905,11 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_69_TITLE'),
                 'link'              => 'index.php?option=com_content&view=form&layout=edit',
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'access'            => 4,
-                'template_style_id' => 7,
+                'access'            => $accessLevel,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'enable_category'   => 0,
-                    'catid'             => 14,
+                    'catid'             => $articleCatids3[4],
                     'menu_text'         => 1,
                     'show_page_heading' => 1,
                     'secure'            => 0,
@@ -1909,7 +1920,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_70_TITLE'),
                 'link'              => 'index.php?option=com_content&view=category&id=' . $articleCatids3[4],
                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                'template_style_id' => 7,
+                'template_style_id' => $styleIds['fruitshop'],
                 'params'            => [
                     'show_category_title'   => 1,
                     'show_description'      => 1,
@@ -1935,7 +1946,17 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         }
 
         // Insert Frontend Views & Modules Menu Items
-        $frontendMenuIds = $this->addFrontendViewsMenu($menuTypes);
+        try {
+            $frontendMenuIds = $this->addFrontendViewsMenu($menuTypes);
+        } catch (\Exception $e) {
+            $response            = [];
+            $response['success'] = false;
+            $response['message'] = Text::sprintf('PLG_SAMPLEDATA_TESTING_STEP_FAILED', 7, $e->getMessage());
+
+            $event->addResult($response);
+            return;
+        }
+
         $this->getApplication()->setUserState('sampledata.testing.menu_module_mapping', $this->menuModuleMapping);
 
         // Insert About Joomla Menu Items
@@ -1979,7 +2000,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                             'show_empty_categories'     => 1,
                             'num_leading_articles'      => 1,
                             'num_intro_articles'        => 4,
-                            'num_columns'               => 2,
                             'num_links'                 => 4,
                             'secure'                    => 0,
                         ],
@@ -2005,7 +2025,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                     'show_title'            => 1,
                                     'link_titles'           => 1,
                                     'menu_text'             => 1,
-                                    'page_title'            => 'Templates',
+                                    'page_title'            => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_TITLE'),
                                     'show_page_heading'     => 0,
                                     'secure'                => 0,
                                 ],
@@ -2030,7 +2050,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_7_2_TITLE'),
                                                 'link'              => 'index.php?option=com_content&view=article&id=' . $articleIds[48],
                                                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                                                'template_style_id' => 4,
+                                                'template_style_id' => $styleIds['alternative'],
                                                 'params'            => [
                                                     'show_page_heading' => 0,
                                                     'secure'            => 0,
@@ -2041,7 +2061,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_7_3_TITLE'),
                                                 'link'              => 'index.php?option=com_content&view=featured',
                                                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                                                'template_style_id' => 4,
+                                                'template_style_id' => $styleIds['alternative'],
                                                 'params'            => [
                                                     'num_leading_articles' => 1,
                                                     'num_intro_articles'   => 3,
@@ -2078,7 +2098,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_8_0_TITLE'),
                                                 'link'              => 'index.php?option=com_content&view=article&id=' . $articleIds[48],
                                                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                                                'template_style_id' => 3,
+                                                'template_style_id' => $styleIds['fluid'],
                                                 'params'            => [
                                                     'show_page_heading' => 0,
                                                     'secure'            => 0,
@@ -2089,7 +2109,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                                 'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_8_1_TITLE'),
                                                 'link'              => 'index.php?option=com_content&view=featured',
                                                 'component_id'      => ComponentHelper::getComponent('com_content')->id,
-                                                'template_style_id' => 3,
+                                                'template_style_id' => $styleIds['fluid'],
                                                 'params'            => [
                                                     'num_leading_articles' => 1,
                                                     'num_intro_articles'   => 3,
@@ -2121,21 +2141,23 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                         ],
                                         'children' => [
                                             [
-                                                'menutype'     => $menuTypes[2],
-                                                'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_9_4_TITLE'),
-                                                'link'         => 'index.php?option=com_content&view=article&id=' . $articleIds[48],
-                                                'component_id' => ComponentHelper::getComponent('com_content')->id,
-                                                'params'       => [
+                                                'menutype'          => $menuTypes[2],
+                                                'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_9_4_TITLE'),
+                                                'link'              => 'index.php?option=com_content&view=article&id=' . $articleIds[48],
+                                                'component_id'      => ComponentHelper::getComponent('com_content')->id,
+                                                'template_style_id' => $styleIds['fruitshop'],
+                                                'params'            => [
                                                     'show_page_heading' => 1,
                                                     'secure'            => 0,
                                                 ],
                                             ],
                                             [
-                                                'menutype'     => $menuTypes[2],
-                                                'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_9_5_TITLE'),
-                                                'link'         => 'index.php?option=com_content&view=featured',
-                                                'component_id' => ComponentHelper::getComponent('com_content')->id,
-                                                'params'       => [
+                                                'menutype'          => $menuTypes[2],
+                                                'title'             => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_27_0_0_9_5_TITLE'),
+                                                'link'              => 'index.php?option=com_content&view=featured',
+                                                'component_id'      => ComponentHelper::getComponent('com_content')->id,
+                                                'template_style_id' => $styleIds['fruitshop'],
+                                                'params'            => [
                                                     'num_leading_articles' => 1,
                                                     'num_intro_articles'   => 3,
                                                     'num_columns'          => 3,
@@ -2187,9 +2209,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                                     'show_create_date'     => 0,
                                     'show_modify_date'     => 0,
                                     'show_publish_date'    => 0,
-                                    'show_icons'           => 0,
-                                    'show_print_icon'      => 0,
-                                    'show_email_icon'      => 0,
                                     'show_hits'            => 0,
                                     'show_page_heading'    => 0,
                                     'secure'               => 0,
@@ -2373,9 +2392,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'show_modify_date'     => 0,
                     'show_publish_date'    => 0,
                     'show_item_navigation' => 0,
-                    'show_icons'           => 0,
-                    'show_print_icon'      => 0,
-                    'show_email_icon'      => 0,
                     'show_hits'            => 0,
                     'menu_text'            => 1,
                     'show_page_heading'    => 0,
@@ -2565,11 +2581,10 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_contact&view=categories&id=' . $contactCatids1[0],
                         'component_id' => ComponentHelper::getComponent('com_contact')->id,
                         'params'       => [
-                            'maxLevel'           => -1,
-                            'presentation_style' => 'sliders',
-                            'show_links'         => 1,
-                            'show_page_heading'  => 0,
-                            'secure'             => 0,
+                            'maxLevel'          => -1,
+                            'show_links'        => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                     [
@@ -2578,13 +2593,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_contact&view=category&id=' . $contactCatids3[0],
                         'component_id' => ComponentHelper::getComponent('com_contact')->id,
                         'params'       => [
-                            'maxLevel'           => -1,
-                            'display_num'        => 20,
-                            'presentation_style' => 'sliders',
-                            'show_links'         => 1,
-                            'show_feed_link'     => 1,
-                            'show_page_heading'  => 0,
-                            'secure'             => 0,
+                            'maxLevel'          => -1,
+                            'display_num'       => 20,
+                            'show_links'        => 1,
+                            'show_feed_link'    => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                     [
@@ -2593,11 +2607,10 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_contact&view=featured',
                         'component_id' => ComponentHelper::getComponent('com_contact')->id,
                         'params'       => [
-                            'maxLevel'           => -1,
-                            'presentation_style' => 'sliders',
-                            'show_links'         => 1,
-                            'show_page_heading'  => 1,
-                            'secure'             => 0,
+                            'maxLevel'          => -1,
+                            'show_links'        => 1,
+                            'show_page_heading' => 1,
+                            'secure'            => 0,
                         ],
                     ],
                 ],
@@ -2709,7 +2722,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                             'maxLevel'             => -1,
                             'num_leading_articles' => 1,
                             'num_intro_articles'   => 4,
-                            'num_columns'          => 2,
                             'num_links'            => 4,
                             'show_page_heading'    => 0,
                             'secure'               => 0,
@@ -2815,8 +2827,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'params'       => [
                             'description_length' => 255,
                             'allow_empty_query'  => 0,
-                            'show_feed'          => 0,
-                            'show_feed_text'     => 0,
+                            'show_feed_link'     => 0,
                             'menu_text'          => 1,
                             'show_page_heading'  => 0,
                             'secure'             => 0,
@@ -2861,7 +2872,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                             'show_empty_categories'  => 1,
                             'show_description'       => 1,
                             'show_description_image' => 1,
-                            'show_cat_num_articles'  => 1,
+                            'show_cat_items_cat'     => 1,
                             'feed_character_count'   => 0,
                             'show_page_heading'      => 0,
                             'secure'                 => 0,
@@ -2918,7 +2929,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             [
                 'menutype'     => $menuTypes[6],
                 'title'        => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_ITEM_109_TITLE'),
-                'link'         => 'index.php?option=com_content&view=article&id=' . $articleIds[71],
+                'link'         => 'index.php?option=com_content&view=article&id=' . $articleIds[72],
                 'component_id' => ComponentHelper::getComponent('com_content')->id,
                 'params'       => [
                     'show_page_heading' => 1,
@@ -2931,11 +2942,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_privacy&view=confirm',
                         'component_id' => ComponentHelper::getComponent('com_privacy')->id,
                         'params'       => [
-                            'tag_list_item_maximum_characters' => 0,
-                            'maximum'                          => 200,
-                            'menu_text'                        => 1,
-                            'show_page_heading'                => 0,
-                            'secure'                           => 0,
+                            'menu_text'         => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                     [
@@ -2944,11 +2953,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_privacy&view=remind',
                         'component_id' => ComponentHelper::getComponent('com_privacy')->id,
                         'params'       => [
-                            'tag_list_item_maximum_characters' => 0,
-                            'maximum'                          => 200,
-                            'menu_text'                        => 1,
-                            'show_page_heading'                => 0,
-                            'secure'                           => 0,
+                            'menu_text'         => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                     [
@@ -2957,12 +2964,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_privacy&view=request',
                         'component_id' => ComponentHelper::getComponent('com_privacy')->id,
                         'params'       => [
-                            'tag_columns'                     => 4,
-                            'all_tags_tag_maximum_characters' => 0,
-                            'maximum'                         => 200,
-                            'menu_text'                       => 1,
-                            'show_page_heading'               => 0,
-                            'secure'                          => 0,
+                            'menu_text'         => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                 ],
@@ -2985,11 +2989,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_tags&view=tag&layout=list&id[0]=' . $tagIds[2],
                         'component_id' => ComponentHelper::getComponent('com_tags')->id,
                         'params'       => [
-                            'tag_list_item_maximum_characters' => 0,
-                            'maximum'                          => 200,
-                            'menu_text'                        => 1,
-                            'show_page_heading'                => 0,
-                            'secure'                           => 0,
+                            'menu_text'         => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                     [
@@ -2998,11 +3000,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_tags&view=tag&id[0]=' . $tagIds[1],
                         'component_id' => ComponentHelper::getComponent('com_tags')->id,
                         'params'       => [
-                            'tag_list_item_maximum_characters' => 0,
-                            'maximum'                          => 200,
-                            'menu_text'                        => 1,
-                            'show_page_heading'                => 0,
-                            'secure'                           => 0,
+                            'menu_text'         => 1,
+                            'show_page_heading' => 0,
+                            'secure'            => 0,
                         ],
                     ],
                     [
@@ -3174,6 +3174,8 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         'link'         => 'index.php?option=com_wrapper&view=wrapper',
                         'component_id' => ComponentHelper::getComponent('com_wrapper')->id,
                         'params'       => [
+                            // External sites usually don't allow to be framed, so show an article of this site
+                            'url'               => Uri::root() . 'index.php?option=com_content&view=article&tmpl=component&id=' . $articleIds[71],
                             'show_page_heading' => 0,
                             'secure'            => 0,
                         ],
@@ -3324,6 +3326,8 @@ final class Testing extends CMSPlugin implements SubscriberInterface
         $articleCatids4   = $this->getApplication()->getUserState('sampledata.testing.articles.catids4');
         $articleCatids5   = $this->getApplication()->getUserState('sampledata.testing.articles.catids5');
         $bannerCatids     = $this->getApplication()->getUserState('sampledata.testing.banners.catids');
+        $bannerClientIds  = $this->getApplication()->getUserState('sampledata.testing.banners.clientids', []);
+        $accessLevel      = $this->getApplication()->getUserState('sampledata.testing.accesslevel', $access);
         $menuMapping      = $this->getApplication()->getUserState('sampledata.testing.menu_module_mapping');
         $userMenuIds      = $this->getApplication()->getUserState('sampledata.testing.menus.user');
         $parkMenuIds      = $this->getApplication()->getUserState('sampledata.testing.menus.park');
@@ -3342,7 +3346,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'access'   => $access,
                 'params'   => [
                     'menutype'        => $menuTypes[4],
-                    'startLevel'      => 0,
+                    'startLevel'      => 1,
                     'endLevel'        => 0,
                     'showAllChildren' => 0,
                     'moduleclass_sfx' => '_menu',
@@ -3361,7 +3365,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'params'    => [
                     'target'      => 1,
                     'count'       => 1,
-                    'cid'         => 3,
+                    'cid'         => $bannerClientIds[2] ?? 0,
                     'catid'       => [],
                     'tag_search'  => 0,
                     'ordering'    => 0,
@@ -3450,7 +3454,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'module'     => 'mod_menu',
                 'access'     => $access,
                 'showtitle'  => 0,
-                'assignment' => '-',
+                'assignment' => 0,
                 'params'     => [
                     'menutype'        => $menuTypes[4],
                     'startLevel'      => 2,
@@ -3594,7 +3598,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'type'   => 'jpg',
                     'folder' => 'images/sampledata/parks/animals',
                     'width'  => 180,
-                    'cache'  => 0,
                 ],
             ],
             [
@@ -3641,7 +3644,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     $menuMapping['mod_syndicate'],
                 ],
                 'params' => [
-                    'text'   => 'Feed Entries',
+                    'text'   => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_17_TEXT'),
                     'format' => 'rss',
                     'cache'  => 0,
                 ],
@@ -3657,7 +3660,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
                 'params' => [
                     'shownumber' => 5,
-                    'linknames'  => 0,
                     'cache'      => 0,
                     'cache_time' => 900,
                     'cachemode'  => 'static',
@@ -3673,9 +3675,8 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     $menuMapping['mod_whosonline'],
                 ],
                 'params' => [
-                    'showmode'  => 2,
-                    'linknames' => 0,
-                    'cache'     => 0,
+                    'showmode' => 2,
+                    'cache'    => 0,
                 ],
             ],
             [
@@ -3724,12 +3725,9 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     $menuMapping['mod_login'],
                 ],
                 'params' => [
-                    'login'     => 280,
-                    'logout'    => 280,
-                    'greeting'  => 1,
-                    'name'      => 0,
-                    'usesecure' => 0,
-                    'cache'     => 0,
+                    'greeting' => 1,
+                    'name'     => 0,
+                    'cache'    => 0,
                 ],
             ],
             [
@@ -3760,22 +3758,23 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'assignment' => 1,
                 'assigned'   => $parkMenuIds,
                 'params'     => [
-                    'catid'      => [$articleCatids3[1]],
-                    'count'      => 5,
-                    'ordering'   => 'c_dsc',
-                    'user_id'    => 0,
-                    'show_front' => 1,
-                    'cache'      => 1,
-                    'cache_time' => 900,
+                    'catid'         => [$articleCatids3[1]],
+                    'count'         => 5,
+                    'ordering'      => 'c_dsc',
+                    'user_id'       => 0,
+                    'show_featured' => '',
+                    'cache'         => 1,
+                    'cache_time'    => 900,
                 ],
             ],
             [
-                'title'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_25_TITLE'),
-                'content'  => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_25_CONTENT'),
-                'ordering' => 1,
-                'module'   => 'mod_custom',
-                'access'   => $access,
-                'assigned' => [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_25_TITLE'),
+                'content'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_25_CONTENT'),
+                'ordering'   => 1,
+                'module'     => 'mod_custom',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
                     $menuMapping['mod_custom'],
                 ],
                 'params' => [
@@ -3786,11 +3785,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
             ],
             [
-                'title'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_26_TITLE'),
-                'ordering' => 1,
-                'module'   => 'mod_breadcrumbs',
-                'access'   => $access,
-                'assigned' => [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_26_TITLE'),
+                'ordering'   => 1,
+                'module'     => 'mod_breadcrumbs',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
                     $menuMapping['mod_breadcrumbs'],
                 ],
                 'params' => [
@@ -3804,17 +3804,18 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
             ],
             [
-                'title'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_27_TITLE'),
-                'ordering' => 1,
-                'module'   => 'mod_banners',
-                'access'   => $access,
-                'assigned' => [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_27_TITLE'),
+                'ordering'   => 1,
+                'module'     => 'mod_banners',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
                     $menuMapping['mod_banners'],
                 ],
                 'params' => [
                     'target'     => 1,
                     'count'      => 1,
-                    'cid'        => 1,
+                    'cid'        => $bannerClientIds[0] ?? 0,
                     'catid'      => [$bannerCatids[0]],
                     'tag_search' => 0,
                     'ordering'   => 'random',
@@ -3846,7 +3847,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'ordering'   => 1,
                 'position'   => 'main-top',
                 'module'     => 'mod_custom',
-                'access'     => 4,
+                'access'     => $accessLevel,
                 'assignment' => 1,
                 'assigned'   => $fruitshopMenuIds,
                 'params'     => [
@@ -3866,7 +3867,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     $menuMapping['mod_articles_categories'],
                 ],
                 'params' => [
-                    'parent'           => 19,
+                    'parent'           => $articleCatids4[1],
                     'show_description' => 0,
                     'show_children'    => 0,
                     'count'            => 0,
@@ -3974,7 +3975,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'article_grouping'             => 'none',
                     'article_grouping_direction'   => 'ksort',
                     'month_year_format'            => 'F Y',
-                    'item_heading'                 => 4,
                     'link_titles'                  => 1,
                     'show_date'                    => 0,
                     'show_date_field'              => 'created',
@@ -4001,7 +4001,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'params'    => [
                     'target'      => 1,
                     'count'       => 1,
-                    'cid'         => 2,
+                    'cid'         => $bannerClientIds[1] ?? 0,
                     'catid'       => [$bannerCatids[0]],
                     'tag_search'  => 0,
                     'ordering'    => 0,
@@ -4020,7 +4020,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'params'    => [
                     'target'      => 1,
                     'count'       => 1,
-                    'cid'         => 1,
+                    'cid'         => $bannerClientIds[0] ?? 0,
                     'catid'       => [$bannerCatids[0]],
                     'tag_search'  => 0,
                     'ordering'    => 0,
@@ -4041,11 +4041,8 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'params' => [
                     'show_autosuggest' => 1,
                     'show_advanced'    => 0,
-                    'field_size'       => [20],
                     'show_label'       => 0,
-                    'label_pos'        => 'top',
                     'show_button'      => 0,
-                    'button_pos'       => 'right',
                     'opensearch'       => 1,
                 ],
             ],
@@ -4066,27 +4063,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
             ],
             [
-                'title'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_49_TITLE'),
-                'ordering' => 1,
-                'position' => 'sidebar-left',
-                'module'   => 'mod_menu',
-                'access'   => $access,
-                'params'   => [
-                    'menutype'        => $menuTypes[7],
-                    'startLevel'      => 1,
-                    'endLevel'        => 0,
-                    'showAllChildren' => 0,
-                    'cache'           => 1,
-                    'cache_time'      => 900,
-                    'cachemode'       => 'itemid',
-                ],
-            ],
-            [
-                'title'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_51_TITLE'),
-                'ordering' => 1,
-                'module'   => 'mod_tags_popular',
-                'access'   => $access,
-                'assigned' => [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_51_TITLE'),
+                'ordering'   => 1,
+                'module'     => 'mod_tags_popular',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
                     $menuMapping['mod_tags_popular'],
                 ],
                 'params' => [
@@ -4102,11 +4084,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 ],
             ],
             [
-                'title'    => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_52_TITLE'),
-                'ordering' => 1,
-                'module'   => 'mod_tags_similar',
-                'access'   => $access,
-                'assigned' => [
+                'title'      => $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MODULES_MODULE_52_TITLE'),
+                'ordering'   => 1,
+                'module'     => 'mod_tags_similar',
+                'access'     => $access,
+                'assignment' => 1,
+                'assigned'   => [
                     $menuMapping['mod_tags_similar'],
                 ],
                 'params' => [
@@ -4163,14 +4146,12 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'module'    => 'mod_feed',
                 'access'    => $access,
                 'params'    => [
-                    'rssurl'      => 'http://feeds.joomla.org/JoomlaAnnouncements',
+                    'rssurl'      => 'https://www.joomla.org/announcements.feed?type=rss',
                     'rssrtl'      => 0,
-                    'rsstitle'    => 1,
                     'rssdesc'     => 1,
                     'rssimage'    => 1,
                     'rssitems'    => 3,
                     'rssitemdesc' => 1,
-                    'word_count'  => 0,
                     'cache'       => 1,
                     'cache_time'  => 900,
                 ],
@@ -4185,8 +4166,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'params'   => [
                     'serverinfo' => 1,
                     'siteinfo'   => 1,
-                    'counter'    => 1,
-                    'increase'   => 0,
                     'cache'      => 1,
                     'cache_time' => 900,
                     'cachemode'  => 'static',
@@ -4263,10 +4242,160 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep9(AjaxEvent $event): void
     {
+        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+            return;
+        }
+
+        // The IDs of the previous steps are not needed anymore
+        $this->getApplication()->setUserState('sampledata.testing', null);
+
+        $response            = [];
         $response['success'] = true;
         $response['message'] = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_STEP9_SUCCESS');
 
         $event->addResult($response);
+    }
+
+    /**
+     * Adds the Cassiopeia template styles used by the menu items of the sample data.
+     *
+     * @return  array  IDs of the inserted template styles, keyed by their purpose.
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addTemplateStyles(): array
+    {
+        $lang     = $this->getApplication()->getLanguage();
+        $factory  = $this->getApplication()->bootComponent('com_templates')->getMVCFactory();
+        $defaults = [
+            'brand'           => '1',
+            'logoFile'        => '',
+            'siteTitle'       => '',
+            'siteDescription' => '',
+            'useFontScheme'   => '0',
+            'colorName'       => 'colors_standard',
+            'fluidContainer'  => '0',
+            'stickyHeader'    => '0',
+            'backTop'         => '0',
+        ];
+        $styles   = [
+            'parks' => [
+                'title'  => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_TEMPLATES_STYLE_0_TITLE'),
+                'params' => [
+                    'siteTitle'       => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_MENU_3_TITLE'),
+                    'siteDescription' => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_MENU_3_DESCRIPTION'),
+                    'useFontScheme'   => 'media/templates/site/cassiopeia/css/global/fonts-local_roboto.css',
+                    'colorName'       => 'colors_alternative',
+                ],
+            ],
+            'fruitshop' => [
+                'title'  => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_TEMPLATES_STYLE_1_TITLE'),
+                'params' => [
+                    'siteTitle'       => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_MENU_5_TITLE'),
+                    'siteDescription' => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_MENUS_MENU_5_DESCRIPTION'),
+                    'fluidContainer'  => '1',
+                    'stickyHeader'    => '1',
+                    'backTop'         => '1',
+                ],
+            ],
+            'alternative' => [
+                'title'  => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_TEMPLATES_STYLE_2_TITLE'),
+                'params' => [
+                    'colorName' => 'colors_alternative',
+                ],
+            ],
+            'fluid' => [
+                'title'  => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_TEMPLATES_STYLE_3_TITLE'),
+                'params' => [
+                    'fluidContainer' => '1',
+                ],
+            ],
+        ];
+        $ids = [];
+
+        // Take over whether the template supports child templates from its default style, it defines where its media files are.
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['inheritable', 'parent']))
+            ->from($db->quoteName('#__template_styles'))
+            ->where($db->quoteName('template') . ' = ' . $db->quote('cassiopeia'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->order($db->quoteName('home') . ' DESC');
+
+        $template = $db->setQuery($query, 0, 1)->loadObject();
+
+        foreach ($styles as $key => $style) {
+            /** @var \Joomla\Component\Templates\Administrator\Table\StyleTable $table */
+            $table = $factory->createTable('Style', 'Administrator');
+
+            $data = [
+                'template'    => 'cassiopeia',
+                'client_id'   => 0,
+                'home'        => '0',
+                'title'       => $style['title'],
+                'inheritable' => (int) ($template->inheritable ?? 1),
+                'parent'      => (string) ($template->parent ?? ''),
+                'params'      => json_encode(array_merge($defaults, $style['params'])),
+            ];
+
+            if (!$table->bind($data) || !$table->check() || !$table->store()) {
+                $lang->load('com_templates');
+                throw new \Exception($lang->_($table->getError()));
+            }
+
+            $ids[$key] = (int) $table->id;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Adds a user group and an access level for restricted items of the sample data.
+     *
+     * @return  integer  ID of the inserted access level.
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addAccessLevel(): int
+    {
+        $lang    = $this->getApplication()->getLanguage();
+        $factory = $this->getApplication()->bootComponent('com_users')->getMVCFactory();
+
+        /** @var \Joomla\Component\Users\Administrator\Model\GroupModel $groupModel */
+        $groupModel = $factory->createModel('Group', 'Administrator', ['ignore_request' => true]);
+
+        $group = [
+            'id'        => 0,
+            'title'     => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_USERS_GROUP_0_TITLE'),
+            'parent_id' => 2,
+        ];
+
+        if (!$groupModel->save($group)) {
+            $lang->load('com_users');
+            throw new \Exception($lang->_($groupModel->getError()));
+        }
+
+        $groupId = (int) $groupModel->getState('group.id');
+
+        /** @var \Joomla\Component\Users\Administrator\Model\LevelModel $levelModel */
+        $levelModel = $factory->createModel('Level', 'Administrator', ['ignore_request' => true]);
+
+        $level = [
+            'id'    => 0,
+            'title' => $lang->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_USERS_LEVEL_0_TITLE'),
+            'rules' => [$groupId],
+        ];
+
+        if (!$levelModel->save($level)) {
+            $lang->load('com_users');
+            throw new \Exception($lang->_($levelModel->getError()));
+        }
+
+        return (int) $levelModel->getState('level.id');
     }
 
     /**
@@ -4284,11 +4413,18 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     private function addCategories(array $categories, $extension, $level)
     {
-        if (!$this->categoryModel) {
-            $this->categoryModel = $this->getApplication()->bootComponent('com_categories')
+        if (empty($this->categoryModels[$extension])) {
+            $model = $this->getApplication()->bootComponent('com_categories')
                 ->getMVCFactory()
                 ->createModel('Category', 'Administrator', ['ignore_request' => true]);
+
+            // The model takes the type alias from the request, which is not the extension of these categories
+            $model->typeAlias = $extension . '.category';
+
+            $this->categoryModels[$extension] = $model;
         }
+
+        $model = $this->categoryModels[$extension];
 
         $catIds = [];
         $access = (int) $this->getApplication()->get('access', 1);
@@ -4304,7 +4440,11 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $category['level']           = $level;
             $category['alias']           = ApplicationHelper::stringURLSafe($category['title']);
             $category['associations']    = [];
-            $category['params']          = [];
+
+            // Set params to empty if not set
+            if (!isset($category['params'])) {
+                $category['params'] = [];
+            }
 
             // Set description to empty if not set
             if (!isset($category['description'])) {
@@ -4316,12 +4456,13 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 $category['language'] = '*';
             }
 
-            if (!$this->categoryModel->save($category)) {
-                throw new \Exception($this->categoryModel->getError());
+            if (!$model->save($category)) {
+                $this->getApplication()->getLanguage()->load('com_categories');
+                throw new \Exception($this->getApplication()->getLanguage()->_($model->getError()));
             }
 
             // Get ID from category we just added
-            $catIds[] = $this->categoryModel->getState($this->categoryModel->getName() . '.id');
+            $catIds[] = $model->getState($model->getName() . '.id');
         }
 
         return $catIds;
@@ -4356,15 +4497,14 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $article['fulltext']  = $this->getApplication()->getLanguage()->_('PLG_SAMPLEDATA_TESTING_SAMPLEDATA_CONTENT_ARTICLE_' . str_pad($i, 2, '0', STR_PAD_LEFT) . '_FULLTEXT');
 
             // Set values which are always the same.
-            $article['id']              = 0;
-            $article['access']          = $access;
-            $article['created_user_id'] = $user->id;
-            $article['alias']           = ApplicationHelper::stringURLSafe($article['title']);
-            $article['language']        = '*';
-            $article['associations']    = [];
-            $article['metakey']         = '';
-            $article['metadesc']        = '';
-            $article['xreference']      = '';
+            $article['id']           = 0;
+            $article['access']       = $access;
+            $article['created_by']   = $user->id;
+            $article['alias']        = ApplicationHelper::stringURLSafe($article['title']);
+            $article['language']     = '*';
+            $article['associations'] = [];
+            $article['metakey']      = '';
+            $article['metadesc']     = '';
 
             // Set article to published if not set.
             if (!isset($article['state'])) {
