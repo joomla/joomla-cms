@@ -436,6 +436,10 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      */
     public function addHeadLink($href, $relation, $relType = 'rel', $attribs = [])
     {
+        if ($href === null) {
+            return $this;
+        }
+        
         $this->_links[$href]['relation'] = $relation;
         $this->_links[$href]['relType']  = $relType;
         $this->_links[$href]['attribs']  = $attribs;
