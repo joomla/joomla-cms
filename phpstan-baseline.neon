@@ -7196,7 +7196,7 @@ parameters:
 				             Throw an Exception instead of using setError$#
 			'''
 			identifier: method.deprecated
-			count: 15
+			count: 16
 			path: components/com_users/src/Model/ResetModel.php
 
 		-
