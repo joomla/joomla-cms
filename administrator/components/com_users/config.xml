@@ -157,6 +157,19 @@
 		/>
 
 		<field
+			name="reset_token_lifetime"
+			type="number"
+			label="COM_USERS_CONFIG_FIELD_FRONTEND_RESET_TOKEN_LIFETIME_LABEL"
+			description="COM_USERS_CONFIG_FIELD_FRONTEND_RESET_TOKEN_LIFETIME_DESC"
+			filter="integer"
+			min="1"
+			max="168"
+			step="1"
+			default="24"
+			validate="number"
+		/>
+
+		<field
 			name="minimum_length"
 			type="number"
 			label="COM_USERS_CONFIG_FIELD_MINIMUM_PASSWORD_LENGTH"

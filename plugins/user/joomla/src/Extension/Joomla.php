@@ -370,6 +370,26 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         // Hit the user last visit field
         $instance->setLastVisit();
 
+        // The user was able to log in, so a pending password reset is not needed anymore
+        if (!empty($instance->resetToken)) {
+            $userId = (int) $instance->id;
+            $query  = $db->createQuery()
+                ->update($db->quoteName('#__users'))
+                ->set($db->quoteName('resetToken') . ' = ' . $db->quote(''))
+                ->set($db->quoteName('resetTokenTime') . ' = NULL')
+                ->where($db->quoteName('id') . ' = :userid')
+                ->bind(':userid', $userId, ParameterType::INTEGER);
+
+            try {
+                $db->setQuery($query)->execute();
+
+                $instance->resetToken     = '';
+                $instance->resetTokenTime = null;
+            } catch (\RuntimeException) {
+                // Don't let this block logging in
+            }
+        }
+
         // Add "user state" cookie used for reverse caching proxies like Varnish, Nginx etc.
         if ($this->getApplication()->isClient('site')) {
             $this->getApplication()->getInput()->cookie->set(
