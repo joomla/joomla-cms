@@ -425,10 +425,10 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * ('rev' refers to reverse relation, 'rel' indicates normal, forward relation.)
      * Typical tag: `<link href="index.php" rel="Start">`
      *
-     * @param   string  $href      The link that is being related.
-     * @param   string  $relation  Relation of link.
-     * @param   string  $relType   Relation type attribute.  Either rel or rev (default: 'rel').
-     * @param   array   $attribs   Associative array of remaining attributes.
+     * @param   string|null  $href      The link that is being related.
+     * @param   string       $relation  Relation of link.
+     * @param   string       $relType   Relation type attribute.  Either rel or rev (default: 'rel').
+     * @param   array        $attribs   Associative array of remaining attributes.
      *
      * @return  HtmlDocument instance of $this to allow chaining
      *
@@ -436,6 +436,10 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      */
     public function addHeadLink($href, $relation, $relType = 'rel', $attribs = [])
     {
+        if ($href === null) {
+            return $this;
+        }
+
         $this->_links[$href]['relation'] = $relation;
         $this->_links[$href]['relType']  = $relType;
         $this->_links[$href]['attribs']  = $attribs;
