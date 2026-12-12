@@ -72,7 +72,7 @@ if ($this->hasDueTasks === true) {
 ?>
 
 <form action="<?php echo Route::_('index.php?option=com_scheduler&view=tasks'); ?>" method="post" name="adminForm"
-      id="adminForm">
+      id="adminForm" aria-label="<?php echo Text::_('COM_SCHEDULER_TABLE_CAPTION'); ?>">
     <div id="j-main-container" class="j-main-container">
         <?php
         // Search tools bar
