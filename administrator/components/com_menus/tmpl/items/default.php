@@ -45,7 +45,7 @@ $assoc   = Associations::isEnabled() && $this->state->get('filter.client_id') ==
 ?>
 <?php // Set up the filter bar. ?>
 <form action="<?php echo Route::_('index.php?option=com_menus&view=items&menutype='); ?>" method="post" name="adminForm"
-      id="adminForm">
+      id="adminForm" aria-label="<?php echo Text::_('COM_MENUS_ITEMS_TABLE_CAPTION'); ?>">
     <div class="row">
         <div class="col-md-12">
             <div id="j-main-container" class="j-main-container">
