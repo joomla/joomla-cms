@@ -251,12 +251,14 @@ class MediaHelper
      * "My Holiday Photo 2025.jpg", or "my-holiday-photo-2025.jpg" with the URL-Friendly file name format.
      *
      * Sanitizing always happens: characters which are unsafe in a file name and path parts are removed,
-     * white space and dots are collapsed, the name never starts or ends with a separator and the extension
+     * white space and dots are collapsed, the name never starts or ends with a space or a dot and the extension
      * is lower case ASCII. The Media Manager options only decide how the name looks:
      *
-     * - File Name Format "original" keeps spaces and capitals, "url" uses lower case and joins words with hyphens.
+     * - File Name Format "original" keeps spaces, capitals, hyphens and underscores, "url" uses lower case, joins
+     *   words with hyphens and never starts or ends with a separator.
      * - Unicode File Names keeps letters and numbers of any script, otherwise the name is transliterated to ASCII.
      *
+     * A name which is too long for the file system is shortened.
      * The result is stable: sanitizing a sanitized name returns the same name.
      *
      * @param   string     $fileName  The file name (basename) to sanitize
@@ -302,11 +304,21 @@ class MediaHelper
             $name = mb_strtolower($name, 'UTF-8');
         }
 
-        // Collapse repeated separators and never start or end with one, a leading dot would hide the file
+        // Collapse repeated separators and never start or end with a space or a dot, a leading dot would hide the file.
+        // Hyphens and underscores at the start or end are only removed in the URL-friendly format.
         $name = (string) preg_replace(['/\.{2,}/', '/' . preg_quote($separator, '/') . '{2,}/'], ['.', $separator], $name);
-        $name = trim($name, '-_. ');
+        $trim = $urlFriendly ? '-_. ' : '. ';
+        $name = trim($name, $trim);
 
-        if ($name === '') {
+        // File systems limit a name to 255 bytes, this never cuts through a multibyte character
+        $maxLength = 255 - ($extension !== '' ? \strlen($extension) + 1 : 0);
+
+        if ($maxLength > 0 && \strlen($name) > $maxLength) {
+            $name = rtrim(mb_strcut($name, 0, $maxLength, 'UTF-8'), $trim);
+        }
+
+        // Use a generated name when only separators are left
+        if (trim($name, '-_. ') === '') {
             $name = 'file-' . bin2hex(random_bytes(4));
         }
 

@@ -172,9 +172,14 @@ class MediaHelperTest extends UnitTestCase
             'as uploaded: leading dot'                  => [$original, '.hidden.jpg', 'hidden.jpg'],
             'as uploaded: double dots'                  => [$original, 'a..b.jpg', 'a.b.jpg'],
             'as uploaded: path separators'              => [$original, '../etc/passwd.jpg', 'etcpasswd.jpg'],
+            'as uploaded: leading underscore is kept'   => [$original, '_MG_1234.JPG', '_MG_1234.jpg'],
+            'as uploaded: outer separators are kept'    => [$original, ' -draft_ .jpg', '-draft_.jpg'],
+            'as uploaded: dot before an underscore'     => [$original, '._photo.jpg', '_photo.jpg'],
             'as uploaded: nothing usable left'          => [$original, '!!!.jpg', null],
+            'as uploaded: only separators'              => [$original, '_-_.jpg', null],
             // As Uploaded with Unicode
             'unicode: cyrillic is kept'                => [$unicode, 'Запрос Фото.png', 'Запрос Фото.png'],
+            'unicode: leading underscore is kept'      => [$unicode, '_Фото.png', '_Фото.png'],
             'unicode: decomposed accents are composed' => [$unicode, "Cafe\u{0301}.jpg", 'Café.jpg'],
             // URL-Friendly with Unicode, the defaults for a new installation
             'url: spaces and capitals'  => [$url, 'My Holiday Photo 2025.JPG', 'my-holiday-photo-2025.jpg'],
@@ -186,6 +191,7 @@ class MediaHelperTest extends UnitTestCase
             'url: accents are kept'     => [$url, 'Café Crème.jpg', 'café-crème.jpg'],
             'url: no extension'         => [$url, 'Read Me', 'read-me'],
             'url: extension is cleaned' => [$url, 'photo.J P G', 'photo.jpg'],
+            'url: leading underscore'   => [$url, '_MG_1234.JPG', 'mg-1234.jpg'],
             'url: nothing usable left'  => [$url, '!!!.jpg', null],
             // URL-Friendly without Unicode
             'url ascii: accents are transliterated' => [$urlAscii, 'Café Crème.jpg', 'cafe-creme.jpg'],
@@ -215,6 +221,31 @@ class MediaHelperTest extends UnitTestCase
         }
 
         // Sanitizing a sanitized name doesn't change it, the model and the adapter both sanitize
+        $this->assertSame($result, MediaHelper::sanitizeFileName($result, $params));
+    }
+
+    /**
+     * File systems limit a file name to 255 bytes, a letter outside ASCII takes two to four of them.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('shortens a name that is too long for the file system and keeps the extension')]
+    public function testSanitizeFileNameShortensLongNames()
+    {
+        $params = new Registry(['filename_format' => 'url', 'unicode_filenames' => 1]);
+
+        // 251 bytes are left for the name: 125 Cyrillic letters of two bytes, 83 Chinese characters of three bytes
+        $this->assertSame(str_repeat('я', 125) . '.jpg', MediaHelper::sanitizeFileName(str_repeat('я', 200) . '.jpg', $params));
+        $this->assertSame(str_repeat('中', 83) . '.jpg', MediaHelper::sanitizeFileName(str_repeat('中', 100) . '.jpg', $params));
+
+        // A name that fits is not changed
+        $this->assertSame(str_repeat('a', 251) . '.jpg', MediaHelper::sanitizeFileName(str_repeat('a', 251) . '.jpg', $params));
+
+        // The shortened name doesn't end with a separator, so it stays the same when it is sanitized again
+        $result = MediaHelper::sanitizeFileName(str_repeat('a', 250) . ' b.jpg', $params);
+        $this->assertSame(str_repeat('a', 250) . '.jpg', $result);
         $this->assertSame($result, MediaHelper::sanitizeFileName($result, $params));
     }
 
