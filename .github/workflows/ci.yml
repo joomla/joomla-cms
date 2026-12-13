@@ -436,7 +436,7 @@ jobs:
             /github/home/.cache/Cypress
           key: ${{ runner.os }}-cypress-${{ hashFiles('package-lock.json') }}
       - name: Run System tests
-        run: bash tests/System/entrypoint.sh "$(pwd)" ${{ matrix.config.test_group }} ${{ matrix.config.db_engine }} ${{ matrix.config.db_host }} ${{ matrix.browser }}
+        run: bash tests/System/entrypoint.sh "$(pwd)" ${{ matrix.config.test_group }} ${{ matrix.config.db_engine }} ${{ matrix.config.db_host }} ${{ matrix.browser }} no-a11y
       - name: Archive test results results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -444,13 +444,6 @@ jobs:
           name: system-test-output
           path: tests/System/output
           if-no-files-found: ignore
-      - name: Archive accessibility violations
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ always() && matrix.browser == 'chrome' && matrix.config.test_group == 'cmysql' }}
-        with:
-          name: a11y-violations
-          path: tests/System/output/a11y-violations.yml
-          if-no-files-found: error
     services:
       mysql:
         image: mysql:${{ matrix.config.my_version || '9' }}
@@ -473,11 +466,69 @@ jobs:
           POSTGRES_PASSWORD: joomla_ut
           POSTGRES_DB: test_joomla
 
+  tests-a11y:
+    name: Run accessibility tests
+    runs-on: ubuntu-latest
+    container: joomlaprojects/docker-images:cypress8.3
+    needs: [tests-system-prepare]
+    env:
+      JOOMLA_INSTALLATION_DISABLE_LOCALHOST_CHECK: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: libraries/vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: plugins/system/webauthn/fido.jwt
+          key: ${{ runner.os }}-webauthn-${{ hashFiles('composer.lock') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules
+            media
+            installation/template/css
+            installation/template/images
+            installation/template/js
+            installation/template/scss
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json', 'build/build.mjs', 'build/build-modules-js/**', 'media_source/**') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /root/.cache/Cypress
+            /github/home/.cache/Cypress
+          key: ${{ runner.os }}-cypress-${{ hashFiles('package-lock.json') }}
+      - name: Run accessibility tests
+        run: bash tests/System/entrypoint.sh "$(pwd)" ca11y mysqli mysql chrome a11y
+      - name: Archive test results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: a11y-test-output
+          path: tests/System/output
+          if-no-files-found: ignore
+      - name: Archive accessibility violations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: a11y-violations
+          path: tests/System/output/a11y-violations.yml
+          if-no-files-found: error
+    services:
+      mysql:
+        image: mysql:8.0.13
+        env:
+          MYSQL_USER: joomla_ut
+          MYSQL_PASSWORD: joomla_ut
+          MYSQL_ROOT_PASSWORD: joomla_ut
+          MYSQL_DATABASE: test_joomla
+
   tests-a11y-baseline:
     name: Compare accessibility violations against the baseline
     runs-on: ubuntu-latest
     container: joomlaprojects/docker-images:php8.5
-    needs: [npm, tests-system]
+    needs: [npm, tests-a11y]
     if: ${{ !cancelled() && needs.npm.result == 'success' }}
     steps:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
