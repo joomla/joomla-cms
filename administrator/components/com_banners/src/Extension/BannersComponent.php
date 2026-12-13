@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Banners\Administrator\Extension;
 
+use Joomla\CMS\Autosave\AutosaveServiceInterface;
 use Joomla\CMS\Categories\CategoryServiceInterface;
 use Joomla\CMS\Categories\CategoryServiceTrait;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
@@ -33,6 +34,7 @@ use Psr\Container\ContainerInterface;
 class BannersComponent extends MVCComponent implements
     BootableExtensionInterface,
     CategoryServiceInterface,
+    AutosaveServiceInterface,
     RouterServiceInterface,
     TagServiceInterface
 {
@@ -41,6 +43,23 @@ class BannersComponent extends MVCComponent implements
     use CategoryServiceTrait, TagServiceTrait {
         CategoryServiceTrait::getTableNameForSection insteadof TagServiceTrait;
         CategoryServiceTrait::getStateColumnForSection insteadof TagServiceTrait;
+    }
+
+    /**
+     * Returns the contexts whose edit forms keep drafts.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAutosaveContexts(): array
+    {
+        return [
+            // The site counts the impressions and clicks of a banner without saving it, so a restore keeps the counts
+            // that the form shows, and a change of them does not mean that the banner was saved.
+            'com_banners.banner' => ['exclude' => ['impmade', 'clicks'], 'ignore' => ['impmade', 'clicks', 'reset']],
+            'com_banners.client' => [],
+        ];
     }
 
     /**

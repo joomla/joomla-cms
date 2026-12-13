@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_system_autosave",
+  "version": "6.3.0",
+  "description": "Joomla CMS",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "plg_system_autosave.draft-form",
+      "type": "script",
+      "uri": "plg_system_autosave/draft-form.min.js",
+      "dependencies": [
+        "core",
+        "diff",
+        "editors",
+        "joomla.dialog",
+        "list-view",
+        "messages"
+      ],
+      "attributes": {
+        "type": "module"
+      }
+    }
+  ]
+}
