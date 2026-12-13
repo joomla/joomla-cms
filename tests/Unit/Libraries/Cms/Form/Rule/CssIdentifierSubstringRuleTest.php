@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Test class for CssIdentifierSubstringRule.
  *
- * @since  6.2.3
+ * @since  __DEPLOY_VERSION__
  */
 class CssIdentifierSubstringRuleTest extends UnitTestCase
 {
@@ -26,7 +26,7 @@ class CssIdentifierSubstringRuleTest extends UnitTestCase
      *
      * @return  array
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     public static function dataTest(): array
     {
@@ -64,7 +64,7 @@ class CssIdentifierSubstringRuleTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     #[DataProvider('dataTest')]
     public function testRule(bool $expected, \SimpleXMLElement $element, string $value): void
