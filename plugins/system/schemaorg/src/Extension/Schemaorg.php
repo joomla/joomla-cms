@@ -84,7 +84,12 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
         $app = $this->getApplication();
 
-        if (($app->isClient('site') && !$this->isSiteArticleForm($context)) || !$this->isSupported($context)) {
+        // The public contact mail form also prepares data as com_contact.contact.
+        if ($app->isClient('site') && $context === 'com_contact.contact' && $app->getInput()->getCmd('view') !== 'form') {
+            return;
+        }
+
+        if (($app->isClient('site') && !$this->isSiteEditForm($context)) || !$this->isSupported($context)) {
             return;
         }
 
@@ -146,7 +151,13 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $context = $form->getName();
         $app     = $this->getApplication();
 
-        if ((!$app->isClient('administrator') && !$this->isSiteArticleForm($context)) || !$this->isSupported($context)) {
+        if ($app->isClient('site') && $context === 'com_contact.form') {
+            $context = 'com_contact.contact';
+        } elseif (!$app->isClient('administrator') && $context !== 'com_content.article') {
+            return;
+        }
+
+        if ((!$app->isClient('administrator') && !$this->isSiteEditForm($context)) || !$this->isSupported($context)) {
             return;
         }
 
@@ -214,12 +225,16 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $db      = $this->getDatabase();
 
         if ($app->isClient('site')) {
-            // FormModel saves as com_content.form; both editors share the article's schema record.
-            if ($context !== 'com_content.form' || !$this->isSiteArticleForm('com_content.article') || empty($data['schema']['schemaType'])) {
+            // Site FormModels save under their model name, but share storage with the administrator.
+            $context = match ($context) {
+                'com_content.form' => 'com_content.article',
+                'com_contact.form' => 'com_contact.contact',
+                default            => '',
+            };
+
+            if (!$this->isSiteEditForm($context) || empty($data['schema']['schemaType'])) {
                 return;
             }
-
-            $context = 'com_content.article';
         } elseif (!$app->isClient('administrator') && !$app->isClient('api')) {
             return;
         }
@@ -598,7 +613,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     }
 
     /**
-     * Check whether schema fields can be used by the site article form.
+     * Check whether schema fields can be used by a supported site editor.
      *
      * @param   string  $context  The form context.
      *
@@ -606,11 +621,11 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function isSiteArticleForm(string $context): bool
+    private function isSiteEditForm(string $context): bool
     {
         $app = $this->getApplication();
 
-        return $context === 'com_content.article'
+        return \in_array($context, ['com_content.article', 'com_contact.contact'], true)
             && $app->isClient('site')
             && !$app->getIdentity()->guest
             && $this->params->get('baseType');
