@@ -15,9 +15,7 @@ use DebugBar\DataCollector\Renderable;
 use DebugBar\DataFormatter\DataFormatterInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * AbstractDataCollector
