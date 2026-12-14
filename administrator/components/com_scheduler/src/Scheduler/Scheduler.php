@@ -125,7 +125,7 @@ class Scheduler
 
         $loggerOptions = [
             'text_entry_format' => '{DATE}	{TIME}	{PRIORITY}	{MESSAGE}',
-            'text_file'         => 'joomla_scheduler.php'
+            'text_file'         => 'joomla_scheduler.php',
         ];
 
         /** ! No non-static methods to add a sub-logger to {@see DelegatingPsrLogger} (Task::logger) */
