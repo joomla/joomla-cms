@@ -44,6 +44,13 @@ $table-bg: transparent;
 
 // Custom Atum colors
 :root {
+  --hue: 214;
+  --template-bg-light: #f0f4fb;
+  --template-text-dark: #495057;
+  --template-text-light: #fff;
+  --link-color: #2a69b8;
+  --template-special-color: #001b4c;
+
   @each $color, $value in $atum-colors {
     --#{$prefix}#{$color}: #{$value};
   }
