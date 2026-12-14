@@ -13,7 +13,6 @@ namespace Joomla\Component\Scheduler\Administrator\Scheduler;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Log\DelegatingPsrLogger;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\User\User;
 use Joomla\Component\Scheduler\Administrator\Extension\SchedulerComponent;
@@ -71,6 +70,26 @@ class Scheduler
     ];
 
     /**
+     * The logger passed to the tasks.
+     *
+     * @var    ?LoggerInterface
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?LoggerInterface $logger;
+
+    /**
+     * Constructor.
+     *
+     * @param   ?LoggerInterface  $logger  The logger passed to the tasks. Defaults to the logger of the container.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function __construct(?LoggerInterface $logger = null)
+    {
+        $this->logger = $logger;
+    }
+
+    /**
      * Run a scheduled task.
      * Runs a single due task from the task queue by default if $id and $title are not passed.
      *
@@ -123,18 +142,18 @@ class Scheduler
 
         $app->getLanguage()->load('com_scheduler', JPATH_ADMINISTRATOR);
 
+        // The log file of the scheduler can only be set up through the static Log class.
         $loggerOptions = [
-            'text_entry_format' => '{DATE}	{TIME}	{PRIORITY}	{MESSAGE}',
+            'text_entry_format' => "{DATE}\t{TIME}\t{PRIORITY}\t{MESSAGE}",
             'text_file'         => 'joomla_scheduler.php',
         ];
 
-        /** ! No non-static methods to add a sub-logger to {@see DelegatingPsrLogger} (Task::logger) */
         Log::addLogger($loggerOptions, Log::ALL, $task->logCategory);
 
         $taskId    = $task->get('id');
         $taskTitle = $task->get('title');
 
-        $task->log(Text::sprintf('COM_SCHEDULER_SCHEDULER_TASK_START', $taskId, $taskTitle));
+        $task->log(Text::sprintf('COM_SCHEDULER_SCHEDULER_TASK_START', $taskId, $taskTitle), 'info');
 
         // Let's try to avoid time-outs
         if (\function_exists('set_time_limit')) {
@@ -238,7 +257,9 @@ class Scheduler
             return null;
         }
 
-        return new Task($task, Factory::getContainer()->get(LoggerInterface::class));
+        $this->logger ??= Factory::getContainer()->get(LoggerInterface::class);
+
+        return new Task($task, $this->logger);
     }
 
     /**
