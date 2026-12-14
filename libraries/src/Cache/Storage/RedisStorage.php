@@ -14,9 +14,7 @@ use Joomla\CMS\Cache\Exception\CacheConnectingException;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Redis cache storage handler for PECL
@@ -307,7 +305,7 @@ class RedisStorage extends CacheStorage
      */
     public static function isSupported()
     {
-        return class_exists('\\Redis');
+        return class_exists(\Redis::class);
     }
 
     /**

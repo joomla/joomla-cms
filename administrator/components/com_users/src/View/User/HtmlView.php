@@ -21,9 +21,7 @@ use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Component\Users\Administrator\Helper\Mfa;
 use Joomla\Component\Users\Administrator\Model\UserModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User view class.
@@ -138,7 +136,7 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
 
         // Add form control fields
         $this->form
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('return', Factory::getApplication()->getInput()->getBase64('return', ''));
 
         parent::display($tpl);

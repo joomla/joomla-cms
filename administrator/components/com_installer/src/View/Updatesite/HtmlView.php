@@ -20,9 +20,7 @@ use Joomla\Component\Installer\Administrator\Helper\InstallerHelper;
 use Joomla\Component\Installer\Administrator\Model\UpdatesiteModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit an update site.
@@ -79,7 +77,7 @@ class HtmlView extends InstallerViewDefault
 
         // Add form control fields
         $this->form
-            ->addControlField('task', '');
+            ->addControlField('task');
 
         parent::display($tpl);
     }

@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Language;
 use Joomla\CMS\User\User;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Interface defining a Joomla! CMS Application class
@@ -96,7 +94,7 @@ interface CMSApplicationInterface extends ExtensionManagerInterface, Configurati
      * Constant defining an enqueued message message
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  6.0.2
      */
     public const MSG_MESSAGE = 'message';
 
@@ -104,7 +102,7 @@ interface CMSApplicationInterface extends ExtensionManagerInterface, Configurati
      * Constant defining an enqueued success message
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  6.0.2
      */
     public const MSG_SUCCESS = 'success';
 

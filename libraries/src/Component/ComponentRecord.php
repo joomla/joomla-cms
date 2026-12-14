@@ -11,9 +11,7 @@ namespace Joomla\CMS\Component;
 
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Object representing a component extension record
@@ -64,6 +62,14 @@ class ComponentRecord
      * @since  3.7.0
      */
     public $enabled;
+
+    /**
+     * The component custom data
+     *
+     * @var    string
+     * @since  6.1.0
+     */
+    public $custom_data;
 
     /**
      * Class constructor

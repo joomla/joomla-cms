@@ -13,9 +13,7 @@ namespace Joomla\Component\Joomlaupdate\Api\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Joomlaupdate\Api\View\Updates\JsonapiView;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The updates controller
@@ -96,8 +94,11 @@ class UpdatesController extends BaseController
     {
         $this->validateUpdateToken();
 
-        $fromVersion    = $this->input->json->getString('fromVersion', null);
-        $updateFileName = $this->input->json->getString('updateFileName', null);
+        $fromVersion    = $this->input->json->getString('fromVersion', '');
+        $updateFileName = $this->input->json->getString('updateFileName', '');
+
+        // Sanitize provided file name
+        $updateFileName = pathinfo($updateFileName, PATHINFO_BASENAME);
 
         $view = $this->prepareView();
 

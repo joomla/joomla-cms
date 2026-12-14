@@ -17,9 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Component\Installer\Administrator\Model\LanguagesModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Language Install View
@@ -78,7 +76,7 @@ class HtmlView extends InstallerViewDefault
 
         // Add form control fields
         $this->filterForm
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('boxchecked', '0')
             ->addControlField('return', base64_encode('index.php?option=com_installer&view=languages'))
             ->addControlField('install_url', '', ['id' => 'install_url'])
