@@ -77,7 +77,8 @@ describe('Test that the media site API endpoint', () => {
   });
 
   it('normalises the name of a new file', () => {
+    // A new installation uses URL-friendly file names: spaces become hyphens and the name is lower case
     postFile({ name: 'new image!.JPG' }).its('status').should('eq', 200);
-    cy.readFile(`${Cypress.expose('cmsPath')}/${dir}/new image.jpg`, 'base64').should('eq', newContent);
+    cy.readFile(`${Cypress.expose('cmsPath')}/${dir}/new-image.jpg`, 'base64').should('eq', newContent);
   });
 });
