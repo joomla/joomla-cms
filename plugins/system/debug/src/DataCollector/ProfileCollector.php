@@ -177,7 +177,7 @@ class ProfileCollector extends AbstractDataCollector
      */
     public function measure($label, \Closure $closure, $collector = null)
     {
-        $name = spl_object_hash($closure);
+        $name = spl_object_id($closure);
         $this->startMeasure($name, $label, $collector);
         $result = $closure();
         $params = \is_array($result) ? $result : [];
