@@ -1087,6 +1087,14 @@ class ZIPExtraction
             $isBannedFile = true;
         }
 
+        // Never extract an entity which resolves above the directory we are extracting to
+        if ($this->isOutsideExtractionDirectory($this->fileHeader->file)) {
+            $debugMessage = \sprintf('Current entity (%s) resolves outside of the extraction directory.', $this->fileHeader->file);
+            $this->debugMsg($debugMessage, self::LOG_WARNING);
+
+            $isBannedFile = true;
+        }
+
         // Also try to find banned files passed in class configuration
         if ((\count($this->skipFiles) > 0) && \in_array($this->fileHeader->file, $this->skipFiles)) {
             $isBannedFile = true;
@@ -1322,6 +1330,60 @@ class ZIPExtraction
     }
 
     /**
+     * Is this an absolute path, i.e. a path which is not resolved against the add path?
+     *
+     * @param   string  $path  The path to check, with forward slashes as the directory separator
+     *
+     * @return  boolean  True for a POSIX absolute path, a UNC path or a Windows drive letter
+     * @since   __DEPLOY_VERSION__
+     */
+    private function isAbsolutePath(string $path): bool
+    {
+        return str_starts_with($path, '/') || preg_match('#^[a-z]:#i', $path) === 1;
+    }
+
+    /**
+     * Would this archive entity be written outside of the directory we are extracting to?
+     *
+     * Entity names are read verbatim from the archive, so whoever built the ZIP file decides where
+     * each entity lands once the add path is prepended to it. Resolve the path segments without
+     * touching the filesystem, since the entity does not exist yet.
+     *
+     * @param   string  $shortFilename  The relative path of the file/directory in the package
+     *
+     * @return  boolean  True if the entity resolves above the extraction directory
+     * @since   __DEPLOY_VERSION__
+     */
+    private function isOutsideExtractionDirectory(string $shortFilename): bool
+    {
+        $shortFilename = str_replace('\\', '/', $shortFilename);
+
+        if ($this->isAbsolutePath($shortFilename)) {
+            return true;
+        }
+
+        $depth = 0;
+
+        foreach (explode('/', $shortFilename) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment !== '..') {
+                $depth++;
+
+                continue;
+            }
+
+            if (--$depth < 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Process the file data of a directory entry
      *
      * @return  boolean
@@ -1366,6 +1428,31 @@ class ZIPExtraction
         }
 
         $filename = $this->fileHeader->realFile ?? $this->fileHeader->file;
+
+        /**
+         * Never create a symlink which leaves the extraction directory. Otherwise a later entity of the same
+         * archive, with a perfectly contained name of its own, is written through the link and ends up outside
+         * of the extraction directory after all.
+         */
+        $entityName = $filename;
+        $linkTarget = str_replace('\\', '/', $data);
+
+        if ($this->addPath !== '' && str_starts_with($entityName, $this->addPath)) {
+            $entityName = substr($entityName, \strlen($this->addPath));
+        }
+
+        if (!$this->isAbsolutePath($linkTarget)) {
+            $linkTarget = \dirname($entityName) . '/' . $linkTarget;
+        }
+
+        if ($this->isOutsideExtractionDirectory($linkTarget)) {
+            $debugMessage = \sprintf('Symlink %s points outside of the extraction directory and will not be created.', $entityName);
+            $this->debugMsg($debugMessage, self::LOG_WARNING);
+
+            $this->runState = self::AK_STATE_DATAREAD;
+
+            return true;
+        }
 
         // Try to remove an existing file or directory by the same name
         if (file_exists($filename)) {
