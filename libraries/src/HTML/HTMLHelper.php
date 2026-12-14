@@ -1295,7 +1295,7 @@ abstract class HTMLHelper
      *
      * @since   6.1.4
      */
-    protected static function escapeAttributesArray(array $attributes): array
+    public static function escapeAttributesArray(array $attributes): array
     {
         foreach ($attributes as $attributeName => $attributeValue) {
             // Skip invalid attribute names

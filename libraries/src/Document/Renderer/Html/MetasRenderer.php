@@ -13,6 +13,7 @@ use Joomla\CMS\Document\DocumentRenderer;
 use Joomla\CMS\Event\Application\BeforeCompileHeadEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\TagsHelper;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\WebAsset\WebAssetManager;
 use Joomla\Utilities\ArrayHelper;
@@ -98,14 +99,14 @@ class MetasRenderer extends DocumentRenderer
 
         // Generate charset when using HTML5 (should happen first)
         if ($this->_doc->isHtml5()) {
-            $buffer .= $tab . '<meta charset="' . $this->_doc->getCharset() . '">' . $lnEnd;
+            $buffer .= $tab . '<meta charset="' . $this->escapeAttributeValue($this->_doc->getCharset()) . '">' . $lnEnd;
         }
 
         // Generate base tag (need to happen early)
         $base = $this->_doc->getBase();
 
         if (!empty($base)) {
-            $buffer .= $tab . '<base href="' . $base . '">' . $lnEnd;
+            $buffer .= $tab . '<base href="' . $this->escapeAttributeValue($base) . '">' . $lnEnd;
         }
 
         $noFavicon = true;
@@ -153,10 +154,11 @@ class MetasRenderer extends DocumentRenderer
         foreach ($this->_doc->_metaTags as $type => $tag) {
             foreach ($tag as $name => $contents) {
                 if ($type === 'http-equiv' && !($this->_doc->isHtml5() && $name === 'content-type')) {
-                    $buffer .= $tab . '<meta http-equiv="' . $name . '" content="'
+                    $buffer .= $tab . '<meta http-equiv="' . $this->escapeAttributeValue($name) . '" content="'
                         . htmlspecialchars($contents, ENT_COMPAT, 'UTF-8') . '">' . $lnEnd;
                 } elseif ($type !== 'http-equiv' && !empty($contents)) {
-                    $buffer .= $tab . '<meta ' . $type . '="' . $name . '" content="'
+                    $buffer .= $tab . '<meta ' . $this->escapeAttributeValue($type) . '="'
+                        . $this->escapeAttributeValue($name) . '" content="'
                         . htmlspecialchars($contents, ENT_COMPAT, 'UTF-8') . '">' . $lnEnd;
                 }
             }
@@ -180,10 +182,12 @@ class MetasRenderer extends DocumentRenderer
 
         // Generate link declarations
         foreach ($this->_doc->_links as $link => $linkAtrr) {
-            $buffer .= $tab . '<link href="' . $link . '" ' . $linkAtrr['relType'] . '="' . $linkAtrr['relation'] . '"';
+            $buffer .= $tab . '<link href="' . $this->escapeAttributeValue($link) . '" '
+                . $this->escapeAttributeValue($linkAtrr['relType']) . '="'
+                . $this->escapeAttributeValue($linkAtrr['relation']) . '"';
 
             if (\is_array($linkAtrr['attribs'])) {
-                if ($temp = ArrayHelper::toString($linkAtrr['attribs'])) {
+                if ($temp = ArrayHelper::toString(HTMLHelper::escapeAttributesArray($linkAtrr['attribs']))) {
                     $buffer .= ' ' . $temp;
                 }
             }
@@ -192,5 +196,22 @@ class MetasRenderer extends DocumentRenderer
         }
 
         return ltrim($buffer, $tab);
+    }
+
+    /**
+     * Escapes a value which is written into a double quoted element attribute.
+     *
+     * Entities which already are in the value stay as they are, so a value a caller has escaped
+     * itself is not encoded a second time.
+     *
+     * @param   mixed  $value  The value to escape
+     *
+     * @return  string
+     *
+     * @since   6.2.3
+     */
+    private function escapeAttributeValue($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8', false);
     }
 }
