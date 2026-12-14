@@ -145,6 +145,7 @@ final class Server
         $this->rpEntity = $relayingParty;
 
         $this->coseAlgorithmManagerFactory = new ManagerFactory();
+        // @todo: Remove insecure algorithm RS1
         $this->coseAlgorithmManagerFactory->add('RS1', new RSA\RS1(true));
         $this->coseAlgorithmManagerFactory->add('RS256', new RSA\RS256());
         $this->coseAlgorithmManagerFactory->add('RS384', new RSA\RS384());
