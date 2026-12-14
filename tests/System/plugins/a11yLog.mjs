@@ -21,7 +21,7 @@ export function targetToSelector(target) {
  *
  * @returns {Array}
  */
-function sortViolations(violations) {
+export function sortViolations(violations) {
   const compare = (a, b) => (a < b ? -1 : (a > b ? 1 : 0));
 
   violations.forEach((violation) => violation.nodes.sort((a, b) => compare(a.target, b.target)));

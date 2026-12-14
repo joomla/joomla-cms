@@ -24,7 +24,7 @@ Cypress.Commands.add('visitTestArticle', () => {
 
     it('in edit article view when Versions is clicked', () => {
       cy.get('#toolbar-versions').should('be.visible').click();
-      cy.get('joomla-dialog').should('be.visible');
+      cy.get('joomla-dialog dialog[open]').should('be.visible');
       cy.runAccessibilityScan(theme, 'joomla-dialog');
     });
 

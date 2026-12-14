@@ -9,6 +9,8 @@ TEST_GROUP=$2
 DB_ENGINE=$3
 DB_HOST=$4
 BROWSER=${5:-firefox}
+# Which specs to run: "all" (default), "a11y" (installation and accessibility tests only) or "no-a11y" (all except accessibility tests)
+SPECS=${6:-all}
 
 echo "[RUNNER] Prepare test environment for $BROWSER"
 
@@ -44,4 +46,23 @@ if [ -z "$( ls -A '/root/.cache/Cypress' )" ]; then
   npx cypress verify
 fi
 
-npx cypress run --browser=$BROWSER --e2e --expose cmsPath=/tests/www/$TEST_GROUP,db_type=$DB_ENGINE,db_host=$DB_HOST,db_password=joomla_ut,db_prefix="${TEST_GROUP}_",logFile=/var/log/apache2/error.log --config baseUrl=https://localhost/$TEST_GROUP,screenshotsFolder=$JOOMLA_BASE/tests/System/output/screenshots
+EXPOSE="cmsPath=/tests/www/$TEST_GROUP,db_type=$DB_ENGINE,db_host=$DB_HOST,db_password=joomla_ut,db_prefix=${TEST_GROUP}_,logFile=/var/log/apache2/error.log"
+CONFIG="baseUrl=https://localhost/$TEST_GROUP,screenshotsFolder=$JOOMLA_BASE/tests/System/output/screenshots"
+A11Y_SPECS="tests/System/integration/**/a11y/**/*.cy.js"
+
+case "$SPECS" in
+  a11y)
+    # Install Joomla first, then run only the accessibility tests. Two runs keep the installation in front,
+    # the accessibility report tests/System/output/a11y-violations.yml is written by the second run.
+    echo "[RUNNER] Run installation and accessibility tests"
+    npx cypress run --browser=$BROWSER --e2e --expose "$EXPOSE" --config "$CONFIG" --spec "tests/System/integration/install/**/*.cy.js"
+    npx cypress run --browser=$BROWSER --e2e --expose "$EXPOSE" --config "$CONFIG" --spec "$A11Y_SPECS"
+    ;;
+  no-a11y)
+    echo "[RUNNER] Run all tests except the accessibility tests"
+    npx cypress run --browser=$BROWSER --e2e --expose "$EXPOSE" --config "$CONFIG,excludeSpecPattern=$A11Y_SPECS"
+    ;;
+  *)
+    npx cypress run --browser=$BROWSER --e2e --expose "$EXPOSE" --config "$CONFIG"
+    ;;
+esac

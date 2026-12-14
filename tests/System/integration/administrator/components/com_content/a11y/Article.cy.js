@@ -49,7 +49,7 @@ const addUrl = '/administrator/index.php?option=com_content&task=article.add';
       cy.visit(addUrl);
       cy.contains('[role="tab"]', 'Publishing').should('be.visible').click();
       cy.contains('Select User').should('be.visible').click();
-      cy.get('joomla-dialog').should('be.visible');
+      cy.get('joomla-dialog dialog[open]').should('be.visible');
       cy.runAccessibilityScan(theme, 'joomla-dialog');
     });
 
