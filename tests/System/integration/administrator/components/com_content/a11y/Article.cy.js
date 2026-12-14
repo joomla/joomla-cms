@@ -8,6 +8,7 @@ const createTabs = [
 ];
 
 const addUrl = '/administrator/index.php?option=com_content&task=article.add';
+const fixedPublishUp = '2025-02-10 12:00:00';
 
 ['light', 'dark'].forEach((theme) => {
   describe(`Test that article create and edit have no detectable a11y violations - ${theme} mode`, () => {
@@ -40,8 +41,13 @@ const addUrl = '/administrator/index.php?option=com_content&task=article.add';
     it('when Publishing tab is clicked and datepicker is expanded', () => {
       cy.visit(addUrl);
       cy.contains('[role="tab"]', 'Publishing').should('be.visible').click();
+      // Open the calendar on a fixed month in the past, so the layout of the days and the selectors of
+      // violations don't depend on the current date and no day is marked as today
+      cy.get('#jform_publish_up')
+        .invoke('attr', 'data-alt-value', fixedPublishUp)
+        .invoke('val', fixedPublishUp);
       cy.get('#jform_publish_up_btn').should('be.visible').click();
-      cy.get('.day').contains('17').click();
+      cy.contains('.calendar-container .day', /^17$/).click();
       cy.runAccessibilityScan(theme);
     });
 
