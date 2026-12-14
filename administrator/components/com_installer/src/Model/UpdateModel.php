@@ -262,7 +262,7 @@ class UpdateModel extends ListModel
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function getExtensionIdsForUpdateCheck()
+    public function getExtensionIdsForUpdateCheck(): array
     {
         $db      = $this->getDatabase();
         $coreEid = ExtensionHelper::getExtensionRecord('joomla', 'file')->extension_id;
