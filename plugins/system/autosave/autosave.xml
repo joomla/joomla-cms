@@ -26,7 +26,18 @@
 	<config>
 		<fields name="params">
 			<fieldset name="basic">
-				<field name="interval" type="number" label="PLG_SYSTEM_AUTOSAVE_CONFIG_INTERVAL_LABEL" description="PLG_SYSTEM_AUTOSAVE_CONFIG_INTERVAL_DESC" default="30" min="5" max="300" step="1" filter="integer" validate="number"/>
+				<field
+					name="interval"
+					type="number"
+					label="PLG_SYSTEM_AUTOSAVE_CONFIG_INTERVAL_LABEL"
+					description="PLG_SYSTEM_AUTOSAVE_CONFIG_INTERVAL_DESC"
+					default="30"
+					min="5"
+					max="300"
+					step="1"
+					filter="integer"
+					validate="number"
+				/>
 			</fieldset>
 		</fields>
 	</config>
