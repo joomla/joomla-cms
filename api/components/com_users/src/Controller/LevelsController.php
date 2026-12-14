@@ -50,7 +50,8 @@ class LevelsController extends ApiController
      */
     protected function preprocessSaveData(array $data): array
     {
-        if ($this->input->getMethod() === 'PATCH') {
+        // Rules the request leaves out are filled in from the table, where they are stored as JSON
+        if ($this->input->getMethod() === 'PATCH' && \is_string($data['rules'])) {
             $data['rules'] = json_decode($data['rules'], true);
         }
 
