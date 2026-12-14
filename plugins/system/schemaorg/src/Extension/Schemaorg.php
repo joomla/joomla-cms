@@ -89,7 +89,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
-        if (($app->isClient('site') && !$this->isSiteEditForm($context)) || !$this->isSupported($context)) {
+        if (($app->isClient('site') && !$this->params->get('baseType')) || !$this->isSupported($context)) {
             return;
         }
 
@@ -151,13 +151,25 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $context = $form->getName();
         $app     = $this->getApplication();
 
-        if ($app->isClient('site') && $context === 'com_contact.form') {
-            $context = 'com_contact.contact';
-        } elseif (!$app->isClient('administrator') && $context !== 'com_content.article') {
+        if ($app->isClient('site')) {
+            if (!$this->params->get('baseType')) {
+                return;
+            }
+
+            // The public contact mail form does not edit the contact.
+            if ($context === 'com_contact.contact') {
+                return;
+            }
+
+            // The contact editor uses a different form name from its registered schema context.
+            if ($context === 'com_contact.form') {
+                $context = 'com_contact.contact';
+            }
+        } elseif (!$app->isClient('administrator')) {
             return;
         }
 
-        if ((!$app->isClient('administrator') && !$this->isSiteEditForm($context)) || !$this->isSupported($context)) {
+        if (!$this->isSupported($context)) {
             return;
         }
 
@@ -229,10 +241,10 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             $context = match ($context) {
                 'com_content.form' => 'com_content.article',
                 'com_contact.form' => 'com_contact.contact',
-                default            => '',
+                default            => $context,
             };
 
-            if (!$this->isSiteEditForm($context) || empty($data['schema']['schemaType'])) {
+            if (!$this->params->get('baseType') || empty($data['schema']['schemaType'])) {
                 return;
             }
         } elseif (!$app->isClient('administrator') && !$app->isClient('api')) {
@@ -610,25 +622,6 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         }
 
         return $status;
-    }
-
-    /**
-     * Check whether schema fields can be used by a supported site editor.
-     *
-     * @param   string  $context  The form context.
-     *
-     * @return  boolean
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    private function isSiteEditForm(string $context): bool
-    {
-        $app = $this->getApplication();
-
-        return \in_array($context, ['com_content.article', 'com_contact.contact'], true)
-            && $app->isClient('site')
-            && !$app->getIdentity()->guest
-            && $this->params->get('baseType');
     }
 
     /**
