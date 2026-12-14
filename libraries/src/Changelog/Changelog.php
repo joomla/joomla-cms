@@ -16,9 +16,7 @@ use Joomla\CMS\Version;
 use Joomla\Http\HttpFactory;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Changelog class.
@@ -166,6 +164,14 @@ class Changelog
     protected $folder;
 
     /**
+     * Text content of the current item.
+     *
+     * @var    string
+     * @since  6.2.1
+     */
+    private $currentItem = '';
+
+    /**
      * Gets the reference to the current direct parent
      *
      * @return  string
@@ -223,6 +229,10 @@ class Changelog
         // Reset the data
         if (isset($this->$tag)) {
             $this->$tag->data = '';
+        }
+
+        if ($name === 'ITEM') {
+            $this->currentItem = '';
         }
 
         // Skip technical elements
@@ -292,6 +302,15 @@ class Changelog
                     unset($this->currentChangelog);
                 }
                 break;
+            case 'ITEM':
+                $item = trim($this->currentItem);
+
+                if ($item !== '') {
+                    $this->items[] = $item;
+                }
+
+                $this->currentItem = '';
+                break;
         }
     }
 
@@ -312,7 +331,7 @@ class Changelog
 
         switch ($tag) {
             case 'ITEM':
-                $this->items[] = $data;
+                $this->currentItem .= $data;
                 break;
             case 'SECURITY':
             case 'FIX':
