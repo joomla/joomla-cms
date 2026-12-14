@@ -4540,7 +4540,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                     'menutype'        => $menuTypes[6],
                     'startLevel'      => 1,
                     'endLevel'        => 0,
-                    'showAllChildren' => 0,
+                    'showAllChildren' => 1,
                     'cache'           => 1,
                     'cache_time'      => 900,
                     'cachemode'       => 'itemid',
