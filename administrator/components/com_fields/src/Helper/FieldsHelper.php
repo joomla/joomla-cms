@@ -244,10 +244,7 @@ class FieldsHelper
                     $value = $eventAfter->getValue();
 
                     // Assign the value
-                    $field->value = &$value;
-
-                    // Assign the render value
-                    $field->content = &$value;
+                    $field->value = $value;
                 }
 
                 $new[$key] = $field;

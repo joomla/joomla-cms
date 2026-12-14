@@ -244,8 +244,6 @@ final class Subform extends FieldsPlugin implements SubscriberInterface
                     $subfield->value = implode(' ', $subfield->value);
                 }
 
-                $subfield->content = &$subfield->value;
-
                 // Store the subfield (incl. its raw and rendered value) into this rows sub fields
                 $row_subfields[$subfield->fieldname] = $subfield;
             }
