@@ -80,7 +80,7 @@ $wa->useScript('keepalive')
                                         <?php echo $item->count; ?>
                                     </td>
                                     <td class="text-end d-none d-md-table-cell">
-                                        <?php echo '&#x200E;' . HTMLHelper::_('number.bytes', $item->size); ?>
+                                        <bdi><?php echo HTMLHelper::_('number.bytes', $item->size); ?></bdi>
                                     </td>
                                 </tr>
                                 <?php $i++; ?>
@@ -92,9 +92,8 @@ $wa->useScript('keepalive')
                     <?php echo $this->pagination->getListFooter(); ?>
 
                 <?php endif; ?>
-                <input type="hidden" name="task" value="">
-                <input type="hidden" name="boxchecked" value="0">
-                <?php echo HTMLHelper::_('form.token'); ?>
+
+                <?php echo $this->filterForm->renderControlFields(); ?>
             </div>
         </div>
     </div>

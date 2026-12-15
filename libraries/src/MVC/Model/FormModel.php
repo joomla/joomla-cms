@@ -20,9 +20,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Plugin\PluginHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Prototype form model.
@@ -57,7 +55,7 @@ abstract class FormModel extends BaseDatabaseModel implements FormFactoryAwareIn
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null, ?FormFactoryInterface $formFactory = null)
     {
-        $config['events_map'] = $config['events_map'] ?? [];
+        $config['events_map'] ??= [];
 
         $this->events_map = array_merge(
             ['validate' => 'content'],
@@ -199,20 +197,20 @@ abstract class FormModel extends BaseDatabaseModel implements FormFactoryAwareIn
 
         if (!empty($dispatcher->getListeners('onUserBeforeDataValidation'))) {
             @trigger_error(
-                'The `onUserBeforeDataValidation` event is deprecated and will be removed in 6.0.'
-                . 'Use the `onContentValidateData` event instead.',
+                'The `onUserBeforeDataValidation` event is deprecated and will be removed in 7.0.'
+                . 'Use the `onContentBeforeValidateData` event instead.',
                 E_USER_DEPRECATED
             );
 
             $data = $dispatcher->dispatch('onUserBeforeDataValidation', new Model\BeforeValidateDataEvent('onUserBeforeDataValidation', [
                 'subject' => $form,
-                'data'    => &$data, // @todo: Remove reference in Joomla 6, see BeforeValidateDataEvent::__constructor()
+                'data'    => &$data, // @todo: Remove reference in Joomla 7, see BeforeValidateDataEvent::__constructor()
             ]))->getArgument('data', $data);
         }
 
         $data = $dispatcher->dispatch('onContentBeforeValidateData', new Model\BeforeValidateDataEvent('onContentBeforeValidateData', [
             'subject' => $form,
-            'data'    => &$data, // @todo: Remove reference in Joomla 6, see AfterRenderModulesEvent::__constructor()
+            'data'    => &$data, // @todo: Remove reference in Joomla 7, see AfterRenderModulesEvent::__constructor()
         ]))->getArgument('data', $data);
 
         // Filter and validate the form data.

@@ -10,11 +10,10 @@
 
 namespace Joomla\Component\Installer\Administrator\View\Warnings;
 
+use Joomla\Component\Installer\Administrator\Model\WarningsModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Warning View
@@ -34,7 +33,10 @@ class HtmlView extends InstallerViewDefault
      */
     public function display($tpl = null)
     {
-        $this->messages = $this->get('Items');
+        /** @var WarningsModel $model */
+        $model = $this->getModel();
+
+        $this->messages = $model->getItems();
 
         if (!\count($this->messages)) {
             $this->setLayout('emptystate');

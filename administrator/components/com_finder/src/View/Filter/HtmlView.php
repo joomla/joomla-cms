@@ -17,10 +17,9 @@ use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\Component\Finder\Administrator\Model\FilterModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Filter view class for Finder.
@@ -94,17 +93,25 @@ class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
+        /** @var FilterModel $model */
+        $model = $this->getModel();
+
         // Load the view data.
-        $this->filter = $this->get('Filter');
-        $this->item   = $this->get('Item');
-        $this->form   = $this->get('Form');
-        $this->state  = $this->get('State');
-        $this->total  = $this->get('Total');
+        $this->filter = $model->getFilter();
+        $this->item   = $model->getItem();
+        $this->form   = $model->getForm();
+        $this->state  = $model->getState();
+        $this->total  = $model->getTotal();
 
         // Check for errors.
-        if (\count($errors = $this->get('Errors'))) {
+        if (\count($errors = $model->getErrors())) {
             throw new GenericDataException(implode("\n", $errors), 500);
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task')
+            ->addControlField('return', Factory::getApplication()->getInput()->get('return', '', 'BASE64'));
 
         // Configure the toolbar.
         $this->addToolbar();

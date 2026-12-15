@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * Joomla! Content Management System
+ *
+ * @copyright  (C) 2024 Open Source Matters, Inc. <https://www.joomla.org>
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace Joomla\CMS\Event\Installer;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Class for update site events
+ *
+ * @since  5.3.0
+ */
+class BeforeUpdateSiteDownloadEvent extends BeforePackageDownloadEvent
+{
+}

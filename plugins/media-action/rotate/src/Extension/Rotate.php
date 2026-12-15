@@ -11,16 +11,15 @@
 namespace Joomla\Plugin\MediaAction\Rotate\Extension;
 
 use Joomla\Component\Media\Administrator\Plugin\MediaActionPlugin;
+use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media Manager Rotate Action
  *
  * @since  4.0.0
  */
-final class Rotate extends MediaActionPlugin
+final class Rotate extends MediaActionPlugin implements SubscriberInterface
 {
 }

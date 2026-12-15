@@ -13,9 +13,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform
@@ -77,7 +75,7 @@ class TelRule extends FormRule
             $regex = $regexarray[$plan];
 
             // Test the value against the regular expression.
-            if (preg_match($regex, $value) == false) {
+            if (!preg_match($regex, $value)) {
                 return false;
             }
         } else {
@@ -89,7 +87,7 @@ class TelRule extends FormRule
             $cleanvalue = preg_replace('/[+. \-(\)]/', '', $value);
             $regex      = '/^[0-9]{7,15}?$/';
 
-            if (preg_match($regex, $cleanvalue) == true) {
+            if (preg_match($regex, $cleanvalue)) {
                 return true;
             }
 

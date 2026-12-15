@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event\Result;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This Trait partially implements the ResultAwareInterface for type checking.
@@ -49,7 +47,7 @@ trait ResultTypeBooleanAware
         }
 
         if (!\is_bool($data)) {
-            throw new \InvalidArgumentException(sprintf('Event %s only accepts Boolean results.', $this->getName()));
+            throw new \InvalidArgumentException(\sprintf('Event %s only accepts Boolean results.', $this->getName()));
         }
     }
 }

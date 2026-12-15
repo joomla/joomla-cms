@@ -18,9 +18,7 @@ use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Trait which supports state behavior
@@ -83,7 +81,7 @@ trait WorkflowBehaviorTrait
         if (method_exists($this, 'getDatabase')) {
             $db = $this->getDatabase();
         } else {
-            @trigger_error('From 6.0 implementing the getDatabase method will be mandatory.', E_USER_DEPRECATED);
+            @trigger_error('From 7.0 implementing the getDatabase method will be mandatory.', E_USER_DEPRECATED);
             $db = Factory::getContainer()->get(DatabaseDriver::class);
         }
 
@@ -229,6 +227,8 @@ trait WorkflowBehaviorTrait
 
         if (!$user->authorise('core.admin', $this->option)) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EXECUTE_TRANSITION'));
+
+            return false;
         }
 
         // Get workflow stage information
@@ -340,6 +340,10 @@ trait WorkflowBehaviorTrait
         $field->addAttribute('type', $this->workflowEnabled ? 'transition' : 'hidden');
         $field->addAttribute('label', 'COM_CONTENT_WORKFLOW_STAGE');
         $field->addAttribute('extension', $extension);
+
+        if ($this->workflowEnabled) {
+            $field->addAttribute('layout', 'joomla.form.field.groupedlist-transition');
+        }
 
         $form->setField($field);
 

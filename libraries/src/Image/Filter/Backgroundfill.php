@@ -11,9 +11,7 @@ namespace Joomla\CMS\Image\Filter;
 
 use Joomla\CMS\Image\ImageFilter;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Image Filter class fill background with color;
@@ -71,9 +69,6 @@ class Backgroundfill extends ImageFilter
         // Move flattened result onto current handle.
         // If handle was palette-based, it'll stay like that.
         imagecopy($this->handle, $bg, 0, 0, 0, 0, $width, $height);
-
-        // Free up memory
-        imagedestroy($bg);
     }
 
     /**

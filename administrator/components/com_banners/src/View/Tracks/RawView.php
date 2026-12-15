@@ -16,9 +16,7 @@ use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Component\Banners\Administrator\Model\TracksModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class for a list of tracks.
@@ -48,7 +46,7 @@ class RawView extends BaseHtmlView
         $content  = $model->getContent();
 
         // Check for errors.
-        if (\count($errors = $this->get('Errors'))) {
+        if (\count($errors = $model->getErrors())) {
             throw new GenericDataException(implode("\n", $errors), 500);
         }
 
@@ -58,7 +56,7 @@ class RawView extends BaseHtmlView
         $app = Factory::getApplication();
         $app->setHeader(
             'Content-disposition',
-            'attachment; filename="' . $basename . '.' . $fileType . '"; creation-date="' . Factory::getDate()->toRFC822() . '"',
+            'attachment; filename="' . str_replace('"', '', $basename) . '.' . $fileType . '"; creation-date="' . Factory::getDate()->toRFC822() . '"',
             true
         );
         echo $content;

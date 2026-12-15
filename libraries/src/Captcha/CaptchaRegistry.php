@@ -14,9 +14,7 @@ use Joomla\CMS\Event\Captcha\CaptchaSetupEvent;
 use Joomla\Event\DispatcherAwareInterface;
 use Joomla\Event\DispatcherAwareTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Captcha Registry class
@@ -78,7 +76,7 @@ final class CaptchaRegistry implements DispatcherAwareInterface
     public function get(string $name): CaptchaProviderInterface
     {
         if (empty($this->registry[$name])) {
-            throw new CaptchaNotFoundException(sprintf('Captcha element "%s" not found in the registry.', $name));
+            throw new CaptchaNotFoundException(\sprintf('Captcha element "%s" not found in the registry.', $name));
         }
 
         return $this->registry[$name];

@@ -14,9 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Resolves the XTD Buttons for the current TinyMCE editor.
@@ -74,7 +72,7 @@ trait XTDButtons
             if ($link && $link[0] !== '#') {
                 $link           = str_contains($link, '&amp;') ? htmlspecialchars_decode($link) : $link;
                 $link           = Uri::base(true) . '/' . $link;
-                $options['src'] = $options['src'] ?? $link;
+                $options['src'] ??= $link;
             }
 
             // Set action to "modal" for legacy buttons, when possible
@@ -85,9 +83,9 @@ trait XTDButtons
                 $wa->useScript('joomla.dialog');
                 $legacyModal = false;
 
-                $options['popupType']  = $options['popupType'] ?? 'iframe';
-                $options['textHeader'] = $options['textHeader'] ?? $title;
-                $options['iconHeader'] = $options['iconHeader'] ?? 'icon-' . $icon;
+                $options['popupType']  ??= 'iframe';
+                $options['textHeader'] ??= $title;
+                $options['iconHeader'] ??= 'icon-' . $icon;
             }
 
             $coreButton            = [];

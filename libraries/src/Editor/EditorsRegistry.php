@@ -14,9 +14,7 @@ use Joomla\CMS\Event\Editor\EditorSetupEvent;
 use Joomla\Event\DispatcherAwareInterface;
 use Joomla\Event\DispatcherAwareTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Editor Registry class
@@ -78,7 +76,7 @@ final class EditorsRegistry implements EditorsRegistryInterface, DispatcherAware
     public function get(string $name): EditorProviderInterface
     {
         if (empty($this->registry[$name])) {
-            throw new EditorNotFoundException(sprintf('Editor element "%s" not found in the registry.', $name));
+            throw new EditorNotFoundException(\sprintf('Editor element "%s" not found in the registry.', $name));
         }
 
         return $this->registry[$name];

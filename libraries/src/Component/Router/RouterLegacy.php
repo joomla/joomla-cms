@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Component\Router;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Default routing class for missing or legacy component routers
@@ -72,10 +70,9 @@ class RouterLegacy implements RouterInterface
 
         if (\function_exists($function)) {
             $segments = $function($query);
-            $total    = \count($segments);
 
-            for ($i = 0; $i < $total; $i++) {
-                $segments[$i] = str_replace(':', '-', $segments[$i]);
+            foreach ($segments as &$segment) {
+                $segment = str_replace(':', '-', $segment);
             }
 
             return $segments;
@@ -98,10 +95,8 @@ class RouterLegacy implements RouterInterface
         $function = $this->component . 'ParseRoute';
 
         if (\function_exists($function)) {
-            $total = \count($segments);
-
-            for ($i = 0; $i < $total; $i++) {
-                $segments[$i] = preg_replace('/-/', ':', $segments[$i], 1);
+            foreach ($segments as &$segment) {
+                $segment = preg_replace('/-/', ':', $segment, 1);
             }
 
             return $function($segments);

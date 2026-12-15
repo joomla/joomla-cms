@@ -13,9 +13,7 @@ namespace Joomla\Component\Users\Administrator\Service;
 use Joomla\CMS\Encrypt\Aes;
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Data encryption service.
@@ -75,7 +73,7 @@ class Encrypt
      */
     public function decrypt(string $data, bool $legacy = false): string
     {
-        if (substr($data, 0, 12) != '###AES128###') {
+        if (!str_starts_with($data, '###AES128###')) {
             return $data;
         }
 
@@ -125,7 +123,7 @@ class Encrypt
     {
         try {
             return Factory::getApplication()->get('secret', '');
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return '';
         }
     }

@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Profile controller class for Users.
@@ -52,10 +50,8 @@ class ProfileController extends BaseController
             return false;
         }
 
-        $cookieLogin = $user->get('cookieLogin');
-
         // Check if the user logged in with a cookie
-        if (!empty($cookieLogin)) {
+        if (isset($user->cookieLogin) && !empty($user->cookieLogin)) {
             // If so, the user must login to edit the password and other data.
             $app->enqueueMessage(Text::_('JGLOBAL_REMEMBER_MUST_LOGIN'), 'message');
             $this->setRedirect(Route::_('index.php?option=com_users&view=login', false));
@@ -91,6 +87,11 @@ class ProfileController extends BaseController
         $model  = $this->getModel('Profile', 'Site');
         $user   = $this->app->getIdentity();
         $userId = (int) $user->id;
+
+        // Only allow logged in Users
+        if ($user->guest) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
 
         // Get the user data.
         $requestData = $app->getInput()->post->get('jform', [], 'array');

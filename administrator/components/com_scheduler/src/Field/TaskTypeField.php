@@ -16,9 +16,7 @@ use Joomla\Component\Scheduler\Administrator\Helper\SchedulerHelper;
 use Joomla\Component\Scheduler\Administrator\Task\TaskOption;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * A list field with all available task routines.
@@ -58,7 +56,7 @@ class TaskTypeField extends ListField
         $addTypeAsOption = function (TaskOption $type) use (&$options) {
             try {
                 $options[] = HTMLHelper::_('select.option', $type->id, $type->title);
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
             }
         };
 

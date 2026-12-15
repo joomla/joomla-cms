@@ -18,10 +18,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\AbstractView;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Content\Site\Helper\RouteHelper;
+use Joomla\Component\Content\Site\Model\FeaturedModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Frontpage View class
@@ -55,7 +54,10 @@ class FeedView extends AbstractView
         // Get some data from the model
         $app->getInput()->set('limit', $app->get('feed_limit'));
         $categories = Categories::getInstance('Content');
-        $rows       = $this->get('Items');
+
+        /** @var FeaturedModel $model */
+        $model = $this->getModel();
+        $rows  = $model->getItems();
 
         foreach ($rows as $row) {
             // Strip html from feed item title
@@ -75,8 +77,9 @@ class FeedView extends AbstractView
                 $description = '<p>' . HTMLHelper::_('image', $obj->image_intro, $obj->image_intro_alt) . '</p>';
             }
 
-            $description .= ($params->get('feed_summary', 0) ? $row->introtext . $row->fulltext : $row->introtext);
-            $author      = $row->created_by_alias ?: $row->author;
+            $description .= $row->params->get('show_intro', 1) ? $row->introtext : '';
+            $description .= $params->get('feed_summary', 0) ? $row->fulltext : '';
+            $author       = $row->created_by_alias ?: $row->author;
 
             // Load individual item creator class
             $item           = new FeedItem();
