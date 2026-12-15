@@ -73,6 +73,24 @@ class ModulesController extends ApiController
     }
 
     /**
+     * Method to allow extended classes to manipulate the data to be saved for an extension.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function preprocessSaveData(array $data): array
+    {
+        // The route names the application the module belongs to. The model needs it to find the form of the module
+        // type, which holds the options of the module.
+        $data['client_id'] = (int) $this->getClientIdFromInput();
+
+        return $data;
+    }
+
+    /**
      * Return module items types
      *
      * @return  static  A \JControllerLegacy object to support chaining.
