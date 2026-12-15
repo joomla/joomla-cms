@@ -112,7 +112,7 @@ class OverridesController extends ApiController
 
             // The request names the override in its path and changes what its body names
             $data['id'] = $recordKey;
-            $data['key'] ??= $item->key;
+            $data['key']      ??= $item->key;
             $data['override'] ??= $item->override;
         }
 
