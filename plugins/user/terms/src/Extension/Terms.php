@@ -114,7 +114,7 @@ final class Terms extends CMSPlugin implements SubscriberInterface
         // Check that the terms is checked if required ie only in registration from frontend.
         $input  = $this->getApplication()->getInput();
         $option = $input->get('option');
-        $task   = $input->post->get('task');
+        $task   = $input->get('task');
         $form   = $input->post->get('jform', [], 'array');
 
         if ($option == 'com_users' && \in_array($task, ['registration.register']) && empty($form['terms']['terms'])) {

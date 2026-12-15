@@ -136,7 +136,7 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
         // Check that the privacy is checked if required ie only in registration from frontend.
         $input  = $this->getApplication()->getInput();
         $option = $input->get('option');
-        $task   = $input->post->get('task');
+        $task   = $input->get('task');
         $form   = $input->post->get('jform', [], 'array');
 
         if (
@@ -174,7 +174,7 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
 
         $input  = $this->getApplication()->getInput();
         $option = $input->get('option');
-        $task   = $input->post->get('task');
+        $task   = $input->get('task');
         $form   = $input->post->get('jform', [], 'array');
 
         if (
