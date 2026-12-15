@@ -12,10 +12,11 @@ namespace Joomla\Component\Banners\Administrator\Model;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
-use Joomla\CMS\Table\Table;
 use Joomla\CMS\Versioning\VersionableModelInterface;
 use Joomla\CMS\Versioning\VersionableModelTrait;
+use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -119,48 +120,66 @@ class ClientModel extends AdminModel implements VersionableModelInterface
     }
 
     /**
-     * Prepare and sanitise the table prior to saving.
+     * Method to save the form data.
      *
-     * @param   Table  $table  A Table object.
+     * @param   array  $data  The form data.
      *
-     * @return  void
+     * @return  boolean  True on success.
      *
-     * @since   1.6
+     * @since   __DEPLOY_VERSION__
      */
-    protected function prepareTable($table)
+    public function save($data)
     {
-        $table->name = htmlspecialchars_decode($table->name, ENT_QUOTES);
+        $input = Factory::getApplication()->getInput();
 
-        // Handle duplicate names for "Save as Copy" operations
-        if (!$table->id) {
-            $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__banner_clients'))
-                ->where($db->quoteName('name') . ' = :name')
-                ->bind(':name', $table->name);
+        // Alter the name for save as copy
+        if ($input->get('task') === 'save2copy') {
+            $origTable = $this->getTable();
+            $origTable->load($input->getInt('id'));
 
-            $db->setQuery($query);
+            if ($data['name'] === $origTable->name) {
+                $name = $this->generateNewName($data['name']);
 
-            // If a client with this name exists, generate a unique name
-            if ($db->loadResult() > 0) {
-                // Use StringHelper::increment() to generate incremental names
-                while (true) {
-                    $table->name = \Joomla\String\StringHelper::increment($table->name);
+                if ($name === null) {
+                    $this->setError(Text::_('COM_BANNERS_ERROR_UNIQUE_CLIENT_NAME'));
 
-                    $query = $db->getQuery(true)
-                        ->select('COUNT(*)')
-                        ->from($db->quoteName('#__banner_clients'))
-                        ->where($db->quoteName('name') . ' = :name')
-                        ->bind(':name', $table->name);
-
-                    $db->setQuery($query);
-
-                    if ($db->loadResult() === 0) {
-                        break;
-                    }
+                    return false;
                 }
+
+                $data['name'] = $name;
             }
         }
+
+        return parent::save($data);
+    }
+
+    /**
+     * Method to increment the client name until it is unique.
+     *
+     * @param   string  $name  The client name.
+     *
+     * @return  string|null  The unique name or null if none was found.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function generateNewName(string $name): ?string
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__banner_clients'))
+            ->where($db->quoteName('name') . ' = :name')
+            ->bind(':name', $name);
+
+        // Limit the number of attempts to avoid an endless loop
+        for ($i = 0; $i < 100; $i++) {
+            $name = StringHelper::increment($name);
+
+            if ((int) $db->setQuery($query)->loadResult() === 0) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 }
