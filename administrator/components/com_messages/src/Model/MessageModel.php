@@ -363,8 +363,12 @@ class MessageModel extends AdminModel implements UserFactoryAwareInterface, Mail
             $lang             = Language::getInstance($toUser->getParam('admin_language', $default_language), $debug);
             $lang->load('com_messages', JPATH_ADMINISTRATOR);
 
+            $app = Factory::getApplication();
+
+            // The mail template and the error message below are translated with the application language
+            $app->getLanguage()->load('com_messages', JPATH_ADMINISTRATOR);
+
             // Build the email subject and message
-            $app      = Factory::getApplication();
             $linkMode = $app->get('force_ssl', 0) >= 1 ? Route::TLS_FORCE : Route::TLS_IGNORE;
             $sitename = $app->get('sitename');
             $fromName = $fromUser->name;

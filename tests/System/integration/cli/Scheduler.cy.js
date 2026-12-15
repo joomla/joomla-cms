@@ -40,4 +40,29 @@ describe('Test that console command scheduler', () => {
       .its('stdout')
       .should('contain', 'No tasks due!');
   });
+
+  it('sends a translated private message email when a task notifies the super users', () => {
+    cy.task('clearEmails');
+    cy.db_createUser({ name: 'test user', username: 'test', email: 'test@example.com' })
+      .then((userId) => cy.db_createPrivacyConsent({ user_id: userId, state: 1 }));
+    cy.db_createSchedulerTask({
+      title: 'Test consent task',
+      type: 'privacy.consent',
+      execution_rules: { 'rule-type': 'manual' },
+      cron_rules: { type: 'manual', exp: '' },
+      params: { consentexpiration: 365, remind: 30 },
+    }).then((task) => {
+      cy.exec(`php ${Cypress.expose('cmsPath')}/cli/joomla.php scheduler:run --id=${task.id}`)
+        .its('stdout')
+        .should('contain', 'Test consent task');
+      cy.task('getMails').then((mails) => {
+        const subjects = mails.map((mail) => mail.headers.subject);
+        const bodies = mails.map((mail) => mail.body).join();
+
+        cy.wrap(subjects).should('include', `[${Cypress.expose('sitename')}] - Privacy Consent Expired`);
+        cy.wrap(bodies).should('contain', 'Privacy consent has expired for test.');
+        cy.wrap(bodies).should('not.contain', 'COM_MESSAGES_NEW_MESSAGE');
+      });
+    });
+  });
 });
