@@ -1750,53 +1750,53 @@ class TemplateModel extends FormModel
      *
      * @since   3.2
      */
-public function copyFile($newName, $location, $file, $destinationIsMedia = 0)
-{
-    if ($this->getTemplate()) {
-        $app     = Factory::getApplication();
-        $relPath = ltrim(base64_decode($file), '/\\');
-        $location = trim($location, '/\\');
+    public function copyFile($newName, $location, $file, $destinationIsMedia = 0)
+    {
+        if ($this->getTemplate()) {
+            $app     = Factory::getApplication();
+            $relPath = ltrim(base64_decode($file), '/\\');
+            $location = trim($location, '/\\');
 
-        $explodeArray = explode('.', $relPath);
-        $ext          = end($explodeArray);
+            $explodeArray = explode('.', $relPath);
+            $ext          = end($explodeArray);
 
-        // The source path uses the existing request context.
-        $sourcePath = Path::check(rtrim($this->getBasePath(), '/\\') . '/' . $relPath);
+            // The source path uses the existing request context.
+            $sourcePath = Path::check(rtrim($this->getBasePath(), '/\\') . '/' . $relPath);
 
-        // Construct the destination base path independently.
-        $clientFolder = $this->template->client_id === 0 ? 'site' : 'administrator';
+            // Construct the destination base path independently.
+            $clientFolder = $this->template->client_id === 0 ? 'site' : 'administrator';
 
-        if ($destinationIsMedia) {
-            $destinationBasePath = JPATH_ROOT . '/media/templates/' . $clientFolder . '/' . $this->template->element;
-        } else {
-            $destinationBasePath = JPATH_ROOT . '/'
-                . ($this->template->client_id === 0 ? '' : 'administrator/')
-                . 'templates/' . $this->template->element;
+            if ($destinationIsMedia) {
+                $destinationBasePath = JPATH_ROOT . '/media/templates/' . $clientFolder . '/' . $this->template->element;
+            } else {
+                $destinationBasePath = JPATH_ROOT . '/'
+                    . ($this->template->client_id === 0 ? '' : 'administrator/')
+                    . 'templates/' . $this->template->element;
+            }
+
+            $newPath = Path::check(
+                rtrim($destinationBasePath, '/\\') . '/' . $location . '/' . $newName . '.' . $ext
+            );
+
+            if (file_exists($newPath)) {
+                $app->enqueueMessage(Text::_('COM_TEMPLATES_FILE_EXISTS'), 'error');
+
+                return false;
+            }
+
+            try {
+                File::copy($sourcePath, $newPath);
+            } catch (FilesystemException) {
+                return false;
+            }
+
+            $app->enqueueMessage(Text::sprintf('COM_TEMPLATES_FILE_COPY_SUCCESS', $newName . '.' . $ext));
+
+            return true;
         }
 
-        $newPath = Path::check(
-            rtrim($destinationBasePath, '/\\') . '/' . $location . '/' . $newName . '.' . $ext
-        );
-
-        if (file_exists($newPath)) {
-            $app->enqueueMessage(Text::_('COM_TEMPLATES_FILE_EXISTS'), 'error');
-
-            return false;
-        }
-
-        try {
-            File::copy($sourcePath, $newPath);
-        } catch (FilesystemException) {
-            return false;
-        }
-
-        $app->enqueueMessage(Text::sprintf('COM_TEMPLATES_FILE_COPY_SUCCESS', $newName . '.' . $ext));
-
-        return true;
+        return false;
     }
-
-    return false;
-}
 
     /**
      * Get the compressed files.
