@@ -17,9 +17,7 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Plugin class for HTTP Headers
@@ -54,6 +52,7 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
         'feature-policy',
         'cross-origin-opener-policy',
         'report-to',
+        'reporting-endpoints',
         'permissions-policy',
         'nel',
     ];

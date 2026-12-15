@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Languages\Administrator\Model\OverridesModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View for language overrides list.
@@ -64,7 +62,7 @@ class HtmlView extends BaseHtmlView
      * Holds overrides indexed by language tag.
      *
      * @var    array
-     * @since  __DEPLOY_VERSION__
+     * @since  6.1.0
      */
     protected $languageOverrides;
 
@@ -72,7 +70,7 @@ class HtmlView extends BaseHtmlView
      * Holds content languages data keyed by language tag.
      *
      * @var    array
-     * @since  __DEPLOY_VERSION__
+     * @since  6.1.0
      */
     protected $contentLanguages;
 

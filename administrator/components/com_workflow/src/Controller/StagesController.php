@@ -19,9 +19,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\Input\Input;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The workflow stages controller
@@ -88,7 +86,7 @@ class StagesController extends AdminController
 
         // If extension is not set try to get it from input or throw an exception
         if (empty($this->extension)) {
-            $extension = $this->input->getCmd('extension');
+            $extension = $this->input->getCmd('extension', '');
 
             $parts = explode('.', $extension);
 
@@ -202,7 +200,7 @@ class StagesController extends AdminController
      *
      * @return  boolean  True if successful, false otherwise.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.1.0
      */
     public function updateStagesPosition()
     {

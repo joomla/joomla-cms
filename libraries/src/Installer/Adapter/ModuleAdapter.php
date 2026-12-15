@@ -21,9 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Folder;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Module installer
@@ -55,7 +53,7 @@ class ModuleAdapter extends InstallerAdapter
      * files list.
      *
      * @var    array
-     * @since  __DEPLOY_VERSION__
+     * @since  6.1.0
      * */
     protected $oldFiles = null;
 
@@ -544,7 +542,7 @@ class ModuleAdapter extends InstallerAdapter
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.1.0
      */
     protected function setupUpdates()
     {

@@ -19,9 +19,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\Input\Input;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Administrator Controller
@@ -453,7 +451,7 @@ class AdminController extends BaseController
      *
      * @return  string  The redirect URL.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.1.0
      */
     protected function getRedirectUrlToList(): string
     {

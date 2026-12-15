@@ -26,9 +26,7 @@ use Joomla\DI\Container;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Administrator Application class
@@ -240,7 +238,7 @@ class AdministratorApplication extends CMSApplication
      */
     protected function initialiseApp($options = [])
     {
-        $user = Factory::getUser();
+        $user = $this->getIdentity();
 
         // If the user is a guest we populate it with the guest user group.
         if ($user->guest) {
@@ -351,7 +349,7 @@ class AdministratorApplication extends CMSApplication
     public static function purgeMessages()
     {
         Factory::getApplication()->bootComponent('messages')->getMVCFactory()
-            ->createModel('Messages', 'Administrator')->purge(Factory::getUser()->id);
+            ->createModel('Messages', 'Administrator')->purge(Factory::getApplication()->getIdentity()->id);
     }
 
     /**
@@ -381,7 +379,13 @@ class AdministratorApplication extends CMSApplication
         $rootUser = $this->get('root_user');
 
         if (property_exists('\JConfig', 'root_user')) {
-            if ($this->getIdentity()->username === $rootUser || $this->getIdentity()->id === (string) $rootUser) {
+            // The root_user variable is a user ID (integer) or a username (string)
+            $identity = $this->getIdentity();
+
+            if (
+                (\is_int($rootUser) && $identity->id > 0 && $identity->id === $rootUser)
+                || (\is_string($rootUser) && $identity->username === $rootUser)
+            ) {
                 $this->enqueueMessage(
                     Text::sprintf(
                         'JWARNING_REMOVE_ROOT_USER',
@@ -486,7 +490,7 @@ class AdministratorApplication extends CMSApplication
      * @return  void
      *
      * @throws  \InvalidArgumentException
-     * @since   __DEPLOY_VERSION__
+     * @since   6.1.0
      */
     protected function initialiseTemplate(): void
     {

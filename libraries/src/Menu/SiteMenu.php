@@ -21,9 +21,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\Exception\ExecutionFailureException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu class
@@ -72,7 +70,7 @@ class SiteMenu extends AbstractMenu implements CacheControllerFactoryAwareInterf
         $this->language = isset($options['language']) && $options['language'] instanceof Language ? $options['language'] : null;
 
         if (!isset($options['db']) || !($options['db'] instanceof DatabaseDriver)) {
-            @trigger_error('Database will be mandatory in 5.0.', E_USER_DEPRECATED);
+            @trigger_error('Database will be mandatory in 7.0.', E_USER_DEPRECATED);
             $options['db'] = Factory::getContainer()->get(DatabaseDriver::class);
         }
 
@@ -191,7 +189,7 @@ class SiteMenu extends AbstractMenu implements CacheControllerFactoryAwareInterf
             return false;
         }
 
-        foreach ($this->items as &$item) {
+        foreach ($this->items as $item) {
             // Get parent information.
             $parent_tree = [];
 
