@@ -459,8 +459,10 @@ class Image
 
     /**
      * Method to apply a filter to the image by type.  Two examples are: grayscale and sketchy.
+     * Filters from other namespaces can be applied by passing the fully qualified name of a class
+     * extending \Joomla\CMS\Image\ImageFilter, e.g. MyFilter::class.
      *
-     * @param   string  $type     The name of the image filter to apply.
+     * @param   string  $type     The name of the image filter to apply or the fully qualified name of a filter class.
      * @param   array   $options  An array of options for the filter.
      *
      * @return  Image
@@ -964,7 +966,7 @@ class Image
     /**
      * Method to get an image filter instance of a specified type.
      *
-     * @param   string  $type  The image filter type to get.
+     * @param   string  $type  The image filter type to get or the fully qualified name of a filter class.
      *
      * @return  ImageFilter
      *
@@ -973,6 +975,11 @@ class Image
      */
     protected function getFilterInstance($type)
     {
+        // Allow filters from any namespace by passing the fully qualified class name
+        if (class_exists($type) && is_subclass_of($type, ImageFilter::class)) {
+            return new $type($this->getHandle());
+        }
+
         // Sanitize the filter type.
         $type = strtolower(preg_replace('#[^A-Z0-9_]#i', '', $type));
 

@@ -692,6 +692,38 @@ class ImageTest extends UnitTestCase
     }
 
     /**
+     * Test the Joomla\CMS\Image\Image::getFilterInstance method with the class name of a filter outside the core namespace
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testGetFilterInstanceByClassName()
+    {
+        $image = new Image(imagecreatetruecolor(1, 1));
+
+        $filter = TestHelper::invoke($image, 'getFilterInstance', CustomImageFilter::class);
+
+        $this->assertInstanceOf(CustomImageFilter::class, $filter);
+    }
+
+    /**
+     * Test the Joomla\CMS\Image\Image::getFilterInstance method with the name of a class which is no image filter
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testGetFilterInstanceByInvalidClassName()
+    {
+        $this->expectException(\RuntimeException::class);
+
+        $image = new Image(imagecreatetruecolor(1, 1));
+
+        TestHelper::invoke($image, 'getFilterInstance', \stdClass::class);
+    }
+
+    /**
      * Test the Joomla\CMS\Image\Image::getHeight method
      *
      * Make sure it gives the correct property from the source image.
