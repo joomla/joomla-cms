@@ -19,6 +19,8 @@ use Joomla\Filesystem\File;
 $input = Factory::getApplication()->getInput();
 ?>
 <div id="template-manager-copy-file" class="container-fluid">
+    <input type="hidden" class="address" name="address">
+    <input type="hidden" name="destinationIsMedia" value="0">
     <div class="mt-2 p-2">
         <div class="row">
             <div class="col-md-4">

@@ -79,7 +79,7 @@
           element.value = event.currentTarget.getAttribute('data-id');
         });
 
-        document.querySelectorAll('#copyFileModal input[name="isMedia"]').forEach((el) => {
+        document.querySelectorAll('#copyFileModal input[name="destinationIsMedia"]').forEach((el) => {
           el.value = ismedia;
         });
       });

@@ -781,45 +781,47 @@ class TemplateController extends BaseController
      *
      * @since   3.2
      */
-    public function copyFile()
-    {
-        // Check for request forgeries
-        $this->checkToken();
+public function copyFile()
+{
+    // Check for request forgeries
+    $this->checkToken();
 
-        $id       = (int) $this->input->get('id', 0, 'int');
-        $file     = (string) $this->input->getCmd('file', '');
-        $newName  = $this->input->get('new_name');
-        $location = (string) InputFilter::getInstance(
-            [],
-            [],
-            InputFilter::ONLY_BLOCK_DEFINED_TAGS,
-            InputFilter::ONLY_BLOCK_DEFINED_ATTRIBUTES
-        )
-            ->clean(base64_decode($this->input->getBase64('address', '')), 'path');
+    $id       = (int) $this->input->get('id', 0, 'int');
+    $file     = (string) $this->input->getCmd('file', '');
+    $newName  = $this->input->get('new_name');
+    $location = (string) InputFilter::getInstance(
+        [],
+        [],
+        InputFilter::ONLY_BLOCK_DEFINED_TAGS,
+        InputFilter::ONLY_BLOCK_DEFINED_ATTRIBUTES
+    )
+        ->clean(base64_decode($this->input->getBase64('address', '')), 'path');
 
-        /** @var \Joomla\Component\Templates\Administrator\Model\TemplateModel $model */
-        $model    = $this->getModel();
+    $destinationIsMedia = $this->input->getInt('destinationIsMedia', 0);
 
-        // Access check.
-        if (!$this->allowEdit()) {
-            $this->app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_SAVE_NOT_PERMITTED'), 'error');
+    /** @var \Joomla\Component\Templates\Administrator\Model\TemplateModel $model */
+    $model = $this->getModel();
 
-            return;
-        }
+    // Access check.
+    if (!$this->allowEdit()) {
+        $this->app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_SAVE_NOT_PERMITTED'), 'error');
 
-        if (!preg_match('/^[a-zA-Z0-9-_]+$/', $newName)) {
-            $this->setMessage(Text::_('COM_TEMPLATES_INVALID_FILE_NAME'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file  . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
-        } elseif ($model->copyFile($newName, $location, $file)) {
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
-        } else {
-            $this->setMessage(Text::_('COM_TEMPLATES_FILE_COPY_FAIL'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file  . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
-        }
+        return;
     }
+
+    if (!preg_match('/^[a-zA-Z0-9-_]+$/', $newName)) {
+        $this->setMessage(Text::_('COM_TEMPLATES_INVALID_FILE_NAME'), 'error');
+        $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
+        $this->setRedirect(Route::_($url, false));
+    } elseif ($model->copyFile($newName, $location, $file, $destinationIsMedia)) {
+        $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
+        $this->setRedirect(Route::_($url, false));
+    } else {
+        $this->setMessage(Text::_('COM_TEMPLATES_FILE_COPY_FAIL'), 'error');
+        $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
+        $this->setRedirect(Route::_($url, false));
+    }
+}
 
     /**
      * Method for extracting an archive file.

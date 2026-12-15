@@ -1750,36 +1750,53 @@ class TemplateModel extends FormModel
      *
      * @since   3.2
      */
-    public function copyFile($newName, $location, $file)
-    {
-        if ($this->getTemplate()) {
-            $app          = Factory::getApplication();
-            $relPath      = base64_decode($file);
-            $explodeArray = explode('.', $relPath);
-            $ext          = end($explodeArray);
-            $path         = $this->getBasePath();
-            $sourcePath   = Path::check($path . $relPath);
-            $newPath      = Path::check($path . $location . '/' . $newName . '.' . $ext);
+public function copyFile($newName, $location, $file, $destinationIsMedia = 0)
+{
+    if ($this->getTemplate()) {
+        $app     = Factory::getApplication();
+        $relPath = ltrim(base64_decode($file), '/\\');
+        $location = trim($location, '/\\');
 
-            if (file_exists($newPath)) {
-                $app->enqueueMessage(Text::_('COM_TEMPLATES_FILE_EXISTS'), 'error');
+        $explodeArray = explode('.', $relPath);
+        $ext          = end($explodeArray);
 
-                return false;
-            }
+        // The source path uses the existing request context.
+        $sourcePath = Path::check(rtrim($this->getBasePath(), '/\\') . '/' . $relPath);
 
-            try {
-                File::copy($sourcePath, $newPath);
-            } catch (FilesystemException) {
-                return false;
-            }
+        // Construct the destination base path independently.
+        $clientFolder = $this->template->client_id === 0 ? 'site' : 'administrator';
 
-            $app->enqueueMessage(Text::sprintf('COM_TEMPLATES_FILE_COPY_SUCCESS', $newName . '.' . $ext));
-
-            return true;
+        if ($destinationIsMedia) {
+            $destinationBasePath = JPATH_ROOT . '/media/templates/' . $clientFolder . '/' . $this->template->element;
+        } else {
+            $destinationBasePath = JPATH_ROOT . '/'
+                . ($this->template->client_id === 0 ? '' : 'administrator/')
+                . 'templates/' . $this->template->element;
         }
 
-        return false;
+        $newPath = Path::check(
+            rtrim($destinationBasePath, '/\\') . '/' . $location . '/' . $newName . '.' . $ext
+        );
+
+        if (file_exists($newPath)) {
+            $app->enqueueMessage(Text::_('COM_TEMPLATES_FILE_EXISTS'), 'error');
+
+            return false;
+        }
+
+        try {
+            File::copy($sourcePath, $newPath);
+        } catch (FilesystemException) {
+            return false;
+        }
+
+        $app->enqueueMessage(Text::sprintf('COM_TEMPLATES_FILE_COPY_SUCCESS', $newName . '.' . $ext));
+
+        return true;
     }
+
+    return false;
+}
 
     /**
      * Get the compressed files.
