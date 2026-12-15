@@ -1751,8 +1751,8 @@ class TemplateModel extends FormModel
     public function copyFile($newName, $location, $file, $destinationIsMedia = 0)
     {
         if ($this->getTemplate()) {
-            $app     = Factory::getApplication();
-            $relPath = ltrim(base64_decode($file), '/\\');
+            $app      = Factory::getApplication();
+            $relPath  = ltrim(base64_decode($file), '/\\');
             $location = trim($location, '/\\');
 
             $explodeArray = explode('.', $relPath);
