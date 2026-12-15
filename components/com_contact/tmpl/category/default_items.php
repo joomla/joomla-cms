@@ -199,6 +199,7 @@ $listDirn   = $this->escape($this->state->get('list.direction'));
                                 <?php echo HTMLHelper::_('contacticon.edit', $item, $this->params); ?>
                             </td>
                         <?php endif; ?>
+                        </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
