@@ -19,11 +19,8 @@ const keepAliveOptions = Joomla.getOptions('system.keepalive');
 const keepAliveInterval = keepAliveOptions && keepAliveOptions.interval ? parseInt(keepAliveOptions.interval, 10) : 45 * 1000;
 let keepAliveUri = keepAliveOptions && keepAliveOptions.uri ? keepAliveOptions.uri.replace(/&amp;/g, '&') : '';
 
-// Fallback in case no keepalive uri was found.
-if (keepAliveUri === '') {
-  const systemPaths = Joomla.getOptions('system.paths');
-
-  keepAliveUri = `${(systemPaths ? `${systemPaths.root}/index.php` : window.location.pathname)}?option=com_ajax&format=json`;
+// Only ping if a valid keepalive URI was provided.
+// (The old com_ajax fallback was removed because com_ajax no longer exists in Joomla 5/6.)
+if (keepAliveUri !== '') {
+  setInterval(() => fetch(keepAliveUri, { method: 'POST' }), keepAliveInterval);
 }
-
-setInterval(() => fetch(keepAliveUri, { method: 'POST' }), keepAliveInterval);
