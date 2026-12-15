@@ -14,7 +14,7 @@ use Joomla\CMS\Categories\CategoryChangeTrait;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\MVC\Controller\ApiController;
-use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
+use Joomla\Component\Fields\Administrator\Traits\ApiCustomFieldsTrait;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -27,6 +27,8 @@ use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
  */
 class ArticlesController extends ApiController
 {
+    use ApiCustomFieldsTrait;
+
     use CategoryChangeTrait;
 
     /**
@@ -125,14 +127,7 @@ class ArticlesController extends ApiController
      */
     protected function preprocessSaveData(array $data): array
     {
-        foreach (FieldsHelper::getFields('com_content.article') as $field) {
-            if (isset($data[$field->name])) {
-                !isset($data['com_fields']) && $data['com_fields'] = [];
-
-                $data['com_fields'][$field->name] = $data[$field->name];
-                unset($data[$field->name]);
-            }
-        }
+        $data = $this->prepareCustomFieldValues($data, 'com_content.article');
 
         if (($this->input->getMethod() === 'PATCH') && !(\array_key_exists('tags', $data))) {
             $tags = new TagsHelper();

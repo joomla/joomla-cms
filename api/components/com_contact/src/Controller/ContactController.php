@@ -34,6 +34,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
+use Joomla\Component\Fields\Administrator\Traits\ApiCustomFieldsTrait;
 use Joomla\Registry\Registry;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
@@ -49,6 +50,7 @@ use Tobscure\JsonApi\Exception\InvalidParameterException;
  */
 class ContactController extends ApiController implements UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
 {
+    use ApiCustomFieldsTrait;
     use CategoryChangeTrait;
     use UserFactoryAwareTrait;
     use MailerFactoryAwareTrait;
@@ -81,14 +83,7 @@ class ContactController extends ApiController implements UserFactoryAwareInterfa
      */
     protected function preprocessSaveData(array $data): array
     {
-        foreach (FieldsHelper::getFields('com_contact.contact') as $field) {
-            if (isset($data[$field->name])) {
-                !isset($data['com_fields']) && $data['com_fields'] = [];
-
-                $data['com_fields'][$field->name] = $data[$field->name];
-                unset($data[$field->name]);
-            }
-        }
+        $data = $this->prepareCustomFieldValues($data, 'com_contact.contact');
 
         return $data;
     }

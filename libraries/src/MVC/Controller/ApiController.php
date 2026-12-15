@@ -20,7 +20,6 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\MVC\Model\State;
 use Joomla\CMS\MVC\View\JsonApiView;
 use Joomla\CMS\Response\JsonResponse;
-use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
@@ -522,11 +521,6 @@ class ApiController extends BaseController
             throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_FORM_CREATE'));
         }
 
-        // A partial update keeps the custom fields it does not name, so they are validated with their stored values
-        if ($this->input->getMethod() === 'PATCH' && $recordKey) {
-            $data = $this->addStoredCustomFieldValues($form, $data);
-        }
-
         // Test whether the data is valid.
         $validData = $model->validate($form, $data);
 
@@ -586,40 +580,6 @@ class ApiController extends BaseController
         }
 
         return $recordId;
-    }
-
-    /**
-     * Adds the stored values of the custom fields a partial update does not name.
-     *
-     * @param   Form   $form  The form of the record
-     * @param   array  $data  The data of the request, with the key of the record
-     *
-     * @return  array  The data with the values of the custom fields
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    protected function addStoredCustomFieldValues(Form $form, array $data): array
-    {
-        $formFields = $form->getGroup('com_fields');
-        $parts      = FieldsHelper::extract($form->getName());
-
-        if (!$formFields || !$parts) {
-            return $data;
-        }
-
-        $named = isset($data['com_fields']) && \is_array($data['com_fields']) ? $data['com_fields'] : [];
-
-        foreach (FieldsHelper::getFields($parts[0] . '.' . $parts[1], (object) $data) as $field) {
-            if (\array_key_exists($field->name, $named) || !$form->getField($field->name, 'com_fields')) {
-                continue;
-            }
-
-            $named[$field->name] = $field->rawvalue;
-        }
-
-        $data['com_fields'] = $named;
-
-        return $data;
     }
 
     /**
