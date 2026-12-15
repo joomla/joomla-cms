@@ -302,7 +302,7 @@ abstract class FieldsPlugin extends CMSPlugin
         }
 
         // Check if it is allowed to edit the field
-        if (!FieldsHelper::canEditFieldValue($field) || (isset($field->disabled) && $field->disabled === true)) {
+        if (!FieldsHelper::canEditFieldValue($field)) {
             $node->setAttribute('disabled', 'true');
         }
 

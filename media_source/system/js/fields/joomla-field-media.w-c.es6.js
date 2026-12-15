@@ -98,6 +98,11 @@ class JoomlaFieldMedia extends HTMLElement {
     this.inputGroup = this.querySelector('.input-group');
     this.previewElement = this.querySelector('.field-media-preview');
 
+    // A disabled field has no buttons and can't be changed, so there is nothing to set up
+    if (this.inputElement && this.inputElement.disabled) {
+      return;
+    }
+
     if (!this.button || !this.inputElement || !this.buttonClearEl) {
       throw new Error('Misconfiguaration...');
     }

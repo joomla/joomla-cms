@@ -2,7 +2,7 @@
 
 /**
  * @package     Joomla.Plugin
- * @subpackage  Fields.Media
+ * @subpackage  Fields.media
  *
  * @copyright   (C) 2017 Open Source Matters, Inc. <https://www.joomla.org>
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
@@ -94,8 +94,8 @@ final class Media extends FieldsPlugin implements SubscriberInterface
 
         $fieldNode->setAttribute('type', 'accessiblemedia');
 
-        // if the field is already set to disabled, respect it
-        if ($this->getApplication()->getIdentity()->authorise('core.create', 'com_media') && $fieldNode->getAttribute('disabled') !== 'true') {
+        // Users who can upload media can use the field, unless it is disabled because they can't edit its value
+        if ($fieldNode->getAttribute('disabled') !== 'true' && $this->getApplication()->getIdentity()->authorise('core.create', 'com_media')) {
             $fieldNode->setAttribute('disabled', 'false');
         }
 
