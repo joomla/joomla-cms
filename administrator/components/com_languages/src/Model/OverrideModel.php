@@ -160,7 +160,8 @@ class OverrideModel extends AdminModel
         $app = Factory::getApplication();
 
         if ($app->isClient('api')) {
-            $client   = $this->getState('filter.client');
+            // The API names the client, the rest of this method works with its number
+            $client   = $this->getState('filter.client') === 'administrator' ? 1 : 0;
             $language = $this->getState('filter.language');
         } else {
             $client   = $app->getUserState('com_languages.overrides.filter.client', 0);

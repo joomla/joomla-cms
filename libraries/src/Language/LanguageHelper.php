@@ -551,7 +551,12 @@ class LanguageHelper
         // Write override.ini file with the strings.
         $registry = new Registry($strings);
 
-        return File::write($fileName, $registry->toString('INI'));
+        $result = File::write($fileName, $registry->toString('INI'));
+
+        // The parsed strings are cached by the modification time of the file, so PHP must not remember the old one
+        clearstatcache(true, $fileName);
+
+        return $result;
     }
 
     /**
