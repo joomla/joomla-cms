@@ -21,9 +21,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * A task plugin. Offers 1 task routines Rotate Logs
@@ -103,7 +101,7 @@ final class RotateLogs extends CMSPlugin implements SubscriberInterface
                 foreach ($files as $file) {
                     try {
                         File::delete($logPath . '/' . $file);
-                    } catch (FilesystemException $exception) {
+                    } catch (FilesystemException) {
                     }
                 }
             } else {
@@ -146,7 +144,7 @@ final class RotateLogs extends CMSPlugin implements SubscriberInterface
 
         try {
             File::move($path . '/' . $filename, $rotatedFile);
-        } catch (FilesystemException $exception) {
+        } catch (FilesystemException) {
         }
     }
 

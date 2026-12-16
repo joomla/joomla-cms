@@ -13,9 +13,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform.
@@ -49,11 +47,11 @@ class NotequalsRule extends FormRule
 
         // Check that a validation field is set.
         if (!$field) {
-            throw new \UnexpectedValueException(sprintf('$field empty in %s::test', \get_class($this)));
+            throw new \UnexpectedValueException(\sprintf('$field empty in %s::test', \get_class($this)));
         }
 
         if ($input === null) {
-            throw new \InvalidArgumentException(sprintf('The value for $input must not be null in %s', \get_class($this)));
+            throw new \InvalidArgumentException(\sprintf('The value for $input must not be null in %s', \get_class($this)));
         }
 
         // Test the two values against each other.

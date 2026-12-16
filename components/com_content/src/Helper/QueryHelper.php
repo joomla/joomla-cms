@@ -10,14 +10,11 @@
 
 namespace Joomla\Component\Content\Site\Helper;
 
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Query Helper
@@ -117,7 +114,7 @@ class QueryHelper
                 break;
 
             case 'random':
-                $orderby = $db->getQuery(true)->rand();
+                $orderby = $db->createQuery()->rand();
                 break;
 
             case 'vote':
@@ -172,8 +169,6 @@ class QueryHelper
      */
     public static function getQueryDate($orderDate, ?DatabaseInterface $db = null)
     {
-        $db = $db ?: Factory::getDbo();
-
         switch ($orderDate) {
             case 'modified':
                 $queryDate = ' CASE WHEN a.modified IS NULL THEN a.created ELSE a.modified END';
@@ -194,37 +189,5 @@ class QueryHelper
         }
 
         return $queryDate;
-    }
-
-    /**
-     * Get join information for the voting query.
-     *
-     * @param   \Joomla\Registry\Registry  $params  An options object for the article.
-     *
-     * @return  array  A named array with "select" and "join" keys.
-     *
-     * @since   1.5
-     *
-     * @deprecated  4.3 will be removed in 6.0
-     *              Will be removed without replacement
-     */
-    public static function buildVotingQuery($params = null)
-    {
-        if (!$params) {
-            $params = ComponentHelper::getParams('com_content');
-        }
-
-        $voting = $params->get('show_vote');
-
-        if ($voting) {
-            // Calculate voting count
-            $select = ' , ROUND(v.rating_sum / v.rating_count) AS rating, v.rating_count';
-            $join   = ' LEFT JOIN #__content_rating AS v ON a.id = v.content_id';
-        } else {
-            $select = '';
-            $join   = '';
-        }
-
-        return ['select' => $select, 'join' => $join];
     }
 }

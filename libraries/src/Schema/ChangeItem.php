@@ -13,9 +13,7 @@ use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\Exception\ExecutionFailureException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Each object represents one query, which is one line from a DDL SQL query.
@@ -156,7 +154,7 @@ abstract class ChangeItem
             return new $class($db, $file, $query);
         }
 
-        throw new \RuntimeException(sprintf('ChangeItem child class not found for the %s database driver', $serverType), 500);
+        throw new \RuntimeException(\sprintf('ChangeItem child class not found for the %s database driver', $serverType), 500);
     }
 
     /**
@@ -236,7 +234,7 @@ abstract class ChangeItem
                 } else {
                     $this->rerunStatus = -2;
                 }
-            } catch (ExecutionFailureException | \RuntimeException $e) {
+            } catch (ExecutionFailureException | \RuntimeException) {
                 $this->rerunStatus = -2;
             }
         }

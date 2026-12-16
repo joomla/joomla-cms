@@ -9,12 +9,14 @@
 
 namespace Joomla\CMS\Event\Mail;
 
+\defined('_JEXEC') or die;
+
 /**
  * Class for MailTemplate events
  * Example:
  *   new BeforeRenderingMailTemplateEvent('onEventName', ['templateId' => 'com_example.template', 'subject' => $mailTemplateInstance]);
  *
- * @since  __DEPLOY_VERSION__
+ * @since  5.2.0
  */
 class BeforeRenderingMailTemplateEvent extends MailTemplateEvent
 {
@@ -23,8 +25,8 @@ class BeforeRenderingMailTemplateEvent extends MailTemplateEvent
      *
      * @var array
      *
-     * @since  __DEPLOY_VERSION__
-     * @deprecated __DEPLOY_VERSION__ will be removed in 6.0
+     * @since  5.2.0
+     * @deprecated 5.2.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['templateId', 'subject'];
 }

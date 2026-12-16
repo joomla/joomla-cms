@@ -11,9 +11,7 @@ namespace Joomla\CMS\Event\User;
 
 use Joomla\CMS\Event\Model\AfterDeleteEvent as ModelAfterDeleteEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Model event.
@@ -30,9 +28,9 @@ final class UserGroupAfterDeleteEvent extends ModelAfterDeleteEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      *
-     * @TODO: In Joomla 6 the event should use 'context', 'subject' only
+     * @TODO: In Joomla 7 the event should use 'context', 'subject' only
      */
     protected $legacyArgumentsOrder = ['data', 'deletingResult', 'errorMessage', 'context', 'subject'];
 }

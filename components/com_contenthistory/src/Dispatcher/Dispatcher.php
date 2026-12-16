@@ -14,9 +14,7 @@ use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
 use Joomla\CMS\MVC\Controller\BaseController;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * ComponentDispatcher class for com_contenthistory
@@ -69,7 +67,7 @@ class Dispatcher extends ComponentDispatcher
      */
     public function getController(string $name, string $client = '', array $config = []): BaseController
     {
-        $config['base_path'] = JPATH_COMPONENT_ADMINISTRATOR;
+        $config['base_path'] = JPATH_ADMINISTRATOR . '/components/com_contenthistory';
         $client              = 'Administrator';
 
         return parent::getController($name, $client, $config);

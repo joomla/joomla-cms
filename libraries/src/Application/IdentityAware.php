@@ -12,9 +12,7 @@ namespace Joomla\CMS\Application;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Trait for application classes which are identity (user) aware
@@ -36,7 +34,7 @@ trait IdentityAware
     /**
      * Get the application identity.
      *
-     * @return  User
+     * @return  ?User
      *
      * @since   4.0.0
      */

@@ -20,9 +20,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\Component\Users\Administrator\Model\MethodModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View for Multi-factor Authentication method add/edit page
@@ -199,7 +197,7 @@ class HtmlView extends BaseHtmlView
             $button = (new LinkButton('user-mfa-edit-cancel'))
                 ->url(
                     Route::_(
-                        sprintf(
+                        \sprintf(
                             "index.php?option=com_users&task=method.regenerateBackupCodes&user_id=%s&%s=1&returnurl=%s",
                             $this->user->id,
                             Factory::getApplication()->getFormToken(),

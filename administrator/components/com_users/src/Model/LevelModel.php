@@ -18,11 +18,10 @@ use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Table\Table;
+use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User view level model.
@@ -52,7 +51,7 @@ class LevelModel extends AdminModel
             if ($table->load($pk)) {
                 // Check if the access level is being used.
                 $db    = $this->getDatabase();
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select('DISTINCT access');
 
                 // Get all tables that have the access field
@@ -68,7 +67,7 @@ class LevelModel extends AdminModel
                      * than the 'access' field they are on their own unfortunately.
                      * Also make sure the table prefix matches the live db prefix (eg, it is not a "bak_" table)
                      */
-                    if (strpos($checktable, $prefix) === 0 && isset($fields['access'])) {
+                    if (str_starts_with($checktable, $prefix) && isset($fields['access'])) {
                         // Lookup the distinct values of the field.
                         $query->clear('from')
                             ->from($db->quoteName($checktable));
@@ -175,8 +174,10 @@ class LevelModel extends AdminModel
     {
         $result = parent::getItem($pk);
 
-        // Convert the params field to an array.
-        $result->rules = $result->rules !== null ? json_decode($result->rules) : [];
+        if ($result) {
+            // Convert the params field to an array.
+            $result->rules = $result->rules !== null ? json_decode($result->rules) : [];
+        }
 
         return $result;
     }
@@ -187,20 +188,14 @@ class LevelModel extends AdminModel
      * @param   array    $data      An optional array of data for the form to interrogate.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|bool  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   1.6
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
-        // Get the form.
-        $form = $this->loadForm('com_users.level', 'level', ['control' => 'jform', 'load_data' => $loadData]);
-
-        if (empty($form)) {
-            return false;
-        }
-
-        return $form;
+        return $this->loadForm('com_users.level', 'level', ['control' => 'jform', 'load_data' => $loadData]);
     }
 
     /**
@@ -260,7 +255,34 @@ class LevelModel extends AdminModel
 
         $data['title'] = InputFilter::getInstance()->clean($data['title'], 'TRIM');
 
+        if (Factory::getApplication()->getInput()->get('task') === 'save2copy') {
+            $data['title'] = $this->generateLevelTitle($data['title']);
+        }
+
         return parent::save($data);
+    }
+
+    /**
+     * Method to generate the title of access level on Save as Copy action
+     *
+     * @param   string  $title  The title of the access level
+     *
+     * @return  string  Contains the modified title.
+     *
+     * @since   6.2.0
+     */
+    protected function generateLevelTitle($title)
+    {
+        // Alter the title
+        $table = $this->getTable();
+
+        while ($table->load(['title' => $title])) {
+            if ($title === $table->title) {
+                $title = StringHelper::increment($title);
+            }
+        }
+
+        return $title;
     }
 
     /**
@@ -300,11 +322,11 @@ class LevelModel extends AdminModel
 
             $rules = ArrayHelper::toInteger($rules);
 
-            for ($i = 0, $n = \count($groups); $i < $n; ++$i) {
-                if (Access::checkGroup((int) $groups[$i]->id, 'core.admin')) {
-                    if (\in_array((int) $groups[$i]->id, $rules) && !\in_array((int) $groups[$i]->id, $data['rules'])) {
-                        $data['rules'][] = (int) $groups[$i]->id;
-                    } elseif (!\in_array((int) $groups[$i]->id, $rules) && \in_array((int) $groups[$i]->id, $data['rules'])) {
+            foreach ($groups as $value) {
+                if (Access::checkGroup((int) $value->id, 'core.admin')) {
+                    if (\in_array((int) $value->id, $rules) && !\in_array((int) $value->id, $data['rules'])) {
+                        $data['rules'][] = (int) $value->id;
+                    } elseif (!\in_array((int) $value->id, $rules) && \in_array((int) $value->id, $data['rules'])) {
                         $this->setError(Text::_('JLIB_USER_ERROR_NOT_SUPERADMIN'));
 
                         return false;

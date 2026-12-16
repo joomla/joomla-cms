@@ -18,9 +18,7 @@ use Joomla\CMS\Serializer\JoomlaSerializer;
 use Joomla\CMS\Uri\Uri;
 use Tobscure\JsonApi\Collection;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The component view
@@ -128,7 +126,7 @@ class JsonapiView extends BaseApiView
      */
     protected function prepareItem($item)
     {
-        $item->id = ExtensionHelper::getExtensionRecord($this->get('component_name'), 'component')->extension_id;
+        $item->id = ExtensionHelper::getExtensionRecord($this->component_name, 'component')->extension_id;
 
         return $item;
     }

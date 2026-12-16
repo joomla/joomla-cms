@@ -15,14 +15,12 @@ use Joomla\CMS\Helper\HelperFactoryAwareInterface;
 use Joomla\CMS\Helper\HelperFactoryAwareTrait;
 use Joomla\CMS\Helper\ModuleHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Dispatcher class for mod_articles
  *
- * @since  __DEPLOY_VERSION__
+ * @since  5.2.0
  */
 class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareInterface
 {
@@ -33,19 +31,47 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   5.2.0
      */
     protected function getLayoutData(): array
     {
         $data   = parent::getLayoutData();
         $params = $data['params'];
 
+        // Prep for Normal or Dynamic Modes
+        $mode   = $params->get('mode', 'normal');
+        $idBase = null;
+
+        switch ($mode) {
+            case 'dynamic':
+                $option = $data['input']->get('option');
+                $view   = $data['input']->get('view');
+
+                if ($option === 'com_content') {
+                    switch ($view) {
+                        case 'category':
+                        case 'categories':
+                            $idBase = $data['input']->getInt('id');
+                            break;
+                        case 'article':
+                            if ($params->get('show_on_article_page', 1)) {
+                                $idBase = $data['input']->getInt('catid');
+                            }
+                            break;
+                    }
+                }
+                break;
+            default:
+                $idBase = $params->get('catid');
+                break;
+        }
+
         $cacheParams               = new \stdClass();
         $cacheParams->cachemode    = 'id';
         $cacheParams->class        = $this->getHelperFactory()->getHelper('ArticlesHelper');
         $cacheParams->method       = 'getArticles';
         $cacheParams->methodparams = [$params, $data['app']];
-        $cacheParams->modeparams   = md5(serialize([$params->get('catid'), $this->module->module, $this->module->id]));
+        $cacheParams->modeparams   = md5(serialize([$idBase, $this->module->module, $this->module->id]));
 
         $data['list'] = ModuleHelper::moduleCache($this->module, $params, $cacheParams);
 

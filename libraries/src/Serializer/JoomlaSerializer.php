@@ -14,9 +14,7 @@ use Joomla\CMS\Object\CMSObject;
 use Tobscure\JsonApi\AbstractSerializer;
 use Tobscure\JsonApi\Relationship;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This class does the messy job of sanitising all the classes Joomla has that contain data and converting them
@@ -52,7 +50,7 @@ class JoomlaSerializer extends AbstractSerializer
     public function getAttributes($post, ?array $fields = null)
     {
         if (!\is_array($post) && !\is_object($post)) {
-            $message = sprintf(
+            $message = \sprintf(
                 'Invalid argument for %s. Expected array or object. Got %s',
                 static::class,
                 \gettype($post)

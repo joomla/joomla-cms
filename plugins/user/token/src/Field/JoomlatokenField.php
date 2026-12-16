@@ -13,9 +13,7 @@ namespace Joomla\Plugin\User\Token\Field;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\TextField;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomlatoken field class
@@ -104,7 +102,7 @@ class JoomlatokenField extends TextField
 
         try {
             $siteSecret = Factory::getApplication()->get('secret');
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $siteSecret = '';
         }
 

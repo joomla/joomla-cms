@@ -12,9 +12,7 @@ namespace Joomla\CMS\WebAsset\AssetItem;
 use Joomla\CMS\Factory;
 use Joomla\CMS\WebAsset\WebAssetItem;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Web Asset Item class for load asset file for active language.
@@ -45,8 +43,12 @@ class LangActiveAssetItem extends WebAssetItem
         parent::__construct($name, $uri, $options, $attributes, $dependencies);
 
         // Prepare Uri depend from the active language
-        $langTag = Factory::getApplication()->getLanguage()->getTag();
+        $langTag = Factory::getApplication()->getLanguage()?->getTag();
         $client  = $this->getOption('client');
+
+        if (!$langTag) {
+            return;
+        }
 
         // Create Uri <client>/language/<langTag>/<langTag>.css
         if ($client) {

@@ -12,9 +12,7 @@ namespace Joomla\Component\Newsfeeds\Site\Controller;
 
 use Joomla\CMS\MVC\Controller\BaseController;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeeds Component Controller
@@ -42,7 +40,7 @@ class DisplayController extends BaseController
         $vName = $this->input->get('view', 'categories');
         $this->input->set('view', $vName);
 
-        if ($this->app->getIdentity()->get('id') || ($this->input->getMethod() === 'POST' && $vName === 'category')) {
+        if ($this->app->getIdentity()->id || ($this->input->getMethod() === 'POST' && $vName === 'category')) {
             $cachable = false;
         }
 

@@ -15,9 +15,7 @@ use Joomla\CMS\Form\FormRule;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform.
@@ -86,7 +84,7 @@ class TimeRule extends FormRule
         }
 
         // If min and max is set
-        if (isset($element['min']) && isset($element['max'])) {
+        if (isset($element['min'], $element['max'])) {
             $min = $element['min'][0] . $element['min'][1];
             $max = $element['max'][0] . $element['max'][1];
 

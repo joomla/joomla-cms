@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\Exception\ExecutionFailureException;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Supports a custom SQL select list
@@ -208,7 +206,7 @@ class SqlField extends ListField
         $db = $this->getDatabase();
 
         // Get the query object
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Select fields
         $query->select($conditions['select']);
@@ -291,7 +289,7 @@ class SqlField extends ListField
 
             try {
                 $items = $db->loadObjectList();
-            } catch (ExecutionFailureException $e) {
+            } catch (ExecutionFailureException) {
                 Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
             }
         }
@@ -299,7 +297,7 @@ class SqlField extends ListField
         // Build the field options.
         if (!empty($items)) {
             foreach ($items as $item) {
-                if ($this->translate == true) {
+                if ($this->translate) {
                     $options[] = HTMLHelper::_('select.option', $item->$key, Text::_($item->$value));
                 } else {
                     $options[] = HTMLHelper::_('select.option', $item->$key, $item->$value);
