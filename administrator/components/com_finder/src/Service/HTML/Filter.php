@@ -47,7 +47,7 @@ class Filter
     public function slider($options = [])
     {
         $db     = $this->getDatabase();
-        $query  = $db->getQuery(true);
+        $query  = $db->createQuery();
         $user   = Factory::getUser();
         $groups = implode(',', $user->getAuthorisedViewLevels());
         $html   = '';
@@ -62,7 +62,8 @@ class Filter
         if (!empty($filterId)) {
             $query->select('f.data, f.params')
                 ->from($db->quoteName('#__finder_filters') . ' AS f')
-                ->where('f.filter_id = ' . (int) $filterId);
+                ->where('f.filter_id = ' . (int) $filterId)
+                ->where($db->quoteName('f.state') . ' = 1');
 
             // Load the filter data.
             $db->setQuery($query);
@@ -225,13 +226,14 @@ class Filter
             $branches = $cache->get($cacheId);
         } else {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
 
             // Load the predefined filter if specified.
             if (!empty($idxQuery->filter)) {
                 $query->select('f.data, ' . $db->quoteName('f.params'))
                     ->from($db->quoteName('#__finder_filters') . ' AS f')
-                    ->where('f.filter_id = ' . (int) $idxQuery->filter);
+                    ->where('f.filter_id = ' . (int) $idxQuery->filter)
+                    ->where($db->quoteName('f.state') . ' = 1');
 
                 // Load the filter data.
                 $db->setQuery($query);
