@@ -32,16 +32,16 @@ return new class () implements ServiceProviderInterface {
     {
         $container->set(
             PluginInterface::class,
-            function (Container $container) {
+            $container->lazy(Requests::class, function (Container $container) {
                 $plugin = new Requests(
                     (array) PluginHelper::getPlugin('task', 'requests'),
                     new HttpFactory(),
-                    JPATH_ROOT . '/tmp'
+                    Factory::getApplication()->get('tmp_path', JPATH_ROOT . '/tmp')
                 );
                 $plugin->setApplication(Factory::getApplication());
 
                 return $plugin;
-            }
+            })
         );
     }
 };
