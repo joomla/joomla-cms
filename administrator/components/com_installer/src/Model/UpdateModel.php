@@ -26,9 +26,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Filesystem\Path;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Installer Update Model
@@ -502,8 +500,11 @@ class UpdateModel extends ListModel
 
         $this->setState('name', $installer->get('name'));
         $this->setState('result', $result);
-        $app->setUserState('com_installer.message', $installer->message);
-        $app->setUserState('com_installer.extension_message', $installer->get('extension_message'));
+
+        if ($app->isClient('administrator')) {
+            $app->setUserState('com_installer.message', $installer->message);
+            $app->setUserState('com_installer.extension_message', $installer->get('extension_message'));
+        }
 
         // Cleanup the install files
         if (!is_file($package['packagefile'])) {
