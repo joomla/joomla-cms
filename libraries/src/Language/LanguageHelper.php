@@ -557,7 +557,7 @@ class LanguageHelper
         clearstatcache(true, $fileName);
 
         // A file that is written twice within a second keeps its modification time, and with it the strings that
-        // were cached after the first write. The next write would start from them and lose the second one.
+        // were cached after the first write. The next write would start from these cached strings and lose the second one.
         $cacheFile = self::getIniCacheFile($fileName);
 
         if (is_file($cacheFile)) {
