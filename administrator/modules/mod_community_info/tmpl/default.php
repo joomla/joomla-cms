@@ -121,9 +121,9 @@ CommunityInfoHelper::addText();
 
 <?php
 // Location form modal
-$options = array('modal-dialog-scrollable' => true,
+$options = ['modal-dialog-scrollable' => true,
                   'title'  => Text::_('MOD_COMMUNITY_INFO_CHOOSE_LOCATION'),
                   'footer' => '<button id="btn-autoLoc' . strval($module->id) . '" class="btn">' . Text::_('MOD_COMMUNITY_INFO_AUTO_LOCATION') . '</button><button id="btn-saveLoc' . strval($module->id) . '" disabled class="btn btn-primary">' . Text::_('MOD_COMMUNITY_INFO_SAVE_LOCATION') . '</button>',
-                );
+                ];
 echo HTMLHelper::_('bootstrap.renderModal', 'location-modal' . strval($module->id), $options, '<p>Loading...</p>');
 ?>
