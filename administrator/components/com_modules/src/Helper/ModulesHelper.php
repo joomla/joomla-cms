@@ -17,9 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Modules component helper.
@@ -35,7 +33,7 @@ abstract class ModulesHelper
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.1.0
      */
     public static function getAssociations($pk)
     {

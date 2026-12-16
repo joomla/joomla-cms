@@ -20,9 +20,7 @@ use Joomla\CMS\User\CurrentUserInterface;
 use Joomla\CMS\User\CurrentUserTrait;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Html View
@@ -196,7 +194,7 @@ class HtmlView extends AbstractView implements CurrentUserInterface
 
         $eventResult->getArgument('used', false);
 
-        echo $result;
+        echo $eventResult->getArgument('source', $result);
     }
 
     /**
@@ -333,16 +331,25 @@ class HtmlView extends AbstractView implements CurrentUserInterface
         $file = preg_replace('/[^A-Z0-9_\.-]/i', '', $file);
         $tpl  = isset($tpl) ? preg_replace('/[^A-Z0-9_\.-]/i', '', $tpl) : $tpl;
 
-        try {
-            // Load the language file for the template
-            $lang = $this->getLanguage();
-        } catch (\UnexpectedValueException $e) {
-            $lang = Factory::getApplication()->getLanguage();
-        }
+        // Clean the template name
+        $layoutTemplate  = isset($layoutTemplate) ? preg_replace('/[^A-Z0-9_-]/i', '', $layoutTemplate) : $layoutTemplate;
 
-        $lang->load('tpl_' . $template->template, JPATH_BASE)
-            || $lang->load('tpl_' . $template->parent, JPATH_THEMES . '/' . $template->parent)
-            || $lang->load('tpl_' . $template->template, JPATH_THEMES . '/' . $template->template);
+        if (Factory::getApplication()->getDocument()->getType() !== 'html') {
+            try {
+                // Load the language file for the template
+                $lang = $this->getLanguage();
+            } catch (\UnexpectedValueException $e) {
+                $lang = Factory::getApplication()->getLanguage();
+            }
+
+            if ($template->parent) {
+                $lang->load('tpl_' . $template->parent, JPATH_THEMES . '/' . $template->parent)
+                    || $lang->load('tpl_' . $template->parent, JPATH_BASE);
+            }
+
+            $lang->load('tpl_' . $template->template, JPATH_BASE)
+                || $lang->load('tpl_' . $template->template, JPATH_THEMES . '/' . $template->template);
+        }
 
         // Change the template folder if alternative layout is in different template
         if (isset($layoutTemplate) && $layoutTemplate !== '_' && $layoutTemplate != $template->template) {
