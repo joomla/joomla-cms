@@ -12,9 +12,7 @@ namespace Joomla\CMS\HTML\Helpers;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility class for JavaScript behaviors
@@ -89,7 +87,7 @@ abstract class Behavior
      *
      * @deprecated  4.0 will be removed in 7.0
      *              Use the webasset manager instead
-     *              Example: Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('awesomeplete');
+     *              Example: Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('awesomplete');
      */
     public static function combobox()
     {
