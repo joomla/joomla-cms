@@ -10,8 +10,8 @@
 
 namespace Joomla\Component\Content\Api\View\Articles;
 
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Event\Model\PrepareDataEvent;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\MVC\View\JsonApiView as BaseApiView;
@@ -21,9 +21,7 @@ use Joomla\Component\Content\Api\Serializer\ContentSerializer;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The article view
@@ -43,7 +41,13 @@ class JsonapiView extends BaseApiView
         'typeAlias',
         'asset_id',
         'title',
+    /**
+     * @deprecated  6.2.0 will be removed in 8.0
+     *              Will be removed without replacement.
+     */
         'text',
+        'introtext',
+        'fulltext',
         'tags',
         'language',
         'state',
@@ -82,7 +86,13 @@ class JsonapiView extends BaseApiView
         'typeAlias',
         'asset_id',
         'title',
+    /**
+     * @deprecated  6.2.0 will be removed in 8.0
+     *              Will be removed without replacement.
+     */
         'text',
+        'introtext',
+        'fulltext',
         'tags',
         'language',
         'state',
@@ -196,11 +206,24 @@ class JsonapiView extends BaseApiView
             return $item;
         }
 
+        /**
+         * @deprecated  6.2.0 will be removed in 8.0
+         *              Will be removed without replacement.
+         */
         $item->text = $item->introtext . ' ' . $item->fulltext;
 
+        $params = new Registry($item->params ?? '{}');
+
         // Process the content plugins.
-        PluginHelper::importPlugin('content');
-        Factory::getApplication()->triggerEvent('onContentPrepare', ['com_content.article', &$item, &$item->params]);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin('content', null, true, $dispatcher);
+        $dispatcher->dispatch(
+            'onContentPrepare',
+            new ContentPrepareEvent(
+                'onContentPrepare',
+                ['context' => 'com_content.article', 'subject' => $item, 'params' => $params, 'page' => 0]
+            )
+        );
 
         foreach (FieldsHelper::getFields('com_content.article', $item, true) as $field) {
             $item->{$field->name} = $field->apivalue ?? $field->rawvalue;
@@ -270,8 +293,9 @@ class JsonapiView extends BaseApiView
         $context = 'com_content.article';
         $event   = new PrepareDataEvent('onContentPrepareData', ['context' => $context, 'data' => $item]);
 
-        PluginHelper::importPlugin('system', 'schemaorg');
-        Factory::getApplication()->getDispatcher()->dispatch('onContentPrepareData', $event);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin('system', 'schemaorg', true, $dispatcher);
+        $dispatcher->dispatch('onContentPrepareData', $event);
 
         if (isset($item->schema) && !empty($item->schema['schemaType'])) {
             $schemaType = $item->schema['schemaType'];

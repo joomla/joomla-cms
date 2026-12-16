@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Form\Rule;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform.
