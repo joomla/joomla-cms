@@ -76,7 +76,7 @@ abstract class DocumentRenderer implements RendererInterface
         $base = Uri::base();
 
         // Scheme, host and port of the base URL, e.g. https://example.com for https://example.com/subfolder/
-        $host = substr($base, 0, \strlen($base) - \strlen(Uri::base(true)) - 1);
+        $host = (new Uri($base))->toString(['scheme', 'host', 'port']);
 
         // Links relative to the domain root (/subfolder/images/joomla.png) only get the host prepended
         $text = preg_replace("/(href|src)=\"\/(?!\/)([^\"]*)\"/", "$1=\"$host/\$2\"", $text);
