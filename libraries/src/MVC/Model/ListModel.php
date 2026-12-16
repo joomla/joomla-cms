@@ -18,9 +18,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model class for handling lists of items.
@@ -214,6 +212,18 @@ class ListModel extends BaseDatabaseModel implements FormFactoryAwareInterface, 
     }
 
     /**
+     * Validates a column name against the list of valid columns defined in the model
+     *
+     * @return bool
+     *
+     * @since   5.4.4
+     */
+    public function isValidFilterColumn($columnName): bool
+    {
+        return \in_array($columnName, $this->filter_fields, true);
+    }
+
+    /**
      * Method to get an array of data items.
      *
      * @return  mixed  An array of data items on success, false on failure.
@@ -351,10 +361,10 @@ class ListModel extends BaseDatabaseModel implements FormFactoryAwareInterface, 
         $start = $this->getState('list.start');
 
         if ($start > 0) {
-            $limit = $this->getState('list.limit');
+            $limit = (int) $this->getState('list.limit');
             $total = $this->getTotal();
 
-            if ($start > $total - $limit) {
+            if ($start > $total - $limit && $limit > 0) {
                 $start = max(0, (int) (ceil($total / $limit) - 1) * $limit);
             }
         }
@@ -379,7 +389,7 @@ class ListModel extends BaseDatabaseModel implements FormFactoryAwareInterface, 
     {
         // Try to locate the filter form automatically. Example: ContentModelArticles => "filter_articles"
         if (empty($this->filterFormName)) {
-            $classNameParts = explode('Model', \get_called_class());
+            $classNameParts = explode('Model', static::class);
 
             if (\count($classNameParts) >= 2) {
                 $this->filterFormName = 'filter_' . str_replace('\\', '', strtolower($classNameParts[1]));

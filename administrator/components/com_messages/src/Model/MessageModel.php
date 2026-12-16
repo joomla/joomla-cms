@@ -14,10 +14,15 @@ use Joomla\CMS\Access\Access;
 use Joomla\CMS\Access\Rule;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Language;
+use Joomla\CMS\Language\LanguageFactoryAwareInterface;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
+use Joomla\CMS\Mail\MailerFactoryAwareInterface;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Router\Route;
@@ -28,18 +33,18 @@ use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Database\ParameterType;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Private Message model.
  *
  * @since  1.6
  */
-class MessageModel extends AdminModel implements UserFactoryAwareInterface
+class MessageModel extends AdminModel implements UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
 {
     use UserFactoryAwareTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * Message
@@ -202,20 +207,14 @@ class MessageModel extends AdminModel implements UserFactoryAwareInterface
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  \Joomla\CMS\Form\Form|bool  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   1.6
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
-        // Get the form.
-        $form = $this->loadForm('com_messages.message', 'message', ['control' => 'jform', 'load_data' => $loadData]);
-
-        if (empty($form)) {
-            return false;
-        }
-
-        return $form;
+        return $this->loadForm('com_messages.message', 'message', ['control' => 'jform', 'load_data' => $loadData]);
     }
 
     /**
@@ -374,11 +373,17 @@ class MessageModel extends AdminModel implements UserFactoryAwareInterface
                 $linkMode,
                 true
             );
-            $subject  = html_entity_decode($table->subject, ENT_COMPAT, 'UTF-8');
+            $subject  = strip_tags(html_entity_decode($table->subject, ENT_COMPAT, 'UTF-8'));
             $message  = strip_tags(html_entity_decode($table->message, ENT_COMPAT, 'UTF-8'));
 
             // Send the email
-            $mailer = new MailTemplate('com_messages.new_message', $lang->getTag());
+            $mailer = new MailTemplate(
+                'com_messages.new_message',
+                $lang->getTag(),
+                $this->getMailerFactory()->createMailer(),
+                $this->getLanguageFactory(),
+                $this->getDatabase()
+            );
             $data   = [
                 'subject'   => $subject,
                 'message'   => $message,
@@ -392,23 +397,20 @@ class MessageModel extends AdminModel implements UserFactoryAwareInterface
             $mailer->addTemplateData($data);
             $mailer->setReplyTo($fromUser->email, $fromUser->name);
             $mailer->addRecipient($toUser->email, $toUser->name);
+            $mailer->addUnsafeTags(['fromname']);
 
             try {
                 $mailer->send();
             } catch (MailDisabledException | phpMailerException $exception) {
                 try {
-                    Log::add(Text::_($exception->getMessage()), Log::WARNING, 'jerror');
-
-                    $this->setError(Text::_('COM_MESSAGES_ERROR_MAIL_FAILED'));
-
-                    return false;
-                } catch (\RuntimeException $exception) {
-                    Factory::getApplication()->enqueueMessage(Text::_($exception->errorMessage()), 'warning');
-
-                    $this->setError(Text::_('COM_MESSAGES_ERROR_MAIL_FAILED'));
-
-                    return false;
+                    Log::add($exception->getMessage(), Log::WARNING, 'com_messages');
+                } catch (\RuntimeException $e) {
                 }
+
+                Factory::getApplication()->enqueueMessage(
+                    Text::sprintf('COM_MESSAGES_ERROR_MAIL_FAILED_REASON', $exception->getMessage()),
+                    'warning'
+                );
             }
         }
 

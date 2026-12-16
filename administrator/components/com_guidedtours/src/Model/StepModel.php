@@ -11,14 +11,13 @@
 namespace Joomla\Component\Guidedtours\Administrator\Model;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Table\Table;
 use Joomla\Component\Guidedtours\Administrator\Helper\GuidedtoursHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Item Model for a single tour.
@@ -120,8 +119,6 @@ class StepModel extends AdminModel
     {
         $date = Factory::getDate()->toSql();
 
-        $table->title = htmlspecialchars_decode($table->title, ENT_QUOTES);
-
         if (empty($table->id)) {
             // Set the values
             $table->created = $date;
@@ -167,9 +164,10 @@ class StepModel extends AdminModel
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  \JForm|boolean  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   4.3.0
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
@@ -182,10 +180,6 @@ class StepModel extends AdminModel
                 'load_data' => $loadData,
             ]
         );
-
-        if (empty($form)) {
-            return false;
-        }
 
         $id = $data['id'] ?? $form->getValue('id');
 

@@ -30,9 +30,7 @@ use Joomla\Registry\Registry;
 use Joomla\Session\SessionEvent;
 use Psr\Http\Message\ResponseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla! Web application.
@@ -134,7 +132,7 @@ abstract class WebApplication extends AbstractWebApplication
     {
         // Only create the object if it doesn't exist.
         if (empty(static::$instance)) {
-            if (!is_subclass_of($name, '\\Joomla\\CMS\\Application\\WebApplication')) {
+            if (!is_subclass_of($name, __CLASS__)) {
                 throw new \RuntimeException(\sprintf('Unable to load application: %s', $name), 500);
             }
 

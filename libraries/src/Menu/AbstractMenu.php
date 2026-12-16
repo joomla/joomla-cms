@@ -14,9 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu class
@@ -393,6 +391,27 @@ abstract class AbstractMenu
         return empty($this->storedUser)
             ? Factory::getUser()
             : $this->storedUser;
+    }
+
+    /**
+     * Returns homepages per language.
+     *
+     * @return  MenuItem[]
+     *
+     * @since   6.1.0
+     */
+    public function getHomepages()
+    {
+        // Ensure that defaults are filled.
+        $this->getMenu();
+
+        $homepages = [];
+
+        foreach ($this->default as $language => $id) {
+            $homepages[$language] = $this->items[$id];
+        }
+
+        return $homepages;
     }
 
     /**

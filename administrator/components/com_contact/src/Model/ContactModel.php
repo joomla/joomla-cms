@@ -25,9 +25,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Item Model for a Contact.
@@ -162,9 +160,10 @@ class ContactModel extends AdminModel implements VersionableModelInterface
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|boolean  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   1.6
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
@@ -173,22 +172,22 @@ class ContactModel extends AdminModel implements VersionableModelInterface
         // Get the form.
         $form = $this->loadForm('com_contact.' . $this->formName, $this->formName, ['control' => 'jform', 'load_data' => $loadData]);
 
-        if (empty($form)) {
-            return false;
-        }
-
         // Modify the form based on access controls.
         if (!$this->canEditState((object) $data)) {
             // Disable fields for display.
             $form->setFieldAttribute('featured', 'disabled', 'true');
             $form->setFieldAttribute('ordering', 'disabled', 'true');
             $form->setFieldAttribute('published', 'disabled', 'true');
+            $form->setFieldAttribute('publish_up', 'disabled', 'true');
+            $form->setFieldAttribute('publish_down', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is a record you can edit.
             $form->setFieldAttribute('featured', 'filter', 'unset');
             $form->setFieldAttribute('ordering', 'filter', 'unset');
             $form->setFieldAttribute('published', 'filter', 'unset');
+            $form->setFieldAttribute('publish_up', 'filter', 'unset');
+            $form->setFieldAttribute('publish_down', 'filter', 'unset');
         }
 
         // Don't allow to change the created_by user if not allowed to access com_users.
@@ -356,8 +355,6 @@ class ContactModel extends AdminModel implements VersionableModelInterface
     protected function prepareTable($table)
     {
         $date = Factory::getDate()->toSql();
-
-        $table->name = htmlspecialchars_decode($table->name, ENT_QUOTES);
 
         $table->generateAlias();
 

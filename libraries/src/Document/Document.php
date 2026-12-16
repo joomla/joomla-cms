@@ -15,9 +15,7 @@ use Joomla\CMS\Factory as CmsFactory;
 use Joomla\CMS\WebAsset\WebAssetManager;
 use Symfony\Component\WebLink\HttpHeaderSerializer;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Document class, provides an easy interface to parse and display a document
@@ -980,7 +978,7 @@ class Document
                 \sprintf(
                     'The $date parameter of %1$s must be a string or a %2$s instance, a %3$s was given.',
                     __METHOD__ . '()',
-                    'Joomla\\CMS\\Date\\Date',
+                    Date::class,
                     \is_object($date) ? (\get_class($date) . ' instance') : \gettype($date)
                 )
             );

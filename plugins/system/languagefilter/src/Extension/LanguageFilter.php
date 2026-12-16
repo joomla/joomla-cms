@@ -39,9 +39,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Language Filter Plugin.
@@ -136,6 +134,7 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
         $this->sefs         = LanguageHelper::getLanguages('sef');
         $this->lang_codes   = LanguageHelper::getLanguages('lang_code');
         $this->default_lang = ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+        $installedLanguages = LanguageHelper::getInstalledLanguages(0);
 
         // If language filter plugin is executed in a site page.
         if ($app->isClient('site')) {
@@ -146,7 +145,7 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
                 // we also check if frontend language exists and is enabled
                 if (
                     ($language->access && !\in_array($language->access, $levels))
-                    || (!\array_key_exists($language->lang_code, LanguageHelper::getInstalledLanguages(0)))
+                    || (!\array_key_exists($language->lang_code, $installedLanguages))
                 ) {
                     unset($this->lang_codes[$language->lang_code], $this->sefs[$language->sef]);
                 }
@@ -157,7 +156,7 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
             $this->current_lang = isset($this->lang_codes[$this->default_lang]) ? $this->default_lang : 'en-GB';
 
             foreach ($this->sefs as $sef => $language) {
-                if (!\array_key_exists($language->lang_code, LanguageHelper::getInstalledLanguages(0))) {
+                if (!\array_key_exists($language->lang_code, $installedLanguages)) {
                     unset($this->lang_codes[$language->lang_code], $this->sefs[$language->sef]);
                 }
             }
@@ -371,8 +370,10 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
                     $router->setTainted();
                 }
             } elseif ($this->params->get('remove_default_prefix', 0)) {
-                // We don't have a prefix for the default language
-                $uri->setVar('lang', $this->default_lang);
+                // We don't have a prefix for the default language, set lang to default language if it is not set
+                if (!$lang) {
+                    $uri->setVar('lang', $this->default_lang);
+                }
             } elseif (!isset($this->sefs[$lang])) {
                 // No language is set, so we want to redirect to the right language
                 $router->setTainted();
