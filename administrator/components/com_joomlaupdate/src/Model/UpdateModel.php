@@ -874,11 +874,9 @@ class UpdateModel extends BaseDatabaseModel
 
         $data = "<?php\ndefined('_JOOMLA_UPDATE') or die('Restricted access');\n";
         $data .= '$extractionSetup = [' . "\n";
-        $data .= <<<ENDDATA
-	'security.password' => '$password',
-	'setup.sourcefile' => '$file',
-	'setup.destdir' => '$siteroot',
-ENDDATA;
+        $data .= "\t'security.password' => " . var_export($password, true) . ",\n";
+        $data .= "\t'setup.sourcefile' => " . var_export($file, true) . ",\n";
+        $data .= "\t'setup.destdir' => " . var_export($siteroot, true) . ',';
 
         $data .= '];';
 
