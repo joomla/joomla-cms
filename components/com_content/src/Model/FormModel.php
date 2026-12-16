@@ -20,9 +20,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Article Model
@@ -157,7 +155,7 @@ class FormModel extends \Joomla\Component\Content\Administrator\Model\ArticleMod
             if ($value->featured) {
                 // Get featured dates.
                 $db    = $this->getDatabase();
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select(
                         [
                             $db->quoteName('featured_up'),
@@ -228,7 +226,7 @@ class FormModel extends \Joomla\Component\Content\Administrator\Model\ArticleMod
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|boolean  A Form object on success, false on failure
+     * @return  Form|boolean  A Form object, false on failure
      *
      * @since   1.6
      */
@@ -292,7 +290,7 @@ class FormModel extends \Joomla\Component\Content\Administrator\Model\ArticleMod
                 $categoryId = (int) $params->get('catid');
 
                 $db    = $this->getDatabase();
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select($db->quoteName('language'))
                     ->from($db->quoteName('#__categories'))
                     ->where($db->quoteName('id') . ' = :categoryId')

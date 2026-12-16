@@ -20,11 +20,11 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\TableInterface;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\CMS\Versioning\VersionableModelInterface;
+use Joomla\CMS\Versioning\VersionableTableInterface;
 use Joomla\Component\Associations\Administrator\Helper\AssociationsHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Form View
@@ -169,15 +169,12 @@ class FormView extends HtmlView
      */
     public function display($tpl = null)
     {
+        $model = $this->getModel();
+
+        $model->setUseExceptions(true);
+
         // Prepare view data
         $this->initializeView();
-
-        // Check for errors.
-        $errors = $this->get('Errors');
-
-        if (!empty($errors)) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
 
         // Build toolbar
         $this->addToolbar();
@@ -298,7 +295,7 @@ class FormView extends HtmlView
 
             $toolbar->cancel($viewName . '.cancel', 'JTOOLBAR_CLOSE');
 
-            if (ComponentHelper::isEnabled('com_contenthistory') && $this->state->get('params')->get('save_history', 0) && $itemEditable) {
+            if ($this->isVersionHistoryAvailable() && $itemEditable) {
                 $toolbar->versions(
                     $this->option . '.' . $viewName,
                     $this->item->{$this->keyName}
@@ -343,5 +340,42 @@ class FormView extends HtmlView
         if ($this->helpLink) {
             $toolbar->help($this->helpLink);
         }
+    }
+
+    /**
+     * Method to check if version history is available for this view.
+     *
+     *
+     * @return  boolean  True if version history is available, false otherwise.
+     *
+     * @since   __DEPPLOY_VERSION__
+     */
+    protected function isVersionHistoryAvailable(): bool
+    {
+        if (!ComponentHelper::isEnabled('com_contenthistory')) {
+            return false;
+        }
+
+        if (!$this->state->get('params')->get('save_history', 0)) {
+            return false;
+        }
+
+        $model = $this->getModel();
+
+        // Check if the view support version history uses modern implementation
+        if ($model instanceof VersionableModelInterface) {
+            return true;
+        }
+
+        // Check if view support version history uses legacy implementation
+        if (PluginHelper::isEnabled('behaviour', 'versionable')) {
+            $table = $model->getTable();
+
+            if ($table instanceof VersionableTableInterface) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

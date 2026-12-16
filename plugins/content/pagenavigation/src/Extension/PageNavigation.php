@@ -20,9 +20,7 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Pagenavigation plugin class.
@@ -75,7 +73,7 @@ final class PageNavigation extends CMSPlugin implements SubscriberInterface
             $user       = $app->getIdentity();
             $lang       = $app->getLanguage();
             $now        = Factory::getDate()->toSql();
-            $query      = $db->getQuery(true);
+            $query      = $db->createQuery();
             $uid        = $row->id;
             $option     = 'com_content';
             $canPublish = $user->authorise('core.edit.state', $option . '.article.' . $row->id);

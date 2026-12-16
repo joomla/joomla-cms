@@ -17,9 +17,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Config\Administrator\Helper\ConfigHelper;
 use Joomla\Component\Config\Administrator\Model\ComponentModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View for the component configuration
@@ -127,7 +125,7 @@ class HtmlView extends BaseHtmlView
 
         // Add form control fields
         $this->form
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('id', $this->component->id)
             ->addControlField('component', $this->component->option)
             ->addControlField('return', $this->return);

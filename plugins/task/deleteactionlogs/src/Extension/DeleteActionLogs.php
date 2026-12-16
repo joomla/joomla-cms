@@ -18,9 +18,7 @@ use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * A task plugin. For Delete Action Logs after x days
@@ -78,10 +76,11 @@ final class DeleteActionLogs extends CMSPlugin implements SubscriberInterface
     private function deleteLogs(ExecuteTaskEvent $event): int
     {
         $daysToDeleteAfter = (int) $event->getArgument('params')->logDeletePeriod ?? 0;
-        $this->logTask(\sprintf('Delete Logs after %d days', $daysToDeleteAfter));
+        $this->logTask(\sprintf($this->getApplication()->getLanguage()->_('PLG_TASK_DELETEACTIONLOGS_LOG_DELETE_AFTER'), $daysToDeleteAfter));
+
         $now               = Factory::getDate()->toSql();
         $db                = $this->getDatabase();
-        $query             = $db->getQuery(true);
+        $query             = $db->createQuery();
 
         if ($daysToDeleteAfter > 0) {
             $days = -1 * $daysToDeleteAfter;
@@ -100,7 +99,7 @@ final class DeleteActionLogs extends CMSPlugin implements SubscriberInterface
             }
         }
 
-        $this->logTask('Delete Logs end');
+        $this->logTask($this->getApplication()->getLanguage()->_('PLG_TASK_DELETEACTIONLOGS_LOG_DELETE_END'), 'info');
 
         return Status::OK;
     }

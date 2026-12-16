@@ -15,9 +15,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Joomlaupdate\Administrator\Model\UpdateModel;
 use Tobscure\JsonApi\Resource;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The notification view
@@ -33,7 +31,7 @@ class JsonapiView extends BaseApiView
      *
      * @since   5.4.0
      */
-    public function notification($type, $oldVersion)
+    public function notification($type, $oldVersion, $newVersion)
     {
         /**
          * @var UpdateModel $model
@@ -43,7 +41,7 @@ class JsonapiView extends BaseApiView
 
         try {
             // Perform the finalization action
-            $model->sendNotification($type, $oldVersion);
+            $model->sendNotification($type, $oldVersion, $newVersion);
         } catch (\Throwable $e) {
             $success = false;
         }

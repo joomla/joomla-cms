@@ -11,9 +11,7 @@ namespace Joomla\CMS\User;
 
 use Joomla\Database\DatabaseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Default factory for creating User objects
@@ -65,7 +63,7 @@ class UserFactory implements UserFactoryInterface
     public function loadUserByUsername(string $username): User
     {
         // Initialise some variables
-        $query = $this->db->getQuery(true)
+        $query = $this->db->createQuery()
             ->select($this->db->quoteName('id'))
             ->from($this->db->quoteName('#__users'))
             ->where($this->db->quoteName('username') . ' = :username')

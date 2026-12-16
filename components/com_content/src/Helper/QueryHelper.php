@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Query Helper
@@ -116,7 +114,7 @@ class QueryHelper
                 break;
 
             case 'random':
-                $orderby = $db->getQuery(true)->rand();
+                $orderby = $db->createQuery()->rand();
                 break;
 
             case 'vote':

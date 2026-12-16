@@ -12,9 +12,7 @@ namespace Joomla\Component\Content\Site\View\Categories;
 
 use Joomla\CMS\MVC\View\CategoriesView;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content categories view.
@@ -35,5 +33,5 @@ class HtmlView extends CategoriesView
      * @var    string  The name of the extension for the category
      * @since  3.2
      */
-    public $extension = 'com_content';
+    protected $extension = 'com_content';
 }

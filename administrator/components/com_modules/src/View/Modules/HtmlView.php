@@ -16,10 +16,9 @@ use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\MVC\View\ListView;
+use Joomla\CMS\Session\Session;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class for a list of modules.
@@ -128,13 +127,29 @@ class HtmlView extends ListView
             // If in the frontend state and language should not activate the search tools.
             if (Factory::getApplication()->isClient('site')) {
                 unset($this->activeFilters['state'], $this->activeFilters['language']);
-            }
-        }
 
-        // Add form control fields
-        $this->filterForm
-            ->addControlField('task', '')
-            ->addControlField('boxchecked', '0');
+                /*
+                * When loaded from the frontend, the modal template requires a valid CSRF token on every request.
+                * Pagination links are plain GET anchor tags that bypass form submission,
+                * so the token must be threaded into all pagination URLs via additionalUrlParams.
+                */
+                $this->pagination->setAdditionalUrlParam(Session::getFormToken(), '1');
+            }
+
+            // In menu associations modal we need to remove language filter if forcing a language.
+            $forcedLanguage = Factory::getApplication()->getInput()->get('forcedLanguage', '', 'CMD');
+
+            if ($forcedLanguage) {
+                // If the language is forced we can't allow to select the language, so transform the language selector filter into a hidden field.
+                $languageXml = new \SimpleXMLElement('<field name="language" type="hidden" default="' . $forcedLanguage . '" />');
+                $this->filterForm->setField($languageXml, 'filter', true);
+
+                // Also, unset the active language filter so the search tools is not open by default with this filter.
+                unset($this->activeFilters['language']);
+            }
+
+            $this->filterForm->addControlField('forcedLanguage', $forcedLanguage);
+        }
     }
 
     /**
@@ -147,7 +162,6 @@ class HtmlView extends ListView
     protected function addToolbar()
     {
         $canDo = $this->canDo;
-        $user  = $this->getCurrentUser();
 
         $canCreate = $canDo->get('core.create');
 

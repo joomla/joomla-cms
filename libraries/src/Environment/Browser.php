@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Environment;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Browser class, provides capability information about the current web client.
@@ -503,7 +501,7 @@ class Browser
     }
 
     /**
-     * Parses the user agent string and inititializes the object with
+     * Parses the user agent string and initializes the object with
      * all the known features and quirks for the given browser.
      *
      * @param   string  $userAgent  The browser string to parse.

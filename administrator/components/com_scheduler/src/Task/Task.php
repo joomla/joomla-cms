@@ -24,15 +24,14 @@ use Joomla\Component\Scheduler\Administrator\Scheduler\Scheduler;
 use Joomla\Component\Scheduler\Administrator\Table\TaskTable;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Joomla\Filesystem\File;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 use Psr\Log\InvalidArgumentException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The Task class defines methods for the execution, logging and
@@ -146,9 +145,14 @@ class Task implements LoggerAwareInterface
         $this->logCategory = 'task' . $this->get('id');
 
         if ($this->get('params.individual_log')) {
-            $logFile = $this->get('params.log_file') ?? 'task_' . $this->get('id') . '.log.php';
+            // Only a plain file name inside the log folder, no path
+            $logFile = File::makeSafe(basename((string) $this->get('params.log_file', '')));
 
-            $options['text_entry_format'] = '{DATE}	{TIME}	{PRIORITY}	{MESSAGE}';
+            if ($logFile === '') {
+                $logFile = 'task_' . $this->get('id') . '.log.php';
+            }
+
+            $options['text_entry_format'] = "{DATE}\t{TIME}\t{PRIORITY}\t{MESSAGE}";
             $options['text_file']         = $logFile;
             Log::addLogger($options, Log::ALL, [$this->logCategory]);
         }
@@ -305,7 +309,7 @@ class Task implements LoggerAwareInterface
     public function acquireLock(): bool
     {
         $db    = $this->db;
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $id    = $this->get('id');
         $now   = Factory::getDate('now', 'UTC');
 
@@ -361,7 +365,7 @@ class Task implements LoggerAwareInterface
     public function releaseLock(bool $update = true): bool
     {
         $db    = $this->db;
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $id    = $this->get('id');
 
         $query->update($db->quoteName('#__scheduler_tasks', 't'))
@@ -433,7 +437,7 @@ class Task implements LoggerAwareInterface
     public function skipExecution(): void
     {
         $db    = $this->db;
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $id       = $this->get('id');
         $nextExec = (new ExecRuleHelper($this->taskRegistry->toObject()))->nextExec(true, true);
@@ -553,10 +557,6 @@ class Task implements LoggerAwareInterface
     {
         $id = is_numeric($id) ? ($id + 0) : $id;
 
-        if (!\is_int($id) || $id <= 0) {
-            return false;
-        }
-
-        return true;
+        return \is_int($id) && $id > 0;
     }
 }

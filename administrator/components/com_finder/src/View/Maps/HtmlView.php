@@ -12,16 +12,13 @@ namespace Joomla\Component\Finder\Administrator\View\Maps;
 
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 use Joomla\Component\Finder\Administrator\Model\MapsModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Groups view class for Finder.
@@ -107,6 +104,7 @@ class HtmlView extends BaseHtmlView
 
         /** @var MapsModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         // Load the view data.
         $this->items         = $model->getItems();
@@ -118,11 +116,6 @@ class HtmlView extends BaseHtmlView
 
         if ($this->total === 0 && $this->isEmptyState = $model->getIsEmptyState()) {
             $this->setLayout('emptystate');
-        }
-
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
         }
 
         // Add form control fields

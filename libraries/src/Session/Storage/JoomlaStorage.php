@@ -13,9 +13,7 @@ use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 use Joomla\Session\Storage\NativeStorage;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Service provider for the application's session dependency
@@ -301,7 +299,7 @@ class JoomlaStorage extends NativeStorage
         // Get the cookie object
         $cookie = $this->input->cookie;
 
-        if (\is_null($cookie->get($session_name))) {
+        if (empty(\ini_get('session.use_only_cookies')) && \is_null($cookie->get($session_name))) {
             $session_clean = $this->input->getString($session_name);
 
             if ($session_clean) {

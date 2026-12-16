@@ -13,7 +13,6 @@ namespace Joomla\Component\Users\Administrator\View\User;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -22,9 +21,7 @@ use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Component\Users\Administrator\Helper\Mfa;
 use Joomla\Component\Users\Administrator\Model\UserModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User view class.
@@ -101,6 +98,7 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
     {
         /** @var UserModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         // If no item found, dont show the edit screen, redirect with message
         if (false === $this->item = $model->getItem()) {
@@ -111,11 +109,6 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
 
         $this->form  = $model->getForm();
         $this->state = $model->getState();
-
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
 
         // Prevent user from modifying own group(s)
         $user = $this->getCurrentUser();
@@ -143,7 +136,7 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
 
         // Add form control fields
         $this->form
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('return', Factory::getApplication()->getInput()->getBase64('return', ''));
 
         parent::display($tpl);

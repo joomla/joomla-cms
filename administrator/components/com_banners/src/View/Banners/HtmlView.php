@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\MVC\View\ListView;
 use Joomla\Component\Banners\Administrator\Model\BannersModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class for a list of banners.
@@ -73,7 +71,7 @@ class HtmlView extends ListView
         parent::initializeView();
 
         /** @var BannersModel $model */
-        $model               = $this->getModel();
+        $model            = $this->getModel();
 
         $this->categories = $model->getCategoryOrders();
         $this->canDo      = ContentHelper::getActions('com_banners', 'category', $this->state->get('filter.category_id'));
@@ -83,10 +81,5 @@ class HtmlView extends ListView
             unset($this->activeFilters['language']);
             $this->filterForm->removeField('language', 'filter');
         }
-
-        // Add form control fields
-        $this->filterForm
-            ->addControlField('task', '')
-            ->addControlField('boxchecked', '0');
     }
 }
