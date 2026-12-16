@@ -125,7 +125,7 @@ class ApiController extends BaseController
         // Grab options
         $options              = [];
         $options['url']       = $this->input->getBool('url', false);
-        $options['search']    = $this->input->getString('search', '');
+        $options['search']    = $this->input->getCmd('search', '');
         $options['recursive'] = $this->input->getBool('recursive', true);
         $options['content']   = $this->input->getBool('content', false);
 
@@ -196,6 +196,11 @@ class ApiController extends BaseController
         $name         = $content->getString('name');
         $mediaContent = base64_decode($content->get('content', '', 'raw'));
         $override     = $content->get('override', false);
+
+        // Overriding an existing file or folder is an edit and therefore requires the edit permission
+        if ($override && !$this->app->getIdentity()->authorise('core.edit', 'com_media')) {
+            throw new \Exception(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 403);
+        }
 
         if ($mediaContent) {
             $this->checkFileSize(\strlen($mediaContent));
@@ -269,6 +274,11 @@ class ApiController extends BaseController
         $newPath      = $content->getString('newPath', null);
         $move         = $content->get('move', true);
 
+        // A copy creates a new file or folder, check this before anything is changed
+        if ($newPath != null && !$move && !$this->app->getIdentity()->authorise('core.create', 'com_media')) {
+            throw new \Exception(Text::_('JLIB_APPLICATION_ERROR_CREATE_RECORD_NOT_PERMITTED'), 403);
+        }
+
         if ($mediaContent != null) {
             $this->checkFileSize(\strlen($mediaContent));
 
@@ -308,7 +318,10 @@ class ApiController extends BaseController
         $this->app->setHeader('Content-Type', 'application/json');
 
         // Set the status code for the response
-        http_response_code($responseCode);
+        $this->app->setHeader('status', $responseCode);
+
+        // Send headers before sending the data
+        $this->app->sendHeaders();
 
         // Send the data
         echo new JsonResponse($data);

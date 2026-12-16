@@ -10,6 +10,7 @@
 namespace Joomla\CMS\User;
 
 use Joomla\CMS\Access\Access;
+use Joomla\CMS\Application\ConsoleApplication;
 use Joomla\CMS\Event\User\AfterDeleteEvent;
 use Joomla\CMS\Event\User\AfterSaveEvent;
 use Joomla\CMS\Event\User\BeforeDeleteEvent;
@@ -291,7 +292,7 @@ class User
      * @return  User  The User object.
      *
      * @since       1.7.0
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Load the user service from the dependency injection container or via $app->getIdentity()
      *              Example: Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id)
      */
@@ -392,10 +393,10 @@ class User
             // Check for the configuration file failsafe.
             $rootUser = Factory::getApplication()->get('root_user');
 
-            // The root_user variable can be a numeric user ID or a username.
-            if (is_numeric($rootUser) && $this->id > 0 && $this->id == $rootUser) {
+            // The root_user variable can be a user ID (integer) or a username (string).
+            if (\is_int($rootUser) && $this->id > 0 && $this->id === $rootUser) {
                 $this->isRoot = true;
-            } elseif ($this->username && $this->username == $rootUser) {
+            } elseif (\is_string($rootUser) && $this->username && $this->username === $rootUser) {
                 $this->isRoot = true;
             } elseif ($this->id > 0) {
                 // Get all groups against which the user is mapped.
@@ -429,7 +430,7 @@ class User
         // @todo: Modify the way permissions are stored in the db to allow for faster implementation and better scaling
         $db = Factory::getDbo();
 
-        $subQuery = $db->getQuery(true)
+        $subQuery = $db->createQuery()
             ->select($db->quoteName(['id', 'asset_id']))
             ->from($db->quoteName('#__categories'))
             ->where(
@@ -439,7 +440,7 @@ class User
                 ]
             );
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['c.id', 'a.name']))
             ->from('(' . $subQuery . ') AS ' . $db->quoteName('c'))
             ->join('INNER', $db->quoteName('#__assets', 'a'), $db->quoteName('c.asset_id') . ' = ' . $db->quoteName('a.id'))
@@ -542,7 +543,7 @@ class User
      */
     public function getTimezone()
     {
-        $timezone = $this->getParam('timezone', Factory::getApplication()->get('offset', 'GMT'));
+        $timezone = $this->getParam('timezone', Factory::getApplication()->get('offset', 'UTC'));
 
         return new \DateTimeZone($timezone);
     }
@@ -582,18 +583,16 @@ class User
 
         // Set the default tabletype;
         if (!isset($tabletype)) {
-            $tabletype['name']   = 'user';
-            $tabletype['prefix'] = '\\Joomla\\CMS\\Table\\';
+            $tabletype = \Joomla\CMS\Table\User::class;
         }
 
         // Set a custom table type is defined
         if (isset($type)) {
-            $tabletype['name']   = $type;
-            $tabletype['prefix'] = $prefix;
+            $tabletype = rtrim($prefix, '\\') . '\\' . $type;
         }
 
         // Create the user table object
-        return Table::getInstance($tabletype['name'], $tabletype['prefix']);
+        return new $tabletype(Factory::getDbo());
     }
 
     /**
@@ -731,7 +730,8 @@ class User
             }
 
             // Get the old user
-            $oldUser = new User($this->id);
+            $oldUser         = new User($this->id);
+            $passwordChanged = !$isNew && $this->password !== $oldUser->password;
 
             // Access Checks
 
@@ -747,15 +747,8 @@ class User
                 $iAmRehashingSuperadmin = true;
             }
 
-            // Check if we are using a CLI application
-            $isCli = false;
-
-            if (Factory::getApplication()->isCli()) {
-                $isCli = true;
-            }
-
             // We are only worried about edits to this account if I am not a Super Admin.
-            if (!$iAmSuperAdmin && !$iAmRehashingSuperadmin && !$isCli) {
+            if (!$iAmSuperAdmin && !$iAmRehashingSuperadmin && !Factory::getApplication() instanceof ConsoleApplication) {
                 // I am not a Super Admin, and this one is, so fail.
                 if (!$isNew && Access::check($this->id, 'core.admin')) {
                     throw new \RuntimeException('User not Super Administrator');
@@ -771,8 +764,9 @@ class User
                 }
             }
 
-            // Unset the activation token, if the mail address changes - that affects both, activation and PW resets
-            if ($this->email !== $oldUser->email && $this->id !== 0 && !empty($this->activation) && !$this->block) {
+            // Unset the activation token, if the mail address or the password changes - that affects both, activation and PW resets.
+            // A blocked user (pending registration activation) keeps the token.
+            if (!$isNew && !empty($this->activation) && !$this->block && ($passwordChanged || $this->email !== $oldUser->email)) {
                 $table->activation = '';
             }
 

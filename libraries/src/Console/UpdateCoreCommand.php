@@ -255,7 +255,7 @@ class UpdateCoreCommand extends AbstractCommand
     protected function configure(): void
     {
         $help = "<info>%command.name%</info> is used to update Joomla
-		\nUsage: <info>php %command.full_name%</info>";
+        \nUsage: <info>php %command.full_name%</info>";
 
         $this->setDescription('Update Joomla');
         $this->setHelp($help);
@@ -332,9 +332,15 @@ class UpdateCoreCommand extends AbstractCommand
                     $this->progressBar->advance();
                 }
 
+                Log::add(Text::_('COM_JOOMLAUPDATE_UPDATE_LOG_CLEANUP'), Log::INFO, 'Update');
                 InstallerHelper::cleanupInstall($package['file'], $package['extractdir']);
 
                 $updatemodel->purge();
+                Log::add(
+                    Text::sprintf('COM_JOOMLAUPDATE_UPDATE_LOG_COMPLETE', $updateInformation['latest']),
+                    Log::INFO,
+                    'Update'
+                );
 
                 return true;
             }
@@ -420,6 +426,11 @@ class UpdateCoreCommand extends AbstractCommand
         $this->progressBar->advance();
 
         $file = $this->downloadFile($updateInformation['object']->downloadurl->_data);
+        if (!$file) {
+            return false;
+        }
+
+        Log::add(Text::sprintf('COM_JOOMLAUPDATE_UPDATE_LOG_FILE', $file), Log::INFO, 'Update');
 
         $tmpPath       = $this->getApplication()->get('tmp_path');
         $updatePackage = $tmpPath . '/' . $file;
@@ -436,6 +447,7 @@ class UpdateCoreCommand extends AbstractCommand
         $this->progressBar->display();
         $this->progressBar->advance();
 
+        Log::add(Text::_('COM_JOOMLAUPDATE_UPDATE_LOG_INSTALL'), Log::INFO, 'Update');
         $this->copyFileTo($package['extractdir'], JPATH_BASE);
 
         return ['file' => $updatePackage, 'extractdir' => $package['extractdir']];
@@ -525,24 +537,34 @@ class UpdateCoreCommand extends AbstractCommand
      *
      * @return  boolean  True if success
      *
-     * @since 5.4.0
+     * @since 6.0.0
      */
     public function checkMajorUpgrade(): bool
     {
         $return = true;
 
         $language = Factory::getLanguage();
-        $language->load('plg_behaviour_compat.sys', JPATH_ADMINISTRATOR);
-        $language->load('plg_behaviour_compat6.sys', JPATH_ADMINISTRATOR);
 
-        if (PluginHelper::isEnabled('behaviour', 'compat')) {
-            $this->ioStyle->error('The \'' . Text::_('PLG_BEHAVIOUR_COMPAT') . '\' plugin is enabled.');
-            $return = false;
+        $plugin = ExtensionHelper::getExtensionRecord('compat' . Version::MAJOR_VERSION, 'plugin', 0, 'behaviour');
+
+        if ($plugin) {
+            $language->load($plugin->name . '.sys', JPATH_ADMINISTRATOR);
+
+            if (PluginHelper::isEnabled($plugin->folder, $plugin->element)) {
+                $this->ioStyle->error('The \'' . Text::_($plugin->name) . '\' plugin is enabled.');
+                $return = false;
+            }
         }
 
-        if (!PluginHelper::isEnabled('behaviour', 'compat6')) {
-            $this->ioStyle->error('The \'' . Text::_('PLG_BEHAVIOUR_COMPAT6') . '\' plugin is disabled.');
-            $return = false;
+        $plugin = ExtensionHelper::getExtensionRecord('compat' . (Version::MAJOR_VERSION + 1), 'plugin', 0, 'behaviour');
+
+        if ($plugin) {
+            $language->load($plugin->name . '.sys', JPATH_ADMINISTRATOR);
+
+            if (!PluginHelper::isEnabled($plugin->folder, $plugin->element)) {
+                $this->ioStyle->error('The \'' . Text::_($plugin->name) . '\' plugin is disabled.');
+                $return = false;
+            }
         }
 
         return $return;
