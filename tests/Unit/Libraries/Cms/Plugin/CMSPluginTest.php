@@ -15,6 +15,7 @@ use Joomla\CMS\Language\Language;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Registry\Registry;
 use Joomla\Tests\Unit\UnitTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /**
  * Test class for \Joomla\CMS\Plugin\CMSPlugin
@@ -22,19 +23,17 @@ use Joomla\Tests\Unit\UnitTestCase;
  * @package     Joomla.UnitTest
  * @subpackage  Plugin
  *
- * @testdox     The CMSPlugin
- *
  * @since       4.2.0
  */
+#[TestDox('The CMSPlugin')]
 class CMSPluginTest extends UnitTestCase
 {
     /**
-     * @testdox  has the correct dispatcher
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('has the correct dispatcher')]
     public function testInjectedApplication()
     {
         $app        = $this->createStub(CMSApplicationInterface::class);
@@ -47,16 +46,15 @@ class CMSPluginTest extends UnitTestCase
         };
         $plugin->setApplication($app);
 
-        $this->assertEquals($app, $plugin->getApplication());
+        $this->assertSame($app, $plugin->getApplication());
     }
 
     /**
-     * @testdox  has null params when not set
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('has null params when not set')]
     public function testEmptyParams()
     {
         $plugin = new class () extends CMSPlugin {
@@ -66,12 +64,11 @@ class CMSPluginTest extends UnitTestCase
     }
 
     /**
-     * @testdox  gets the injected params from a registry object
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('gets the injected params from a registry object')]
     public function testInjectedRegistryParams()
     {
         $registry   = new Registry();
@@ -79,31 +76,29 @@ class CMSPluginTest extends UnitTestCase
         $plugin = new class (['params' => $registry]) extends CMSPlugin {
         };
 
-        $this->assertEquals($registry, $plugin->params);
+        $this->assertSame($registry, $plugin->params);
     }
 
     /**
-     * @testdox  gets the injected params from array
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('gets the injected params from array')]
     public function testInjectedArrayParams()
     {
         $plugin = new class (['params' => ['test' => 'unit']]) extends CMSPlugin {
         };
 
-        $this->assertEquals('unit', $plugin->params->get('test'));
+        $this->assertSame('unit', $plugin->params->get('test'));
     }
 
     /**
-     * @testdox  gets the injected name
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('gets the injected name')]
     public function testInjectedName()
     {
         $plugin = new class (['name' => 'test']) extends CMSPlugin {
@@ -113,16 +108,15 @@ class CMSPluginTest extends UnitTestCase
             }
         };
 
-        $this->assertEquals('test', $plugin->getName());
+        $this->assertSame('test', $plugin->getName());
     }
 
     /**
-     * @testdox  gets the injected type
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('gets the injected type')]
     public function testInjectedType()
     {
         $plugin = new class (['type' => 'test']) extends CMSPlugin {
@@ -132,20 +126,19 @@ class CMSPluginTest extends UnitTestCase
             }
         };
 
-        $this->assertEquals('test', $plugin->getType());
+        $this->assertSame('test', $plugin->getType());
     }
 
     /**
-     * @testdox  can load the language
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('can load the language')]
     public function testLoadLanguage()
     {
         $language   = $this->createMock(Language::class);
-        $language->expects($this->once())->method('load')->with($this->equalTo('plg__'), JPATH_ADMINISTRATOR)->willReturn(true);
+        $language->expects($this->once())->method('load')->with('plg__', JPATH_ADMINISTRATOR)->willReturn(true);
 
         $app = $this->createStub(CMSApplicationInterface::class);
         $app->method('getLanguage')->willReturn($language);
@@ -157,16 +150,15 @@ class CMSPluginTest extends UnitTestCase
     }
 
     /**
-     * @testdox  can load the language for a custom extension and path
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('can load the language for a custom extension and path')]
     public function testLoadLanguageWithExtensionAndPath()
     {
         $language   = $this->createMock(Language::class);
-        $language->expects($this->once())->method('load')->with($this->equalTo('test'), __DIR__)->willReturn(true);
+        $language->expects($this->once())->method('load')->with('test', __DIR__)->willReturn(true);
 
         $app = $this->createStub(CMSApplicationInterface::class);
         $app->method('getLanguage')->willReturn($language);
@@ -178,12 +170,11 @@ class CMSPluginTest extends UnitTestCase
     }
 
     /**
-     * @testdox  does not load the language when the path exists
-     *
      * @return  void
      *
      * @since   4.2.0
      */
+    #[TestDox('does not load the language when the path exists')]
     public function testNotLoadLanguageWhenExists()
     {
         $language   = $this->createMock(Language::class);
