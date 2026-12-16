@@ -13,9 +13,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Layout\FileLayout;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility class for icons.
@@ -101,7 +99,7 @@ abstract class Links
     {
         if (isset($link['access'])) {
             if (\is_bool($link['access'])) {
-                if ($link['access'] == false) {
+                if (!$link['access']) {
                     return '';
                 }
             } else {

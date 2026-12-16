@@ -23,9 +23,7 @@ use Joomla\Component\Users\Administrator\Helper\Mfa as MfaHelper;
 use Joomla\Component\Users\Administrator\Model\MethodsModel;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Multi-factor Authentication methods selection and management controller
@@ -39,14 +37,14 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
     /**
      * Public constructor
      *
-     * @param   array                     $config   Plugin configuration
-     * @param   MVCFactoryInterface|null  $factory  MVC Factory for the com_users component
-     * @param   CMSApplication|null       $app      CMS application object
-     * @param   Input|null                $input    Joomla CMS input object
+     * @param   array                 $config   Plugin configuration
+     * @param   ?MVCFactoryInterface  $factory  MVC Factory for the com_users component
+     * @param   ?CMSApplication       $app      CMS application object
+     * @param   ?Input                $input    Joomla CMS input object
      *
      * @since 4.2.0
      */
-    public function __construct($config = [], MVCFactoryInterface $factory = null, ?CMSApplication $app = null, ?Input $input = null)
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null, ?CMSApplication $app = null, ?Input $input = null)
     {
         // We have to tell Joomla what is the name of the view, otherwise it defaults to the name of the *component*.
         $config['default_view'] = 'Methods';
@@ -75,7 +73,7 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
         $user   = ($userId === null)
             ? $this->app->getIdentity()
             : $this->getUserFactory()->loadUserById($userId);
-        $user   = $user ?? $this->getUserFactory()->loadUserById(0);
+        $user   ??= $this->getUserFactory()->loadUserById(0);
 
         if (!MfaHelper::canDeleteMethod($user)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -127,7 +125,7 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
         $user   = ($userId === null)
             ? $this->app->getIdentity()
             : $this->getUserFactory()->loadUserById($userId);
-        $user   = $user ?? $this->getUserFactory()->loadUserById(0);
+        $user ??= $this->getUserFactory()->loadUserById(0);
 
         if (!MfaHelper::canShowConfigurationInterface($user)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -171,7 +169,7 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
         $user   = ($userId === null)
             ? $this->app->getIdentity()
             : $this->getUserFactory()->loadUserById($userId);
-        $user   = $user ?? $this->getUserFactory()->loadUserById(0);
+        $user ??= $this->getUserFactory()->loadUserById(0);
 
         if (!MfaHelper::canAddEditMethod($user)) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);

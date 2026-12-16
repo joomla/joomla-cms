@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Image;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class to manipulate an image.
@@ -21,7 +19,7 @@ namespace Joomla\CMS\Image;
 abstract class ImageFilter
 {
     /**
-     * @var    resource  The image resource handle.
+     * @var    \GdImage  The image resource handle.
      * @since  2.5.0
      */
     protected $handle;

@@ -22,9 +22,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Profiler\Profiler;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Component helper class
@@ -131,7 +129,7 @@ class ComponentHelper
         // Filter settings
         $config     = static::getParams('com_config');
         $user       = Factory::getUser();
-        $userGroups = Access::getGroupsByUser($user->get('id'));
+        $userGroups = Access::getGroupsByUser($user->id);
 
         $filters = $config->get('filters');
 
@@ -320,7 +318,7 @@ class ComponentHelper
              * @var    string
              * @since  1.5
              *
-             * @deprecated  4.3 will be removed in 6.0
+             * @deprecated  4.3 will be removed in 7.0
              *              Will be removed without replacement
              */
             \define('JPATH_COMPONENT', JPATH_BASE . '/components/' . $option);
@@ -333,7 +331,7 @@ class ComponentHelper
              * @var    string
              * @since  1.5
              *
-             * @deprecated  4.3 will be removed in 6.0
+             * @deprecated  4.3 will be removed in 7.0
              *              Will be removed without replacement
              */
             \define('JPATH_COMPONENT_SITE', JPATH_SITE . '/components/' . $option);
@@ -346,7 +344,7 @@ class ComponentHelper
              * @var    string
              * @since  1.5
              *
-             * @deprecated  4.3 will be removed in 6.0
+             * @deprecated  4.3 will be removed in 7.0
              *              Will be removed without replacement
              */
             \define('JPATH_COMPONENT_ADMINISTRATOR', JPATH_ADMINISTRATOR . '/components/' . $option);
@@ -382,8 +380,8 @@ class ComponentHelper
     {
         $loader = function () {
             $db    = Factory::getDbo();
-            $query = $db->getQuery(true)
-                ->select($db->quoteName(['extension_id', 'element', 'params', 'enabled'], ['id', 'option', null, null]))
+            $query = $db->createQuery()
+                ->select($db->quoteName(['extension_id', 'element', 'params', 'enabled', 'custom_data'], ['id', 'option', null, null, null]))
                 ->from($db->quoteName('#__extensions'))
                 ->where(
                     [
@@ -408,7 +406,7 @@ class ComponentHelper
 
         try {
             static::$components = $cache->get($loader, [], __METHOD__);
-        } catch (CacheExceptionInterface $e) {
+        } catch (CacheExceptionInterface) {
             static::$components = $loader();
         }
 

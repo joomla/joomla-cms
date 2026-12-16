@@ -11,9 +11,7 @@ namespace Joomla\CMS\Form\Field;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Field to load a list of possible item count limits
@@ -31,7 +29,7 @@ class LimitboxField extends ListField
     public $type = 'Limitbox';
 
     /**
-     * Cached array of the category items.
+     * Cached array of the list limits.
      *
      * @var    array[]
      * @since  3.2

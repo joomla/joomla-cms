@@ -13,15 +13,13 @@ use Joomla\CMS\Event\Application\AfterExecuteEvent;
 use Joomla\CMS\Event\Application\BeforeExecuteEvent;
 use Joomla\CMS\Event\Application\DaemonForkEvent;
 use Joomla\CMS\Event\Application\DaemonReceiveSignalEvent;
-use Joomla\CMS\Filesystem\Folder;
 use Joomla\CMS\Input\Cli;
 use Joomla\CMS\Log\Log;
 use Joomla\Event\DispatcherInterface;
+use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class to turn CliApplication applications into daemons.  It requires CLI and PCNTL support built into PHP.
@@ -116,7 +114,7 @@ abstract class DaemonApplication extends CliApplication
      *
      * @since   1.7.0
      */
-    public function __construct(Cli $input = null, Registry $config = null, DispatcherInterface $dispatcher = null)
+    public function __construct(?Cli $input = null, ?Registry $config = null, ?DispatcherInterface $dispatcher = null)
     {
         // Verify that the process control extension for PHP is available.
         if (!\defined('SIGHUP')) {
@@ -517,7 +515,7 @@ abstract class DaemonApplication extends CliApplication
                 $this->processId = (int) posix_getpid();
                 $this->parentId  = $this->processId;
             }
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             Log::add('Unable to fork.', Log::EMERGENCY);
 
             return false;
@@ -671,7 +669,7 @@ abstract class DaemonApplication extends CliApplication
 
             // Attach the signal handler for the signal.
             if (!$this->pcntlSignal(\constant($signal), ['DaemonApplication', 'signal'])) {
-                Log::add(sprintf('Unable to reroute signal handler: %s', $signal), Log::EMERGENCY);
+                Log::add(\sprintf('Unable to reroute signal handler: %s', $signal), Log::EMERGENCY);
 
                 return false;
             }

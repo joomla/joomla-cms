@@ -15,9 +15,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Session\Session;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Cache base object
@@ -67,8 +65,8 @@ class Cache
 
         // Overwrite default options with given options
         foreach ($options as $option => $value) {
-            if (isset($options[$option]) && $options[$option] !== '') {
-                $this->_options[$option] = $options[$option];
+            if ($value !== null && $value !== '') {
+                $this->_options[$option] = $value;
             }
         }
 
@@ -87,14 +85,14 @@ class Cache
      *
      * @since       1.7.0
      *
-     * @deprecated  4.2 will be removed in 6.0
+     * @deprecated  4.2 will be removed in 7.0
      *              Use the cache controller factory instead
      *              Example: Factory::getContainer()->get(CacheControllerFactoryInterface::class)->createCacheController($type, $options);
      */
     public static function getInstance($type = 'output', $options = [])
     {
         @trigger_error(
-            sprintf(
+            \sprintf(
                 '%s() is deprecated. The cache controller should be fetched from the factory.',
                 __METHOD__
             ),
@@ -380,7 +378,7 @@ class Cache
          */
         $handler = $this->_getStorage();
 
-        if ($this->_options['locking'] == true) {
+        if ($this->_options['locking']) {
             $locked = $handler->lock($id, $group, $locktime);
 
             if ($locked !== false) {
@@ -397,7 +395,7 @@ class Cache
         $looptime = $locktime * 10;
         $id2      = $id . '_lock';
 
-        if ($this->_options['locking'] == true) {
+        if ($this->_options['locking']) {
             $data_lock = $handler->get($id2, $group, $this->_options['checkTime']);
         } else {
             $data_lock         = false;
@@ -421,7 +419,7 @@ class Cache
             }
         }
 
-        if ($this->_options['locking'] == true) {
+        if ($this->_options['locking']) {
             $returning->locked = $handler->store($id2, $group, 1);
         }
 
@@ -682,12 +680,12 @@ class Cache
 
         // Platform defaults
         $defaulturlparams = [
-            'format' => 'WORD',
-            'option' => 'WORD',
-            'view'   => 'WORD',
-            'layout' => 'WORD',
+            'format' => 'CMD',
+            'option' => 'CMD',
+            'view'   => 'CMD',
+            'layout' => 'CMD',
             'tpl'    => 'CMD',
-            'id'     => 'INT',
+            'id'     => 'STRING',
         ];
 
         // Use platform defaults if parameter doesn't already exist.

@@ -18,9 +18,10 @@ use Joomla\Registry\Registry;
 
 // Initialise related data.
 $menuLinks = MenusHelper::getMenuLinks('main');
+$lang      = $this->getLanguage();
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
-$wa = $this->document->getWebAssetManager();
+$wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('joomla.treeselectmenu')
     ->useStyle('com_menus.admin-item-edit-container')
     ->useScript('com_menus.admin-item-edit-container');

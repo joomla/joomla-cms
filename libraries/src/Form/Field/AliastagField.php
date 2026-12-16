@@ -13,9 +13,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the Joomla Framework.
@@ -43,7 +41,7 @@ class AliastagField extends ListField
     {
         // Get list of tag type alias
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     'DISTINCT ' . $db->quoteName('type_alias', 'value'),
@@ -57,12 +55,12 @@ class AliastagField extends ListField
 
         $lang = Factory::getLanguage();
 
-        foreach ($options as $i => $item) {
+        foreach ($options as $item) {
             $parts     = explode('.', $item->value);
             $extension = $parts[0];
             $lang->load($extension . '.sys', JPATH_ADMINISTRATOR)
             || $lang->load($extension, Path::clean(JPATH_ADMINISTRATOR . '/components/' . $extension));
-            $options[$i]->text = Text::_(strtoupper($extension) . '_TAGS_' . strtoupper($parts[1]));
+            $item->text = Text::_(strtoupper($extension) . '_TAGS_' . strtoupper($parts[1]));
         }
 
         // Merge any additional options in the XML definition.

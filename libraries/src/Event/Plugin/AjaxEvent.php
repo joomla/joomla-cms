@@ -14,9 +14,7 @@ use Joomla\CMS\Event\AbstractImmutableEvent;
 use Joomla\CMS\Event\Result\ResultAwareInterface;
 use Joomla\CMS\Event\Result\ResultTypeMixedAware;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for onAjax... events
@@ -82,7 +80,7 @@ class AjaxEvent extends AbstractImmutableEvent implements ResultAwareInterface
      */
     public function addResult($data): void
     {
-        $this->arguments['result'] = $this->arguments['result'] ?? [];
+        $this->arguments['result'] ??= [];
 
         if (\is_array($this->arguments['result'])) {
             $this->arguments['result'][] = $data;

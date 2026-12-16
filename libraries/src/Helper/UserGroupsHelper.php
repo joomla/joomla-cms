@@ -12,9 +12,7 @@ namespace Joomla\CMS\Helper;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper to deal with user groups.
@@ -171,7 +169,7 @@ final class UserGroupsHelper
      */
     public function has($id)
     {
-        return (\array_key_exists($id, $this->groups) && $this->groups[$id] !== false);
+        return \array_key_exists($id, $this->groups) && $this->groups[$id] !== false;
     }
 
     /**
@@ -198,7 +196,7 @@ final class UserGroupsHelper
         if ($this->total === null) {
             $db = Factory::getDbo();
 
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select('COUNT(' . $db->quoteName('id') . ')')
                 ->from($db->quoteName('#__usergroups'));
 
@@ -226,7 +224,7 @@ final class UserGroupsHelper
 
         $db = Factory::getDbo();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__usergroups'))
             ->where($db->quoteName('id') . ' = :id')
@@ -256,7 +254,7 @@ final class UserGroupsHelper
 
         $db = Factory::getDbo();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__usergroups'))
             ->order($db->quoteName('lft') . ' ASC');

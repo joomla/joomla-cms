@@ -30,9 +30,7 @@ use Joomla\Input\Input;
 use Joomla\Plugin\Multifactorauth\Webauthn\Helper\Credentials;
 use Webauthn\PublicKeyCredentialRequestOptions;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla Multi-factor Authentication plugin for WebAuthn
@@ -344,7 +342,7 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
             ob_start();
             include $layoutPath;
             $html = ob_get_clean();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return;
         }
 
@@ -422,7 +420,7 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
         } catch (\Exception $e) {
             try {
                 $this->getApplication()->enqueueMessage($e->getMessage(), 'error');
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
 
             $event->addResult(false);

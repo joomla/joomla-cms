@@ -16,9 +16,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This models supports retrieving lists of contact categories.
@@ -139,9 +137,9 @@ class CategoriesModel extends ListModel
     }
 
     /**
-     * Gets the id of the parent category for the selected list of categories
+     * Gets the parent category for the selected list of categories
      *
-     * @return   integer  The id of the parent category
+     * @return   CategoryNode|null  The parent category
      *
      * @since    1.6.0
      */

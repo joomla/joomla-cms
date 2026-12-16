@@ -15,9 +15,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\User\User;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handles the Joomla filters for the TinyMCE editor.
@@ -38,7 +36,7 @@ trait GlobalFilters
     {
         // Filter settings
         $config     = ComponentHelper::getParams('com_config');
-        $userGroups = Access::getGroupsByUser($user->get('id'));
+        $userGroups = Access::getGroupsByUser($user->id);
         $filters    = $config->get('filters');
 
         $forbiddenListTags       = [];

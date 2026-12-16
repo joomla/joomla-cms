@@ -18,9 +18,7 @@ use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Buttons Registry class
@@ -89,8 +87,8 @@ final class ButtonsRegistry implements ButtonsRegistryInterface, DispatcherAware
         $this->initialised = true;
 
         $options['subject']         = $this;
-        $options['editorType']      = $options['editorType'] ?? '';
-        $options['disabledButtons'] = $options['disabledButtons'] ?? [];
+        $options['editorType']      ??= '';
+        $options['disabledButtons'] ??= [];
 
         $event      = new EditorButtonsSetupEvent('onEditorButtonsSetup', $options);
         $dispatcher = $this->getDispatcher();
@@ -121,7 +119,7 @@ final class ButtonsRegistry implements ButtonsRegistryInterface, DispatcherAware
                 continue;
             }
 
-            @trigger_error('6.0 Button "' . $plugin->name . '" instance should be set up onEditorButtonsSetup event.', \E_USER_DEPRECATED);
+            @trigger_error('7.0 Button "' . $plugin->name . '" instance should be set up onEditorButtonsSetup event.', \E_USER_DEPRECATED);
 
             // Transform Legacy buttons to Button object
             if ($legacyButton instanceof CMSObject || $legacyButton instanceof Registry) {
@@ -129,7 +127,7 @@ final class ButtonsRegistry implements ButtonsRegistryInterface, DispatcherAware
             }
 
             if (\is_array($legacyButton)) {
-                foreach ($legacyButton as $item) {
+                foreach ($legacyButton as $i => $item) {
                     // Extract button properties
                     if ($item instanceof CMSObject) {
                         $props = $item->getProperties();
@@ -144,7 +142,7 @@ final class ButtonsRegistry implements ButtonsRegistryInterface, DispatcherAware
                     $options = \is_array($options) ? $options : [];
                     unset($props['options']);
 
-                    $button = new Button($plugin->name, $props, $options);
+                    $button = new Button($plugin->name . $i, $props, $options);
                     $this->add($button);
                 }
             }

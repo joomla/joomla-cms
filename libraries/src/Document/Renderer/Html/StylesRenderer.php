@@ -12,9 +12,7 @@ namespace Joomla\CMS\Document\Renderer\Html;
 use Joomla\CMS\Document\DocumentRenderer;
 use Joomla\CMS\WebAsset\WebAssetItemInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * JDocument styles renderer
@@ -154,7 +152,7 @@ class StylesRenderer extends DocumentRenderer
 
                 if ($asset->getOption('deprecated')) {
                     @trigger_error(
-                        sprintf('Web Asset style [%s] is deprecated. %s', $asset->getName(), $asset->getOption('deprecatedMsg', '')),
+                        \sprintf('Web Asset style [%s] is deprecated. %s', $asset->getName(), $asset->getOption('deprecatedMsg', '')),
                         E_USER_DEPRECATED
                     );
                 }
@@ -174,8 +172,12 @@ class StylesRenderer extends DocumentRenderer
         $this->renderedSrc[$src] = true;
 
         // Check if script uses media version.
-        if ($version && strpos($src, '?') === false && ($mediaVersion || $version !== 'auto')) {
-            $src .= '?' . ($version === 'auto' ? $mediaVersion : $version);
+        if ($version && !str_contains($src, '?') && ($mediaVersion || $version !== 'auto')) {
+            $src .= '?' . match ($version) {
+                'auto'    => $mediaVersion,
+                'nocache' => 'nocache-' . rand(0, 1_000_000),
+                default   => $version,
+            };
         }
 
         $buffer .= $tab;
@@ -194,10 +196,10 @@ class StylesRenderer extends DocumentRenderer
         // Render the element with attributes
         $buffer .= '<link href="' . htmlspecialchars($src) . '" rel="' . $relation . '"';
         $buffer .= $this->renderAttributes($attribs);
-        $buffer .= ' />';
+        $buffer .= '>';
 
         if ($relation === 'lazy-stylesheet') {
-            $buffer .= '<noscript><link href="' . htmlspecialchars($src) . '" rel="stylesheet" /></noscript>';
+            $buffer .= '<noscript><link href="' . htmlspecialchars($src) . '" rel="stylesheet"></noscript>';
         }
 
         // This is for IE conditional statements support.

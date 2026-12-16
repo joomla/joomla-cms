@@ -9,15 +9,16 @@
 
 namespace Joomla\CMS\Form\Field;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the Joomla Platform.
  * Provides radio button inputs using default styling
  *
- * @since  4.0.0
+ * @since      4.0.0
+ *
+ * @deprecated 5.2 will be moved to the b/c plugin in 7.0 and removed in 8.0
+ *             Use \Joomla\CMS\Form\Field\RadioField instead
  */
 class RadiobasicField extends ListField
 {

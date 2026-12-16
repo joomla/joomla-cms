@@ -11,9 +11,7 @@ namespace Joomla\CMS\Layout;
 
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for rendering a display layout
@@ -266,7 +264,7 @@ class BaseLayout implements LayoutInterface
     }
 
     /**
-     * Set the the data passed the layout
+     * Set the data passed the layout
      *
      * @param   array  $data  Array with the data for the layout
      *

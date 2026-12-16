@@ -10,9 +10,7 @@
 
 namespace Joomla\CMS\Encrypt;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This class provides an RFC6238-compliant Time-based One Time Passwords,
@@ -118,7 +116,7 @@ class Totp
         $time = $this->getPeriod();
 
         for ($i = -1; $i <= 1; $i++) {
-            if ($this->getCode($secret, ($time + $i) * $this->_timeStep) == $code) {
+            if (hash_equals($this->getCode($secret, ($time + $i) * $this->_timeStep), (string) $code)) {
                 return true;
             }
         }
@@ -180,7 +178,7 @@ class Totp
      */
     public function getUrl($user, $hostname, $secret)
     {
-        $url        = sprintf("otpauth://totp/%s@%s?secret=%s", $user, $hostname, $secret);
+        $url        = \sprintf("otpauth://totp/%s@%s?secret=%s", $user, $hostname, $secret);
         $encoder    = "https://chart.googleapis.com/chart?chs=200x200&chld=Q|2&cht=qr&chl=";
         $encoderURL = $encoder . urlencode($url);
 

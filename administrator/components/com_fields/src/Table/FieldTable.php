@@ -17,14 +17,12 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\User\CurrentUserInterface;
 use Joomla\CMS\User\CurrentUserTrait;
-use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Fields Table
@@ -46,12 +44,12 @@ class FieldTable extends Table implements CurrentUserInterface
     /**
      * Class constructor.
      *
-     * @param   DatabaseDriver        $db          Database connector object
+     * @param   DatabaseInterface     $db          Database connector object
      * @param   ?DispatcherInterface  $dispatcher  Event dispatcher for this table
      *
      * @since   3.7.0
      */
-    public function __construct(DatabaseDriver $db, DispatcherInterface $dispatcher = null)
+    public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__fields', 'id', $db, $dispatcher);
 
@@ -127,7 +125,6 @@ class FieldTable extends Table implements CurrentUserInterface
      *
      * @return  boolean  True if the instance is sane and able to be stored in the database.
      *
-     * @link    https://docs.joomla.org/Special:MyLanguage/JTable/check
      * @since   3.7.0
      */
     public function check()
@@ -152,7 +149,7 @@ class FieldTable extends Table implements CurrentUserInterface
         $this->name = str_replace(',', '-', $this->name);
 
         // Verify that the name is unique
-        $table = new self($this->_db, $this->getDispatcher());
+        $table = new self($this->getDatabase(), $this->getDispatcher());
 
         if ($table->load(['name' => $this->name]) && ($table->id != $this->id || $this->id == 0)) {
             $this->setError(Text::_('COM_FIELDS_ERROR_UNIQUE_NAME'));
@@ -181,14 +178,14 @@ class FieldTable extends Table implements CurrentUserInterface
         if ($this->id) {
             // Existing item
             $this->modified_time = $date;
-            $this->modified_by   = $user->get('id');
+            $this->modified_by   = $user->id;
         } else {
             if (!(int) $this->modified_time) {
                 $this->modified_time = $this->created_time;
             }
 
             if (empty($this->created_user_id)) {
-                $this->created_user_id = $user->get('id');
+                $this->created_user_id = $user->id;
             }
 
             if (empty($this->modified_by)) {
@@ -243,7 +240,6 @@ class FieldTable extends Table implements CurrentUserInterface
      *
      * @return  string  The string to use as the title in the asset table.
      *
-     * @link    https://docs.joomla.org/Special:MyLanguage/JTable/getAssetTitle
      * @since   3.7.0
      */
     protected function _getAssetTitle()
@@ -258,14 +254,14 @@ class FieldTable extends Table implements CurrentUserInterface
      * The extended class can define a table and id to lookup.  If the
      * asset does not exist it will be created.
      *
-     * @param   Table    $table  A Table object for the asset parent.
-     * @param   integer  $id     Id to look up
+     * @param   ?Table    $table  A Table object for the asset parent.
+     * @param   integer   $id     Id to look up
      *
      * @return  integer
      *
      * @since   3.7.0
      */
-    protected function _getAssetParentId(Table $table = null, $id = null)
+    protected function _getAssetParentId(?Table $table = null, $id = null)
     {
         $contextArray = explode('.', $this->context);
         $component    = $contextArray[0];
@@ -298,8 +294,8 @@ class FieldTable extends Table implements CurrentUserInterface
      */
     private function getAssetId($name)
     {
-        $db    = $this->getDbo();
-        $query = $db->getQuery(true)
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__assets'))
             ->where($db->quoteName('name') . ' = :name')
