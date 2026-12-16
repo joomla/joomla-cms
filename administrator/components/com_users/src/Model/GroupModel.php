@@ -217,8 +217,83 @@ class GroupModel extends AdminModel
             $data['title'] = $this->generateGroupTitle($data['parent_id'], $data['title']);
         }
 
-        // Proceed with the save
-        return parent::save($data);
+        // Save the user group.
+        $result = parent::save($data);
+
+        if (!$result) {
+            return false;
+        }
+
+        // Only initialise filters for newly created groups.
+        if ($this->getState($this->getName() . '.new')) {
+            $groupId = (int) $this->getState($this->getName() . '.id');
+
+            $db = $this->getDatabase();
+
+            // Find the com_config extension record.
+            $query = $db->getQuery(true)
+                ->select($db->quoteName(['extension_id', 'params']))
+                ->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('com_config'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('component'));
+
+            $db->setQuery($query);
+            $extension = $db->loadObject();
+
+            if (!$extension) {
+                $this->setError('Could not find com_config extension record.');
+
+                return false;
+            }
+
+            // Decode the existing parameters.
+            $params = json_decode($extension->params, true);
+
+            if (!is_array($params)) {
+                $params = [];
+            }
+
+            // Ensure the filters array exists.
+            if (!isset($params['filters']) || !is_array($params['filters'])) {
+                $params['filters'] = [];
+            }
+
+            // Add the default filter configuration for the new group.
+            if (!isset($params['filters'][$groupId])) {
+                $params['filters'][$groupId] = [
+                    'filter_type'       => 'NH',
+                    'filter_tags'       => '',
+                    'filter_attributes' => '',
+                ];
+
+                // Encode the updated parameters.
+                $paramsJson = json_encode($params);
+
+                if ($paramsJson === false) {
+                    $this->setError('Could not encode Text Filters configuration.');
+
+                    return false;
+                }
+
+                // Update the com_config extension parameters.
+                $extensionId = (int) $extension->extension_id;
+
+                $query = $db->getQuery(true)
+                    ->update($db->quoteName('#__extensions'))
+                    ->set($db->quoteName('params') . ' = ' . $db->quote($paramsJson))
+                    ->where($db->quoteName('extension_id') . ' = ' . $extensionId);
+
+                $db->setQuery($query);
+
+                if (!$db->execute()) {
+                    $this->setError('Could not update Text Filters configuration.');
+
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     /**
