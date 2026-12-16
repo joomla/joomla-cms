@@ -28,9 +28,7 @@ use Webauthn\PublicKeyCredentialRpEntity;
 use Webauthn\PublicKeyCredentialSource;
 use Webauthn\PublicKeyCredentialUserEntity;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper class to aid in credentials creation (link an authenticator to a user account)
@@ -57,11 +55,7 @@ abstract class Credentials
                 self::getUserEntity($user),
                 PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
                 self::getPubKeyDescriptorsForUser($user),
-                new AuthenticatorSelectionCriteria(
-                    AuthenticatorSelectionCriteria::AUTHENTICATOR_ATTACHMENT_NO_PREFERENCE,
-                    false,
-                    AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED
-                ),
+                new AuthenticatorSelectionCriteria(),
                 new AuthenticationExtensionsClientInputs()
             );
 
@@ -287,17 +281,7 @@ abstract class Credentials
             ''
         );
 
-        $refClass       = new \ReflectionClass(Server::class);
-        $refConstructor = $refClass->getConstructor();
-        $params         = $refConstructor->getParameters();
-
-        if (\count($params) === 3) {
-            // WebAuthn library 2, 3
-            $server = new Server($rpEntity, $repository, null);
-        } else {
-            // WebAuthn library 4 (based on the deprecated comments in library version 3)
-            $server = new Server($rpEntity, $repository);
-        }
+        $server = new Server($rpEntity, $repository);
 
         // Ed25519 is only available with libsodium
         if (!\function_exists('sodium_crypto_sign_seed_keypair')) {

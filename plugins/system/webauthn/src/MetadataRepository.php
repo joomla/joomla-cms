@@ -10,14 +10,13 @@
 
 namespace Joomla\Plugin\System\Webauthn;
 
-use Lcobucci\JWT\Configuration;
+use Lcobucci\JWT\Encoding\JoseEncoder;
+use Lcobucci\JWT\Token\Parser;
 use Lcobucci\JWT\Token\Plain;
 use Webauthn\MetadataService\MetadataStatementRepository;
 use Webauthn\MetadataService\Statement\MetadataStatement;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Authenticator metadata repository.
@@ -126,8 +125,8 @@ final class MetadataRepository implements MetadataStatementRepository
         }
 
         try {
-            $jwtConfig = Configuration::forUnsecuredSigner();
-            $token     = $jwtConfig->parser()->parse($rawJwt);
+            $parser = new Parser(new JoseEncoder());
+            $token  = $parser->parse($rawJwt);
         } catch (\Exception) {
             return;
         }

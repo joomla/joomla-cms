@@ -11,9 +11,7 @@ namespace Joomla\CMS\Association;
 
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Association Extension Helper
@@ -255,7 +253,7 @@ abstract class AssociationExtensionHelper implements AssociationExtensionInterfa
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.1.0
      */
     public function getUrlOptions($type = '')
     {

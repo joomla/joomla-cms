@@ -12,15 +12,13 @@ namespace Joomla\CMS\Http;
 use Joomla\Http\Http as FrameworkHttp;
 use Joomla\Http\TransportInterface as FrameworkTransportInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTTP client class.
  *
  * @since  1.7.3
- * @deprecated  6.0.0 will be removed in 7.0
+ * @deprecated  6.0 will be removed in 8.0
  *              Use Joomla\Http\Http instead
  */
 class Http extends FrameworkHttp
@@ -34,7 +32,7 @@ class Http extends FrameworkHttp
      *
      * @throws  \InvalidArgumentException
      * @since   1.7.3
-     * @deprecated  6.0.0 will be removed in 7.0
+     * @deprecated  6.0 will be removed in 8.0
      *              Use Joomla\Http\Http::__construct() instead
      */
     public function __construct($options = [], ?FrameworkTransportInterface $transport = null)

@@ -18,9 +18,7 @@ use Joomla\CMS\Workflow\WorkflowServiceInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content component helper.
@@ -70,7 +68,7 @@ class ContentHelper extends \Joomla\CMS\Helper\ContentHelper
             array_filter(
                 $transitions,
                 function ($var) use ($pk, $workflowId) {
-                    return \in_array($var['from_stage_id'], [-1, $pk]) && $workflowId == $var['workflow_id'];
+                    return \in_array($var['from_stage_id'] ?? 0, [-1, $pk]) && $workflowId == $var['workflow_id'];
                 }
             )
         );

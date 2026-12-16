@@ -17,9 +17,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Joomlaupdate\Administrator\Model\UpdateModel;
 use Tobscure\JsonApi\Resource;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The updates view
@@ -86,7 +84,7 @@ class JsonapiView extends BaseApiView
         $fileinformation['id'] = 'prepareUpdate';
 
         $element = (new Resource((object) $fileinformation, $this->serializer))
-            ->fields(['updates' => ['password', 'filesize']]);
+            ->fields(['updates' => ['password', 'filesize', 'filename']]);
 
         $this->getDocument()->setData($element);
         $this->getDocument()->addLink('self', Uri::current());
