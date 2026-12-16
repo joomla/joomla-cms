@@ -468,6 +468,7 @@ class JoomlaInstallerScript
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-09.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-10.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-09-15.sql',
+            '/libraries/src/Authentication/Password/MD5Handler.php',
             '/libraries/src/Encrypt/AES/Mcrypt.php',
         ];
 
