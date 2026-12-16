@@ -27,9 +27,7 @@ use Joomla\Component\Fields\Administrator\Model\FieldsModel;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * FieldsHelper
@@ -100,7 +98,7 @@ class FieldsHelper
      * @param   string             $context              The context of the content passed to the helper
      * @param   object|array|null  $item                 The item being edited in the form
      * @param   int|bool           $prepareValue         (if int is display event): 1 - AfterTitle, 2 - BeforeDisplay, 3 - AfterDisplay, 0 - OFF
-     * @param   array|null         $valuesToOverride     The values to override
+     * @param   ?array             $valuesToOverride     The values to override
      * @param   bool               $includeSubformFields Should I include fields marked as Only Use In Subform?
      *
      * @return  array
@@ -112,7 +110,7 @@ class FieldsHelper
         $context,
         $item = null,
         $prepareValue = false,
-        array $valuesToOverride = null,
+        ?array $valuesToOverride = null,
         bool $includeSubformFields = false
     ) {
         if (self::$fieldsCache === null) {
@@ -361,6 +359,16 @@ class FieldsHelper
             $form->setFieldAttribute('catid', 'refresh-section', $section);
         }
 
+        /*
+         * Getting the fields
+         * For categories (or any context where no catid can be determined),
+         * pass fieldscatid = 0 so getFields only returns globally unassigned fields,
+         * instead of all fields regardless of category assignment.
+         */
+        if (!$assignedCatids && !isset($data->catid) && !isset($data->fieldscatid)) {
+            $data->fieldscatid = 0;
+        }
+
         // Getting the fields
         $fields = self::getFields($parts[0] . '.' . $parts[1], $data);
 
@@ -591,7 +599,7 @@ class FieldsHelper
         }
 
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('a.category_id'))
             ->from($db->quoteName('#__fields_categories', 'a'))
@@ -620,7 +628,7 @@ class FieldsHelper
         }
 
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('c.title'))
             ->from($db->quoteName('#__fields_categories', 'a'))
@@ -643,7 +651,7 @@ class FieldsHelper
     public static function getFieldsPluginId()
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('extension_id'))
             ->from($db->quoteName('#__extensions'))
             ->where($db->quoteName('folder') . ' = ' . $db->quote('system'))

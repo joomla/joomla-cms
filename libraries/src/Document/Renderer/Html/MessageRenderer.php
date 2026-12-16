@@ -13,9 +13,7 @@ use Joomla\CMS\Document\DocumentRenderer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Layout\LayoutHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML document renderer for the system message queue
@@ -82,7 +80,7 @@ class MessageRenderer extends DocumentRenderer
         // Build the sorted message list
         if (\is_array($messages) && !empty($messages)) {
             foreach ($messages as $msg) {
-                if (isset($msg['type']) && isset($msg['message'])) {
+                if (isset($msg['type'], $msg['message'])) {
                     $lists[$msg['type']][] = $msg['message'];
                 }
             }

@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Proxy;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Array read-only proxy class.
@@ -62,6 +60,6 @@ class ArrayReadOnlyProxy extends ArrayProxy implements ReadOnlyProxyInterface
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        throw new \RuntimeException(sprintf('ArrayReadOnlyProxy: trying to modify read-only element, by key "%s"', $offset));
+        throw new \RuntimeException(\sprintf('ArrayReadOnlyProxy: trying to modify read-only element, by key "%s"', $offset));
     }
 }

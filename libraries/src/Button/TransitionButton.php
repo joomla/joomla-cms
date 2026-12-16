@@ -11,9 +11,7 @@ namespace Joomla\CMS\Button;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The PublishedButton class.
@@ -62,7 +60,7 @@ class TransitionButton extends ActionButton
     {
         $default  = $this->unknownState;
 
-        $options['tip_title'] = $options['tip_title'] ?? ($options['title'] ?? $default['title']);
+        $options['tip_title'] ??= $options['title'] ?? $default['title'];
 
         return parent::render($value, $row, $options);
     }

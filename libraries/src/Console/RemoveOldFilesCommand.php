@@ -16,9 +16,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Console command for removing files which should have been cleared during an update
@@ -99,7 +97,7 @@ class RemoveOldFilesCommand extends AbstractCommand
         }
 
         $symfonyStyle->success(
-            sprintf(
+            \sprintf(
                 $dryRun ? '%s Files checked and %s would be deleted' : '%s Files checked and %s deleted',
                 \count($status['files_checked']),
                 ($dryRun ? \count($status['files_exist']) : \count($status['files_deleted']))
@@ -107,7 +105,7 @@ class RemoveOldFilesCommand extends AbstractCommand
         );
 
         $symfonyStyle->success(
-            sprintf(
+            \sprintf(
                 $dryRun ? '%s Folders checked and %s would be deleted' : '%s Folders checked and %s deleted',
                 \count($status['folders_checked']),
                 ($dryRun ? \count($status['folders_exist']) : \count($status['folders_deleted']))

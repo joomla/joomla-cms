@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Session\Session;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The newsfeed controller for ajax requests
@@ -62,9 +60,9 @@ class AjaxController extends BaseController
             // Add the title to each of the associated records
             $newsfeedsTable = $this->factory->createTable('Newsfeed', 'Administrator');
 
-            foreach ($associations as $lang => $association) {
+            foreach ($associations as $association) {
                 $newsfeedsTable->load($association->id);
-                $associations[$lang]->title = $newsfeedsTable->name;
+                $association->title = $newsfeedsTable->name;
             }
 
             $countContentLanguages = \count(LanguageHelper::getContentLanguages([0, 1], false));

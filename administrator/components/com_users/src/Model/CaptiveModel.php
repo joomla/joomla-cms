@@ -23,9 +23,7 @@ use Joomla\Component\Users\Administrator\DataShape\CaptiveRenderOptions;
 use Joomla\Component\Users\Administrator\Helper\Mfa as MfaHelper;
 use Joomla\Component\Users\Administrator\Table\MfaTable;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Captive Multi-factor Authentication page's model
@@ -53,14 +51,14 @@ class CaptiveModel extends BaseDatabaseModel
      * Similar code paths are followed by any canonical code which tries to load modules. So even if your template does
      * not use jdoc tags this code will still work as expected.
      *
-     * @param   CMSApplication|null  $app  The CMS application to manipulate
+     * @param   ?CMSApplication  $app  The CMS application to manipulate
      *
      * @return  void
      * @throws  \Exception
      *
      * @since 4.2.0
      */
-    public function suppressAllModules(CMSApplication $app = null): void
+    public function suppressAllModules(?CMSApplication $app = null): void
     {
         if (\is_null($app)) {
             $app = Factory::getApplication();
@@ -72,15 +70,15 @@ class CaptiveModel extends BaseDatabaseModel
     /**
      * Get the MFA records for the user which correspond to active plugins
      *
-     * @param   User|null  $user                The user for which to fetch records. Skip to use the current user.
-     * @param   bool       $includeBackupCodes  Should I include the backup codes record?
+     * @param   ?User  $user                The user for which to fetch records. Skip to use the current user.
+     * @param   bool   $includeBackupCodes  Should I include the backup codes record?
      *
      * @return  array
      * @throws  \Exception
      *
      * @since 4.2.0
      */
-    public function getRecords(User $user = null, bool $includeBackupCodes = false): array
+    public function getRecords(?User $user = null, bool $includeBackupCodes = false): array
     {
         if (\is_null($user)) {
             $user = $this->getCurrentUser();
@@ -202,7 +200,7 @@ class CaptiveModel extends BaseDatabaseModel
     /**
      * Load the Captive login page render options for a specific MFA record
      *
-     * @param   MfaTable  $record  The MFA record to process
+     * @param   ?MfaTable  $record  The MFA record to process
      *
      * @return  CaptiveRenderOptions  The rendering options
      * @since 4.2.0
@@ -426,7 +424,7 @@ class CaptiveModel extends BaseDatabaseModel
         $maxTries   = (int) $params->get('mfatrycount', 10);
         $blockHours = (int) $params->get('mfatrytime', 1);
 
-        $lastTryTime       = strtotime($method->last_try) ?: 0;
+        $lastTryTime       = $method->last_try !== null ? strtotime($method->last_try) : 0;
         $hoursSinceLastTry = (strtotime(Factory::getDate()->toSql()) - $lastTryTime) / 3600;
 
         if ($method->last_try !== null && $hoursSinceLastTry > $blockHours) {

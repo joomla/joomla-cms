@@ -14,9 +14,7 @@ use Joomla\CMS\Categories\CategoryFactoryInterface;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\Database\DatabaseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Default router factory.
@@ -55,13 +53,13 @@ class RouterFactory implements RouterFactoryInterface
      * The namespace must be like:
      * Joomla\Component\Content
      *
-     * @param   string                    $namespace        The namespace
-     * @param   CategoryFactoryInterface  $categoryFactory  The category object
-     * @param   DatabaseInterface         $db               The database object
+     * @param   string                     $namespace        The namespace
+     * @param   ?CategoryFactoryInterface  $categoryFactory  The category object
+     * @param   ?DatabaseInterface         $db               The database object
      *
      * @since   4.0.0
      */
-    public function __construct($namespace, CategoryFactoryInterface $categoryFactory = null, DatabaseInterface $db = null)
+    public function __construct($namespace, ?CategoryFactoryInterface $categoryFactory = null, ?DatabaseInterface $db = null)
     {
         $this->namespace       = $namespace;
         $this->categoryFactory = $categoryFactory;

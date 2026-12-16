@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\Registry\Registry;
 use Joomla\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_guidedtours
@@ -59,6 +57,9 @@ class GuidedToursHelper
             $uri = new Uri($item->url);
 
             if ($extension = $uri->getVar('option')) {
+                if ($extension === 'com_categories') {
+                    $extension = $uri->getVar('extension');
+                }
                 if (!$user->authorise('core.manage', $extension)) {
                     unset($items[$key]);
                 }

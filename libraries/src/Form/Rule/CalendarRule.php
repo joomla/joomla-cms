@@ -15,9 +15,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform
@@ -41,7 +39,7 @@ class CalendarRule extends FormRule
      *
      * @since   3.7.0
      */
-    public function test(\SimpleXMLElement $element, $value, $group = null, Registry $input = null, Form $form = null)
+    public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null)
     {
         // If the field is empty and not required, the field is valid.
         $required = ((string) $element['required'] === 'true' || (string) $element['required'] === 'required');
@@ -56,7 +54,7 @@ class CalendarRule extends FormRule
 
         try {
             return Factory::getDate($value) instanceof Date;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return false;
         }
     }

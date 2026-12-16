@@ -14,9 +14,7 @@ use Joomla\CMS\Form\FormRule;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Rule class for the Joomla Platform.
@@ -40,7 +38,7 @@ class FilePathRule extends FormRule
      *
      * @since   3.9.21
      */
-    public function test(\SimpleXMLElement $element, $value, $group = null, Registry $input = null, Form $form = null)
+    public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null)
     {
         $value = trim($value);
 
@@ -70,7 +68,7 @@ class FilePathRule extends FormRule
         // Check if $value is a valid path, which includes not allowing to break out of the current path
         try {
             Path::check($value);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // When there is an exception in the check path this is not valid
             return false;
         }

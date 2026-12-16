@@ -14,9 +14,7 @@ use Joomla\CMS\Document\Document;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\CMS\Router\Router;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Interface defining a Joomla! CMS Application class for web applications.
@@ -56,7 +54,7 @@ interface CMSWebApplicationInterface extends SessionAwareWebApplicationInterface
      *
      * @since      4.0.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Inject the router or load it from the dependency injection container
      *              Example: Factory::getContainer()->get($name);
      */

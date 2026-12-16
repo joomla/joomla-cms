@@ -11,9 +11,7 @@ namespace Joomla\CMS\Response;
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * JSON Response class.
@@ -85,7 +83,7 @@ class JsonResponse
             // Build the sorted messages list
             if (\is_array($messages) && \count($messages)) {
                 foreach ($messages as $message) {
-                    if (isset($message['type']) && isset($message['message'])) {
+                    if (isset($message['type'], $message['message'])) {
                         $lists[$message['type']][] = $message['message'];
                     }
                 }

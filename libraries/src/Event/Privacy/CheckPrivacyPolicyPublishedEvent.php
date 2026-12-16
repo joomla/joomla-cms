@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event\Privacy;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Privacy events.
@@ -28,7 +26,7 @@ class CheckPrivacyPolicyPublishedEvent extends PrivacyEvent
      * @var array
      *
      * @since  5.0.0
-     * @deprecated 5.0 will be removed in 6.0
+     * @deprecated 5.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['subject'];
 
@@ -51,8 +49,8 @@ class CheckPrivacyPolicyPublishedEvent extends PrivacyEvent
         }
 
         // For backward compatibility make sure the content is referenced
-        // @todo: Remove in Joomla 6
-        // @deprecated: Passing argument by reference is deprecated, and will not work in Joomla 6
+        // @todo: Remove in Joomla 7
+        // @deprecated: Passing argument by reference is deprecated, and will not work in Joomla 7
         if (key($arguments) === 0) {
             $this->arguments['subject'] = &$arguments[0];
         } elseif (\array_key_exists('subject', $arguments)) {

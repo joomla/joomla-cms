@@ -15,6 +15,8 @@ use Joomla\CMS\Cache\CacheControllerFactoryAwareTrait;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryAwareInterface;
 use Joomla\CMS\Form\FormFactoryAwareTrait;
+use Joomla\CMS\Language\LanguageFactoryAwareInterface;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Mail\MailerFactoryAwareInterface;
 use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\MVC\Model\ModelInterface;
@@ -32,16 +34,14 @@ use Joomla\Input\Input;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Factory to create MVC objects based on a namespace.
  *
  * @since  3.10.0
  */
-class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, SiteRouterAwareInterface, UserFactoryAwareInterface, MailerFactoryAwareInterface
+class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, SiteRouterAwareInterface, UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface, DispatcherAwareInterface, CacheControllerFactoryAwareInterface, DatabaseAwareInterface
 {
     use FormFactoryAwareTrait;
     use DispatcherAwareTrait;
@@ -50,6 +50,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
     use CacheControllerFactoryAwareTrait;
     use UserFactoryAwareTrait;
     use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * The namespace to create the objects from.
@@ -71,12 +72,12 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
      * The namespace must be like:
      * Joomla\Component\Content
      *
-     * @param   string                $namespace  The namespace
-     * @param   LoggerInterface|null  $logger     A logging instance to inject into the controller if required
+     * @param   string            $namespace  The namespace
+     * @param   ?LoggerInterface  $logger     A logging instance to inject into the controller if required
      *
      * @since   4.0.0
      */
-    public function __construct($namespace, LoggerInterface $logger = null)
+    public function __construct($namespace, ?LoggerInterface $logger = null)
     {
         $this->namespace = $namespace;
         $this->logger    = $logger;
@@ -115,6 +116,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
         $this->setCacheControllerOnObject($controller);
         $this->setUserFactoryOnObject($controller);
         $this->setMailerFactoryOnObject($controller);
+        $this->setLanguageFactoryOnObject($controller);
 
         if ($controller instanceof LoggerAwareInterface && $this->logger !== null) {
             $controller->setLogger($this->logger);
@@ -143,7 +145,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         if (!$prefix) {
             @trigger_error(
-                sprintf(
+                \sprintf(
                     'Calling %s() without a prefix is deprecated.',
                     __METHOD__
                 ),
@@ -166,12 +168,13 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
         $this->setCacheControllerOnObject($model);
         $this->setUserFactoryOnObject($model);
         $this->setMailerFactoryOnObject($model);
+        $this->setLanguageFactoryOnObject($model);
 
         if ($model instanceof DatabaseAwareInterface) {
             try {
                 $model->setDatabase($this->getDatabase());
-            } catch (DatabaseNotFoundException $e) {
-                @trigger_error(sprintf('Database must be set, this will not be caught anymore in 5.0.'), E_USER_DEPRECATED);
+            } catch (DatabaseNotFoundException) {
+                @trigger_error('Database must be set, this will not be caught anymore in 7.0.', E_USER_DEPRECATED);
                 $model->setDatabase(Factory::getContainer()->get(DatabaseInterface::class));
             }
         }
@@ -201,7 +204,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         if (!$prefix) {
             @trigger_error(
-                sprintf(
+                \sprintf(
                     'Calling %s() without a prefix is deprecated.',
                     __METHOD__
                 ),
@@ -247,7 +250,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         if (!$prefix) {
             @trigger_error(
-                sprintf(
+                \sprintf(
                     'Calling %s() without a prefix is deprecated.',
                     __METHOD__
                 ),
@@ -266,8 +269,8 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $db = \array_key_exists('dbo', $config) ? $config['dbo'] : $this->getDatabase();
-        } catch (DatabaseNotFoundException $e) {
-            @trigger_error(sprintf('Database must be set, this will not be caught anymore in 5.0.'), E_USER_DEPRECATED);
+        } catch (DatabaseNotFoundException) {
+            @trigger_error('Database must be set, this will not be caught anymore in 7.0.', E_USER_DEPRECATED);
             $db = Factory::getContainer()->get(DatabaseInterface::class);
         }
 
@@ -320,7 +323,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $object->setFormFactory($this->getFormFactory());
-        } catch (\UnexpectedValueException $e) {
+        } catch (\UnexpectedValueException) {
             // Ignore it
         }
     }
@@ -342,7 +345,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $object->setDispatcher($this->getDispatcher());
-        } catch (\UnexpectedValueException $e) {
+        } catch (\UnexpectedValueException) {
             // Ignore it
         }
     }
@@ -364,7 +367,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $object->setSiteRouter($this->getSiteRouter());
-        } catch (\UnexpectedValueException $e) {
+        } catch (\UnexpectedValueException) {
             // Ignore it
         }
     }
@@ -386,7 +389,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $object->setCacheControllerFactory($this->getCacheControllerFactory());
-        } catch (\UnexpectedValueException $e) {
+        } catch (\UnexpectedValueException) {
             // Ignore it
         }
     }
@@ -408,7 +411,7 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $object->setUserFactory($this->getUserFactory());
-        } catch (\UnexpectedValueException $e) {
+        } catch (\UnexpectedValueException) {
             // Ignore it
         }
     }
@@ -430,7 +433,29 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
 
         try {
             $object->setMailerFactory($this->getMailerFactory());
-        } catch (\UnexpectedValueException $e) {
+        } catch (\UnexpectedValueException) {
+            // Ignore it
+        }
+    }
+
+    /**
+     * Sets the internal mailer factory on the given object.
+     *
+     * @param   object  $object  The object
+     *
+     * @return  void
+     *
+     * @since   6.2.0
+     */
+    private function setLanguageFactoryOnObject($object): void
+    {
+        if (!$object instanceof LanguageFactoryAwareInterface) {
+            return;
+        }
+
+        try {
+            $object->setLanguageFactory($this->getLanguageFactory());
+        } catch (\UnexpectedValueException) {
             // Ignore it
         }
     }

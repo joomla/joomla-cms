@@ -13,9 +13,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\String\PunycodeHelper;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Email helper class, provides static methods to perform various tasks relevant
@@ -136,7 +134,7 @@ abstract class MailHelper
         $allowed = "a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-";
         $regex   = "/^[$allowed][\.$allowed]{0,63}$/";
 
-        if (!preg_match($regex, $local) || substr($local, -1) === '.' || $local[0] === '.' || preg_match('/\.\./', $local)) {
+        if (!preg_match($regex, $local) || str_ends_with($local, '.') || $local[0] === '.' || preg_match('/\.\./', $local)) {
             return false;
         }
 
@@ -159,8 +157,12 @@ abstract class MailHelper
         $regex        = '/^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/';
 
         foreach ($domain_array as $domain) {
-            // Convert domain to punycode
-            $domain = PunycodeHelper::toPunycode($domain);
+            try {
+                // Convert domain to punycode
+                $domain = PunycodeHelper::toPunycode($domain);
+            } catch (\Exception $e) {
+                return false;
+            }
 
             // Must be something
             if (!$domain) {
@@ -173,7 +175,7 @@ abstract class MailHelper
             }
 
             // Check for a dash at the beginning of the domain
-            if (strpos($domain, '-') === 0) {
+            if (str_starts_with($domain, '-')) {
                 return false;
             }
 
@@ -202,7 +204,7 @@ abstract class MailHelper
         $siteUrl = Uri::root();
 
         // Replace none SEF URLs by absolute SEF URLs
-        if (strpos($content, 'href="index.php?') !== false) {
+        if (str_contains($content, 'href="index.php?')) {
             preg_match_all('#href="index.php\?([^"]+)"#m', $content, $matches);
 
             foreach ($matches[1] as $urlQueryString) {
@@ -221,7 +223,7 @@ abstract class MailHelper
         $attributes = ['href=', 'src=', 'poster=', 'loading=', 'data-path='];
 
         foreach ($attributes as $attribute) {
-            if (strpos($content, $attribute) !== false) {
+            if (str_contains($content, $attribute)) {
                 // If the attribute is 'loading=', remove loading="lazy"
                 if ($attribute === 'loading=') {
                     $content = preg_replace('/\s' . $attribute . '"lazy"/i', '', $content);

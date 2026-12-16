@@ -12,9 +12,7 @@ namespace Joomla\Component\Guidedtours\Administrator\Helper;
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Guidedtours component helper.
@@ -24,7 +22,7 @@ use Joomla\CMS\Factory;
 class GuidedtoursHelper
 {
     /**
-     * Load the translation files for an Guided Tour
+     * Load the translation files for a Guided Tour
      *
      * @param   string  $uid    Guided Tour Unique Identifier
      * @param   boolean $steps  Should tour steps language file be loaded
@@ -46,7 +44,7 @@ class GuidedtoursHelper
 
         // The uid has an extension separator so we need to check the extension language files
         if (strpos($uid, '.') > 0) {
-            list($extension, $tourid) = explode('.', $uid, 2);
+            [$extension, $tourid] = explode('.', $uid, 2);
 
             $source = '';
 

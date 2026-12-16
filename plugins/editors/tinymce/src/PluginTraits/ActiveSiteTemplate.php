@@ -12,9 +12,7 @@ namespace Joomla\Plugin\Editors\TinyMCE\PluginTraits;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Gets the active Site template style.
@@ -33,7 +31,7 @@ trait ActiveSiteTemplate
     protected function getActiveSiteTemplate()
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__template_styles'))
             ->where(
@@ -47,7 +45,7 @@ trait ActiveSiteTemplate
 
         try {
             return $db->loadObject();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $this->getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 
             return new \stdClass();

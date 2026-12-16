@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Abstract Extension Model.
@@ -31,13 +29,13 @@ class InstallerModel extends ListModel
     /**
      * Constructor.
      *
-     * @param   array                $config   An optional associative array of configuration settings.
-     * @param   MVCFactoryInterface  $factory  The factory.
+     * @param   array                 $config   An optional associative array of configuration settings.
+     * @param   ?MVCFactoryInterface  $factory  The factory.
      *
      * @see     \Joomla\CMS\MVC\Model\ListModel
      * @since   1.6
      */
-    public function __construct($config = [], MVCFactoryInterface $factory = null)
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         if (empty($config['filter_fields'])) {
             $config['filter_fields'] = [
@@ -70,7 +68,7 @@ class InstallerModel extends ListModel
         $listDirn  = $this->getState('list.direction', 'asc');
 
         // Replace slashes so preg_match will work
-        $search = $this->getState('filter.search');
+        $search = $this->getState('filter.search', '');
         $search = str_replace('/', ' ', $search);
         $db     = $this->getDatabase();
 
@@ -126,7 +124,7 @@ class InstallerModel extends ListModel
                 $this->setState('list.limitstart', 0);
             }
 
-            return \array_slice($result, $limitstart, $limit ?: null);
+            return \array_slice($result, $limitstart ?: 0, $limit ?: null);
         }
 
         // Process searching, ordering and pagination for regular database fields.

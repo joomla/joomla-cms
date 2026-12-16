@@ -19,9 +19,7 @@ use Joomla\Event\Dispatcher;
 use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Authentication class, provides an interface for the Joomla authentication system
@@ -97,12 +95,12 @@ class Authentication
     /**
      * Constructor
      *
-     * @param   string               $pluginType  The plugin type to run authorisation and authentication on
-     * @param   DispatcherInterface  $dispatcher  The event dispatcher we're going to use
+     * @param   string                $pluginType  The plugin type to run authorisation and authentication on
+     * @param   ?DispatcherInterface  $dispatcher  The event dispatcher we're going to use
      *
      * @since   1.7.0
      */
-    public function __construct(string $pluginType = 'authentication', DispatcherInterface $dispatcher = null)
+    public function __construct(string $pluginType = 'authentication', ?DispatcherInterface $dispatcher = null)
     {
         // Set the dispatcher
         if (!\is_object($dispatcher)) {

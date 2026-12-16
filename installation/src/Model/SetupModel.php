@@ -17,9 +17,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Setup model for the Joomla Core Installer.
@@ -28,20 +26,6 @@ use Joomla\Utilities\ArrayHelper;
  */
 class SetupModel extends BaseInstallationModel
 {
-    /**
-     * Get the current setup options from the session.
-     *
-     * @return  array  An array of options from the session.
-     *
-     * @since   3.1
-     */
-    public function getOptions()
-    {
-        if (!empty(Factory::getSession()->get('setup.options', []))) {
-            return Factory::getSession()->get('setup.options', []);
-        }
-    }
-
     /**
      * Store the current setup options in the session.
      *
@@ -73,7 +57,7 @@ class SetupModel extends BaseInstallationModel
         }
 
         // Get the session
-        $session            = Factory::getSession();
+        $session            = Factory::getApplication()->getSession();
         $options['helpurl'] = $session->get('setup.helpurl', null);
 
         // Merge the new setup options into the current ones and store in the session.
@@ -99,7 +83,7 @@ class SetupModel extends BaseInstallationModel
         }
 
         // Get the form.
-        Form::addFormPath(JPATH_COMPONENT . '/forms');
+        Form::addFormPath(JPATH_BASE . '/forms');
 
         try {
             $form = Form::getInstance('jform', $view, ['control' => 'jform']);

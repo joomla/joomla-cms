@@ -12,9 +12,7 @@ namespace Joomla\CMS\Feed;
 use Joomla\CMS\Feed\Parser\NamespaceParserInterface;
 use Joomla\CMS\Filter\InputFilter;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Feed Parser class.
@@ -58,12 +56,12 @@ abstract class FeedParser
     /**
      * Constructor.
      *
-     * @param   \XMLReader   $stream       The XMLReader stream object for the feed.
-     * @param   InputFilter  $inputFilter  The InputFilter object to be used
+     * @param   \XMLReader    $stream       The XMLReader stream object for the feed.
+     * @param   ?InputFilter  $inputFilter  The InputFilter object to be used
      *
      * @since   3.1.4
      */
-    public function __construct(\XMLReader $stream, InputFilter $inputFilter = null)
+    public function __construct(\XMLReader $stream, ?InputFilter $inputFilter = null)
     {
         $this->stream      = $stream;
         $this->inputFilter = $inputFilter ?: InputFilter::getInstance([], [], 1, 1);

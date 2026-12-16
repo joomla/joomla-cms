@@ -15,9 +15,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * UrlFolderInstaller Plugin.
@@ -26,15 +24,6 @@ use Joomla\Event\SubscriberInterface;
  */
 final class UrlInstaller extends CMSPlugin implements SubscriberInterface
 {
-    /**
-     * Application object.
-     *
-     * @var    \Joomla\CMS\Application\CMSApplication
-     * @since  4.0.0
-     * @deprecated 6.0 Is needed for template overrides, use getApplication instead
-     */
-    protected $app;
-
     /**
      * Returns an array of events this subscriber will listen to.
      *
