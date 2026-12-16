@@ -11,13 +11,12 @@ namespace Joomla\CMS\UCM;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\Table\CoreContent;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Table\TableInterface;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for implementing UCM
@@ -115,7 +114,7 @@ class UCMContent extends UCMBase
             $pk = explode(',', $pk);
         }
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__ucm_content'))
             ->where($db->quoteName('core_type_id') . ' = :typeId')
             ->whereIn($db->quoteName('core_content_item_id'), $pk)
@@ -190,7 +189,7 @@ class UCMContent extends UCMBase
      */
     protected function store($data, ?TableInterface $table = null, $primaryKey = null)
     {
-        $table = $table ?: Table::getInstance('CoreContent');
+        $table = $table ?: new CoreContent(Factory::getDbo());
 
         $typeId     = $this->getType()->type->type_id;
         $primaryKey = $primaryKey ?: $this->getPrimaryKey($typeId, $data['core_content_item_id']);
@@ -224,7 +223,7 @@ class UCMContent extends UCMBase
     public function getPrimaryKey($typeId, $contentItemId)
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('ucm_id'))
             ->from($db->quoteName('#__ucm_base'))
             ->where(

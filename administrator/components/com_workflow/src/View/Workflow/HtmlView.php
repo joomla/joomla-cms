@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Workflow\Administrator\Helper\WorkflowHelper;
 use Joomla\Component\Workflow\Administrator\Model\WorkflowModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class to add or edit a workflow
@@ -103,6 +101,10 @@ class HtmlView extends BaseHtmlView
         if (!empty($parts)) {
             $this->section = array_shift($parts);
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task', 'workflow.edit');
 
         // Set the toolbar
         $this->addToolbar();

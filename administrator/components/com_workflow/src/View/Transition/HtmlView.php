@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Workflow\Administrator\Helper\StageHelper;
 use Joomla\Component\Workflow\Administrator\Model\TransitionModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class to add or edit a transition of a workflow
@@ -65,7 +63,7 @@ class HtmlView extends BaseHtmlView
     /**
      * The application input object.
      *
-     * @var    \Joomla\CMS\Input\Input
+     * @var    \Joomla\Input\Input
      * @since  4.0.0
      */
     protected $input;
@@ -137,6 +135,10 @@ class HtmlView extends BaseHtmlView
 
         // Get the ID of workflow
         $this->workflowID = $this->input->getCmd("workflow_id");
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task', 'transition.edit');
 
         // Set the toolbar
         $this->addToolbar();

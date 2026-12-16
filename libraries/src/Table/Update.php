@@ -13,9 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Update table
@@ -102,7 +100,7 @@ class Update extends Table
             $where[] = $col . ' = ' . $db->quote($val);
         }
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName($this->_tbl_key))
             ->from($db->quoteName($this->_tbl))
             ->where(implode(' AND ', $where));

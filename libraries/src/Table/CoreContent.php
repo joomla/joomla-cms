@@ -20,9 +20,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Core content table
@@ -178,7 +176,7 @@ class CoreContent extends Table implements CurrentUserInterface
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName('core_content_id'))
             ->from($db->quoteName('#__ucm_content'))
             ->where(
@@ -264,7 +262,7 @@ class CoreContent extends Table implements CurrentUserInterface
     {
         // Store the ucm_base row
         $db         = $this->getDatabase();
-        $query      = $db->getQuery(true);
+        $query      = $db->createQuery();
         $languageId = ContentHelper::getLanguageId($this->core_language);
 
         // Selecting "all languages" doesn't give a language id - we can't store a blank string in non mysql databases, so save 0 (the default value)
