@@ -92,6 +92,7 @@ class FeedView extends BaseHtmlView
                 if (!empty($obj->image_intro)) {
                     $description = '<p>' . HTMLHelper::_('image', $obj->image_intro, $obj->image_intro_alt) . '</p>';
                 }
+
                 $description .= $item->core_body;
                 $author      = $item->core_created_by_alias ?: $item->author;
                 $date        = ($item->displayDate ? date('r', strtotime($item->displayDate)) : '');
