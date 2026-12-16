@@ -24,9 +24,7 @@ use Joomla\CMS\Toolbar\Button\PopupButton;
 use Joomla\CMS\Toolbar\Button\SeparatorButton;
 use Joomla\CMS\Toolbar\Button\StandardButton;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * ToolBar handler
@@ -147,7 +145,7 @@ class Toolbar
     {
         $toolbar = Factory::getApplication()->getDocument()->getToolbar($name);
 
-        // @todo b/c remove with Joomla 7.0 or removed in 6.0 with this function
+        // @todo b/c remove with Joomla 7.0 or removed in 7.0 with this function
         if (empty(self::$instances[$name])) {
             self::$instances[$name] = $toolbar;
         }
@@ -198,7 +196,7 @@ class Toolbar
 
         @trigger_error(
             \sprintf(
-                '%s::appendButton() should only accept %s instance in Joomla 6.0.',
+                '%s::appendButton() should only accept %s instance in Joomla 7.0.',
                 static::class,
                 ToolbarButton::class
             ),
@@ -275,7 +273,7 @@ class Toolbar
 
         @trigger_error(
             \sprintf(
-                '%s::prependButton() should only accept %s instance in Joomla 6.0.',
+                '%s::prependButton() should only accept %s instance in Joomla 7.0.',
                 static::class,
                 ToolbarButton::class
             ),
@@ -409,7 +407,7 @@ class Toolbar
     {
         @trigger_error(
             \sprintf(
-                'Registering lookup paths for toolbar buttons is deprecated and will be removed in Joomla 6.0.'
+                'Registering lookup paths for toolbar buttons is deprecated and will be removed in Joomla 7.0.'
                     . ' %1$s objects should be autoloaded or a custom %2$s implementation supporting path lookups provided.',
                 ToolbarButton::class,
                 ToolbarFactoryInterface::class
@@ -446,7 +444,7 @@ class Toolbar
     {
         @trigger_error(
             \sprintf(
-                'Lookup paths for %s objects is deprecated and will be removed in Joomla 6.0.',
+                'Lookup paths for %s objects is deprecated and will be removed in Joomla 7.0.',
                 ToolbarButton::class
             ),
             E_USER_DEPRECATED

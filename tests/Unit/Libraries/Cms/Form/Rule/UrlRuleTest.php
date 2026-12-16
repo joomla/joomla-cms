@@ -12,11 +12,12 @@ namespace Joomla\Tests\Unit\Libraries\Cms\Form\Rule;
 
 use Joomla\CMS\Form\Rule\UrlRule;
 use Joomla\Tests\Unit\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Test class for UrlRule.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  5.4.3
  */
 class UrlRuleTest extends UnitTestCase
 {
@@ -25,9 +26,9 @@ class UrlRuleTest extends UnitTestCase
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   5.4.3
      */
-    public function dataTest(): array
+    public static function dataTest(): array
     {
         $xml = new \SimpleXMLElement('<field
 			name="unittest"
@@ -84,11 +85,11 @@ class UrlRuleTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
-     * @dataProvider dataTest
+     * @since   5.4.3
      */
+    #[DataProvider('dataTest')]
     public function testRule(bool $expected, \SimpleXMLElement $element, string $value): void
     {
-        $this->assertEquals($expected, (new UrlRule())->test(clone $element, $value));
+        $this->assertSame($expected, (new UrlRule())->test(clone $element, $value));
     }
 }

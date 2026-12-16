@@ -17,9 +17,7 @@ use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User controller class.
@@ -172,6 +170,8 @@ class UserController extends FormController
      */
     public function active(): void
     {
+        $this->checkToken();
+
         // Get the ID of the user
         $userId = $this->input->getString('userid', '');
 

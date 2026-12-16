@@ -1,1 +1,5 @@
-ALTER TABLE "#__fields" ADD COLUMN "include_childcategories" smallint DEFAULT 1 NOT NULL /** CAN FAIL **/;
+--
+-- Add position column to workflow stages table
+--
+
+ALTER TABLE "#__workflow_stages" ADD COLUMN "position" text NULL /** CAN FAIL **/;

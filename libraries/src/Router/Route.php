@@ -14,9 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\DI\Exception\KeyNotFoundException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Route handling class
@@ -100,7 +98,7 @@ class Route
         } catch (\RuntimeException) {
             /**
              * @deprecated  3.9 this method will not fail silently from 7.0
-             *              Before 3.9.0 this method failed silently on router error. This B/C will be removed in Joomla 6.0
+             *              Before 3.9.0 this method failed silently on router error. This B/C will be removed in Joomla 7.0
              */
             return null;
         }
