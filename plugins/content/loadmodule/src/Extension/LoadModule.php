@@ -126,8 +126,7 @@ final class LoadModule extends CMSPlugin implements SubscriberInterface
 
                     if (isset(self::$recursionProtection[$key])) {
                         $this->loadLanguage();
-                        $output = Text::sprintf('PLG_LOADMODULE_ERROR_RECURSION_POSITION', $position);
-                        $this->getApplication()->enqueueMessage($output, 'warning');
+                        $output = Text::sprintf('PLG_LOADMODULE_ERROR_RECURSION', str_replace('{', '&#123;', $match[0]));
 
                         if (($start = strpos($article->text, $match[0])) !== false) {
                             $article->text = substr_replace($article->text, $output, $start, \strlen($match[0]));
@@ -183,9 +182,7 @@ final class LoadModule extends CMSPlugin implements SubscriberInterface
 
                     if (isset(self::$recursionProtection[$key])) {
                         $this->loadLanguage();
-                        $moduleLabel = $title !== '' ? $module . ' (' . $title . ')' : $module;
-                        $output      = Text::sprintf('PLG_LOADMODULE_ERROR_RECURSION_MODULE', $moduleLabel);
-                        $this->getApplication()->enqueueMessage($output, 'warning');
+                        $output = Text::sprintf('PLG_LOADMODULE_ERROR_RECURSION', str_replace('{', '&#123;', $matchmod[0]));
 
                         if (($start = strpos($article->text, $matchmod[0])) !== false) {
                             $article->text = substr_replace($article->text, $output, $start, \strlen($matchmod[0]));
@@ -222,8 +219,7 @@ final class LoadModule extends CMSPlugin implements SubscriberInterface
 
                     if (isset(self::$recursionProtection[$key])) {
                         $this->loadLanguage();
-                        $output = Text::sprintf('PLG_LOADMODULE_ERROR_RECURSION_ID', $id);
-                        $this->getApplication()->enqueueMessage($output, 'warning');
+                        $output = Text::sprintf('PLG_LOADMODULE_ERROR_RECURSION', str_replace('{', '&#123;', $match[0]));
 
                         if (($start = strpos($article->text, $match[0])) !== false) {
                             $article->text = substr_replace($article->text, $output, $start, \strlen($match[0]));
