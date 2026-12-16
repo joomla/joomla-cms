@@ -451,7 +451,7 @@ class LanguageHelper
             return [];
         }
 
-        $cacheFile = JPATH_CACHE . '/language/' . ltrim(str_replace([JPATH_ROOT, '/'], ['', '-'], $fileName), '-') . '.' . filemtime($fileName) . '.php';
+        $cacheFile = self::getIniCacheFile($fileName);
 
         if (is_file($cacheFile)) {
             $result = include $cacheFile;
@@ -556,7 +556,34 @@ class LanguageHelper
         // The parsed strings are cached by the modification time of the file, so PHP must not remember the old one
         clearstatcache(true, $fileName);
 
+        // A file that is written twice within a second keeps its modification time, and with it the strings that
+        // were cached after the first write. The next write would start from them and lose the second one.
+        $cacheFile = self::getIniCacheFile($fileName);
+
+        if (is_file($cacheFile)) {
+            try {
+                File::delete($cacheFile);
+            } catch (FilesystemException $e) {
+                // We ignore the error, as the file is for caching only.
+            }
+        }
+
         return $result;
+    }
+
+    /**
+     * Returns the file the parsed strings of a language file are cached in. Its name carries the modification time
+     * of the language file, so a changed file is parsed again.
+     *
+     * @param   string  $fileName  Path of the language file, which has to exist
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function getIniCacheFile(string $fileName): string
+    {
+        return JPATH_CACHE . '/language/' . ltrim(str_replace([JPATH_ROOT, '/'], ['', '-'], $fileName), '-') . '.' . filemtime($fileName) . '.php';
     }
 
     /**
