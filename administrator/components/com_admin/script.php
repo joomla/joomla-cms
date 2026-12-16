@@ -170,7 +170,7 @@ class JoomlaInstallerScript
         try {
             // Get the params for the stats plugin
             $params = $db->setQuery(
-                $db->getQuery(true)
+                $db->createQuery()
                     ->select($db->quoteName('params'))
                     ->from($db->quoteName('#__extensions'))
                     ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
@@ -192,7 +192,7 @@ class JoomlaInstallerScript
 
         $params = json_encode($params);
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->update($db->quoteName('#__extensions'))
             ->set($db->quoteName('params') . ' = ' . $db->quote($params))
             ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
@@ -260,7 +260,7 @@ class JoomlaInstallerScript
 
     /**
      * Uninstall extensions and optionally migrate their parameters when
-     * updating from a version older than 6.0.0.
+     * updating from a version older than 7.0.0.
      *
      * @return  void
      *
@@ -268,8 +268,8 @@ class JoomlaInstallerScript
      */
     protected function uninstallExtensions()
     {
-        // Don't uninstall extensions when not updating from a version older than 6.0.0
-        if (empty($this->fromVersion) || version_compare($this->fromVersion, '6.0.0', 'ge')) {
+        // Don't uninstall extensions when not updating from a version older than 7.0.0
+        if (empty($this->fromVersion) || version_compare($this->fromVersion, '7.0.0', 'ge')) {
             return true;
         }
 
@@ -287,13 +287,15 @@ class JoomlaInstallerScript
              * ['type' => 'plugin', 'element' => 'demotasks', 'folder' => 'task', 'client_id' => 0, 'pre_function' => null],
              * ['type' => 'plugin', 'element' => 'compat', 'folder' => 'system', 'client_id' => 0, 'pre_function' => 'migrateCompatPlugin'],
              */
+            // Uninstall the old joomla 6 compatibility plugin
+            ['type' => 'plugin', 'element' => 'compat6', 'folder' => 'behaviour', 'client_id' => 0, 'pre_function' => null],
         ];
 
         $db = Factory::getDbo();
 
         foreach ($extensions as $extension) {
             $row = $db->setQuery(
-                $db->getQuery(true)
+                $db->createQuery()
                     ->select('*')
                     ->from($db->quoteName('#__extensions'))
                     ->where($db->quoteName('type') . ' = ' . $db->quote($extension['type']))
@@ -317,7 +319,7 @@ class JoomlaInstallerScript
 
                 // Unlock and unprotect the plugin so we can uninstall it
                 $db->setQuery(
-                    $db->getQuery(true)
+                    $db->createQuery()
                         ->update($db->quoteName('#__extensions'))
                         ->set($db->quoteName('locked') . ' = 0')
                         ->set($db->quoteName('protected') . ' = 0')
@@ -349,7 +351,7 @@ class JoomlaInstallerScript
 
         // Attempt to refresh manifest caches
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from('#__extensions');
 
@@ -412,95 +414,65 @@ class JoomlaInstallerScript
         ];
 
         $files = [
-            // From 5.x to 6.0
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-03-11.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-03-17.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-07-12.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-07-25.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-07-29.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-08-21.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-08-26.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-08-28.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-08-29.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-08-30.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-09-02.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-09-06.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-09-09.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.0.0-2023-09-11.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2023-11-28.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2024-01-04.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2024-02-10.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2024-02-24.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2024-02-25.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2024-03-08.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.0-2024-03-28.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.1.1-2024-04-18.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.2.0-2024-07-02.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.2.0-2024-07-19.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.2.0-2024-08-22.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.2.0-2024-09-17.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.2.2-2024-09-24.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.3.0-2024-10-13.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.3.0-2024-10-26.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.3.0-2024-12-09.sql',
-            '/administrator/components/com_admin/sql/updates/mysql/5.3.0-2024-12-19.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-03-11.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-03-17.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-07-12.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-07-25.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-07-29.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-08-21.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-08-26.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-08-28.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-08-29.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-08-30.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-09-02.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-09-06.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-09-09.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.0.0-2023-09-11.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.0-2023-11-28.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.0-2024-02-10.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.0-2024-02-24.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.0-2024-02-25.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.0-2024-03-08.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.0-2024-03-28.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.1.1-2024-04-18.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.2.0-2024-07-02.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.2.0-2024-07-19.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.2.0-2024-08-22.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.2.0-2024-09-17.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.2.2-2024-09-24.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.3.0-2024-10-26.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.3.0-2024-12-09.sql',
-            '/administrator/components/com_admin/sql/updates/postgresql/5.3.0-2024-12-19.sql',
-            '/administrator/components/com_finder/helpers/indexer/adapter.php',
-            '/administrator/components/com_finder/helpers/indexer/helper.php',
-            '/administrator/components/com_finder/helpers/indexer/parser.php',
-            '/administrator/components/com_finder/helpers/indexer/query.php',
-            '/administrator/components/com_finder/helpers/indexer/result.php',
-            '/administrator/components/com_finder/helpers/indexer/taxonomy.php',
-            '/administrator/components/com_finder/helpers/indexer/token.php',
-            '/libraries/src/Application/BaseApplication.php',
-            '/libraries/src/Application/CLI/CliInput.php',
-            '/libraries/src/Application/CLI/CliOutput.php',
-            '/libraries/src/Application/CLI/ColorStyle.php',
-            '/libraries/src/Application/CLI/Output/Processor/ColorProcessor.php',
-            '/libraries/src/Application/CLI/Output/Processor/ProcessorInterface.php',
-            '/libraries/src/Application/CLI/Output/Stdout.php',
-            '/libraries/src/Application/CLI/Output/Xml.php',
-            '/libraries/src/Application/CliApplication.php',
-            '/libraries/src/Input/Cookie.php',
-            '/libraries/src/Input/Files.php',
-            '/libraries/src/Input/Input.php',
-            '/libraries/src/Input/Json.php',
+            // From 6.x to 7.0
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2024-08-11.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-03-25.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-05-20.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-08-02.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-08-16.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-08-17.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-09-05.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-09-16.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-09-17.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-09-23.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-09-26.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.0-2025-10-11.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.0.1-2025-10-29.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2025-10-30.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2025-11-29.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2026-01-29.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2026-02-06.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2026-03-07.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2026-03-10.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.0-2026-03-13.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.1.4-2026-08-27.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-07-21.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-08-05.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-08-09.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-08-10.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-09-15.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2024-08-11.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-03-25.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-05-20.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-08-02.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-08-16.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-08-17.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-09-05.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-09-16.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-09-17.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-09-23.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-09-26.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-10-10.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-10-11.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.0.1-2025-10-29.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2025-10-30.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2025-11-29.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2026-01-29.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2026-02-06.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2026-03-07.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2026-03-10.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.0-2026-03-13.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.1.4-2026-08-27.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-07-21.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-05.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-09.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-10.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-09-15.sql',
+            '/libraries/src/Encrypt/AES/Mcrypt.php',
         ];
 
         $folders = [
-            // From 5.x to 6.0
-            '/libraries/src/Application/CLI/Output/Processor',
-            '/libraries/src/Application/CLI/Output',
-            '/libraries/src/Application/CLI',
-            '/administrator/components/com_finder/helpers/indexer',
+            // From 6.x to 7.0
         ];
 
         $status['files_checked']   = $files;
@@ -558,7 +530,7 @@ class JoomlaInstallerScript
      */
     public function updateAssets($installer)
     {
-        // List all components added since 6.0
+        // List all components added since 7.0
         $newComponents = [
             // Components to be added here
         ];
@@ -626,11 +598,11 @@ class JoomlaInstallerScript
             return true;
         }
 
-        if (empty($this->fromVersion) || version_compare($this->fromVersion, '6.0.0', 'ge')) {
+        if (empty($this->fromVersion) || version_compare($this->fromVersion, '7.0.0', 'ge')) {
             return true;
         }
 
-        // Add here code which shall be executed only when updating from an older version than 6.0.0
+        // Add here code which shall be executed only when updating from an older version than 7.0.0
 
         // Refresh versionable assets cache.
         Factory::getApplication()->flushAssets();
@@ -648,7 +620,7 @@ class JoomlaInstallerScript
     protected function fixFilenameCasing()
     {
         $files = [
-            // From 5.x to 6.0
+            // From 6.x to 7.0
         ];
 
         foreach ($files as $old => $expected) {

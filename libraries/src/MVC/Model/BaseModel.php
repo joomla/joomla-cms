@@ -11,7 +11,6 @@ namespace Joomla\CMS\MVC\Model;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Object\LegacyErrorHandlingTrait;
-use Joomla\CMS\Object\LegacyPropertyManagementTrait;
 use Joomla\Filesystem\Path;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -29,8 +28,6 @@ abstract class BaseModel implements ModelInterface, StatefulModelInterface
     use StateBehaviorTrait;
     use LegacyModelLoaderTrait;
     use LegacyErrorHandlingTrait;
-    use LegacyPropertyManagementTrait;
-
 
     /**
      * The model (base) name
@@ -89,7 +86,7 @@ abstract class BaseModel implements ModelInterface, StatefulModelInterface
      *
      * @since       3.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Will be removed without replacement. Get the model through the MVCFactory + namespace instead
      *
      * @see LegacyModelLoaderTrait::getInstance()

@@ -26,7 +26,7 @@ use Joomla\Registry\Registry;
  *
  * @since  1.5
  */
-abstract class LoggedHelper
+class LoggedHelper
 {
     /**
      * Get a list of logged users.
@@ -37,16 +37,19 @@ abstract class LoggedHelper
      *
      * @return  mixed  An array of users, or false on error.
      *
+     * @since   5.4.0
+     *
      * @throws  \RuntimeException
      */
-    public static function getList(Registry $params, CMSApplication $app, DatabaseInterface $db)
+    public function getUsers(Registry $params, CMSApplication $app, DatabaseInterface $db): mixed
     {
         $user  = $app->getIdentity();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('s.time, s.client_id, u.id, u.name, u.username')
             ->from('#__session AS s')
-            ->join('LEFT', '#__users AS u ON s.userid = u.id')
+            ->join('RIGHT', '#__users AS u ON s.userid = u.id')
             ->where('s.guest = 0')
+            ->order('s.time DESC')
             ->setLimit($params->get('count', 5), 0);
 
         $db->setQuery($query);
@@ -78,11 +81,13 @@ abstract class LoggedHelper
     /**
      * Get the alternate title for the module
      *
-     * @param   \Joomla\Registry\Registry  $params  The module parameters.
+     * @param   Registry  $params  The module parameters.
+     *
+     * @since   5.4.0
      *
      * @return  string    The alternate title for the module.
      */
-    public static function getTitle($params)
+    public function getModuleTitle($params): string
     {
         return Text::plural('MOD_LOGGED_TITLE', $params->get('count', 5));
     }

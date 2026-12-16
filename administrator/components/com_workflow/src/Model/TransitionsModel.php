@@ -16,6 +16,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Joomla\Utilities\ArrayHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -131,7 +132,7 @@ class TransitionsModel extends ListModel
     public function getListQuery()
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query
             ->select(
@@ -141,6 +142,7 @@ class TransitionsModel extends ListModel
                     $db->quoteName('t.from_stage_id'),
                     $db->quoteName('t.to_stage_id'),
                     $db->quoteName('t.published'),
+                    $db->quoteName('t.workflow_id'),
                     $db->quoteName('t.checked_out'),
                     $db->quoteName('t.checked_out_time'),
                     $db->quoteName('t.ordering'),
@@ -245,6 +247,6 @@ class TransitionsModel extends ListModel
             $table->load($workflowId);
         }
 
-        return (object) $table->getProperties();
+        return (object) ArrayHelper::fromObject($table, false);
     }
 }

@@ -1,15 +1,15 @@
 
 includes:
+	- phpstan-baseline.neon
 	- libraries/vendor/phpstan/phpstan-deprecation-rules/rules.neon
 	- build/phpstan/phpstan.neon
 
 parameters:
 	level: 0
-	phpVersion: 80100
+	phpVersion: 80300
 	reportUnmatchedIgnoredErrors: false
 	scanDirectories:
 		- libraries/php-encryption
-		- libraries/phpass
 	scanFiles:
 		- libraries/loader.php
 		- libraries/namespacemap.php
@@ -38,9 +38,3 @@ parameters:
 			paths:
 				- components/*
 				- administrator/components/*
-		-
-			message: '#Call to protected method [a-zA-Z0-9\\_]+\(\) of class Joomla\\CMS\\.*\.#'
-			paths:
-				- plugins/*
-		-
-			message: '#Call to deprecated method \_\(\) of class Joomla\\CMS\\Language\\Language.*#'

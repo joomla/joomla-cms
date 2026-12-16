@@ -42,7 +42,7 @@ class FeedHelper
         try {
             $feed   = new FeedFactory();
             $rssDoc = $feed->getFeed($rssurl);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return Text::_('MOD_FEED_ERR_FEED_NOT_RETRIEVED');
         }
 
@@ -53,24 +53,5 @@ class FeedHelper
         if ($rssDoc) {
             return $rssDoc;
         }
-    }
-
-    /**
-     * Retrieve feed information
-     *
-     * @param   \Joomla\Registry\Registry  $params  module parameters
-     *
-     * @return  \Joomla\CMS\Feed\Feed|string
-     *
-     * @deprecated 5.1.0 will be removed in 7.0
-     *              Use the non-static method getFeedInformation
-     *              Example: Factory::getApplication()->bootModule('mod_feed', 'site')
-     *                           ->getHelper('FeedHelper')
-     *                           ->getFeedInformation($params, Factory::getApplication())
-     *
-     */
-    public static function getFeed($params)
-    {
-        return (new self())->getFeedInformation($params);
     }
 }

@@ -39,7 +39,7 @@ final class Version
      * @var    integer
      * @since  3.8.0
      */
-    public const MAJOR_VERSION = 6;
+    public const MAJOR_VERSION = 7;
 
     /**
      * Minor release version.
@@ -82,7 +82,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const CODENAME = 'Kuimarisha';
+    public const CODENAME = 'TBD';
 
     /**
      * Release date.
@@ -90,7 +90,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const RELDATE = '14-August-2024';
+    public const RELDATE = '12-October-2027';
 
     /**
      * Release time.
@@ -98,8 +98,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-
-    public const RELTIME = '08:38';
+    public const RELTIME = '16:00';
 
     /**
      * Release timezone.

@@ -10,7 +10,8 @@
 
 namespace Joomla\Module\PrivacyDashboard\Administrator\Helper;
 
-use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseAwareInterface;
+use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\Exception\ExecutionFailureException;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -22,19 +23,21 @@ use Joomla\Database\Exception\ExecutionFailureException;
  *
  * @since  3.9.0
  */
-class PrivacyDashboardHelper
+class PrivacyDashboardHelper implements DatabaseAwareInterface
 {
+    use DatabaseAwareTrait;
+
     /**
      * Method to retrieve information about the site privacy requests
      *
      * @return  array  Array containing site privacy requests
      *
-     * @since   3.9.0
+     * @since   5.4.0
      */
-    public static function getData()
+    public function getPrivacyRequests(): array
     {
-        $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
             ->select(
                 [
                     'COUNT(*) AS count',
@@ -50,7 +53,7 @@ class PrivacyDashboardHelper
 
         try {
             return $db->loadObjectList();
-        } catch (ExecutionFailureException $e) {
+        } catch (ExecutionFailureException) {
             return [];
         }
     }

@@ -14,8 +14,9 @@ use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Nested;
-use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
+use Joomla\Utilities\ArrayHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -31,12 +32,12 @@ class MapTable extends Nested
     /**
      * Constructor
      *
-     * @param   DatabaseDriver        $db          Database connector object
+     * @param   DatabaseInterface     $db          Database connector object
      * @param   ?DispatcherInterface  $dispatcher  Event dispatcher for this table
      *
      * @since   2.5
      */
-    public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher = null)
+    public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__finder_taxonomy', 'id', $db, $dispatcher);
 
@@ -72,7 +73,7 @@ class MapTable extends Nested
         $this->alias = ApplicationHelper::stringURLSafe($this->title, $this->language);
 
         if (trim($this->alias) == '') {
-            $this->alias = md5(serialize($this->getProperties()));
+            $this->alias = md5(serialize(ArrayHelper::fromObject($this, false)));
         }
 
         return true;

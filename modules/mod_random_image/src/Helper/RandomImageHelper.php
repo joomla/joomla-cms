@@ -11,6 +11,7 @@
 namespace Joomla\Module\RandomImage\Site\Helper;
 
 use Joomla\CMS\Uri\Uri;
+use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -27,12 +28,14 @@ class RandomImageHelper
     /**
      * Retrieves a random image
      *
-     * @param   \Joomla\Registry\Registry  &$params  module parameters object
-     * @param   array                      $images   list of images
+     * @param   Registry  &$params  module parameters object
+     * @param   array     $images   list of images
      *
      * @return  mixed
+     *
+     * @since   5.4.0
      */
-    public static function getRandomImage(&$params, $images)
+    public function getImage(Registry &$params, array $images): mixed
     {
         $width  = $params->get('width', 100);
         $height = $params->get('height', null);
@@ -75,14 +78,23 @@ class RandomImageHelper
     /**
      * Retrieves images from a specific folder
      *
-     * @param   \Joomla\Registry\Registry  &$params  module params
-     * @param   string                     $folder   folder to get the images from
+     * @param   Registry  &$params  module params
+     * @param   string    $folder   folder to get the images from
      *
      * @return  array
+     *
+     * @since   5.4.0
      */
-    public static function getImages(&$params, $folder)
+    public function getImagesFromFolder(Registry &$params, string $folder): array
     {
-        $type   = $params->get('type', 'jpg');
+        $type       = $params->get('type', 'jpg');
+        $extensions = array_map('trim', explode(',', $type));
+
+        // Normalize to lowercase and strip leading dots
+        $extensions = array_map(function ($ext) {
+            return ltrim(strtolower($ext), '.');
+        }, $extensions);
+
         $files  = [];
         $images = [];
 
@@ -103,9 +115,14 @@ class RandomImageHelper
             $i = 0;
 
             foreach ($files as $img) {
-                if (!is_dir($dir . '/' . $img) && preg_match('/' . $type . '/', $img)) {
-                    $images[$i] = new \stdClass();
+                if (is_dir($dir . '/' . $img)) {
+                    continue;
+                }
 
+                $ext = pathinfo($img, PATHINFO_EXTENSION);
+
+                if (\in_array(strtolower($ext), $extensions, true)) {
+                    $images[$i]         = new \stdClass();
                     $images[$i]->name   = $img;
                     $images[$i]->folder = $folder;
                     $i++;
@@ -119,18 +136,20 @@ class RandomImageHelper
     /**
      * Get sanitized folder
      *
-     * @param   \Joomla\Registry\Registry  &$params  module params objects
+     * @param   Registry  &$params  module params objects
      *
      * @return  mixed
+     *
+     * @since   5.4.0
      */
-    public static function getFolder(&$params)
+    public function getSanitizedFolder(Registry &$params): mixed
     {
         $folder   = $params->get('folder');
-        $LiveSite = Uri::base();
+        $liveSite = Uri::base();
 
         // If folder includes livesite info, remove
-        if (StringHelper::strpos($folder, $LiveSite) === 0) {
-            $folder = str_replace($LiveSite, '', $folder);
+        if (StringHelper::strpos($folder, $liveSite) === 0) {
+            $folder = str_replace($liveSite, '', $folder);
         }
 
         // If folder includes absolute path, remove

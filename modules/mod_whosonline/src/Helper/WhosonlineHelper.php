@@ -10,7 +10,10 @@
 
 namespace Joomla\Module\Whosonline\Site\Helper;
 
-use Joomla\CMS\Factory;
+use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\Database\DatabaseAwareInterface;
+use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Registry\Registry;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -21,27 +24,31 @@ use Joomla\CMS\Factory;
  *
  * @since  1.5
  */
-class WhosonlineHelper
+class WhosonlineHelper implements DatabaseAwareInterface
 {
+    use DatabaseAwareTrait;
+
     /**
      * Show online count
      *
+     * @param   CMSApplicationInterface  $app  The application instance
+     *
      * @return  array  The number of Users and Guests online.
      *
-     * @since   1.5
+     * @since   5.4.0
      **/
-    public static function getOnlineCount()
+    public function getOnlineUsersCount(CMSApplicationInterface $app): array
     {
-        $db = Factory::getDbo();
+        $db = $this->getDatabase();
 
         // Calculate number of guests and users
         $result      = [];
         $user_array  = 0;
         $guest_array = 0;
 
-        $whereCondition = Factory::getApplication()->get('shared_session', '0') ? 'IS NULL' : '= 0';
+        $whereCondition = $app->get('shared_session', '0') ? 'IS NULL' : '= 0';
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('guest, client_id')
             ->from('#__session')
             ->where('client_id ' . $whereCondition);
@@ -49,7 +56,7 @@ class WhosonlineHelper
 
         try {
             $sessions = (array) $db->loadObjectList();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $sessions = [];
         }
 
@@ -74,27 +81,28 @@ class WhosonlineHelper
     }
 
     /**
-     * Show online member names
+     * Fetch online user names
      *
-     * @param   mixed  $params  The parameters
+     * @param   CMSApplicationInterface  $app     The application instance
+     * @param   Registry                 $params  The parameters
      *
      * @return  array   (array) $db->loadObjectList()  The names of the online users.
      *
-     * @since   1.5
+     * @since   5.4.0
      **/
-    public static function getOnlineUserNames($params)
+    public function fetchOnlineUserNames(CMSApplicationInterface $app, Registry $params): array
     {
-        $whereCondition = Factory::getApplication()->get('shared_session', '0') ? 'IS NULL' : '= 0';
+        $whereCondition = $app->get('shared_session', '0') ? 'IS NULL' : '= 0';
 
-        $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
             ->select($db->quoteName(['a.username', 'a.userid', 'a.client_id']))
             ->from($db->quoteName('#__session', 'a'))
             ->where($db->quoteName('a.userid') . ' != 0')
             ->where($db->quoteName('a.client_id') . ' ' . $whereCondition)
             ->group($db->quoteName(['a.username', 'a.userid', 'a.client_id']));
 
-        $user = Factory::getUser();
+        $user = $app->getIdentity();
 
         if (!$user->authorise('core.admin') && $params->get('filter_groups', 0) == 1) {
             $groups = $user->getAuthorisedGroups();
@@ -113,7 +121,7 @@ class WhosonlineHelper
 
         try {
             return (array) $db->loadObjectList();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             return [];
         }
     }

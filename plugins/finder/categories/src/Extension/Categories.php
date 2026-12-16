@@ -16,7 +16,6 @@ use Joomla\Component\Finder\Administrator\Indexer\Adapter;
 use Joomla\Component\Finder\Administrator\Indexer\Helper;
 use Joomla\Component\Finder\Administrator\Indexer\Indexer;
 use Joomla\Component\Finder\Administrator\Indexer\Result;
-use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Event\SubscriberInterface;
@@ -33,8 +32,6 @@ use Joomla\Registry\Registry;
  */
 final class Categories extends Adapter implements SubscriberInterface
 {
-    use DatabaseAwareTrait;
-
     /**
      * The plugin identifier.
      *
@@ -393,7 +390,7 @@ final class Categories extends Adapter implements SubscriberInterface
         $db = $this->getDatabase();
 
         // Check if we can use the supplied SQL query.
-        $query = $query instanceof QueryInterface ? $query : $db->getQuery(true);
+        $query = $query instanceof QueryInterface ? $query : $db->createQuery();
 
         $query->select(
             $db->quoteName(
@@ -439,7 +436,7 @@ final class Categories extends Adapter implements SubscriberInterface
         $case_when_item_alias = ' CASE WHEN ';
         $case_when_item_alias .= $query->charLength($db->quoteName('a.alias'), '!=', '0');
         $case_when_item_alias .= ' THEN ';
-        $a_id = $query->castAsChar($db->quoteName('a.id'));
+        $a_id = $query->castAs('CHAR', $db->quoteName('a.id'));
         $case_when_item_alias .= $query->concatenate([$a_id, 'a.alias'], ':');
         $case_when_item_alias .= ' ELSE ';
         $case_when_item_alias .= $a_id . ' END AS slug';
@@ -461,7 +458,7 @@ final class Categories extends Adapter implements SubscriberInterface
      */
     protected function getStateQuery()
     {
-        $query = $this->getDatabase()->getQuery(true);
+        $query = $this->getDatabase()->createQuery();
 
         $query->select(
             $this->getDatabase()->quoteName(

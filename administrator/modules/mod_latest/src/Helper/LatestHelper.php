@@ -10,8 +10,7 @@
 
 namespace Joomla\Module\Latest\Administrator\Helper;
 
-use Joomla\CMS\Categories\Categories;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Content\Administrator\Model\ArticlesModel;
@@ -26,19 +25,22 @@ use Joomla\Registry\Registry;
  *
  * @since  1.5
  */
-abstract class LatestHelper
+class LatestHelper
 {
     /**
      * Get a list of articles.
      *
-     * @param   Registry       $params  The module parameters.
-     * @param   ArticlesModel  $model   The model.
+     * @param   Registry                 $params  The module parameters.
+     * @param   ArticlesModel            $model   The model.
+     * @param   CMSApplicationInterface  $app  The application instance.
      *
      * @return  mixed  An array of articles, or false on error.
+     *
+     * @since   5.4.0
      */
-    public static function getList(Registry $params, ArticlesModel $model)
+    public function getArticles(Registry $params, ArticlesModel $model, CMSApplicationInterface $app): mixed
     {
-        $user = Factory::getUser();
+        $user = $app->getIdentity();
 
         // Set List SELECT
         $model->setState('list.select', 'a.id, a.title, a.checked_out, a.checked_out_time, a.modified,' .
@@ -107,11 +109,14 @@ abstract class LatestHelper
     /**
      * Get the alternate title for the module.
      *
-     * @param   \Joomla\Registry\Registry  $params  The module parameters.
+     * @param   Registry                 $params  The module parameters.
+     * @param   CMSApplicationInterface  $app     The application instance.
      *
      * @return  string  The alternate title for the module.
+     *
+     * @since   5.4.0
      */
-    public static function getTitle($params)
+    public function getModuleTitle(Registry $params, CMSApplicationInterface $app): string
     {
         $who   = $params->get('user_id', 0);
         $catid = (int) $params->get('catid', null);
@@ -119,7 +124,7 @@ abstract class LatestHelper
         $title = '';
 
         if ($catid) {
-            $category = Categories::getInstance('Content')->get($catid);
+            $category = $app->bootComponent('com_content')->getCategory()->get($catid);
             $title    = Text::_('MOD_POPULAR_UNEXISTING');
 
             if ($category) {
