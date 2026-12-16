@@ -18,9 +18,7 @@ use Joomla\DI\AbstractAutowireInterface;
 use Joomla\DI\AbstractAutowireSetterAwareTrait;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Contact Component Controller

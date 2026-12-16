@@ -25,9 +25,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Email Templating Class
@@ -316,9 +314,10 @@ class MailTemplate
         if ((int) $config->get('alternative_mailconfig', 0) === 1 && (int) $params->get('alternative_mailconfig', 0) === 1) {
             if ($this->mailer instanceof TransportConfigurableMailerInterface && $params->get('mailer') === 'smtp') {
                 $smtpauth   = ($params->get('smtpauth', $app->get('smtpauth')) == 0) ? null : 1;
-                $smtpuser   = $params->get('smtpuser', $app->get('smtpuser'));
-                $smtppass   = $params->get('smtppass', $app->get('smtppass'));
-                $smtphost   = $params->get('smtphost', $app->get('smtphost'));
+                // Host and credentials are never taken from the global configuration, they must not be sent to another host
+                $smtpuser   = $params->get('smtpuser', '');
+                $smtppass   = $params->get('smtppass', '');
+                $smtphost   = $params->get('smtphost', '');
                 $smtpsecure = $params->get('smtpsecure', $app->get('smtpsecure'));
                 $smtpport   = $params->get('smtpport', $app->get('smtpport'));
                 $this->mailer->useSmtp($smtpauth, $smtphost, $smtpuser, $smtppass, $smtpsecure, $smtpport);
@@ -433,7 +432,7 @@ class MailTemplate
 
                 $htmlBody = $layoutFile->render(['mail' => $htmlBody, 'extra' => $this->layoutTemplateData]);
 
-                $htmlBody = $this->replaceTags($language->_($htmlBody), $this->data);
+                $htmlBody = $this->replaceTags($language->_($htmlBody), $this->data, true);
             }
 
             $htmlBody = MailHelper::convertRelativeToAbsoluteUrls($htmlBody);

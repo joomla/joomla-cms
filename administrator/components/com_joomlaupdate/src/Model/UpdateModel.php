@@ -42,9 +42,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! update overview Model
@@ -511,10 +509,18 @@ class UpdateModel extends BaseDatabaseModel
      */
     public function getAutoUpdateRequirementsState(): bool
     {
+        // Check basic requirements of the *current* system
         foreach ($this->getPhpOptions() as $option) {
             if ($option->state !== true) {
                 return false;
             }
+        }
+
+        // Fetch update and check constraints - if the "otherinfo" is set, we have a constraint issue
+        $updateInfo = $this->getUpdateInformation();
+
+        if (!empty($updateInfo['object']) && !empty((array) $updateInfo['object']->get('otherUpdateInfo'))) {
+            return false;
         }
 
         return true;
@@ -1391,15 +1397,6 @@ ENDDATA;
             $options[]      = $option;
         }
 
-        // Check for a missing native parse_ini_file implementation.
-        $option         = new \stdClass();
-        $option->state  = $this->getIniParserAvailability();
-        $option->label  = $option->state
-            ? Text::_('INSTL_PARSE_INI_FILE_AVAILABLE')
-            : Text::sprintf('COM_JOOMLAUPDATE_VIEW_DEFAULT_PARSE_INI_FILE_NOT_AVAILABLE', Text::_('INSTL_PARSE_INI_FILE_AVAILABLE'));
-        $option->notice = $option->state ? null : Text::_('COM_JOOMLAUPDATE_VIEW_DEFAULT_PARSE_INI_FILE_NOT_AVAILABLE_NOTICE');
-        $options[]      = $option;
-
         // Check for missing native json_encode / json_decode support.
         $option         = new \stdClass();
         $option->state  = \function_exists('json_encode') && \function_exists('json_decode');
@@ -1615,6 +1612,8 @@ ENDDATA;
      * @return  boolean  True if the method exists.
      *
      * @since   3.10.0
+     *
+     * @deprecated 6.3 will be removed in 7.0 without replacement
      */
     public function getIniParserAvailability()
     {
@@ -1636,7 +1635,6 @@ ENDDATA;
 
         return $result;
     }
-
 
     /**
      * Check if database structure is up to date
@@ -1805,22 +1803,35 @@ ENDDATA;
             return (object) ['state' => 2];
         }
 
-        foreach ($updateSites as $updateSite) {
-            if ($updateSite['type'] === 'collection') {
-                $updateFileUrls = $this->getCollectionDetailsUrls($updateSite, $joomlaTargetVersion);
+        $hasUpdateSiteError = false;
 
-                foreach ($updateFileUrls as $updateFileUrl) {
-                    $compatibleVersions = $this->checkCompatibility($updateFileUrl, $joomlaTargetVersion);
+        foreach ($updateSites as $updateSite) {
+            try {
+                if ($updateSite['type'] === 'collection') {
+                    $updateFileUrls = $this->getCollectionDetailsUrls($updateSite, $joomlaTargetVersion);
+
+                    foreach ($updateFileUrls as $updateFileUrl) {
+                        $compatibleVersions = $this->checkCompatibility($updateFileUrl, $joomlaTargetVersion);
+
+                        // Return the compatible versions
+                        return (object) ['state' => 1, 'compatibleVersions' => $compatibleVersions];
+                    }
+                } else {
+                    $compatibleVersions = $this->checkCompatibility($updateSite['location'], $joomlaTargetVersion);
 
                     // Return the compatible versions
                     return (object) ['state' => 1, 'compatibleVersions' => $compatibleVersions];
                 }
-            } else {
-                $compatibleVersions = $this->checkCompatibility($updateSite['location'], $joomlaTargetVersion);
+            } catch (\Throwable $exception) {
+                $this->reportCompatibilityUpdateSiteFailure($updateSite, $exception);
+                $hasUpdateSiteError = true;
 
-                // Return the compatible versions
-                return (object) ['state' => 1, 'compatibleVersions' => $compatibleVersions];
+                continue;
             }
+        }
+
+        if ($hasUpdateSiteError) {
+            return (object) ['state' => 3];
         }
 
         // In any other case we mark this extension as not compatible
@@ -1844,6 +1855,8 @@ ENDDATA;
 
         $query->select(
             [
+                $db->quoteName('us.update_site_id'),
+                $db->quoteName('us.name', 'update_site_name'),
                 $db->quoteName('us.type'),
                 $db->quoteName('us.location'),
                 $db->quoteName('e.element', 'ext_element'),
@@ -1905,7 +1918,18 @@ ENDDATA;
             return $return;
         }
 
-        $updateSiteXML = simplexml_load_string((string) $response->getBody());
+        $useInternalXmlErrors = libxml_use_internal_errors(true);
+        $updateSiteXML        = simplexml_load_string((string) $response->getBody());
+        libxml_clear_errors();
+        libxml_use_internal_errors($useInternalXmlErrors);
+
+        if ($updateSiteXML === false) {
+            throw new \RuntimeException(Text::_('COM_JOOMLAUPDATE_UPDATE_SITE_INVALID_XML'));
+        }
+
+        if (!isset($updateSiteXML->extension)) {
+            throw new \RuntimeException(Text::_('COM_JOOMLAUPDATE_UPDATE_SITE_XML_MISSING_EXTENSION'));
+        }
 
         foreach ($updateSiteXML->extension as $extension) {
             $attribs = new \stdClass();
@@ -1948,7 +1972,10 @@ ENDDATA;
 
         $update = new Update();
         $update->setTargetVersion($joomlaTargetVersion);
-        $update->loadFromXml($updateFileUrl, $minimumStability);
+
+        if (!$update->loadFromXml($updateFileUrl, $minimumStability)) {
+            throw new \RuntimeException(Text::_('COM_JOOMLAUPDATE_UPDATE_SITE_INVALID_XML'));
+        }
 
         $compatibleVersions = $update->get('compatibleVersions');
 
@@ -1963,6 +1990,46 @@ ENDDATA;
         usort($compatibleVersions, 'version_compare');
 
         return $compatibleVersions;
+    }
+
+    /**
+     * Report an update site compatibility check failure.
+     *
+     * @param   array       $updateSiteInfo  The update site and extension information record.
+     * @param   \Throwable  $exception       The caught failure.
+     *
+     * @return  void
+     *
+     * @since   6.1.3
+     */
+    private function reportCompatibilityUpdateSiteFailure(array $updateSiteInfo, \Throwable $exception): void
+    {
+        $updateSiteId   = (int) ($updateSiteInfo['update_site_id'] ?? 0);
+        $updateSiteName = $updateSiteInfo['update_site_name'] ?? '';
+        $updateSiteUrl  = $updateSiteInfo['location'] ?? '';
+
+        Log::add(
+            \sprintf(
+                'Error checking compatibility for update site #%d "%s" (%s): %s',
+                $updateSiteId,
+                $updateSiteName,
+                $updateSiteUrl,
+                $exception->getMessage()
+            ),
+            Log::WARNING,
+            'updater'
+        );
+
+        Factory::getApplication()->enqueueMessage(
+            Text::sprintf(
+                'COM_JOOMLAUPDATE_UPDATE_SITE_COMPATIBILITY_ERROR',
+                $updateSiteId,
+                htmlspecialchars($updateSiteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($updateSiteUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($exception->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            ),
+            'warning'
+        );
     }
 
     /**
