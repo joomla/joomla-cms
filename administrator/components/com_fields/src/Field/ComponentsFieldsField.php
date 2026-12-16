@@ -17,9 +17,7 @@ use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Components Fields field.
@@ -48,7 +46,7 @@ class ComponentsFieldsField extends ListField
         // Initialise variable.
         $db = $this->getDatabase();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('DISTINCT a.name AS text, a.element AS value')
             ->from('#__extensions as a')
             ->where('a.enabled >= 1')
@@ -94,10 +92,10 @@ class ComponentsFieldsField extends ListField
                 if ($c instanceof FieldsServiceInterface) {
                     $contexts = $c->getContexts();
 
-                    foreach ($contexts as $context) {
+                    foreach ($contexts as $contextKey => $contextName) {
                         $newOption        = new \stdClass();
-                        $newOption->value = strtolower($component->value . '.' . $context);
-                        $newOption->text  = $component->text . ' - ' . Text::_($context);
+                        $newOption->value = $contextKey;
+                        $newOption->text  = $component->text . ' - ' . Text::_($contextName);
                         $options[]        = $newOption;
                     }
                 } else {

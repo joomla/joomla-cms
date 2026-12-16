@@ -19,9 +19,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of template extension records.
@@ -96,7 +94,7 @@ class TemplatesModel extends ListModel
         $db = $this->getDatabase();
 
         // Select the required fields from the table
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('template'))
             ->from($db->quoteName('#__template_overrides'))
             ->where($db->quoteName('extension_id') . ' = :extensionid')
@@ -127,7 +125,7 @@ class TemplatesModel extends ListModel
     {
         // Create a new query object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Select the required fields from the table.
         $query->select(

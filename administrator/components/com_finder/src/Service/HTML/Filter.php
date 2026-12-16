@@ -21,9 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Filter\OutputFilter;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Filter HTML Behaviors for Finder.
@@ -47,7 +45,7 @@ class Filter
     public function slider($options = [])
     {
         $db     = $this->getDatabase();
-        $query  = $db->getQuery(true);
+        $query  = $db->createQuery();
         $user   = Factory::getUser();
         $groups = implode(',', $user->getAuthorisedViewLevels());
         $html   = '';
@@ -225,7 +223,7 @@ class Filter
             $branches = $cache->get($cacheId);
         } else {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
 
             // Load the predefined filter if specified.
             if (!empty($idxQuery->filter)) {
@@ -383,10 +381,10 @@ class Filter
             // Check if the branch is in the filter.
             if (\array_key_exists($bv->title, $idxQuery->filters)) {
                 // Get the request filters.
-                $temp   = Factory::getApplication()->getInput()->request->get('t', [], 'array');
+                $temp = Factory::getApplication()->getInput()->request->get('t', [], 'array');
 
                 // Search for active nodes in the branch and get the active node.
-                $active = array_intersect($temp, $idxQuery->filters[$bv->title]);
+                $active = array_intersect($temp, array_keys($idxQuery->filters[$bv->title]));
                 $active = \count($active) === 1 ? array_shift($active) : null;
             }
 

@@ -11,9 +11,7 @@ namespace Joomla\CMS\Uri;
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Uri Class
@@ -145,6 +143,12 @@ class Uri extends \Joomla\Uri\Uri
                 if (\defined('JPATH_BASE') && \defined('JPATH_API') && JPATH_BASE == JPATH_API) {
                     static::$base['path'] .= '/api';
                 }
+            } elseif (str_contains(PHP_SAPI, 'cli')) {
+                // In CLI mode, the site base path can not be derived from the script name; the static path has to be used
+                static::$base['prefix'] = $uri->toString(['scheme', 'host', 'port']);
+                static::$base['path']   = rtrim($uri->toString(['path']), '/\\');
+
+                return $pathonly === false ? static::$base['prefix'] . static::$base['path'] . '/' : static::$base['path'];
             } else {
                 static::$base['prefix'] = $uri->toString(['scheme', 'host', 'port']);
 
@@ -245,6 +249,11 @@ class Uri extends \Joomla\Uri\Uri
         $uri  = static::getInstance($url);
         $base = $uri->toString(['scheme', 'host', 'port', 'path']);
         $host = $uri->toString(['scheme', 'host', 'port']);
+
+        // XSS-Related plausibility checks
+        if (preg_match('/["\' <>]/', $url)) {
+            return false;
+        }
 
         // @see UriTest
         if (

@@ -18,9 +18,7 @@ use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Buttons Registry class
@@ -121,7 +119,7 @@ final class ButtonsRegistry implements ButtonsRegistryInterface, DispatcherAware
                 continue;
             }
 
-            @trigger_error('6.0 Button "' . $plugin->name . '" instance should be set up onEditorButtonsSetup event.', \E_USER_DEPRECATED);
+            @trigger_error('7.0 Button "' . $plugin->name . '" instance should be set up onEditorButtonsSetup event.', \E_USER_DEPRECATED);
 
             // Transform Legacy buttons to Button object
             if ($legacyButton instanceof CMSObject || $legacyButton instanceof Registry) {

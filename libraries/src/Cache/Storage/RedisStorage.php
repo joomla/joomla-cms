@@ -14,9 +14,7 @@ use Joomla\CMS\Cache\Exception\CacheConnectingException;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Redis cache storage handler for PECL
@@ -67,7 +65,7 @@ class RedisStorage extends CacheStorage
      */
     protected function getConnection()
     {
-        if (static::isSupported() == false) {
+        if (!static::isSupported()) {
             return false;
         }
 
@@ -100,7 +98,7 @@ class RedisStorage extends CacheStorage
             Log::add($e->getMessage(), Log::DEBUG);
         }
 
-        if ($connection == false) {
+        if (!$connection) {
             static::$_redis = null;
 
             throw new CacheConnectingException('Redis connection failed', 500);
@@ -121,7 +119,7 @@ class RedisStorage extends CacheStorage
 
         $select = static::$_redis->select($server['db']);
 
-        if ($select == false) {
+        if (!$select) {
             static::$_redis = null;
 
             throw new CacheConnectingException('Redis failed to select database', 500);
@@ -150,7 +148,7 @@ class RedisStorage extends CacheStorage
      */
     public function contains($id, $group)
     {
-        if (static::isConnected() == false) {
+        if (!static::isConnected()) {
             return false;
         }
 
@@ -171,7 +169,7 @@ class RedisStorage extends CacheStorage
      */
     public function get($id, $group, $checkTime = true)
     {
-        if (static::isConnected() == false) {
+        if (!static::isConnected()) {
             return false;
         }
 
@@ -187,7 +185,7 @@ class RedisStorage extends CacheStorage
      */
     public function getAll()
     {
-        if (static::isConnected() == false) {
+        if (!static::isConnected()) {
             return false;
         }
 
@@ -230,7 +228,7 @@ class RedisStorage extends CacheStorage
      */
     public function store($id, $group, $data)
     {
-        if (static::isConnected() == false) {
+        if (!static::isConnected()) {
             return false;
         }
 
@@ -251,7 +249,7 @@ class RedisStorage extends CacheStorage
      */
     public function remove($id, $group)
     {
-        if (static::isConnected() == false) {
+        if (!static::isConnected()) {
             return false;
         }
 
@@ -273,7 +271,7 @@ class RedisStorage extends CacheStorage
      */
     public function clean($group, $mode = null)
     {
-        if (static::isConnected() == false) {
+        if (!static::isConnected()) {
             return false;
         }
 
@@ -307,7 +305,7 @@ class RedisStorage extends CacheStorage
      */
     public static function isSupported()
     {
-        return class_exists('\\Redis');
+        return class_exists(\Redis::class);
     }
 
     /**

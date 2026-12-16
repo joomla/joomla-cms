@@ -26,9 +26,7 @@ use Joomla\Filesystem\Exception\FilesystemException;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Install Model
@@ -327,9 +325,10 @@ class InstallModel extends BaseDatabaseModel
         $tmp_dest = $config->get('tmp_path') . '/' . $userfile['name'];
         $tmp_src  = $userfile['tmp_name'];
 
-        // Move uploaded file.
+        // Move uploaded file. Allow "unsafe" files: an extension package legitimately contains PHP,
+        // which the File::upload() safety scan (default since joomla/filesystem 4.2.0) would reject.
         try {
-            File::upload($tmp_src, $tmp_dest);
+            File::upload($tmp_src, $tmp_dest, false, true);
         } catch (FilesystemException) {
             Factory::getApplication()->enqueueMessage(Text::_('COM_INSTALLER_MSG_INSTALL_WARNINSTALLUPLOADERROR'), 'error');
 

@@ -10,14 +10,13 @@
 
 namespace Joomla\CMS\Installation\Model;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Checks model for the Joomla Core Installer.
@@ -32,6 +31,8 @@ class ChecksModel extends BaseInstallationModel
      * @return  boolean  True if the method exists.
      *
      * @since   3.1
+     *
+     * @deprecated 6.3 will be removed in 7.0 without replacement
      */
     public function getIniParserAvailability()
     {
@@ -99,13 +100,6 @@ class ChecksModel extends BaseInstallationModel
             $option->notice = $option->state ? null : Text::_('INSTL_NOTICE_MBLANG_NOTDEFAULT');
             $options[]      = $option;
         }
-
-        // Check for a missing native parse_ini_file implementation.
-        $option         = new \stdClass();
-        $option->label  = Text::_('INSTL_PARSE_INI_FILE_AVAILABLE');
-        $option->state  = $this->getIniParserAvailability();
-        $option->notice = $option->state ? null : Text::_('INSTL_NOTICE_PARSE_INI_FILE_AVAILABLE');
-        $options[]      = $option;
 
         // Check for missing native json_encode / json_decode support.
         $option         = new \stdClass();
@@ -233,7 +227,7 @@ class ChecksModel extends BaseInstallationModel
         }
 
         // Get the form.
-        Form::addFormPath(JPATH_COMPONENT . '/forms');
+        Form::addFormPath(JPATH_BASE . '/forms');
 
         try {
             $form = Form::getInstance('jform', $view, ['control' => 'jform']);
@@ -252,5 +246,19 @@ class ChecksModel extends BaseInstallationModel
         }
 
         return $form;
+    }
+
+    /**
+     * Check if auto updates are disabled
+     *
+     * @return  boolean
+     *
+     * @since   5.4.1
+     */
+    public function getAutoUpdatesDisabled(): bool
+    {
+        $updates = ComponentHelper::getParams('com_joomlaupdate');
+
+        return !$updates->get('autoupdate', 0) && !$updates->get('autoupdate_status', 0);
     }
 }

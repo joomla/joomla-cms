@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This class implements the immutable base Event object used system-wide to offer orthogonality.
@@ -62,14 +60,14 @@ class AbstractImmutableEvent extends AbstractEvent
      * @since   4.0.0
      * @throws  \BadMethodCallException
      */
-    public function offsetSet($name, $value)
+    public function offsetSet($name, $value): void
     {
         // B/C check for plugins which use $event['result'] = $result;
         if ($name === 'result') {
             parent::offsetSet($name, $value);
 
             @trigger_error(
-                'Setting a result in an immutable event is deprecated, and will not work in Joomla 6. Event ' . $this->getName(),
+                'Setting a result in an immutable event is deprecated, and will not work in Joomla 7. Event ' . $this->getName(),
                 E_USER_DEPRECATED
             );
 
@@ -95,7 +93,7 @@ class AbstractImmutableEvent extends AbstractEvent
      * @since   4.0.0
      * @throws  \BadMethodCallException
      */
-    public function offsetUnset($name)
+    public function offsetUnset($name): void
     {
         throw new \BadMethodCallException(
             \sprintf(

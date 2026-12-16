@@ -24,14 +24,11 @@ use Joomla\Component\Actionlogs\Administrator\Helper\ActionlogsHelper;
 use Joomla\Component\Actionlogs\Administrator\Plugin\ActionLogPlugin;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\Exception\ExecutionFailureException;
-use Joomla\Event\DispatcherInterface;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Users Actions Logging Plugin.
@@ -78,14 +75,13 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
     /**
      * Constructor.
      *
-     * @param   DispatcherInterface  $dispatcher  The dispatcher
      * @param   array                $config      An optional associative array of configuration settings
      *
      * @since   3.9.0
      */
-    public function __construct(DispatcherInterface $dispatcher, array $config)
+    public function __construct(array $config)
     {
-        parent::__construct($dispatcher, $config);
+        parent::__construct($config);
 
         $params = ComponentHelper::getComponent('com_actionlogs')->getParams();
 
@@ -308,7 +304,7 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName([$params->title_holder, $params->id_holder]))
             ->from($db->quoteName($params->table_name))
             ->whereIn($db->quoteName($params->id_holder), ArrayHelper::toInteger($pks));
@@ -680,9 +676,10 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
         if ($task === 'block' || $task === 'unblock') {
             $messageLanguageKey = $task === 'block' ? 'PLG_ACTIONLOG_JOOMLA_USER_BLOCK' : 'PLG_ACTIONLOG_JOOMLA_USER_UNBLOCK';
             $message['action']  = $task;
-        }
+            $this->addLog([$message], $messageLanguageKey, $context, $userId);
 
-        $this->addLog([$message], $messageLanguageKey, $context, $userId);
+            return;
+        }
 
         // Check if on save a block / unblock has changed
         if ($action === 'update') {
@@ -696,11 +693,11 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
                     $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_USER_BLOCK';
                     $action             = 'block';
                 }
-
-                $message['action'] = $action;
-                $this->addLog([$message], $messageLanguageKey, $context, $userId);
             }
         }
+
+        $message['action'] = $action;
+        $this->addLog([$message], $messageLanguageKey, $context, $userId);
     }
 
     /**
@@ -866,7 +863,7 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
 
         // Get the user id for the given username
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['id', 'username']))
             ->from($db->quoteName('#__users'))
             ->where($db->quoteName('username') . ' = :username')
@@ -1186,7 +1183,10 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'version'     => JVERSION,
             'oldversion'  => $oldVersion,
         ];
-        $this->addLog([$message], 'PLG_ACTIONLOG_JOOMLA_USER_UPDATE', $context, $user->id);
+
+        $messageKey = ($user->id) ? 'PLG_ACTIONLOG_JOOMLA_USER_UPDATE' : 'PLG_ACTIONLOG_JOOMLA_SYSTEM_UPDATE';
+
+        $this->addLog([$message], $messageKey, $context, $user->id);
     }
 
     /**

@@ -13,15 +13,12 @@ namespace Joomla\Component\Guidedtours\Administrator\View\Steps;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Guidedtours\Administrator\Model\StepsModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class for a list of guidedtour_steps.
@@ -85,6 +82,7 @@ class HtmlView extends BaseHtmlView
     {
         /** @var StepsModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         $this->items         = $model->getItems();
         $this->pagination    = $model->getPagination();
@@ -94,11 +92,6 @@ class HtmlView extends BaseHtmlView
 
         if (!\count($this->items) && $this->isEmptyState = $model->getIsEmptyState()) {
             $this->setLayout('emptystate');
-        }
-
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
         }
 
         if ($this->state->get('filter.tour_id', -1) < 0) {
@@ -112,6 +105,11 @@ class HtmlView extends BaseHtmlView
 
         // Unset the tour_id field from activeFilters as we don't filter by tour here.
         unset($this->activeFilters['tour_id']);
+
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         $this->addToolbar();
 
@@ -141,7 +139,7 @@ class HtmlView extends BaseHtmlView
         $tour  = $tourModel->getItem($this->state->get('filter.tour_id', -1));
         $title = !empty($tour->title) ? $tour->title : '';
 
-        ToolbarHelper::title(Text::sprintf('COM_GUIDEDTOURS_STEPS_LIST', Text::_($title)), 'map-signs');
+        ToolbarHelper::title(Text::sprintf('COM_GUIDEDTOURS_STEPS_LIST', $this->escape(Text::_($title))), 'map-signs');
         $arrow  = $this->getLanguage()->isRtl() ? 'arrow-right' : 'arrow-left';
 
         ToolbarHelper::link(

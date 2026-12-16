@@ -18,9 +18,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Registration controller class for Users.
@@ -99,7 +97,7 @@ class UserController extends BaseController
         }
 
         // Success
-        if ($options['remember'] == true) {
+        if ($options['remember']) {
             $this->app->setUserState('rememberLogin', true);
         }
 

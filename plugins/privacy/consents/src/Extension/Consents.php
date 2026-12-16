@@ -15,9 +15,7 @@ use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Privacy plugin managing Joomla user consent data
@@ -62,7 +60,7 @@ final class Consents extends PrivacyPlugin implements SubscriberInterface
         $domain = $this->createDomain('consents', 'joomla_consent_data');
         $db     = $this->getDatabase();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('*')
             ->from($db->quoteName('#__privacy_consents'))
             ->where($db->quoteName('user_id') . ' = :id')
