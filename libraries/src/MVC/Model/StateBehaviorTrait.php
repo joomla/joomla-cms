@@ -9,11 +9,7 @@
 
 namespace Joomla\CMS\MVC\Model;
 
-use Joomla\CMS\Object\CMSObject;
-
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Trait which supports state behavior
@@ -33,8 +29,10 @@ trait StateBehaviorTrait
     /**
      * A state object
      *
-     * @var    CMSObject
+     * @var    State|\Joomla\Registry\Registry
      * @since  4.0.0
+     *
+     * @todo   Remove the State type hint in Joomla 7.0 since it will be removed see State class
      */
     protected $state = null;
 
@@ -51,7 +49,7 @@ trait StateBehaviorTrait
     public function getState($property = null, $default = null)
     {
         if ($this->state === null) {
-            $this->state = new CMSObject();
+            $this->state = new State();
         }
 
         if (!$this->__state_set) {
@@ -78,7 +76,7 @@ trait StateBehaviorTrait
     public function setState($property, $value = null)
     {
         if ($this->state === null) {
-            $this->state = new CMSObject();
+            $this->state = new State();
         }
 
         return $this->state->set($property, $value);

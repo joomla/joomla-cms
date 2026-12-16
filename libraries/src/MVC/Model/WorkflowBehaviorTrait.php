@@ -11,16 +11,14 @@ namespace Joomla\CMS\MVC\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\Path;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseDriver;
+use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Trait which supports state behavior
@@ -76,14 +74,14 @@ trait WorkflowBehaviorTrait
 
         $this->extension = array_shift($parts);
 
-        if (count($parts)) {
+        if (\count($parts)) {
             $this->section = array_shift($parts);
         }
 
         if (method_exists($this, 'getDatabase')) {
             $db = $this->getDatabase();
         } else {
-            @trigger_error('From 6.0 implementing the getDatabase method will be mandatory.', E_USER_DEPRECATED);
+            @trigger_error('From 7.0 implementing the getDatabase method will be mandatory.', E_USER_DEPRECATED);
             $db = Factory::getContainer()->get(DatabaseDriver::class);
         }
 
@@ -229,6 +227,8 @@ trait WorkflowBehaviorTrait
 
         if (!$user->authorise('core.admin', $this->option)) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EXECUTE_TRANSITION'));
+
+            return false;
         }
 
         // Get workflow stage information
@@ -341,13 +341,17 @@ trait WorkflowBehaviorTrait
         $field->addAttribute('label', 'COM_CONTENT_WORKFLOW_STAGE');
         $field->addAttribute('extension', $extension);
 
+        if ($this->workflowEnabled) {
+            $field->addAttribute('layout', 'joomla.form.field.groupedlist-transition');
+        }
+
         $form->setField($field);
 
         $table = $this->getTable();
 
         $key = $table->getKeyName();
 
-        $id = isset($data->$key) ? $data->$key : $form->getValue($key);
+        $id = $data->$key ?? $form->getValue($key);
 
         if ($id) {
             // Transition field
@@ -394,7 +398,7 @@ trait WorkflowBehaviorTrait
             return false;
         }
 
-        $catId = isset(((object) $data)->$catKey) ? ((object) $data)->$catKey : $form->getValue($catKey);
+        $catId = ((object) $data)->$catKey ?? $form->getValue($catKey);
 
         // Try to get the category from the html code of the field
         if (empty($catId)) {

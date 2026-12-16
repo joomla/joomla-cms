@@ -20,9 +20,7 @@ use Joomla\CMS\Table\ContentType;
 use Joomla\CMS\Table\Table;
 use Joomla\Component\Contenthistory\Administrator\Helper\ContenthistoryHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of contenthistory records.
@@ -85,8 +83,10 @@ class CompareModel extends ListModel
         $user = $this->getCurrentUser();
 
         // Access check
-        if (!$user->authorise('core.edit', $table1->item_id) && !$this->canEdit($table1)) {
-            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        foreach ([$table1, $table2] as $table) {
+            if (!$user->authorise('core.edit', $table->item_id) && !$this->canEdit($table)) {
+                throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
         }
 
         $nullDate = $this->getDatabase()->getNullDate();
@@ -176,7 +176,7 @@ class CompareModel extends ListModel
                 $typeAlias        = implode('.', $typeAlias);
                 $contentTypeTable->load(['type_alias' => $typeAlias]);
                 $typeEditables = (array) Factory::getApplication()->getUserState(str_replace('.', '.edit.', $contentTypeTable->type_alias) . '.id');
-                $result        = in_array((int) $id, $typeEditables);
+                $result        = \in_array((int) $id, $typeEditables);
             }
         }
 

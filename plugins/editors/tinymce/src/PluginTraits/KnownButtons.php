@@ -12,9 +12,7 @@ namespace Joomla\Plugin\Editors\TinyMCE\PluginTraits;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Returns a list of known TinyMCE buttons.
@@ -25,8 +23,8 @@ trait KnownButtons
 {
     /**
      * Return list of known TinyMCE buttons
-     * @see https://www.tiny.cloud/docs/demo/full-featured/
-     * @see https://www.tiny.cloud/apps/#core-plugins
+     * @link https://www.tiny.cloud/docs/demo/full-featured/
+     * @link https://www.tiny.cloud/apps/#core-plugins
      *
      * @return array
      *
@@ -41,14 +39,14 @@ trait KnownButtons
             'undo' => ['label' => 'Undo'],
             'redo' => ['label' => 'Redo'],
 
-            'bold'           => ['label' => 'Bold'],
-            'italic'         => ['label' => 'Italic'],
-            'underline'      => ['label' => 'Underline'],
-            'strikethrough'  => ['label' => 'Strikethrough'],
-            'styleselect'    => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_STYLESELECT'), 'text' => 'Formats'],
-            'formatselect'   => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_FORMATSELECT'), 'text' => 'Paragraph'],
-            'fontselect'     => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_FONTSELECT'), 'text' => 'Font Family'],
-            'fontsizeselect' => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_FONTSIZESELECT'), 'text' => 'Font Sizes'],
+            'bold'          => ['label' => 'Bold'],
+            'italic'        => ['label' => 'Italic'],
+            'underline'     => ['label' => 'Underline'],
+            'strikethrough' => ['label' => 'Strikethrough'],
+            'styles'        => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_STYLESELECT'), 'text' => 'Formats'],
+            'blocks'        => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_FORMATSELECT'), 'text' => 'Paragraph'],
+            'fontfamily'    => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_FONTSELECT'), 'text' => 'Font Family'],
+            'fontsize'      => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_FONTSIZESELECT'), 'text' => 'Font Sizes'],
 
             'alignleft'    => ['label' => 'Align left'],
             'aligncenter'  => ['label' => 'Align center'],
@@ -74,15 +72,19 @@ trait KnownButtons
 
             'cut'          => ['label' => 'Cut'],
             'copy'         => ['label' => 'Copy'],
-            'paste'        => ['label' => 'Paste', 'plugin' => 'paste'],
-            'pastetext'    => ['label' => 'Paste as text', 'plugin' => 'paste'],
+            'paste'        => ['label' => 'Paste'],
+            'pastetext'    => ['label' => 'Paste as text'],
             'removeformat' => ['label' => 'Clear formatting'],
 
             'language' => ['label' => 'Language'],
 
             // Buttons from the plugins
+            'abbr'           => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_ABBREVIATION'), 'plugin' => 'abbr'],
+            'abbr_remove'    => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_REMOVE_ABBREVIATION'), 'plugin' => 'abbr'],
+            'accordion'      => ['label' => 'Accordion', 'plugin' => 'accordion'],
             'anchor'         => ['label' => 'Anchor', 'plugin' => 'anchor'],
-            'hr'             => ['label' => 'Horizontal line', 'plugin' => 'hr'],
+            'hr'             => ['label' => 'Horizontal line'],
+            'readmore'       => ['label' => Text::_('PLG_TINY_TOOLBAR_BUTTON_READMORE'), 'plugin' => 'readmore'],
             'ltr'            => ['label' => 'Left to right', 'plugin' => 'directionality'],
             'rtl'            => ['label' => 'Right to left', 'plugin' => 'directionality'],
             'code'           => ['label' => 'Source code', 'plugin' => 'code'],
@@ -95,14 +97,14 @@ trait KnownButtons
             'emoticons'      => ['label' => 'Emoticons', 'plugin' => 'emoticons'],
             'media'          => ['label' => 'Insert/edit video', 'plugin' => 'media'],
             'image'          => ['label' => 'Insert/edit image', 'plugin' => 'image'],
-            'pagebreak'      => ['label' => 'Page break', 'plugin' => 'pagebreak'],
-            'print'          => ['label' => 'Print', 'plugin' => 'print'],
+            'print'          => ['label' => 'Print'],
             'preview'        => ['label' => 'Preview', 'plugin' => 'preview'],
             'fullscreen'     => ['label' => 'Fullscreen', 'plugin' => 'fullscreen'],
-            'template'       => ['label' => 'Insert template', 'plugin' => 'template'],
+            'jtemplate'      => ['label' => 'Insert template', 'plugin' => 'jtemplate'],
             'searchreplace'  => ['label' => 'Find and replace', 'plugin' => 'searchreplace'],
             'insertdatetime' => ['label' => 'Insert date/time', 'plugin' => 'insertdatetime'],
             'help'           => ['label' => 'Help', 'plugin' => 'help'],
-        ];
+
+            ];
     }
 }

@@ -15,9 +15,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Multilanguage;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Route Helper
@@ -155,7 +153,7 @@ class RouteHelper
             $items = $menus->getItems($attributes, $values);
 
             foreach ($items as $item) {
-                if (isset($item->query) && isset($item->query['view'])) {
+                if (isset($item->query['view'])) {
                     $view = $item->query['view'];
 
                     if (!isset(static::$lookup[$language][$view])) {
@@ -208,7 +206,7 @@ class RouteHelper
      * Fetches the category route
      *
      * @param   mixed   $catid      Category ID or CategoryNode instance
-     * @param   mixed   $language   Language code
+     * @param   string  $language   Language code
      * @param   string  $extension  Extension to lookup
      *
      * @return  string
@@ -217,11 +215,11 @@ class RouteHelper
      *
      * @throws  \InvalidArgumentException
      */
-    public static function getCategoryRoute($catid, $language = 0, $extension = '')
+    public static function getCategoryRoute($catid, $language = null, $extension = '')
     {
         // Note: $extension is required but has to be an optional argument in the function call due to argument order
         if (empty($extension)) {
-            throw new \InvalidArgumentException(sprintf('$extension is a required argument in %s()', __METHOD__));
+            throw new \InvalidArgumentException(\sprintf('$extension is a required argument in %s()', __METHOD__));
         }
 
         if ($catid instanceof CategoryNode) {
@@ -242,7 +240,7 @@ class RouteHelper
                 'category' => [$id],
             ];
 
-            if ($language && $language !== '*' && Multilanguage::isEnabled()) {
+            if (!empty($language) && $language !== '*' && Multilanguage::isEnabled()) {
                 $link .= '&lang=' . $language;
                 $needles['language'] = $language;
             }

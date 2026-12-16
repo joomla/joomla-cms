@@ -14,9 +14,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\RouteHelper as CMSRouteHelper;
 use Joomla\CMS\Menu\AbstractMenu;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tags Component Route Helper.
@@ -86,7 +84,7 @@ class RouteHelper extends CMSRouteHelper
      * @since      3.1
      * @throws     \Exception
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Use RouteHelper::getComponentTagRoute() instead
      */
     public static function getTagRoute($id)
@@ -110,7 +108,7 @@ class RouteHelper extends CMSRouteHelper
     public static function getComponentTagRoute(string $id, string $language = '*'): string
     {
         // We actually would want to allow arrays of tags here, but can't due to B/C
-        if (!is_array($id)) {
+        if (!\is_array($id)) {
             if ($id < 1) {
                 return '';
             }
@@ -120,7 +118,7 @@ class RouteHelper extends CMSRouteHelper
 
         $id = array_values(array_filter($id));
 
-        if (!count($id)) {
+        if (!\count($id)) {
             return '';
         }
 
@@ -141,7 +139,7 @@ class RouteHelper extends CMSRouteHelper
      * @since      3.7
      * @throws     \Exception
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Use RouteHelper::getComponentTagsRoute() instead
      *
      */
@@ -192,7 +190,7 @@ class RouteHelper extends CMSRouteHelper
 
             if ($items) {
                 foreach ($items as $item) {
-                    if (isset($item->query, $item->query['view'])) {
+                    if (isset($item->query['view'])) {
                         $lang = ($item->language != '' ? $item->language : '*');
 
                         if (!isset(self::$lookup[$lang])) {
@@ -206,9 +204,9 @@ class RouteHelper extends CMSRouteHelper
                         }
 
                         // Only match menu items that list one tag
-                        if (isset($item->query['id']) && is_array($item->query['id'])) {
+                        if (isset($item->query['id']) && \is_array($item->query['id'])) {
                             foreach ($item->query['id'] as $position => $tagId) {
-                                if (!isset(self::$lookup[$lang][$view][$item->query['id'][$position]]) || count($item->query['id']) == 1) {
+                                if (!isset(self::$lookup[$lang][$view][$item->query['id'][$position]]) || \count($item->query['id']) == 1) {
                                     self::$lookup[$lang][$view][$item->query['id'][$position]] = $item->id;
                                 }
                             }

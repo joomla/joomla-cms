@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * Joomla! Content Management System
+ *
+ * @copyright  (C) 2023 Open Source Matters, Inc. <https://www.joomla.org>
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace Joomla\CMS\Event\Privacy;
+
+use Joomla\CMS\Event\Result\ResultAware;
+use Joomla\CMS\Event\Result\ResultAwareInterface;
+use Joomla\CMS\Event\Result\ResultTypeArrayAware;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Class for Privacy events.
+ * Example:
+ *   new CollectCapabilitiesEvent('onEventName');
+ *
+ * @since  5.0.0
+ */
+class CollectCapabilitiesEvent extends PrivacyEvent implements ResultAwareInterface
+{
+    use ResultAware;
+    use ResultTypeArrayAware;
+}

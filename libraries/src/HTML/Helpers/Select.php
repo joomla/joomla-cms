@@ -14,9 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Utility class for creating HTML select lists
@@ -109,7 +107,7 @@ abstract class Select
         // Set default options
         $options = array_merge(HTMLHelper::$formatOptions, ['format.depth' => 0, 'id' => false]);
 
-        if (is_array($attribs) && func_num_args() === 3) {
+        if (\is_array($attribs) && \func_num_args() === 3) {
             // Assume we have an options array
             $options = array_merge($options, $attribs);
         } else {
@@ -125,7 +123,7 @@ abstract class Select
         $attribs = '';
 
         if (isset($options['list.attr'])) {
-            if (is_array($options['list.attr'])) {
+            if (\is_array($options['list.attr'])) {
                 $attribs = ArrayHelper::toString($options['list.attr']);
             } else {
                 $attribs = $options['list.attr'];
@@ -140,18 +138,12 @@ abstract class Select
         $id = str_replace(['[', ']', ' '], '', $id);
 
         // If the selectbox contains "form-select-color-state" then load the JS file
-        if (strpos($attribs, 'form-select-color-state') !== false) {
+        if (str_contains($attribs, 'form-select-color-state')) {
             Factory::getDocument()->getWebAssetManager()
-                ->registerScript(
-                    'webcomponent.select-colour-es5',
-                    'system/fields/select-colour-es5.min.js',
-                    ['dependencies' => ['wcpolyfill']],
-                    ['defer'        => true, 'nomodule' => true]
-                )
                 ->registerAndUseScript(
                     'webcomponent.select-colour',
                     'system/fields/select-colour.min.js',
-                    ['dependencies' => ['webcomponent.select-colour-es5']],
+                    ['dependencies' => ['core']],
                     ['type'         => 'module']
                 );
         }
@@ -199,7 +191,7 @@ abstract class Select
         // Set default options and overwrite with anything passed in
         $options = array_merge(
             HTMLHelper::$formatOptions,
-            ['format.depth' => 0, 'group.items' => 'items', 'group.label' => 'text', 'group.label.toHtml' => true, 'id' => false],
+            ['format.depth' => 0, 'group.items' => 'items', 'group.label' => 'text', 'group.attr' => 'attr', 'group.class' => 'class', 'group.label.toHtml' => true, 'id' => false],
             $options
         );
 
@@ -211,7 +203,7 @@ abstract class Select
         $attribs = '';
 
         if (isset($options['list.attr'])) {
-            if (is_array($options['list.attr'])) {
+            if (\is_array($options['list.attr'])) {
                 $attribs = ArrayHelper::toString($options['list.attr']);
             } else {
                 $attribs = $options['list.attr'];
@@ -234,14 +226,16 @@ abstract class Select
         $groupIndent = str_repeat($options['format.indent'], $options['format.depth']++);
 
         foreach ($data as $dataKey => $group) {
-            $label   = $dataKey;
-            $id      = '';
-            $noGroup = is_int($dataKey);
+            $label        = $dataKey;
+            $id           = '';
+            $groupClass   = '';
+            $groupAttribs = '';
+            $noGroup      = \is_int($dataKey);
 
             if ($options['group.items'] == null) {
                 // Sub-list is an associative array
                 $subList = $group;
-            } elseif (is_array($group)) {
+            } elseif (\is_array($group)) {
                 // Sub-list is in an element of an array.
                 $subList = $group[$options['group.items']];
 
@@ -250,11 +244,21 @@ abstract class Select
                     $noGroup = false;
                 }
 
-                if (isset($options['group.id']) && isset($group[$options['group.id']])) {
+                if (isset($options['group.id'], $group[$options['group.id']])) {
                     $id      = $group[$options['group.id']];
                     $noGroup = false;
                 }
-            } elseif (is_object($group)) {
+
+                if (isset($options['group.class'], $group[$options['group.class']])) {
+                    $groupClass = $group[$options['group.class']];
+                    $noGroup    = false;
+                }
+
+                if (isset($options['group.attr'], $group[$options['group.attr']])) {
+                    $groupAttribs = $group[$options['group.attr']];
+                    $noGroup      = false;
+                }
+            } elseif (\is_object($group)) {
                 // Sub-list is in a property of an object
                 $subList = $group->{$options['group.items']};
 
@@ -263,9 +267,19 @@ abstract class Select
                     $noGroup = false;
                 }
 
-                if (isset($options['group.id']) && isset($group->{$options['group.id']})) {
+                if (isset($options['group.id'], $group->{$options['group.id']})) {
                     $id      = $group->{$options['group.id']};
                     $noGroup = false;
+                }
+
+                if (isset($options['group.class'], $group->{$options['group.class']})) {
+                    $groupClass = $group->{$options['group.class']};
+                    $noGroup    = false;
+                }
+
+                if (isset($options['group.attr'], $group->{$options['group.attr']})) {
+                    $groupAttribs = $group->{$options['group.attr']};
+                    $noGroup      = false;
                 }
             } else {
                 throw new \RuntimeException('Invalid group contents.', 1);
@@ -274,9 +288,22 @@ abstract class Select
             if ($noGroup) {
                 $html .= static::options($subList, $options);
             } else {
-                $html .= $groupIndent . '<optgroup' . (empty($id) ? '' : ' id="' . $id . '"') . ' label="'
-                    . ($options['group.label.toHtml'] ? htmlspecialchars($label, ENT_COMPAT, 'UTF-8') : $label) . '">' . $options['format.eol']
-                    . static::options($subList, $options) . $groupIndent . '</optgroup>' . $options['format.eol'];
+                if (\is_array($groupAttribs)) {
+                    $groupAttribs = ArrayHelper::toString($groupAttribs);
+                }
+
+                $html .= $groupIndent
+                    . '<optgroup'
+                    . (empty($id) ? '' : ' id="' . $id . '"')
+                    . ' label="' . ($options['group.label.toHtml'] ? htmlspecialchars($label, ENT_COMPAT, 'UTF-8') : $label) . '"'
+                    . (empty($groupClass) ? '' : ' class="' . $groupClass . '"')
+                    . (empty($groupAttribs) ? '' : ' ' . $groupAttribs)
+                    . '>'
+                    . $options['format.eol']
+                    . static::options($subList, $options)
+                    . $groupIndent
+                    . '</optgroup>'
+                    . $options['format.eol'];
             }
         }
 
@@ -307,7 +334,7 @@ abstract class Select
         // Set default options
         $options = array_merge(HTMLHelper::$formatOptions, ['format.depth' => 0, 'option.format' => '', 'id' => false]);
 
-        if (is_array($attribs) && func_num_args() === 5) {
+        if (\is_array($attribs) && \func_num_args() === 5) {
             // Assume we have an options array
             $options = array_merge($options, $attribs);
 
@@ -327,7 +354,7 @@ abstract class Select
         $data = [];
 
         for ($i = $start; $i <= $end; $i += $inc) {
-            $data[$i] = $format ? sprintf($format, $i) : $i;
+            $data[$i] = $format ? \sprintf($format, $i) : $i;
         }
 
         // Tell genericlist() to use array keys
@@ -379,7 +406,7 @@ abstract class Select
             'option.text'    => 'text',
         ];
 
-        if (is_array($optKey)) {
+        if (\is_array($optKey)) {
             // Merge in caller's options
             $options = array_merge($options, $optKey);
         } else {
@@ -391,7 +418,7 @@ abstract class Select
 
         $obj                            = new \stdClass();
         $obj->{$options['option.key']}  = $value;
-        $obj->{$options['option.text']} = trim($text) ? $text : $value;
+        $obj->{$options['option.text']} = trim($text) !== '' ? $text : $value;
 
         /*
          * If a label is provided, save it. If no label is provided and there is
@@ -470,7 +497,7 @@ abstract class Select
             ['format.depth' => 0, 'groups' => true, 'list.select' => null, 'list.translate' => false]
         );
 
-        if (is_array($optKey)) {
+        if (\is_array($optKey)) {
             // Set default options and overwrite with anything passed in
             $options = array_merge($options, $optKey);
         } else {
@@ -490,50 +517,50 @@ abstract class Select
             $label = '';
             $id    = '';
 
-            if (is_array($element)) {
+            if (\is_array($element)) {
                 $key  = $options['option.key'] === null ? $elementKey : $element[$options['option.key']];
                 $text = $element[$options['option.text']];
 
-                if (isset($element[$options['option.attr']])) {
+                if ($options['option.attr'] !== null && isset($element[$options['option.attr']])) {
                     $attr = $element[$options['option.attr']];
                 }
 
-                if (isset($element[$options['option.id']])) {
+                if ($options['option.id'] !== null && isset($element[$options['option.id']])) {
                     $id = $element[$options['option.id']];
                 }
 
-                if (isset($element[$options['option.label']])) {
+                if ($options['option.label'] !== null && isset($element[$options['option.label']])) {
                     $label = $element[$options['option.label']];
                 }
 
-                if (isset($element[$options['option.disable']]) && $element[$options['option.disable']]) {
+                if ($options['option.disable'] !== null && isset($element[$options['option.disable']]) && $element[$options['option.disable']]) {
                     $extra .= ' disabled="disabled"';
                 }
-            } elseif (is_object($element)) {
+            } elseif (\is_object($element)) {
                 $key  = $options['option.key'] === null ? $elementKey : $element->{$options['option.key']};
                 $text = $element->{$options['option.text']};
 
-                if (isset($element->{$options['option.attr']})) {
+                if ($options['option.attr'] !== null && isset($element->{$options['option.attr']})) {
                     $attr = $element->{$options['option.attr']};
                 }
 
-                if (isset($element->{$options['option.id']})) {
+                if ($options['option.id'] !== null && isset($element->{$options['option.id']})) {
                     $id = $element->{$options['option.id']};
                 }
 
-                if (isset($element->{$options['option.label']})) {
+                if ($options['option.label'] !== null && isset($element->{$options['option.label']})) {
                     $label = $element->{$options['option.label']};
                 }
 
-                if (isset($element->{$options['option.disable']}) && $element->{$options['option.disable']}) {
+                if ($options['option.disable'] !== null && isset($element->{$options['option.disable']}) && $element->{$options['option.disable']}) {
                     $extra .= ' disabled="disabled"';
                 }
 
-                if (isset($element->{$options['option.class']}) && $element->{$options['option.class']}) {
+                if ($options['option.class'] !== null && isset($element->{$options['option.class']}) && $element->{$options['option.class']}) {
                     $extra .= ' class="' . $element->{$options['option.class']} . '"';
                 }
 
-                if (isset($element->{$options['option.onclick']}) && $element->{$options['option.onclick']}) {
+                if ($options['option.onclick'] !== null && isset($element->{$options['option.onclick']}) && $element->{$options['option.onclick']}) {
                     $extra .= ' onclick="' . $element->{$options['option.onclick']} . '"';
                 }
             } else {
@@ -553,9 +580,19 @@ abstract class Select
             $key = (string) $key;
 
             if ($key === '<OPTGROUP>' && $options['groups']) {
+                @trigger_error(
+                    'Support for optgroup workaround is deprecated and will be removed in 8.0. Use select.groupedlist instead.',
+                    E_USER_DEPRECATED
+                );
+
                 $html .= $baseIndent . '<optgroup label="' . ($options['list.translate'] ? Text::_($text) : $text) . '">' . $options['format.eol'];
                 $baseIndent = str_repeat($options['format.indent'], ++$options['format.depth']);
             } elseif ($key === '</OPTGROUP>' && $options['groups']) {
+                @trigger_error(
+                    'Support for optgroup workaround is deprecated and will be removed in 8.0. Use select.groupedlist instead.',
+                    E_USER_DEPRECATED
+                );
+
                 $baseIndent = str_repeat($options['format.indent'], --$options['format.depth']);
                 $html .= $baseIndent . '</optgroup>' . $options['format.eol'];
             } else {
@@ -575,7 +612,7 @@ abstract class Select
                     $label = htmlentities($label);
                 }
 
-                if (is_array($attr)) {
+                if (\is_array($attr)) {
                     $attr = ArrayHelper::toString($attr);
                 } else {
                     $attr = trim($attr);
@@ -583,9 +620,9 @@ abstract class Select
 
                 $extra = ($id ? ' id="' . $id . '"' : '') . ($label ? ' label="' . $label . '"' : '') . ($attr ? ' ' . $attr : '') . $extra;
 
-                if (is_array($options['list.select'])) {
+                if (\is_array($options['list.select'])) {
                     foreach ($options['list.select'] as $val) {
-                        $key2 = is_object($val) ? $val->{$options['option.key']} : $val;
+                        $key2 = \is_object($val) ? $val->{$options['option.key']} : $val;
 
                         if ($key == $key2) {
                             $extra .= ' selected="selected"';
@@ -637,7 +674,14 @@ abstract class Select
         $idtag = false,
         $translate = false
     ) {
-        if (is_array($attribs)) {
+        $class = '';
+
+        if (\is_array($attribs)) {
+            if (\array_key_exists('class', $attribs)) {
+                $class = ' ' . $attribs['class'];
+                unset($attribs['class']);
+            }
+
             $attribs = ArrayHelper::toString($attribs);
         }
 
@@ -650,14 +694,14 @@ abstract class Select
 
             $k  = $obj->$optKey;
             $t  = $translate ? Text::_($obj->$optText) : $obj->$optText;
-            $id = (isset($obj->id) ? $obj->id : null);
+            $id = $obj->id ?? null;
 
             $extra = '';
             $id    = $id ? $obj->id : $id_text . $k;
 
-            if (is_array($selected)) {
+            if (\is_array($selected)) {
                 foreach ($selected as $val) {
-                    $k2 = is_object($val) ? $val->$optKey : $val;
+                    $k2 = \is_object($val) ? $val->$optKey : $val;
 
                     if ($k == $k2) {
                         $extra .= ' selected="selected" ';
@@ -668,7 +712,7 @@ abstract class Select
                 $extra .= ((string) $k === (string) $selected ? ' checked="checked" ' : '');
             }
 
-            $html .= '<input type="radio" class="form-check-input" name="' . $name . '" id="' . $id . '" value="' . $k . '" '
+            $html .= '<input type="radio" class="form-check-input' . $class . '" name="' . $name . '" id="' . $id . '" value="' . $k . '" '
                     . $extra . $attribs . '>';
             $html .= '<label for="' . $id . '" class="form-check-label" id="' . $id . '-lbl">' . $t . '</label>';
             $html .= '</div>';

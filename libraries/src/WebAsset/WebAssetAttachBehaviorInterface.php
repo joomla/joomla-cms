@@ -11,9 +11,7 @@ namespace Joomla\CMS\WebAsset;
 
 use Joomla\CMS\Document\Document;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Web Asset Behavior interface

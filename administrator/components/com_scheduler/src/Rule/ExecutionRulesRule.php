@@ -15,9 +15,7 @@ use Joomla\CMS\Form\FormRule;
 use Joomla\CMS\Form\Rule\OptionsRule;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The ExecutionRulesRule Class.
@@ -54,7 +52,7 @@ class ExecutionRulesRule extends FormRule
      *
      * @since  4.1.0
      */
-    public function test(\SimpleXMLElement $element, $value, $group = null, Registry $input = null, Form $form = null): bool
+    public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null): bool
     {
         $fieldName = (string) $element['name'];
         $ruleType  = $input->get(self::RULE_TYPE_FIELD);

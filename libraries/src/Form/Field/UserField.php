@@ -9,14 +9,11 @@
 
 namespace Joomla\CMS\Form\Field;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Field to select a user ID from a modal list.
@@ -38,7 +35,7 @@ class UserField extends FormField
      *
      * @var   array
      * @since 3.5
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $groups = null;
 
@@ -47,7 +44,7 @@ class UserField extends FormField
      *
      * @var   array
      * @since 3.5
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $excluded = null;
 
@@ -80,7 +77,7 @@ class UserField extends FormField
 
         // If user can't access com_users the field should be readonly.
         if ($return && !$this->readonly) {
-            $this->readonly = !Factory::getUser()->authorise('core.manage', 'com_users');
+            $this->readonly = !$this->getCurrentUser()->authorise('core.manage', 'com_users');
         }
 
         return $return;
@@ -96,10 +93,10 @@ class UserField extends FormField
     protected function getInput()
     {
         if (empty($this->layout)) {
-            throw new \UnexpectedValueException(sprintf('%s has no layout assigned.', $this->name));
+            throw new \UnexpectedValueException(\sprintf('%s has no layout assigned.', $this->name));
         }
 
-        return $this->getRenderer($this->layout)->render($this->getLayoutData());
+        return $this->getRenderer($this->layout)->render($this->collectLayoutData());
     }
 
     /**
@@ -122,7 +119,7 @@ class UserField extends FormField
         } elseif (strtoupper($this->value) === 'CURRENT') {
             // Handle the special case for "current".
             // 'CURRENT' is not a reasonable value to be placed in the html
-            $current = Factory::getUser();
+            $current = $this->getCurrentUser();
 
             $this->value = $current->id;
 

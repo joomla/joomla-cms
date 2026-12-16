@@ -14,9 +14,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Finder route helper class.
@@ -120,7 +118,7 @@ class RouteHelper
             $menu   = $app->getMenu();
             $active = $menu->getActive();
             $items  = $menu->getItems('component_id', $com->id);
-            $items  = is_array($items) ? $items : [];
+            $items  = \is_array($items) ? $items : [];
         }
 
         // Try to match the active view and filter.

@@ -13,15 +13,15 @@ namespace Joomla\Component\Scheduler\Administrator\Table;
 use Joomla\CMS\Event\AbstractEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Table;
-use Joomla\Database\DatabaseDriver;
+use Joomla\CMS\User\CurrentUserInterface;
+use Joomla\CMS\User\CurrentUserTrait;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\QueryTypeAlreadyDefinedException;
+use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Table class for tasks scheduled through `com_scheduler`.
@@ -29,8 +29,10 @@ use Joomla\Database\Exception\QueryTypeAlreadyDefinedException;
  *
  * @since  4.1.0
  */
-class TaskTable extends Table
+class TaskTable extends Table implements CurrentUserInterface
 {
+    use CurrentUserTrait;
+
     /**
      * Indicates that columns fully support the NULL value in the database
      *
@@ -40,7 +42,7 @@ class TaskTable extends Table
     protected $_supportNullValue = true;
 
     /**
-     * Ensure params are json encoded by the bind method.
+     * Ensure params are json encoded in the bind method.
      *
      * @var    string[]
      * @since  4.1.0
@@ -72,15 +74,16 @@ class TaskTable extends Table
     /**
      * TaskTable constructor override, needed to pass the DB table name and primary key to {@see Table::__construct()}.
      *
-     * @param  DatabaseDriver  $db  A database connector object.
+     * @param   DatabaseInterface     $db          Database connector object
+     * @param   ?DispatcherInterface  $dispatcher  Event dispatcher for this table
      *
-     * @since  4.1.0
+     * @since   4.1.0
      */
-    public function __construct(DatabaseDriver $db)
+    public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         $this->setColumnAlias('published', 'state');
 
-        parent::__construct('#__scheduler_tasks', 'id', $db);
+        parent::__construct('#__scheduler_tasks', 'id', $db, $dispatcher);
     }
 
     /**
@@ -97,12 +100,10 @@ class TaskTable extends Table
         try {
             parent::check();
         } catch (\Exception $e) {
-            Factory::getApplication()->enqueueMessage($e->getMessage());
+            $this->setError($e->getMessage());
 
             return false;
         }
-
-        $this->title = htmlspecialchars_decode($this->title, ENT_QUOTES);
 
         // Set created date if not set.
         // ? Might not need since the constructor already sets this
@@ -139,7 +140,7 @@ class TaskTable extends Table
 
         // Set `created_by` if not set for a new item.
         if ($isNew && empty($this->created_by)) {
-            $this->created_by = Factory::getApplication()->getIdentity()->id;
+            $this->created_by = $this->getCurrentUser()->id;
         }
 
         // @todo : Should we add modified, modified_by fields? [ ]
@@ -159,6 +160,44 @@ class TaskTable extends Table
         $k = $this->_tbl_key;
 
         return 'com_scheduler.task.' . (int) $this->$k;
+    }
+
+    /**
+     * Method to return the title to use for the asset table.
+     *
+     * @return  string
+     *
+     * @since   5.2.3
+     */
+    protected function _getAssetTitle(): string
+    {
+        return $this->title;
+    }
+
+    /**
+     * Method to get the parent asset under which to register this one.
+     * By default, all assets are registered to the ROOT node with ID,
+     * which will default to 1 if none exists.
+     * The extended class can define a table and id to lookup.  If the
+     * asset does not exist it will be created.
+     *
+     * @param   Table|null  $table  A Table object for the asset parent.
+     * @param   null        $id     Id to look up
+     *
+     * @return  integer
+     *
+     * @since   5.2.3
+     */
+    protected function _getAssetParentId(?Table $table = null, $id = null): int
+    {
+        $assetId = null;
+        $asset   = new Asset($this->getDatabase(), $this->getDispatcher());
+
+        if ($asset->loadByName('com_scheduler')) {
+            $assetId = $asset->id;
+        }
+
+        return $assetId ?? parent::_getAssetParentId($table, $id);
     }
 
     /**
@@ -242,19 +281,21 @@ class TaskTable extends Table
 
         $lockedField = $this->getColumnAlias('locked');
 
+        $db = $this->getDatabase();
+
         foreach ($pks as $pk) {
             // Update the publishing state for rows with the given primary keys.
-            $query = $this->_db->getQuery(true)
+            $query = $db->createQuery()
                 ->update($this->_tbl)
-                ->set($this->_db->quoteName($lockedField) . ' = NULL');
+                ->set($db->quoteName($lockedField) . ' = NULL');
 
             // Build the WHERE clause for the primary keys.
             $this->appendPrimaryKeys($query, $pk);
 
-            $this->_db->setQuery($query);
+            $db->setQuery($query);
 
             try {
-                $this->_db->execute();
+                $db->execute();
             } catch (\RuntimeException $e) {
                 $this->setError($e->getMessage());
 

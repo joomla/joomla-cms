@@ -15,15 +15,14 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageAwareInterface;
 use Joomla\CMS\Language\LanguageAwareTrait;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-use Joomla\CMS\Object\CMSObject;
+use Joomla\CMS\Object\LegacyErrorHandlingTrait;
+use Joomla\CMS\Object\LegacyPropertyManagementTrait;
 use Joomla\Event\DispatcherAwareInterface;
 use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Event\EventInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Base class for a Joomla View
@@ -32,10 +31,16 @@ use Joomla\Event\EventInterface;
  *
  * @since  2.5.5
  */
-abstract class AbstractView extends CMSObject implements ViewInterface, DispatcherAwareInterface, DocumentAwareInterface, LanguageAwareInterface
+#[\AllowDynamicProperties]
+abstract class AbstractView implements ViewInterface, DispatcherAwareInterface, DocumentAwareInterface, LanguageAwareInterface
 {
     use DispatcherAwareTrait;
     use LanguageAwareTrait;
+    use LegacyErrorHandlingTrait;
+    use LegacyPropertyManagementTrait {
+        get as private legacyGet;
+    }
+
 
     /**
      * The active document object
@@ -43,7 +48,7 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
      * @var    Document
      * @since  3.0
      *
-     * @deprecated 4.4.0 will be removed in 6.0
+     * @deprecated 4.4.0 will be made private in 7.0
      *             Use $this->getDocument() instead
      */
     public $document;
@@ -131,9 +136,21 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
      * @return  mixed  The return value of the method
      *
      * @since   3.0
+     *
+     * @deprecated 5.3.0 will be removed in 7.0.
+     *              Retrieve the model with $model = $this->getModel(); and call the methods
+     *              to the model directly, e.g. $model->getItems() instead of $this->get('Items').
      */
     public function get($property, $default = null)
     {
+        trigger_deprecation(
+            'joomla/mvc/view',
+            '5.3',
+            'The %s() method is deprecated and will be removed in 7.0. use $model = $this->getModel();
+            $this->items = $model->getItems(); instead',
+            __METHOD__
+        );
+
         // If $model is null we use the default model
         if ($default === null) {
             $model = $this->_defaultModel;
@@ -153,8 +170,11 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
             }
         }
 
-        // Degrade to CMSObject::get
-        return parent::get($property, $default);
+        if (isset($this->$property)) {
+            return $this->$property;
+        }
+
+        return $default;
     }
 
     /**
@@ -227,13 +247,13 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
                 $className = \get_class($this);
                 $viewPos   = strpos($className, 'View');
 
-                if ($viewPos != false) {
+                if ($viewPos !== false) {
                     $this->_name = strtolower(substr($className, $viewPos + 4));
                 }
             }
 
             if (empty($this->_name)) {
-                throw new \Exception(sprintf($this->text('JLIB_APPLICATION_ERROR_GET_NAME'), __METHOD__), 500);
+                throw new \Exception(\sprintf($this->getLanguage()->_('JLIB_APPLICATION_ERROR_GET_NAME'), __METHOD__), 500);
             }
         }
 
@@ -275,7 +295,7 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
      * Get the event dispatcher.
      *
      * The override was made to keep a backward compatibility for legacy component.
-     * TODO: Remove the override in 6.0
+     * TODO: Remove the override ONLY when support of Legacy components will be removed (components without Dispatcher and MVCFactory).
      *
      * @return  DispatcherInterface
      *
@@ -286,7 +306,7 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
     {
         if (!$this->dispatcher) {
             @trigger_error(
-                sprintf('Dispatcher for %s should be set through MVC factory. It will throw an exception in 6.0', __CLASS__),
+                \sprintf('Dispatcher for %s should be set through MVC factory. It will throw an exception in 7.0', __CLASS__),
                 E_USER_DEPRECATED
             );
 
@@ -305,15 +325,15 @@ abstract class AbstractView extends CMSObject implements ViewInterface, Dispatch
      *
      * @since   4.1.0
      *
-     * @deprecated 4.4 will be removed in 6.0. Use $this->getDispatcher() directly.
+     * @deprecated 4.4 will be removed in 7.0. Use $this->getDispatcher() directly.
      */
     protected function dispatchEvent(EventInterface $event)
     {
         $this->getDispatcher()->dispatch($event->getName(), $event);
 
         @trigger_error(
-            sprintf(
-                'Method %s is deprecated and will be removed in 6.0. Use getDispatcher()->dispatch() directly.',
+            \sprintf(
+                'Method %s is deprecated and will be removed in 7.0. Use getDispatcher()->dispatch() directly.',
                 __METHOD__
             ),
             E_USER_DEPRECATED

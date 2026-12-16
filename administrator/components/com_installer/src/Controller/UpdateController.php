@@ -20,9 +20,7 @@ use Joomla\CMS\Updater\Updater;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Installer\Administrator\Model\UpdateModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Installer Update Controller
@@ -174,7 +172,7 @@ class UpdateController extends BaseController
             $updates            = [];
 
             foreach ($unfiltered_updates as $update) {
-                if (!in_array($update->extension_id, $skip)) {
+                if (!\in_array($update->extension_id, $skip)) {
                     $updates[] = $update;
                 }
             }

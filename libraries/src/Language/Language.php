@@ -9,19 +9,19 @@
 
 namespace Joomla\CMS\Language;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\Language\Language as BaseLanguage;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Languages/translation handler class
  *
  * @since  1.7.0
  */
-class Language
+class Language extends BaseLanguage
 {
     /**
      * Array of Language objects
@@ -32,70 +32,6 @@ class Language
     protected static $languages = [];
 
     /**
-     * Debug language, If true, highlights if string isn't found.
-     *
-     * @var    boolean
-     * @since  1.7.0
-     */
-    protected $debug = false;
-
-    /**
-     * The default language, used when a language file in the requested language does not exist.
-     *
-     * @var    string
-     * @since  1.7.0
-     */
-    protected $default = 'en-GB';
-
-    /**
-     * An array of orphaned text.
-     *
-     * @var    array
-     * @since  1.7.0
-     */
-    protected $orphans = [];
-
-    /**
-     * Array holding the language metadata.
-     *
-     * @var    array
-     * @since  1.7.0
-     */
-    protected $metadata = null;
-
-    /**
-     * Array holding the language locale or boolean null if none.
-     *
-     * @var    array|boolean
-     * @since  1.7.0
-     */
-    protected $locale = null;
-
-    /**
-     * The language to load.
-     *
-     * @var    string
-     * @since  1.7.0
-     */
-    protected $lang = null;
-
-    /**
-     * A nested array of language files that have been loaded
-     *
-     * @var    array
-     * @since  1.7.0
-     */
-    protected $paths = [];
-
-    /**
-     * List of language files that are in error state
-     *
-     * @var    array
-     * @since  1.7.0
-     */
-    protected $errorfiles = [];
-
-    /**
      * Translations
      *
      * @var    array
@@ -104,28 +40,20 @@ class Language
     protected $strings = [];
 
     /**
-     * An array of used text, used during debugging.
+     * Cached fallback chains, keyed by language tag.
      *
      * @var    array
-     * @since  1.7.0
+     * @since  6.2.0
      */
-    protected $used = [];
+    protected $fallbackChains = [];
 
     /**
-     * Counter for number of loads.
+     * Cached admin fallback overrides (language tag => fallback tag), or null until first read.
      *
-     * @var    integer
-     * @since  1.7.0
+     * @var    array|null
+     * @since  6.2.0
      */
-    protected $counter = 0;
-
-    /**
-     * An array used to store overrides.
-     *
-     * @var    array
-     * @since  1.7.0
-     */
-    protected $override = [];
+    protected $fallbackOverrides = null;
 
     /**
      * Name of the transliterator function for this language.
@@ -149,7 +77,7 @@ class Language
      * @var    callable
      * @since  1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $ignoredSearchWordsCallback = null;
 
@@ -159,7 +87,7 @@ class Language
      * @var    callable
      * @since  1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $lowerLimitSearchWordCallback = null;
 
@@ -169,7 +97,7 @@ class Language
      * @var    callable
      * @since  1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $upperLimitSearchWordCallback = null;
 
@@ -179,7 +107,7 @@ class Language
      * @var    callable
      * @since  1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     protected $searchDisplayedCharactersNumberCallback = null;
 
@@ -195,7 +123,7 @@ class Language
     {
         $this->strings = [];
 
-        if ($lang == null) {
+        if ($lang == null || !LanguageHelper::isValidTag($lang)) {
             $lang = $this->default;
         }
 
@@ -291,7 +219,7 @@ class Language
      *
      * @since       1.7.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Use the language factory instead
      *              Example: Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($lang, $debug);
      */
@@ -364,7 +292,7 @@ class Language
             // Javascript filter
             $string = addslashes($string);
         } elseif ($interpretBackSlashes) {
-            if (strpos($string, '\\') !== false) {
+            if (str_contains($string, '\\')) {
                 // Interpret \n and \t characters
                 $string = str_replace(['\\\\', '\t', '\n'], ["\\", "\t", "\n"], $string);
             }
@@ -403,7 +331,7 @@ class Language
 
         // Check if all symbols were transliterated (contains only ASCII),
         // Otherwise try to use native php function if available
-        if (preg_match('/[\\x80-\\xff]/', $string) && function_exists('transliterator_transliterate') && function_exists('iconv')) {
+        if (preg_match('/[\\x80-\\xff]/', $string) && \function_exists('transliterator_transliterate') && \function_exists('iconv')) {
             return iconv("UTF-8", "ASCII//TRANSLIT//IGNORE", transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $string));
         }
 
@@ -452,9 +380,9 @@ class Language
     {
         if ($this->pluralSuffixesCallback !== null) {
             return \call_user_func($this->pluralSuffixesCallback, $count);
-        } else {
-            return [(string) $count];
         }
+
+        return [(string) $count];
     }
 
     /**
@@ -493,15 +421,15 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getIgnoredSearchWords()
     {
         if ($this->ignoredSearchWordsCallback !== null) {
             return \call_user_func($this->ignoredSearchWordsCallback);
-        } else {
-            return [];
         }
+
+        return [];
     }
 
     /**
@@ -511,7 +439,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getIgnoredSearchWordsCallback()
     {
@@ -527,7 +455,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function setIgnoredSearchWordsCallback(callable $function)
     {
@@ -544,15 +472,15 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getLowerLimitSearchWord()
     {
         if ($this->lowerLimitSearchWordCallback !== null) {
             return \call_user_func($this->lowerLimitSearchWordCallback);
-        } else {
-            return 3;
         }
+
+        return 3;
     }
 
     /**
@@ -562,7 +490,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getLowerLimitSearchWordCallback()
     {
@@ -578,7 +506,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function setLowerLimitSearchWordCallback(callable $function)
     {
@@ -595,7 +523,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getUpperLimitSearchWord()
     {
@@ -613,7 +541,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getUpperLimitSearchWordCallback()
     {
@@ -629,7 +557,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function setUpperLimitSearchWordCallback(callable $function)
     {
@@ -646,15 +574,15 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getSearchDisplayedCharactersNumber()
     {
         if ($this->searchDisplayedCharactersNumberCallback !== null) {
             return \call_user_func($this->searchDisplayedCharactersNumberCallback);
-        } else {
-            return 200;
         }
+
+        return 200;
     }
 
     /**
@@ -664,7 +592,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function getSearchDisplayedCharactersNumberCallback()
     {
@@ -680,7 +608,7 @@ class Language
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0 without replacement
+     * @deprecated  4.4 will be removed in 7.0 without replacement
      */
     public function setSearchDisplayedCharactersNumberCallback(callable $function)
     {
@@ -716,6 +644,13 @@ class Language
             $this->load($extension, $basePath, $this->default, false, true);
         }
 
+        // Load the fallback chain next, weakest first, so missing strings are filled per key.
+        if (!$this->debug) {
+            foreach (array_reverse($this->getFallbackChain($lang)) as $fallbackLang) {
+                $this->load($extension, $basePath, $fallbackLang, $reload, false);
+            }
+        }
+
         $path = LanguageHelper::getLanguagePath($basePath, $lang);
 
         $internal = $extension === 'joomla' || $extension == '';
@@ -746,6 +681,86 @@ class Language
         }
 
         return false;
+    }
+
+    /**
+     * Resolves the ordered fallback chain for a language tag, strongest first.
+     *
+     * The fallback of a tag is taken from the com_languages override, else from the optional
+     * <fallback> element of its langmetadata.xml. The chain stops at a language without a fallback,
+     * the site default, or a cycle, and excludes both the requested language and the site default.
+     *
+     * @param   string  $lang  The language tag to resolve the fallback chain for.
+     *
+     * @return  string[]  Ordered list of fallback language tags, strongest first.
+     *
+     * @since   6.2.0
+     */
+    protected function getFallbackChain($lang)
+    {
+        if (isset($this->fallbackChains[$lang])) {
+            return $this->fallbackChains[$lang];
+        }
+
+        $chain     = [];
+        $seen      = [$lang => true];
+        $next      = $lang;
+        $overrides = $this->getFallbackOverrides();
+
+        while (true) {
+            if (isset($overrides[$next])) {
+                $fallback = $overrides[$next];
+            } else {
+                $metadata = ($next === $this->lang ? $this->metadata : LanguageHelper::getMetadata($next)) ?: [];
+                $fallback = $metadata['fallback'] ?? '';
+            }
+
+            if ($fallback === '' || $fallback === $this->default || isset($seen[$fallback])) {
+                break;
+            }
+
+            $chain[]         = $fallback;
+            $seen[$fallback] = true;
+            $next            = $fallback;
+        }
+
+        $this->fallbackChains[$lang] = $chain;
+
+        return $chain;
+    }
+
+    /**
+     * Reads and caches the administrator fallback overrides (tag => fallback) from the
+     * com_languages options. Returns an empty map when the component parameters are not yet available.
+     *
+     * @return  array  Map of language tag => fallback tag.
+     *
+     * @since   6.2.0
+     */
+    protected function getFallbackOverrides()
+    {
+        if ($this->fallbackOverrides !== null) {
+            return $this->fallbackOverrides;
+        }
+
+        $this->fallbackOverrides = [];
+
+        try {
+            $overrides = ComponentHelper::getParams('com_languages')->get('fallback_overrides');
+        } catch (\Throwable $e) {
+            return $this->fallbackOverrides;
+        }
+
+        foreach ((array) $overrides as $override) {
+            $tag      = trim((string) ($override->tag ?? ''));
+            $fallback = trim((string) ($override->fallback ?? ''));
+
+            if ($tag !== '' && $fallback !== '') {
+                $this->fallbackOverrides[$tag] = $fallback;
+            }
+        }
+
+        return $this->fallbackOverrides;
     }
 
     /**
@@ -794,11 +809,23 @@ class Language
      */
     protected function parse($fileName)
     {
-        $strings = LanguageHelper::parseIniFile($fileName, $this->debug);
+        try {
+            $strings = LanguageHelper::parseIniFile($fileName, $this->debug);
 
-        // Debug the ini file if needed.
-        if ($this->debug === true && is_file($fileName)) {
-            $this->debugFile($fileName);
+            // Parser Errors detected
+            if ($this->debug && is_file($fileName)) {
+                $this->debugFile($fileName);
+            }
+        } catch (\RuntimeException $e) {
+            $strings = [];
+
+            // Debug the ini file if needed.
+            if ($this->debug && is_file($fileName)) {
+                if (!$this->debugFile($fileName)) {
+                    // We didn't find any errors but there's a parser warning.
+                    $this->errorfiles[$fileName] = 'PHP parser errors :' . $e->getMessage();
+                }
+            }
         }
 
         return $strings;
@@ -814,21 +841,18 @@ class Language
      * @since   3.6.3
      * @throws  \InvalidArgumentException
      */
-    public function debugFile($filename)
+    public function debugFile(string $filename): int
     {
         // Make sure our file actually exists
         if (!is_file($filename)) {
             throw new \InvalidArgumentException(
-                sprintf('Unable to locate file "%s" for debugging', $filename)
+                \sprintf('Unable to locate file "%s" for debugging', $filename)
             );
         }
 
         // Initialise variables for manually parsing the file for common errors.
         $reservedWord = ['YES', 'NO', 'NULL', 'FALSE', 'ON', 'OFF', 'NONE', 'TRUE'];
-        $debug        = $this->getDebug();
-        $this->debug  = false;
         $errors       = [];
-        $php_errormsg = null;
 
         // Open the file as a stream.
         $file = new \SplFileObject($filename);
@@ -879,33 +903,9 @@ class Language
         // Check if we encountered any errors.
         if (\count($errors)) {
             $this->errorfiles[$filename] = $errors;
-        } elseif ($php_errormsg) {
-            // We didn't find any errors but there's probably a parse notice.
-            $this->errorfiles['PHP' . $filename] = 'PHP parser errors :' . $php_errormsg;
         }
-
-        $this->debug = $debug;
 
         return \count($errors);
-    }
-
-    /**
-     * Get a metadata language property.
-     *
-     * @param   string  $property  The name of the property.
-     * @param   mixed   $default   The default value.
-     *
-     * @return  mixed  The value of the property.
-     *
-     * @since   1.7.0
-     */
-    public function get($property, $default = null)
-    {
-        if (isset($this->metadata[$property])) {
-            return $this->metadata[$property];
-        }
-
-        return $default;
     }
 
     /**
@@ -918,59 +918,6 @@ class Language
     protected function getTrace()
     {
         return \function_exists('debug_backtrace') ? debug_backtrace() : [];
-    }
-
-    /**
-     * Determine who called Language or Text.
-     *
-     * @return  array  Caller information.
-     *
-     * @since   1.7.0
-     */
-    protected function getCallerInfo()
-    {
-        // Try to determine the source if none was provided
-        if (!\function_exists('debug_backtrace')) {
-            return;
-        }
-
-        $backtrace = debug_backtrace();
-        $info      = [];
-
-        // Search through the backtrace to our caller
-        $continue = true;
-
-        while ($continue && next($backtrace)) {
-            $step  = current($backtrace);
-            $class = @$step['class'];
-
-            // We're looking for something outside of language.php
-            if ($class != self::class && $class != Text::class) {
-                $info['function'] = @$step['function'];
-                $info['class']    = $class;
-                $info['step']     = prev($backtrace);
-
-                // Determine the file and name of the file
-                $info['file'] = @$step['file'];
-                $info['line'] = @$step['line'];
-
-                $continue = false;
-            }
-        }
-
-        return $info;
-    }
-
-    /**
-     * Getter for Name.
-     *
-     * @return  string  Official name element of the language.
-     *
-     * @since   1.7.0
-     */
-    public function getName()
-    {
-        return $this->metadata['name'];
     }
 
     /**
@@ -996,30 +943,6 @@ class Language
     }
 
     /**
-     * Get a list of language files that are in error state.
-     *
-     * @return  array
-     *
-     * @since   1.7.0
-     */
-    public function getErrorFiles()
-    {
-        return $this->errorfiles;
-    }
-
-    /**
-     * Getter for the language tag (as defined in RFC 3066)
-     *
-     * @return  string  The language tag.
-     *
-     * @since   1.7.0
-     */
-    public function getTag()
-    {
-        return $this->metadata['tag'];
-    }
-
-    /**
      * Getter for the calendar type
      *
      * @return  string  The calendar type.
@@ -1028,107 +951,7 @@ class Language
      */
     public function getCalendar()
     {
-        if (isset($this->metadata['calendar'])) {
-            return $this->metadata['calendar'];
-        } else {
-            return 'gregorian';
-        }
-    }
-
-    /**
-     * Get the RTL property.
-     *
-     * @return  boolean  True is it an RTL language.
-     *
-     * @since   1.7.0
-     */
-    public function isRtl()
-    {
-        return (bool) $this->metadata['rtl'];
-    }
-
-    /**
-     * Set the Debug property.
-     *
-     * @param   boolean  $debug  The debug setting.
-     *
-     * @return  boolean  Previous value.
-     *
-     * @since   1.7.0
-     */
-    public function setDebug($debug)
-    {
-        $previous    = $this->debug;
-        $this->debug = (bool) $debug;
-
-        return $previous;
-    }
-
-    /**
-     * Get the Debug property.
-     *
-     * @return  boolean  True is in debug mode.
-     *
-     * @since   1.7.0
-     */
-    public function getDebug()
-    {
-        return $this->debug;
-    }
-
-    /**
-     * Get the default language code.
-     *
-     * @return  string  Language code.
-     *
-     * @since   1.7.0
-     */
-    public function getDefault()
-    {
-        return $this->default;
-    }
-
-    /**
-     * Set the default language code.
-     *
-     * @param   string  $lang  The language code.
-     *
-     * @return  string  Previous value.
-     *
-     * @since   1.7.0
-     */
-    public function setDefault($lang)
-    {
-        $previous      = $this->default;
-        $this->default = $lang;
-
-        return $previous;
-    }
-
-    /**
-     * Get the list of orphaned strings if being tracked.
-     *
-     * @return  array  Orphaned text.
-     *
-     * @since   1.7.0
-     */
-    public function getOrphans()
-    {
-        return $this->orphans;
-    }
-
-    /**
-     * Get the list of used strings.
-     *
-     * Used strings are those strings requested and found either as a string or a constant.
-     *
-     * @return  array  Used strings.
-     *
-     * @since   1.7.0
-     */
-    public function getUsed()
-    {
-        return $this->used;
+        return $this->metadata['calendar'] ?? 'gregorian';
     }
 
     /**
@@ -1147,51 +970,5 @@ class Language
         }
 
         return isset($this->strings[strtoupper($string)]);
-    }
-
-    /**
-     * Get the language locale based on current language.
-     *
-     * @return  array  The locale according to the language.
-     *
-     * @since   1.7.0
-     */
-    public function getLocale()
-    {
-        if (!isset($this->locale)) {
-            $locale = str_replace(' ', '', $this->metadata['locale'] ?? '');
-
-            if ($locale) {
-                $this->locale = explode(',', $locale);
-            } else {
-                $this->locale = false;
-            }
-        }
-
-        return $this->locale;
-    }
-
-    /**
-     * Get the first day of the week for this language.
-     *
-     * @return  integer  The first day of the week according to the language
-     *
-     * @since   1.7.0
-     */
-    public function getFirstDay()
-    {
-        return (int) ($this->metadata['firstDay'] ?? 0);
-    }
-
-    /**
-     * Get the weekends days for this language.
-     *
-     * @return  string  The weekend days of the week separated by a comma according to the language
-     *
-     * @since   3.2
-     */
-    public function getWeekEnd()
-    {
-        return $this->metadata['weekEnd'] ?? '0,6';
     }
 }

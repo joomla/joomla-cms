@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 use Joomla\Component\Finder\Administrator\Indexer\Query as IndexerQuery;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Query HTML behavior class for Finder.
@@ -41,14 +39,14 @@ class Query
 
         // Process the required tokens.
         foreach ($query->included as $token) {
-            if ($token->required && (!isset($token->derived) || $token->derived == false)) {
+            if ($token->required && (!isset($token->derived) || !$token->derived)) {
                 $parts[] = '<span class="query-required">' . Text::sprintf('COM_FINDER_QUERY_TOKEN_REQUIRED', $token->term) . '</span>';
             }
         }
 
         // Process the optional tokens.
         foreach ($query->included as $token) {
-            if (!$token->required && (!isset($token->derived) || $token->derived == false)) {
+            if (!$token->required && (!isset($token->derived) || !$token->derived)) {
                 $parts[] = '<span class="query-optional">' . Text::sprintf('COM_FINDER_QUERY_TOKEN_OPTIONAL', $token->term) . '</span>';
             }
         }
@@ -84,7 +82,7 @@ class Query
                 // Process the taxonomy nodes.
                 $lang = Factory::getLanguage();
 
-                foreach ($nodes as $title => $id) {
+                foreach ($nodes as $id => $title) {
                     // Translate the title for Types
                     $key = LanguageHelper::branchPlural($title);
 
@@ -93,7 +91,7 @@ class Query
                     }
 
                     // Don't include the node if it is not in the request.
-                    if (!in_array($id, $t)) {
+                    if (!\in_array($id, $t)) {
                         continue;
                     }
 
@@ -106,7 +104,7 @@ class Query
         }
 
         // Build the interpreted query.
-        return count($parts) ? implode(Text::_('COM_FINDER_QUERY_TOKEN_GLUE'), $parts) : null;
+        return \count($parts) ? implode(Text::_('COM_FINDER_QUERY_TOKEN_GLUE'), $parts) : null;
     }
 
     /**
@@ -128,7 +126,7 @@ class Query
         }
 
         // Check if there were any ignored or included keywords.
-        if (count($query->ignored) || count($query->included)) {
+        if (\count($query->ignored) || \count($query->included)) {
             $suggested = $query->input;
 
             // Replace the ignored keyword suggestions.

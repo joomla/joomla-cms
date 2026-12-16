@@ -12,34 +12,42 @@ namespace Joomla\Component\Modules\Administrator\Model;
 
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\BeforeDeleteEvent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\Folder;
-use Joomla\CMS\Filesystem\Path;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ModuleHelper;
+use Joomla\CMS\Language\Associations;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\AdminModel;
-use Joomla\CMS\Object\CMSObject;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\Table;
+use Joomla\CMS\Versioning\VersionableModelInterface;
+use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\Component\Modules\Administrator\Helper\ModulesHelper;
 use Joomla\Database\ParameterType;
+use Joomla\Filesystem\Folder;
+use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Module model.
  *
  * @since  1.6
  */
-class ModuleModel extends AdminModel
+class ModuleModel extends AdminModel implements VersionableModelInterface
 {
+    use VersionableModelTrait;
+
     /**
      * The type alias for this content type.
      *
@@ -47,6 +55,14 @@ class ModuleModel extends AdminModel
      * @since    3.4
      */
     public $typeAlias = 'com_modules.module';
+
+    /**
+     * The context used for the associations table
+     *
+     * @var    string
+     * @since  6.1.0
+     */
+    protected $associationsContext = 'com_modules.item';
 
     /**
      * @var    string  The prefix to use with controller messages.
@@ -87,9 +103,12 @@ class ModuleModel extends AdminModel
     /**
      * Constructor.
      *
-     * @param   array  $config  An optional associative array of configuration settings.
+     * @param   array                 $config   An optional associative array of configuration settings.
+     * @param   ?MVCFactoryInterface  $factory  The factory.
+     *
+     * @since   1.6
      */
-    public function __construct($config = [])
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         $config = array_merge(
             [
@@ -105,7 +124,7 @@ class ModuleModel extends AdminModel
             $config
         );
 
-        parent::__construct($config);
+        parent::__construct($config, $factory);
     }
 
     /**
@@ -156,7 +175,10 @@ class ModuleModel extends AdminModel
         $newIds = [];
 
         foreach ($pks as $pk) {
-            if ($user->authorise('core.create', 'com_modules')) {
+            if (
+                $user->authorise('core.create', 'com_modules')
+                && $user->authorise('core.edit', $contexts[$pk])
+            ) {
                 $table->reset();
                 $table->load($pk);
 
@@ -166,7 +188,7 @@ class ModuleModel extends AdminModel
                 } elseif ($value == 'nochange') {
                     $position = $table->position;
                 } else {
-                    $position = $value;
+                    $position = InputFilter::getInstance()->clean($value, 'string');
                 }
 
                 $table->position = $position;
@@ -191,14 +213,14 @@ class ModuleModel extends AdminModel
                 }
 
                 // Get the new item ID
-                $newId = $table->get('id');
+                $newId = $table->id;
 
                 // Add the new ID to the array
                 $newIds[$pk] = $newId;
 
                 // Now we need to handle the module assignments
                 $db    = $this->getDatabase();
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select($db->quoteName('menuid'))
                     ->from($db->quoteName('#__modules_menu'))
                     ->where($db->quoteName('moduleid') . ' = :moduleid')
@@ -268,7 +290,7 @@ class ModuleModel extends AdminModel
                 } elseif ($value == 'nochange') {
                     $position = $table->position;
                 } else {
-                    $position = $value;
+                    $position = InputFilter::getInstance()->clean($value, 'string');
                 }
 
                 $table->position = $position;
@@ -323,14 +345,14 @@ class ModuleModel extends AdminModel
      */
     public function delete(&$pks)
     {
-        $app        = Factory::getApplication();
         $pks        = (array) $pks;
         $user       = $this->getCurrentUser();
         $table      = $this->getTable();
         $context    = $this->option . '.' . $this->name;
 
         // Include the plugins for the on delete events.
-        PluginHelper::importPlugin($this->events_map['delete']);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin($this->events_map['delete'], null, true, $dispatcher);
 
         // Iterate the items to delete each one.
         foreach ($pks as $pk) {
@@ -343,24 +365,30 @@ class ModuleModel extends AdminModel
                 }
 
                 // Trigger the before delete event.
-                $result = $app->triggerEvent($this->event_before_delete, [$context, $table]);
+                $result = $dispatcher->dispatch($this->event_before_delete, new BeforeDeleteEvent($this->event_before_delete, [
+                    'context' => $context,
+                    'subject' => $table,
+                ]))->getArgument('result', []);
 
-                if (in_array(false, $result, true) || !$table->delete($pk)) {
+                if (\in_array(false, $result, true) || !$table->delete($pk)) {
                     throw new \Exception($table->getError());
-                } else {
-                    // Delete the menu assignments
-                    $pk    = (int) $pk;
-                    $db    = $this->getDatabase();
-                    $query = $db->getQuery(true)
-                        ->delete($db->quoteName('#__modules_menu'))
-                        ->where($db->quoteName('moduleid') . ' = :moduleid')
-                        ->bind(':moduleid', $pk, ParameterType::INTEGER);
-                    $db->setQuery($query);
-                    $db->execute();
-
-                    // Trigger the after delete event.
-                    $app->triggerEvent($this->event_after_delete, [$context, $table]);
                 }
+
+                // Delete the menu assignments
+                $pk    = (int) $pk;
+                $db    = $this->getDatabase();
+                $query = $db->createQuery()
+                    ->delete($db->quoteName('#__modules_menu'))
+                    ->where($db->quoteName('moduleid') . ' = :moduleid')
+                    ->bind(':moduleid', $pk, ParameterType::INTEGER);
+                $db->setQuery($query);
+                $db->execute();
+
+                // Trigger the after delete event.
+                $dispatcher->dispatch($this->event_after_delete, new AfterDeleteEvent($this->event_after_delete, [
+                    'context' => $context,
+                    'subject' => $table,
+                ]));
 
                 // Clear module cache
                 parent::cleanCache($table->module);
@@ -397,6 +425,8 @@ class ModuleModel extends AdminModel
 
         $table = $this->getTable();
 
+        $tuples = [];
+
         foreach ($pks as $pk) {
             if ($table->load($pk, true)) {
                 // Reset the id to create a new record.
@@ -420,7 +450,7 @@ class ModuleModel extends AdminModel
                 }
 
                 $pk    = (int) $pk;
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select($db->quoteName('menuid'))
                     ->from($db->quoteName('#__modules_menu'))
                     ->where($db->quoteName('moduleid') . ' = :moduleid')
@@ -439,7 +469,7 @@ class ModuleModel extends AdminModel
 
         if (!empty($tuples)) {
             // Module-Menu Mapping: Do it in one query
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->insert($db->quoteName('#__modules_menu'))
                 ->columns($db->quoteName(['moduleid', 'menuid']))
                 ->values($tuples);
@@ -502,9 +532,10 @@ class ModuleModel extends AdminModel
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|bool  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   1.6
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
@@ -538,10 +569,6 @@ class ModuleModel extends AdminModel
             }
         } else {
             $form = $this->loadForm('com_modules.module', 'module', ['control' => 'jform', 'load_data' => $loadData], true);
-        }
-
-        if (empty($form)) {
-            return false;
         }
 
         $user = $this->getCurrentUser();
@@ -591,12 +618,12 @@ class ModuleModel extends AdminModel
 
             // Pre-select some filters (Status, Module Position, Language, Access Level) in edit form if those have been selected in Module Manager
             if (!$data->id) {
-                $clientId = $input->getInt('client_id', 0);
-                $filters  = (array) $app->getUserState('com_modules.modules.' . $clientId . '.filter');
-                $data->set('published', $input->getInt('published', ((isset($filters['state']) && $filters['state'] !== '') ? $filters['state'] : null)));
-                $data->set('position', $input->getInt('position', (!empty($filters['position']) ? $filters['position'] : null)));
-                $data->set('language', $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null)));
-                $data->set('access', $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access'))));
+                $clientId        = $input->getInt('client_id', 0);
+                $filters         = (array) $app->getUserState('com_modules.modules.' . $clientId . '.filter');
+                $data->published = $input->getInt('published', ((isset($filters['state']) && $filters['state'] !== '') ? $filters['state'] : null));
+                $data->position  = $input->getInt('position', (!empty($filters['position']) ? $filters['position'] : null));
+                $data->language  = $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
+                $data->access    = $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
 
             // Avoid to delete params of a second module opened in a new browser tab while new one is not saved yet.
@@ -604,8 +631,8 @@ class ModuleModel extends AdminModel
                 // This allows us to inject parameter settings into a new module.
                 $params = $app->getUserState('com_modules.add.module.params');
 
-                if (is_array($params)) {
-                    $data->set('params', $params);
+                if (\is_array($params)) {
+                    $data->params = $params;
                 }
             }
         }
@@ -620,7 +647,7 @@ class ModuleModel extends AdminModel
      *
      * @param   integer  $pk  The id of the primary key.
      *
-     * @return  mixed  Object on success, false on failure.
+     * @return  \stdClass|false  Object on success, false on failure.
      *
      * @since   1.6
      */
@@ -646,7 +673,7 @@ class ModuleModel extends AdminModel
             // Check if we are creating a new extension.
             if (empty($pk)) {
                 if ($extensionId = (int) $this->getState('extension.id')) {
-                    $query = $db->getQuery(true)
+                    $query = $db->createQuery()
                         ->select($db->quoteName(['element', 'client_id']))
                         ->from($db->quoteName('#__extensions'))
                         ->where($db->quoteName('extension_id') . ' = :extensionid')
@@ -678,16 +705,16 @@ class ModuleModel extends AdminModel
                 }
             }
 
-            // Convert to the \Joomla\CMS\Object\CMSObject before adding other data.
+            // Convert to an object before adding other data.
             $properties        = $table->getProperties(1);
-            $this->_cache[$pk] = ArrayHelper::toObject($properties, CMSObject::class);
+            $this->_cache[$pk] = ArrayHelper::toObject($properties);
 
             // Convert the params field to an array.
             $registry                  = new Registry($table->params);
             $this->_cache[$pk]->params = $registry->toArray();
 
             // Determine the page assignment mode.
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('menuid'))
                 ->from($db->quoteName('#__modules_menu'))
                 ->where($db->quoteName('moduleid') . ' = :moduleid')
@@ -723,6 +750,21 @@ class ModuleModel extends AdminModel
             } else {
                 $this->_cache[$pk]->xml = null;
             }
+
+            // Load associated module items
+            $assoc = Associations::isEnabled();
+
+            if ($assoc) {
+                $this->_cache[$pk]->associations = [];
+
+                if ($this->_cache[$pk]->id != null && $this->_cache[$pk]->client_id === 0) {
+                    $associations = Associations::getAssociations('com_modules', '#__modules', 'com_modules.item', $this->_cache[$pk]->id, 'id', '', '');
+
+                    foreach ($associations as $tag => $association) {
+                        $this->_cache[$pk]->associations[$tag] = $association->id;
+                    }
+                }
+            }
         }
 
         return $this->_cache[$pk];
@@ -751,7 +793,7 @@ class ModuleModel extends AdminModel
      *
      * @since   1.6
      */
-    public function getTable($type = 'Module', $prefix = 'JTable', $config = [])
+    public function getTable($type = 'Module', $prefix = '\\Joomla\\CMS\\Table\\', $config = [])
     {
         return Table::getInstance($type, $prefix, $config);
     }
@@ -767,7 +809,6 @@ class ModuleModel extends AdminModel
      */
     protected function prepareTable($table)
     {
-        $table->title    = htmlspecialchars_decode($table->title, ENT_QUOTES);
         $table->position = trim($table->position);
     }
 
@@ -857,6 +898,35 @@ class ModuleModel extends AdminModel
             }
         }
 
+        // Association for modules
+        if (Associations::isEnabled()) {
+            $languages = LanguageHelper::getContentLanguages(false, false, null, 'ordering', 'asc');
+
+            if (\count($languages) > 1) {
+                $addform = new \SimpleXMLElement('<form />');
+                $fields  = $addform->addChild('fields');
+                $fields->addAttribute('name', 'associations');
+                $fieldset = $fields->addChild('fieldset');
+                $fieldset->addAttribute('name', 'item_associations');
+                $fieldset->addAttribute('addfieldprefix', 'Joomla\Component\Modules\Administrator\Field');
+
+                foreach ($languages as $language) {
+                    $field = $fieldset->addChild('field');
+                    $field->addAttribute('name', $language->lang_code);
+                    $field->addAttribute('type', 'modal_module');
+                    $field->addAttribute('language', $language->lang_code);
+                    $field->addAttribute('label', $language->title);
+                    $field->addAttribute('translate_label', 'false');
+                    $field->addAttribute('select', 'true');
+                    $field->addAttribute('new', 'true');
+                    $field->addAttribute('edit', 'true');
+                    $field->addAttribute('clear', 'true');
+                    $field->addAttribute('propagate', 'true');
+                }
+
+                $form->load($addform, false);
+            }
+        }
         // Trigger the default form events.
         parent::preprocessForm($form, $data, $group);
     }
@@ -901,7 +971,8 @@ class ModuleModel extends AdminModel
         $context    = $this->option . '.' . $this->name;
 
         // Include the plugins for the save event.
-        PluginHelper::importPlugin($this->events_map['save']);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin($this->events_map['save'], null, true, $dispatcher);
 
         // Load the row if saving an existing record.
         if ($pk > 0) {
@@ -920,50 +991,24 @@ class ModuleModel extends AdminModel
             }
         }
 
-        // Bind the data.
-        if (!$table->bind($data)) {
-            $this->setError($table->getError());
-
-            return false;
-        }
-
-        // Prepare the row for saving
-        $this->prepareTable($table);
-
-        // Check the data.
-        if (!$table->check()) {
-            $this->setError($table->getError());
-
-            return false;
-        }
-
-        // Trigger the before save event.
-        $result = Factory::getApplication()->triggerEvent($this->event_before_save, [$context, &$table, $isNew]);
-
-        if (in_array(false, $result, true)) {
-            $this->setError($table->getError());
-
-            return false;
-        }
-
-        // Store the data.
-        if (!$table->store()) {
-            $this->setError($table->getError());
-
+        if (!parent::save($data)) {
             return false;
         }
 
         // Process the menu link mappings.
         $assignment = $data['assignment'] ?? 0;
 
-        $table->id = (int) $table->id;
+        $id = $this->getState('module.id');
+
+        // Reload Table
+        $table->load($id);
 
         // Delete old module to menu item associations
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__modules_menu'))
             ->where($db->quoteName('moduleid') . ' = :moduleid')
-            ->bind(':moduleid', $table->id, ParameterType::INTEGER);
+            ->bind(':moduleid', $id, ParameterType::INTEGER);
         $db->setQuery($query);
 
         try {
@@ -992,7 +1037,7 @@ class ModuleModel extends AdminModel
                     ->insert($db->quoteName('#__modules_menu'))
                     ->columns($db->quoteName(['moduleid', 'menuid']))
                     ->values(implode(', ', [':moduleid', 0]))
-                    ->bind(':moduleid', $table->id, ParameterType::INTEGER);
+                    ->bind(':moduleid', $id, ParameterType::INTEGER);
                 $db->setQuery($query);
 
                 try {
@@ -1011,7 +1056,7 @@ class ModuleModel extends AdminModel
                     ->columns($db->quoteName(['moduleid', 'menuid']));
 
                 foreach ($data['assigned'] as &$pk) {
-                    $query->values((int) $table->id . ',' . (int) $pk * $sign);
+                    $query->values((int) $id . ',' . (int) $pk * $sign);
                 }
 
                 $db->setQuery($query);
@@ -1027,7 +1072,12 @@ class ModuleModel extends AdminModel
         }
 
         // Trigger the after save event.
-        Factory::getApplication()->triggerEvent($this->event_after_save, [$context, &$table, $isNew]);
+        $dispatcher->dispatch($this->event_after_save, new AfterSaveEvent($this->event_after_save, [
+            'context' => $context,
+            'subject' => $table,
+            'isNew'   => $isNew,
+            'data'    => $data,
+        ]));
 
         // Compute the extension id of this module in case the controller wants it.
         $query->clear()
@@ -1051,7 +1101,6 @@ class ModuleModel extends AdminModel
         }
 
         $this->setState('module.extension_id', $extensionId);
-        $this->setState('module.id', $table->id);
 
         // Clear modules cache
         $this->cleanCache();
@@ -1084,15 +1133,13 @@ class ModuleModel extends AdminModel
     /**
      * Custom clean cache method for different clients
      *
-     * @param   string   $group     The name of the plugin group to import (defaults to null).
-     * @param   integer  $clientId  No longer used, will be removed without replacement
-     *                              @deprecated   4.3 will be removed in 6.0
+     * @param  string  $group  Cache group name.
      *
      * @return  void
      *
      * @since   1.6
      */
-    protected function cleanCache($group = null, $clientId = 0)
+    protected function cleanCache($group = null)
     {
         parent::cleanCache('com_modules');
     }

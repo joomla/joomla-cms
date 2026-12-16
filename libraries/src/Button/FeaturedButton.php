@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The FeaturedButton class.
@@ -73,11 +71,11 @@ class FeaturedButton extends ActionButton
 
             $tz       = Factory::getUser()->getTimezone();
 
-            if (!is_null($featuredUp)) {
+            if (!\is_null($featuredUp)) {
                 $featuredUp = Factory::getDate($featuredUp, 'UTC')->setTimezone($tz);
             }
 
-            if (!is_null($featuredDown)) {
+            if (!\is_null($featuredDown)) {
                 $featuredDown = Factory::getDate($featuredDown, 'UTC')->setTimezone($tz);
             }
 

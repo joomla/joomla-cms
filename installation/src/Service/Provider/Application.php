@@ -11,18 +11,19 @@
 namespace Joomla\CMS\Installation\Service\Provider;
 
 use Joomla\CMS\Error\Renderer\JsonRenderer;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Installation\Application\CliInstallationApplication;
 use Joomla\CMS\Installation\Application\InstallationApplication;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
+use Joomla\Event\DispatcherInterface;
+use Joomla\Event\Priority;
+use Joomla\Input\Input as CMSInput;
+use Joomla\Session\SessionEvents;
 use Joomla\Session\SessionInterface;
 use Psr\Log\LoggerInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Application service provider
@@ -45,16 +46,13 @@ class Application implements ServiceProviderInterface
         $container->share(
             InstallationApplication::class,
             function (Container $container) {
-                $app = new InstallationApplication(null, $container->get('config'), null, $container);
-
-                // The session service provider needs Factory::$application, set it if still null
-                if (Factory::$application === null) {
-                    Factory::$application = $app;
-                }
-
-                $app->setDispatcher($container->get('Joomla\Event\DispatcherInterface'));
+                $app = new InstallationApplication($container->get(CMSInput::class), $container->get('config'), null, $container);
+                $app->setDispatcher($container->get(DispatcherInterface::class));
                 $app->setLogger($container->get(LoggerInterface::class));
-                $app->setSession($container->get('Joomla\Session\SessionInterface'));
+                $app->setSession($container->get(SessionInterface::class));
+
+                // Ensure that session purging is configured now we have a dispatcher
+                $app->getDispatcher()->addListener(SessionEvents::START, [$app, 'afterSessionStart'], Priority::HIGH);
 
                 return $app;
             },
@@ -68,12 +66,7 @@ class Application implements ServiceProviderInterface
 
                 $app = new CliInstallationApplication(null, null, $container->get('config'), $lang);
 
-                // The session service provider needs Factory::$application, set it if still null
-                if (Factory::$application === null) {
-                    Factory::$application = $app;
-                }
-
-                $app->setDispatcher($container->get('Joomla\Event\DispatcherInterface'));
+                $app->setDispatcher($container->get(DispatcherInterface::class));
                 $app->setLogger($container->get(LoggerInterface::class));
                 $app->setSession($container->get(SessionInterface::class));
 

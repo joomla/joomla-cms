@@ -16,9 +16,7 @@ use Joomla\CMS\Serializer\JoomlaSerializer;
 use Joomla\CMS\Uri\Uri;
 use Tobscure\JsonApi\Collection;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The items view
@@ -167,7 +165,7 @@ class JsonapiView extends BaseApiView
         $previousPage                = clone $currentUrl;
         $previousPageQuery           = $currentPageQuery;
         $previousOffset              = $currentPageQuery['offset'] - $limit;
-        $previousPageQuery['offset'] = $previousOffset >= 0 ? $previousOffset : 0;
+        $previousPageQuery['offset'] = max($previousOffset, 0);
         $previousPage->setVar('page', $previousPageQuery);
 
         $lastPage                = clone $currentUrl;

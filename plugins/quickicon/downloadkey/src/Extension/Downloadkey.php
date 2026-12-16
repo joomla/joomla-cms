@@ -16,9 +16,7 @@ use Joomla\Component\Installer\Administrator\Helper\InstallerHelper as ComInstal
 use Joomla\Event\SubscriberInterface;
 use Joomla\Module\Quickicon\Administrator\Event\QuickIconsEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! update notification plugin
@@ -131,19 +129,19 @@ final class Downloadkey extends CMSPlugin implements SubscriberInterface
             'missing'   => 0,
         ];
 
-        if (!class_exists('Joomla\Component\Installer\Administrator\Helper\InstallerHelper')) {
+        if (!class_exists(ComInstallerHelper::class)) {
             require_once JPATH_ADMINISTRATOR . '/components/com_installer/Helper/InstallerHelper.php';
         }
 
         $supported        = ComInstallerHelper::getDownloadKeySupportedSites(true);
-        $ret['supported'] = count($supported);
+        $ret['supported'] = \count($supported);
 
         if ($ret['supported'] === 0) {
             return $ret;
         }
 
         $missing        = ComInstallerHelper::getDownloadKeyExistsSites(false, true);
-        $ret['missing'] = count($missing);
+        $ret['missing'] = \count($missing);
 
         return $ret;
     }

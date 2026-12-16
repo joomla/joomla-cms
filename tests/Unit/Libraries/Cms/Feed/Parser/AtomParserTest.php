@@ -14,6 +14,7 @@ use Joomla\CMS\Feed\Feed;
 use Joomla\CMS\Feed\FeedEntry;
 use Joomla\CMS\Feed\FeedLink;
 use Joomla\CMS\Feed\Parser\AtomParser;
+use Joomla\Test\TestHelper;
 use Joomla\Tests\Unit\UnitTestCase;
 
 /**
@@ -31,7 +32,6 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleAuthor()
     {
@@ -42,7 +42,7 @@ class AtomParserTest extends UnitTestCase
         ];
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement        = new \SimpleXMLElement('<author/>');
         $xmlElement->name  = $author['name'];
         $xmlElement->email = $author['email'];
@@ -55,11 +55,8 @@ class AtomParserTest extends UnitTestCase
             ->with($author['name'], $author['email'], $author['uri']);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleAuthor');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleAuthor', $feedMock, $xmlElement);
     }
 
     /**
@@ -68,7 +65,6 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleContributor()
     {
@@ -79,7 +75,7 @@ class AtomParserTest extends UnitTestCase
         ];
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement        = new \SimpleXMLElement('<contributor />');
         $xmlElement->name  = $contributor['name'];
         $xmlElement->email = $contributor['email'];
@@ -92,11 +88,8 @@ class AtomParserTest extends UnitTestCase
             ->with($contributor['name'], $contributor['email'], $contributor['uri']);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleContributor');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleContributor', $feedMock, $xmlElement);
     }
 
     /**
@@ -105,14 +98,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleGenerator()
     {
         $generator = 'Joomla';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<generator>' . $generator . '</generator>');
 
         $feedMock = $this->createMock(Feed::class);
@@ -122,11 +114,8 @@ class AtomParserTest extends UnitTestCase
             ->with('generator', $generator);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleGenerator');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleGenerator', $feedMock, $xmlElement);
     }
 
     /**
@@ -135,14 +124,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleId()
     {
         $id = 'http://domain.com/path/to/resource';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<id>' . $id . '</id>');
 
         $feedMock = $this->createMock(Feed::class);
@@ -152,11 +140,8 @@ class AtomParserTest extends UnitTestCase
             ->with('uri', $id);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleId');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleId', $feedMock, $xmlElement);
     }
 
     /**
@@ -165,14 +150,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleLink()
     {
         $href = 'http://domain.com/path/to/resource';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<link href="' . $href . '" />');
 
         $feedMock = $this->createMock(Feed::class);
@@ -182,18 +166,17 @@ class AtomParserTest extends UnitTestCase
             ->with(
                 'link',
                 $this->callback(
-                    function ($param) use ($href) {
-                        return $param instanceof FeedLink && $param->uri === $href;
+                    function ($param) use ($href): bool {
+                        $this->assertInstanceOf(FeedLink::class, $param);
+                        $this->assertSame($href, $param->uri);
+                        return true;
                     }
                 )
             );
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleLink');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleLink', $feedMock, $xmlElement);
     }
 
     /**
@@ -202,14 +185,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleRights()
     {
         $copyright = 'All Rights Reserved.';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<rights>' . $copyright . '</rights>');
 
         $feedMock = $this->createMock(Feed::class);
@@ -219,11 +201,8 @@ class AtomParserTest extends UnitTestCase
             ->with('copyright', $copyright);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleRights');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleRights', $feedMock, $xmlElement);
     }
 
     /**
@@ -232,14 +211,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleSubtitle()
     {
         $subtitle = 'Lorem Ipsum ...';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<subtitle>' . $subtitle . '</subtitle>');
 
         $feedMock = $this->createMock(Feed::class);
@@ -249,11 +227,8 @@ class AtomParserTest extends UnitTestCase
             ->with('description', $subtitle);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleSubtitle');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleSubtitle', $feedMock, $xmlElement);
     }
 
     /**
@@ -262,14 +237,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleTitle()
     {
         $title = 'My Title.';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<title>' . $title . '</title>');
 
         $feedMock = $this->createMock(Feed::class);
@@ -279,11 +253,8 @@ class AtomParserTest extends UnitTestCase
             ->with('title', $title);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleTitle');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleTitle', $feedMock, $xmlElement);
     }
 
     /**
@@ -292,14 +263,13 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testHandleUpdated()
     {
         $date = '2019-01-01T00:00:00Z';
 
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<updated>' . $date . '</updated>');
 
         $feedMock = $this->createMock(Feed::class);
@@ -309,11 +279,8 @@ class AtomParserTest extends UnitTestCase
             ->with('updatedDate', $date);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('handleUpdated');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'handleUpdated', $feedMock, $xmlElement);
     }
 
     /**
@@ -321,7 +288,6 @@ class AtomParserTest extends UnitTestCase
      *
      * @return void
      * @since         3.1.4
-     * @throws \ReflectionException
      */
     public function testInitialiseSetsDefaultVersionWithXmlDocType()
     {
@@ -332,12 +298,7 @@ class AtomParserTest extends UnitTestCase
         $atomParser = new AtomParser($reader);
         $atomParser->parse();
 
-        // Use reflection to check the value
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $attribute       = $reflectionClass->getProperty('version');
-        $attribute->setAccessible(true);
-
-        $this->assertEquals('1.0', $attribute->getValue($atomParser));
+        $this->assertSame('1.0', TestHelper::getValue($atomParser, 'version'));
     }
 
     /**
@@ -345,7 +306,6 @@ class AtomParserTest extends UnitTestCase
      *
      * @return void
      * @since         3.1.4
-     * @throws \ReflectionException
      */
     public function testInitialiseSetsDefaultVersion()
     {
@@ -372,12 +332,7 @@ class AtomParserTest extends UnitTestCase
 
         $atomParser->parse();
 
-        // Use reflection to check the value
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $attribute       = $reflectionClass->getProperty('version');
-        $attribute->setAccessible(true);
-
-        $this->assertEquals('1.0', $attribute->getValue($atomParser));
+        $this->assertSame('1.0', TestHelper::getValue($atomParser, 'version'));
     }
 
     /**
@@ -385,7 +340,6 @@ class AtomParserTest extends UnitTestCase
      *
      * @return void
      * @since         3.1.4
-     * @throws \ReflectionException
      */
     public function testInitialiseSetsOldVersion()
     {
@@ -412,12 +366,7 @@ class AtomParserTest extends UnitTestCase
 
         $atomParser->parse();
 
-        // Use reflection to check the value
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $attribute       = $reflectionClass->getProperty('version');
-        $attribute->setAccessible(true);
-
-        $this->assertEquals('0.3', $attribute->getValue($atomParser));
+        $this->assertSame('0.3', TestHelper::getValue($atomParser, 'version'));
     }
 
     /**
@@ -426,25 +375,34 @@ class AtomParserTest extends UnitTestCase
      * @return  void
      *
      * @since   3.1.4
-     * @throws \ReflectionException
      */
     public function testProcessFeedEntry()
     {
         // It's currently not possible to mock simple xml element
-        // @see https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
+        // @link https://github.com/sebastianbergmann/phpunit-mock-objects/issues/417
         $xmlElement = new \SimpleXMLElement('<entry><id>http://example.com/id</id>
 			<title>title</title><updated>August 25, 1991</updated><summary>summary</summary></entry>');
 
         $feedEntryMock = $this->createMock(FeedEntry::class);
+        $matcher       = $this->exactly(4);
         $feedEntryMock
-            ->expects($this->exactly(4))
+            ->expects($matcher)
             ->method('__set')
-            ->withConsecutive(
-                ['uri', 'http://example.com/id'],
-                ['title', 'title'],
-                ['updatedDate', 'August 25, 1991'],
-                ['content', 'summary']
-            );
+            ->willReturnCallback(function (...$parameters) use ($matcher) {
+                if ($matcher->numberOfInvocations() === 1) {
+                    $this->assertSame('uri', $parameters[0]);
+                    $this->assertSame('http://example.com/id', $parameters[1]);
+                } elseif ($matcher->numberOfInvocations() === 2) {
+                    $this->assertSame('title', $parameters[0]);
+                    $this->assertSame('title', $parameters[1]);
+                } elseif ($matcher->numberOfInvocations() === 3) {
+                    $this->assertSame('updatedDate', $parameters[0]);
+                    $this->assertSame('August 25, 1991', $parameters[1]);
+                } elseif ($matcher->numberOfInvocations() === 4) {
+                    $this->assertSame('content', $parameters[0]);
+                    $this->assertSame('summary', $parameters[1]);
+                }
+            });
 
         /**
          * Ensure that for the test to work we correctly return the content element (as a normal class would do
@@ -455,15 +413,12 @@ class AtomParserTest extends UnitTestCase
         ];
 
         $feedEntryMock
-            ->expects($this->any())
+            ->expects($this->exactly(2))
             ->method('__get')
-            ->will($this->returnValueMap($map));
+            ->willReturnMap($map);
 
         // Use reflection to test protected method
-        $atomParser      = new AtomParser(new \XMLReader());
-        $reflectionClass = new \ReflectionClass($atomParser);
-        $method          = $reflectionClass->getMethod('processFeedEntry');
-        $method->setAccessible(true);
-        $method->invoke($atomParser, $feedEntryMock, $xmlElement);
+        $atomParser = new AtomParser(new \XMLReader());
+        TestHelper::invoke($atomParser, 'processFeedEntry', $feedEntryMock, $xmlElement);
     }
 }

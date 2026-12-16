@@ -10,13 +10,12 @@
 
 namespace Joomla\Component\Checkin\Administrator\Model;
 
+use Joomla\CMS\Event\Checkin\AfterCheckinEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Checkin Model
@@ -35,13 +34,13 @@ class CheckinModel extends ListModel
     /**
      * Constructor.
      *
-     * @param   array                $config   An optional associative array of configuration settings.
-     * @param   MVCFactoryInterface  $factory  The factory.
+     * @param   array                 $config   An optional associative array of configuration settings.
+     * @param   ?MVCFactoryInterface  $factory  The factory.
      *
      * @see     \Joomla\CMS\MVC\Model\BaseDatabaseModel
      * @since   3.2
      */
-    public function __construct($config = [], MVCFactoryInterface $factory = null)
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         if (empty($config['filter_fields'])) {
             $config['filter_fields'] = [
@@ -84,7 +83,7 @@ class CheckinModel extends ListModel
     {
         $db = $this->getDatabase();
 
-        if (!is_array($ids)) {
+        if (!\is_array($ids)) {
             return 0;
         }
 
@@ -101,11 +100,11 @@ class CheckinModel extends ListModel
 
             $fields = $db->getTableColumns($tn, false);
 
-            if (!(isset($fields['checked_out']) && isset($fields['checked_out_time']))) {
+            if (!(isset($fields['checked_out'], $fields['checked_out_time']))) {
                 continue;
             }
 
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->update($db->quoteName($tn))
                 ->set($db->quoteName('checked_out') . ' = DEFAULT');
 
@@ -118,17 +117,16 @@ class CheckinModel extends ListModel
                     ->bind(':checkouttime', $nullDate);
             }
 
-            if ($fields['checked_out']->Null === 'YES') {
-                $query->where($db->quoteName('checked_out') . ' IS NOT NULL');
-            } else {
-                $query->where($db->quoteName('checked_out') . ' > 0');
-            }
+            // The following expression evaluates to false for values <= 0 as well as for NULL values
+            $query->where($db->quoteName('checked_out') . ' > 0');
 
             $db->setQuery($query);
 
             if ($db->execute()) {
-                $results = $results + $db->getAffectedRows();
-                $app->triggerEvent('onAfterCheckin', [$tn]);
+                $results += $db->getAffectedRows();
+                $this->getDispatcher()->dispatch('onAfterCheckin', new AfterCheckinEvent('onAfterCheckin', [
+                    'subject' => $tn,
+                ]));
             }
         }
 
@@ -180,19 +178,16 @@ class CheckinModel extends ListModel
 
                 $fields = $db->getTableColumns($tn, false);
 
-                if (!(isset($fields['checked_out']) && isset($fields['checked_out_time']))) {
+                if (!(isset($fields['checked_out'], $fields['checked_out_time']))) {
                     continue;
                 }
 
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select('COUNT(*)')
                     ->from($db->quoteName($tn));
 
-                if ($fields['checked_out']->Null === 'YES') {
-                    $query->where($db->quoteName('checked_out') . ' IS NOT NULL');
-                } else {
-                    $query->where($db->quoteName('checked_out') . ' > 0');
-                }
+                // The following expression evaluates to false for values <= 0 as well as for NULL values
+                $query->where($db->quoteName('checked_out') . ' > 0');
 
                 $db->setQuery($query);
                 $count = $db->loadResult();
@@ -202,7 +197,7 @@ class CheckinModel extends ListModel
                 }
             }
 
-            $this->total = count($results);
+            $this->total = \count($results);
 
             // Order items by table
             if ($this->getState('list.ordering') == 'table') {
@@ -224,7 +219,7 @@ class CheckinModel extends ListModel
             $limit = (int) $this->getState('list.limit');
 
             if ($limit !== 0) {
-                $this->items = array_slice($results, $this->getState('list.start'), $limit);
+                $this->items = \array_slice($results, $this->getState('list.start'), $limit);
             } else {
                 $this->items = $results;
             }

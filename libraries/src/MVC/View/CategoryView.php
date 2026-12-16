@@ -10,15 +10,17 @@
 namespace Joomla\CMS\MVC\View;
 
 use Joomla\CMS\Categories\CategoryNode;
+use Joomla\CMS\Event\Content\AfterDisplayEvent;
+use Joomla\CMS\Event\Content\AfterTitleEvent;
+use Joomla\CMS\Event\Content\BeforeDisplayEvent;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Base HTML View class for the a Category list
@@ -34,6 +36,15 @@ class CategoryView extends HtmlView
      * @since  3.2
      */
     protected $state;
+
+    /**
+     * The page parameters
+     *
+     * @var    \Joomla\Registry\Registry
+     *
+     * @since  5.2.0
+     */
+    public $params;
 
     /**
      * Category items data
@@ -126,7 +137,7 @@ class CategoryView extends HtmlView
     public function commonCategoryDisplay()
     {
         $app    = Factory::getApplication();
-        $user   = Factory::getUser();
+        $user   = $this->getCurrentUser();
         $params = $app->getParams();
 
         // Get some data from the models
@@ -141,11 +152,11 @@ class CategoryView extends HtmlView
         $children    = $this->get('Children');
         $parent      = $this->get('Parent');
 
-        if ($category == false) {
+        if (!$category) {
             throw new \InvalidArgumentException(Text::_('JGLOBAL_CATEGORY_NOT_FOUND'), 404);
         }
 
-        if ($parent == false) {
+        if (!$parent) {
             throw new \InvalidArgumentException(Text::_('JGLOBAL_CATEGORY_NOT_FOUND'), 404);
         }
 
@@ -175,7 +186,8 @@ class CategoryView extends HtmlView
         $this->pageclass_sfx = htmlspecialchars($params->get('pageclass_sfx', ''));
 
         if ($this->runPlugins) {
-            PluginHelper::importPlugin('content');
+            $dispatcher = $this->getDispatcher();
+            PluginHelper::importPlugin('content', null, true, $dispatcher);
 
             foreach ($items as $itemElement) {
                 $itemElement        = (object) $itemElement;
@@ -184,25 +196,34 @@ class CategoryView extends HtmlView
                 // For some plugins.
                 !empty($itemElement->description) ? $itemElement->text = $itemElement->description : $itemElement->text = '';
 
-                Factory::getApplication()->triggerEvent('onContentPrepare', [$this->extension . '.category', &$itemElement, &$itemElement->params, 0]);
-
-                $results = Factory::getApplication()->triggerEvent(
-                    'onContentAfterTitle',
-                    [$this->extension . '.category', &$itemElement, &$itemElement->core_params, 0]
+                $dispatcher->dispatch(
+                    'onContentPrepare',
+                    new ContentPrepareEvent('onContentPrepare', [
+                        'context' => $this->extension . '.category',
+                        'subject' => $itemElement,
+                        'params'  => $itemElement->params,
+                        'page'    => 0,
+                    ])
                 );
-                $itemElement->event->afterDisplayTitle = trim(implode("\n", $results));
 
-                $results = Factory::getApplication()->triggerEvent(
-                    'onContentBeforeDisplay',
-                    [$this->extension . '.category', &$itemElement, &$itemElement->core_params, 0]
-                );
-                $itemElement->event->beforeDisplayContent = trim(implode("\n", $results));
+                $contentEventArguments = [
+                    'context' => $this->extension . '.category',
+                    'subject' => $itemElement,
+                    'params'  => $itemElement->core_params ?? $itemElement->params,
+                    'page'    => 0,
+                ];
 
-                $results = Factory::getApplication()->triggerEvent(
-                    'onContentAfterDisplay',
-                    [$this->extension . '.category', &$itemElement, &$itemElement->core_params, 0]
-                );
-                $itemElement->event->afterDisplayContent = trim(implode("\n", $results));
+                $contentEvents = [
+                    'afterDisplayTitle'    => new AfterTitleEvent('onContentAfterTitle', $contentEventArguments),
+                    'beforeDisplayContent' => new BeforeDisplayEvent('onContentBeforeDisplay', $contentEventArguments),
+                    'afterDisplayContent'  => new AfterDisplayEvent('onContentAfterDisplay', $contentEventArguments),
+                ];
+
+                foreach ($contentEvents as $resultKey => $event) {
+                    $results = $dispatcher->dispatch($event->getName(), $event)->getArgument('result', []);
+
+                    $itemElement->event->{$resultKey} = trim(implode("\n", $results));
+                }
 
                 if ($itemElement->text) {
                     $itemElement->description = $itemElement->text;

@@ -10,16 +10,15 @@
 namespace Joomla\CMS\Cache;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\Path;
+use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Public cache handler
  *
  * @since  1.7.0
+ * @mixin  Cache
  * @note   As of 4.0 this class will be abstract
  */
 class CacheController
@@ -54,8 +53,8 @@ class CacheController
 
         // Overwrite default options with given options
         foreach ($options as $option => $value) {
-            if (isset($options[$option])) {
-                $this->options[$option] = $options[$option];
+            if ($value !== null) {
+                $this->options[$option] = $value;
             }
         }
     }
@@ -86,14 +85,14 @@ class CacheController
      * @since       1.7.0
      * @throws      \RuntimeException
      *
-     * @deprecated  4.2 will be removed in 6.0
+     * @deprecated  4.2 will be removed in 7.0
      *              Use the cache controller factory instead
      *              Example: Factory::getContainer()->get(CacheControllerFactoryInterface::class)->createCacheController($type, $options);
      */
     public static function getInstance($type = 'output', $options = [])
     {
         @trigger_error(
-            sprintf(
+            \sprintf(
                 '%s() is deprecated. The cache controller should be fetched from the factory.',
                 __METHOD__
             ),
@@ -102,7 +101,7 @@ class CacheController
 
         try {
             return Factory::getContainer()->get(CacheControllerFactoryInterface::class)->createCacheController($type, $options);
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $type  = strtolower(preg_replace('/[^A-Z0-9_\.-]/i', '', $type));
             $class = 'JCacheController' . ucfirst($type);
 
@@ -121,7 +120,7 @@ class CacheController
 
                 // Only trigger a deprecation notice if the file and class are found
                 @trigger_error(
-                    'Support for including cache controllers using path lookup is deprecated and will be removed in 5.0.'
+                    'Support for including cache controllers using path lookup is deprecated and will be removed in 7.0.'
                         . ' Use a custom cache controller factory instead.',
                     E_USER_DEPRECATED
                 );
@@ -140,7 +139,7 @@ class CacheController
      *
      * @since       1.7.0
      *
-     * @deprecated  4.2 will be removed in 6.0
+     * @deprecated  4.2 will be removed in 7.0
      *              Use the cache controller factory instead
      *              Example: Factory::getContainer()->get(CacheControllerFactoryInterface::class)->createCacheController($type, $options);
      */
@@ -155,7 +154,7 @@ class CacheController
         if (!empty($path) && !\in_array($path, $paths)) {
             // Only trigger a deprecation notice when adding a lookup path
             @trigger_error(
-                'Support for including cache controllers using path lookup is deprecated and will be removed in 5.0.'
+                'Support for including cache controllers using path lookup is deprecated and will be removed in 7.0.'
                     . ' Use a custom cache controller factory instead.',
                 E_USER_DEPRECATED
             );

@@ -11,9 +11,7 @@ namespace Joomla\CMS\Component\Router;
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Base component routing class

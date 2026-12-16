@@ -9,14 +9,11 @@
 
 namespace Joomla\CMS\Form\Field;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Form Field class for the Joomla Platform.
@@ -74,7 +71,7 @@ class CategoryField extends ListField
             // Verify permissions.  If the action attribute is set, then we scan the options.
             if ((string) $this->element['action']) {
                 // Get the current user object.
-                $user = Factory::getUser();
+                $user = $this->getCurrentUser();
 
                 foreach ($options as $i => $option) {
                     /*

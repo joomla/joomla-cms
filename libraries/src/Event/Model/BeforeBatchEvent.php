@@ -11,9 +11,7 @@ namespace Joomla\CMS\Event\Model;
 
 use Joomla\CMS\Event\AbstractImmutableEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Event class for modifying a table object before a batch event is applied

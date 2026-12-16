@@ -9,12 +9,10 @@
 
 namespace Joomla\CMS\Event\Table;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
- * Event class for JTable's onBeforeBind event
+ * Event class for Table onBeforeBind event
  *
  * @since  4.0.0
  */
@@ -24,8 +22,8 @@ class BeforeBindEvent extends AbstractEvent
      * Constructor.
      *
      * Mandatory arguments:
-     * subject      JTableInterface The table we are operating on
-     * src          mixed           An associative array or object to bind to the JTable instance.
+     * subject      TableInterface The table we are operating on
+     * src          mixed           An associative array or object to bind to the Table instance.
      * ignore       mixed           An optional array or space separated list of properties to ignore while binding.
      *
      * @param   string  $name       The event name.
@@ -55,7 +53,7 @@ class BeforeBindEvent extends AbstractEvent
      *
      * @throws  \BadMethodCallException  if the argument is not of the expected type
      *
-     * @deprecated 4.4.0 will be removed in 6.0
+     * @deprecated 4.4.0 will be removed in 7.0
      *                Use counterpart with onSet prefix
      */
     protected function setSrc($value)
@@ -76,7 +74,7 @@ class BeforeBindEvent extends AbstractEvent
      *
      * @throws  \BadMethodCallException  if the argument is not of the expected type
      *
-     * @deprecated 4.4.0 will be removed in 6.0
+     * @deprecated 4.4.0 will be removed in 7.0
      *                Use counterpart with onSet prefix
      */
     protected function setIgnore($value)

@@ -1,16 +1,15 @@
 <?php
 
 /**
- * @package        Joomla.Administrator
- * @subpackage     com_users
+ * @package     Joomla.Administrator
+ * @subpackage  com_users
  *
- * @copyright  (C) 2022 Open Source Matters, Inc. <https://www.joomla.org>
- * @license        GNU General Public License version 2 or later; see LICENSE.txt
+ * @copyright   (C) 2022 Open Source Matters, Inc. <https://www.joomla.org>
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
 namespace Joomla\Component\Users\Administrator\Helper;
 
-use Exception;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
@@ -29,9 +28,7 @@ use Joomla\Component\Users\Administrator\View\Methods\HtmlView;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper functions for captive MFA handling
@@ -78,7 +75,7 @@ abstract class Mfa
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
 
-        if (!$app->getInput()->getCmd('option', '') === 'com_users') {
+        if ($app->getInput()->getCmd('option', '') !== 'com_users') {
             $app->getLanguage()->load('com_users');
             $app->getDocument()
                 ->getWebAssetManager()
@@ -110,10 +107,10 @@ abstract class Mfa
         $view->setModel($methodsModel, true);
         /** @noinspection PhpParamsInspection */
         $view->setModel($backupCodesModel);
-        $view->document  = $app->getDocument();
+        $view->setDocument($app->getDocument());
         $view->returnURL = base64_encode(Uri::getInstance()->toString());
         $view->user      = $user;
-        $view->set('forHMVC', true);
+        $view->forHMVC   = true;
         $view->setLanguage($app->getLanguage());
 
         @ob_start();
@@ -130,7 +127,7 @@ abstract class Mfa
              * Global Configuration and you can see the error exception which will help you solve
              * your problem.
              */
-            if (defined('JDEBUG') && JDEBUG) {
+            if (\defined('JDEBUG') && JDEBUG) {
                 throw $e;
             }
 
@@ -150,7 +147,7 @@ abstract class Mfa
     {
         PluginHelper::importPlugin('multifactorauth');
 
-        if (is_null(self::$allMFAs)) {
+        if (\is_null(self::$allMFAs)) {
             // Get all the plugin results
             $event = new GetMethod();
             $temp  = Factory::getApplication()
@@ -162,7 +159,7 @@ abstract class Mfa
             self::$allMFAs = [];
 
             foreach ($temp as $method) {
-                if (!is_array($method) && !($method instanceof MethodDescriptor)) {
+                if (!\is_array($method) && !($method instanceof MethodDescriptor)) {
                     continue;
                 }
 
@@ -196,15 +193,15 @@ abstract class Mfa
     public static function canAddEditMethod(?User $user = null): bool
     {
         // Cannot do MFA operations on no user or a guest user.
-        if (is_null($user) || $user->guest) {
+        if (\is_null($user) || $user->guest) {
             return false;
         }
 
         // If the user is in a user group which disallows MFA we cannot allow adding / editing methods.
         $neverMFAGroups = ComponentHelper::getParams('com_users')->get('neverMFAUserGroups', []);
-        $neverMFAGroups = is_array($neverMFAGroups) ? $neverMFAGroups : [];
+        $neverMFAGroups = \is_array($neverMFAGroups) ? $neverMFAGroups : [];
 
-        if (count(array_intersect($user->getAuthorisedGroups(), $neverMFAGroups))) {
+        if (\count(array_intersect($user->getAuthorisedGroups(), $neverMFAGroups))) {
             return false;
         }
 
@@ -235,7 +232,7 @@ abstract class Mfa
     public static function canDeleteMethod(?User $user = null): bool
     {
         // Cannot do MFA operations on no user or a guest user.
-        if (is_null($user) || $user->guest) {
+        if (\is_null($user) || $user->guest) {
             return false;
         }
 
@@ -265,7 +262,7 @@ abstract class Mfa
 
         /** @var DatabaseInterface $db */
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__user_mfa'))
             ->where($db->quoteName('user_id') . ' = :user_id')
@@ -273,7 +270,7 @@ abstract class Mfa
 
         try {
             $ids = $db->setQuery($query)->loadColumn() ?: [];
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $ids = [];
         }
 
@@ -302,7 +299,7 @@ abstract class Mfa
         $records = array_filter(
             $records,
             function ($record) use (&$hasBackupCodes) {
-                $isValid = !is_null($record) && (!empty($record->options));
+                $isValid = !\is_null($record) && (!empty($record->options));
 
                 if ($isValid && ($record->method === 'backupcodes')) {
                     $hasBackupCodes = true;
@@ -313,11 +310,45 @@ abstract class Mfa
         );
 
         // If the only Method is backup codes it's as good as having no records
-        if ((count($records) === 1) && $hasBackupCodes) {
+        if ((\count($records) === 1) && $hasBackupCodes) {
             return [];
         }
 
         return $records;
+    }
+
+    /**
+     * Could the user still owe a Multi-factor Authentication step after their password login?
+     *
+     * This is a conservative check used to decide whether issuing a persistent credential
+     * (e.g. a Remember Me cookie) must be deferred until the login is fully complete. It
+     * returns true when the user either has MFA records or belongs to a user group which
+     * enforces MFA setup. The final decision on whether the captive MFA page or the
+     * mandatory setup page is actually shown lies with the MultiFactorAuthenticationHandler.
+     *
+     * @param   User  $user  The user to check
+     *
+     * @return  boolean
+     * @throws  \Exception
+     *
+     * @since   6.1.4
+     */
+    public static function userMayNeedMfaGate(User $user): bool
+    {
+        if ($user->guest) {
+            return false;
+        }
+
+        // The user has MFA records, so the captive MFA page may apply.
+        if (\count(self::getUserMfaRecords((int) $user->id))) {
+            return true;
+        }
+
+        // The user is in a group which enforces MFA, so the mandatory setup page may apply.
+        $forceMFAUserGroups = ComponentHelper::getParams('com_users')->get('forceMFAUserGroups', []);
+        $forceMFAUserGroups = \is_array($forceMFAUserGroups) ? $forceMFAUserGroups : [];
+
+        return \count(array_intersect($forceMFAUserGroups, $user->getAuthorisedGroups())) >= 1;
     }
 
     /**
@@ -339,7 +370,7 @@ abstract class Mfa
         // I need at least one MFA method plugin for the setup interface to make any sense.
         $plugins = PluginHelper::getPlugin('multifactorauth');
 
-        if (count($plugins) < 1) {
+        if (\count($plugins) < 1) {
             return false;
         }
 

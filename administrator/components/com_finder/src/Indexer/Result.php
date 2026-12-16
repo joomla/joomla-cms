@@ -13,9 +13,7 @@ namespace Joomla\Component\Finder\Administrator\Indexer;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Tree\ImmutableNodeInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Result class for the Finder indexer package.
@@ -270,7 +268,7 @@ class Result implements \Serializable
     public function getElement($name)
     {
         // Get the element value if set.
-        if (array_key_exists($name, $this->elements)) {
+        if (\array_key_exists($name, $this->elements)) {
             return $this->elements[$name];
         }
 
@@ -330,7 +328,7 @@ class Result implements \Serializable
     {
         // Check if the group exists. We can't add instructions for unknown groups.
         // Check if the property exists in the group.
-        if (array_key_exists($group, $this->instructions) && !in_array($property, $this->instructions[$group], true)) {
+        if (\array_key_exists($group, $this->instructions) && !\in_array($property, $this->instructions[$group], true)) {
             // Add the property to the group.
             $this->instructions[$group][] = $property;
         }
@@ -349,7 +347,7 @@ class Result implements \Serializable
     public function removeInstruction($group, $property)
     {
         // Check if the group exists. We can't remove instructions for unknown groups.
-        if (array_key_exists($group, $this->instructions)) {
+        if (\array_key_exists($group, $this->instructions)) {
             // Search for the property in the group.
             $key = array_search($property, $this->instructions[$group]);
 
@@ -392,7 +390,7 @@ class Result implements \Serializable
      *
      * @since   2.5
      */
-    public function addTaxonomy($branch, $title, $state = 1, $access = 1, $language = '')
+    public function addTaxonomy($branch, $title, $state = 1, $access = 1, $language = '*')
     {
         // We can't add taxonomies with empty titles
         if (!trim($title)) {
@@ -427,7 +425,7 @@ class Result implements \Serializable
      *
      * @since   4.0.0
      */
-    public function addNestedTaxonomy($branch, ImmutableNodeInterface $contentNode, $state = 1, $access = 1, $language = '')
+    public function addNestedTaxonomy($branch, ImmutableNodeInterface $contentNode, $state = 1, $access = 1, $language = '*')
     {
         // We can't add taxonomies with empty titles
         if (!trim($contentNode->title)) {

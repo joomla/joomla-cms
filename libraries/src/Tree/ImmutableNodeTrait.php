@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Tree;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Defines the trait for an Immutable Node Class.
@@ -148,8 +146,8 @@ trait ImmutableNodeTrait
     {
         if ($right) {
             return $this->_rightSibling;
-        } else {
-            return $this->_leftSibling;
         }
+
+        return $this->_leftSibling;
     }
 }

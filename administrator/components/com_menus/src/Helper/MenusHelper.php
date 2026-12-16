@@ -12,22 +12,21 @@ namespace Joomla\Component\Menus\Administrator\Helper;
 
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Menu\PreprocessMenuItemsEvent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\Folder;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Menu\AdministratorMenuItem;
-use Joomla\CMS\Table\Table;
+use Joomla\CMS\Table\Menu;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menus component helper.
@@ -68,10 +67,10 @@ class MenusHelper extends ContentHelper
         }
 
         // Check if the link is in the form of index.php?...
-        if (is_string($request)) {
+        if (\is_string($request)) {
             $args = [];
 
-            if (strpos($request, 'index.php') === 0) {
+            if (str_starts_with($request, 'index.php?')) {
                 parse_str(parse_url(htmlspecialchars_decode($request), PHP_URL_QUERY), $args);
             } else {
                 parse_str($request, $args);
@@ -82,7 +81,7 @@ class MenusHelper extends ContentHelper
 
         // Only take the option, view and layout parts.
         foreach ($request as $name => $value) {
-            if ((!in_array($name, self::$_filter)) && (!($name == 'task' && !array_key_exists('view', $request)))) {
+            if ((!\in_array($name, self::$_filter)) && (!($name == 'task' && !\array_key_exists('view', $request)))) {
                 // Remove the variables we want to ignore.
                 unset($request[$name]);
             }
@@ -105,9 +104,10 @@ class MenusHelper extends ContentHelper
     public static function getMenuTypes($clientId = 0)
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('a.menutype'))
-            ->from($db->quoteName('#__menu_types', 'a'));
+            ->from($db->quoteName('#__menu_types', 'a'))
+            ->order($db->quoteName('ordering'));
 
         if (isset($clientId)) {
             $clientId = (int) $clientId;
@@ -141,7 +141,7 @@ class MenusHelper extends ContentHelper
         $clientId    = (int) $clientId;
 
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     'DISTINCT ' . $db->quoteName('a.id', 'value'),
@@ -216,13 +216,13 @@ class MenusHelper extends ContentHelper
 
         if (empty($menuType)) {
             // If the menutype is empty, group the items by menutype.
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select('*')
                 ->from($db->quoteName('#__menu_types'))
                 ->where($db->quoteName('menutype') . ' <> ' . $db->quote(''))
                 ->order(
                     [
-                        $db->quoteName('title'),
+                        $db->quoteName('ordering'),
                         $db->quoteName('menutype'),
                     ]
                 );
@@ -260,9 +260,9 @@ class MenusHelper extends ContentHelper
             }
 
             return $menuTypes;
-        } else {
-            return $links;
         }
+
+        return $links;
     }
 
     /**
@@ -301,7 +301,7 @@ class MenusHelper extends ContentHelper
     {
         $root  = new AdministratorMenuItem();
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Prepare the query.
         $query->select($db->quoteName('m') . '.*')
@@ -331,7 +331,7 @@ class MenusHelper extends ContentHelper
                 'OR'
             );
 
-        if (count($exclude)) {
+        if (\count($exclude)) {
             $exId = array_map('intval', array_filter($exclude, 'is_numeric'));
             $exEl = array_filter($exclude, 'is_string');
 
@@ -364,10 +364,10 @@ class MenusHelper extends ContentHelper
                     static::resolveAlias($menuitem);
                 }
 
-                if ($menuitem->link = in_array($menuitem->type, ['separator', 'heading', 'container']) ? '#' : trim($menuitem->link)) {
+                if ($menuitem->link = \in_array($menuitem->type, ['separator', 'heading', 'container']) ? '#' : trim($menuitem->link)) {
                     $menuitem->submenu = [];
                     $menuitem->class   = $menuitem->img ?? '';
-                    $menuitem->scope   = $menuitem->scope ?? null;
+                    $menuitem->scope   ??= null;
                     $menuitem->target  = $menuitem->browserNav ? '_blank' : '';
                 }
 
@@ -382,7 +382,7 @@ class MenusHelper extends ContentHelper
                     $root->addChild($menuitem);
                 }
             }
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
         }
 
@@ -405,7 +405,7 @@ class MenusHelper extends ContentHelper
     {
         $root = static::loadPreset($preset, false);
 
-        if (count($root->getChildren()) == 0) {
+        if (\count($root->getChildren()) == 0) {
             throw new \Exception(Text::_('COM_MENUS_PRESET_LOAD_FAILED'));
         }
 
@@ -427,7 +427,7 @@ class MenusHelper extends ContentHelper
     protected static function installPresetItems($node, $menutype)
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $items = $node->getChildren();
 
         static $components = [];
@@ -445,11 +445,16 @@ class MenusHelper extends ContentHelper
             $components = array_column((array) $components, 'element', 'extension_id');
         }
 
-        Factory::getApplication()->triggerEvent('onPreprocessMenuItems', ['com_menus.administrator.import', &$items, null, true]);
+        $dispatcher = Factory::getApplication()->getDispatcher();
+        $items      = $dispatcher->dispatch('onPreprocessMenuItems', new PreprocessMenuItemsEvent('onPreprocessMenuItems', [
+            'context' => 'com_menus.administrator.import',
+            'subject' => &$items, // @todo: Remove reference in Joomla 6, see PreprocessMenuItemsEvent::__constructor()
+            'params'  => null,
+            'enabled' => true,
+        ]))->getArgument('subject', $items);
 
         foreach ($items as $item) {
-            /** @var \Joomla\CMS\Table\Menu $table */
-            $table = Table::getInstance('Menu');
+            $table = new Menu($db);
 
             $item->alias = $menutype . '-' . $item->title;
 
@@ -473,7 +478,7 @@ class MenusHelper extends ContentHelper
                 ];
                 $table->load($keys);
             } elseif ($item->type == 'url' || $item->type == 'component') {
-                if (substr($item->link, 0, 8) === 'special:') {
+                if (str_starts_with($item->link, 'special:')) {
                     $special = substr($item->link, 8);
 
                     if ($special === 'language-forum') {
@@ -495,14 +500,14 @@ class MenusHelper extends ContentHelper
             }
 
             // Translate "hideitems" param value from "element" into "menu-item-id"
-            if ($item->type == 'container' && count($hideitems = (array) $item->getParams()->get('hideitems'))) {
+            if ($item->type == 'container' && \count($hideitems = (array) $item->getParams()->get('hideitems'))) {
                 foreach ($hideitems as &$hel) {
                     if (!is_numeric($hel)) {
                         $hel = array_search($hel, $components);
                     }
                 }
 
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select($db->quoteName('id'))
                     ->from($db->quoteName('#__menu'))
                     ->whereIn($db->quoteName('component_id'), $hideitems);
@@ -543,7 +548,7 @@ class MenusHelper extends ContentHelper
                 throw new \Exception($table->getError());
             }
 
-            $item->id = $table->get('id');
+            $item->id = $table->id;
 
             if ($item->hasChildren()) {
                 static::installPresetItems($item, $menutype);
@@ -574,7 +579,7 @@ class MenusHelper extends ContentHelper
             $replace = false;
         }
 
-        if (($replace || !array_key_exists($name, static::$presets)) && is_file($path)) {
+        if (($replace || !\array_key_exists($name, static::$presets)) && is_file($path)) {
             $preset = new \stdClass();
 
             $preset->name  = $name;
@@ -608,7 +613,7 @@ class MenusHelper extends ContentHelper
 
                 $folder = JPATH_ADMINISTRATOR . '/components/' . $component->option . '/presets/';
 
-                if (!Folder::exists($folder)) {
+                if (!is_dir($folder)) {
                     continue;
                 }
 
@@ -690,7 +695,7 @@ class MenusHelper extends ContentHelper
             $aliasTo = (int) $obj->getParams()->get('aliasoptions');
 
             $db    = Factory::getDbo();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->select(
                 [
                     $db->quoteName('a.id'),
@@ -712,7 +717,7 @@ class MenusHelper extends ContentHelper
 
                     return;
                 }
-            } catch (\Exception $e) {
+            } catch (\Exception) {
                 $item->link = '';
 
                 return;
@@ -741,9 +746,9 @@ class MenusHelper extends ContentHelper
             static::resolveAlias($item);
         }
 
-        if ($item->link = in_array($item->type, ['separator', 'heading', 'container']) ? '#' : trim($item->link)) {
+        if ($item->link = \in_array($item->type, ['separator', 'heading', 'container']) ? '#' : trim($item->link)) {
             $item->class  = $item->img ?? '';
-            $item->scope  = $item->scope ?? null;
+            $item->scope  ??= null;
             $item->target = $item->browserNav ? '_blank' : '';
         }
     }
@@ -783,7 +788,7 @@ class MenusHelper extends ContentHelper
                 $iJoin  = (string) $element['sql_innerjoin'];
 
                 $db    = Factory::getDbo();
-                $query = $db->getQuery(true);
+                $query = $db->createQuery();
                 $query->select($select)->from($from);
 
                 if ($where) {

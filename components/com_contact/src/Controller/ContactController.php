@@ -10,34 +10,41 @@
 
 namespace Joomla\Component\Contact\Site\Controller;
 
-use Joomla\CMS\Factory;
+use Joomla\CMS\Event\Contact\SubmitContactEvent;
+use Joomla\CMS\Event\Contact\ValidateContactEvent;
+use Joomla\CMS\Language\LanguageFactoryAwareInterface;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
+use Joomla\CMS\Mail\MailerFactoryAwareInterface;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\String\PunycodeHelper;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\User\User;
+use Joomla\CMS\User\UserFactoryAwareInterface;
+use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\Versioning\VersionableControllerTrait;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Utilities\ArrayHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Controller for single contact view
  *
  * @since  1.5.19
  */
-class ContactController extends FormController
+class ContactController extends FormController implements UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
 {
+    use UserFactoryAwareTrait;
     use VersionableControllerTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * The URL view item variable.
@@ -101,6 +108,10 @@ class ContactController extends FormController
             return false;
         }
 
+        if (!$contact->params->get('access-view', false)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
         // Get item params, take menu parameters into account if necessary
         $active      = $app->getMenu()->getActive();
         $stateParams = clone $model->getState()->get('params');
@@ -125,7 +136,7 @@ class ContactController extends FormController
 
         // Check for a valid session cookie
         if ($contact->params->get('validate_session', 0)) {
-            if (Factory::getSession()->getState() !== 'active') {
+            if ($app->getSession()->getState() !== 'active') {
                 $this->app->enqueueMessage(Text::_('JLIB_ENVIRONMENT_SESSION_INVALID'), 'warning');
 
                 // Save the data in the session.
@@ -169,7 +180,10 @@ class ContactController extends FormController
         }
 
         // Validation succeeded, continue with custom handlers
-        $results = $this->app->triggerEvent('onValidateContact', [&$contact, &$data]);
+        $results = $this->getDispatcher()->dispatch('onValidateContact', new ValidateContactEvent('onValidateContact', [
+            'subject' => $contact,
+            'data'    => &$data, // @todo: Remove reference in Joomla 6, @deprecated: Data modification onValidateContact is not allowed, use onSubmitContact instead
+        ]))->getArgument('result', []);
 
         $passValidation = true;
 
@@ -189,7 +203,12 @@ class ContactController extends FormController
         }
 
         // Passed Validation: Process the contact plugins to integrate with other applications
-        $this->app->triggerEvent('onSubmitContact', [&$contact, &$data]);
+        $event = $this->getDispatcher()->dispatch('onSubmitContact', new SubmitContactEvent('onSubmitContact', [
+            'subject' => $contact,
+            'data'    => &$data, // @todo: Remove reference in Joomla 6, see SubmitContactEvent::__constructor()
+        ]));
+        // Get the final data
+        $data = $event->getArgument('data', $data);
 
         // Send the email
         $sent = false;
@@ -234,8 +253,8 @@ class ContactController extends FormController
         $app = $this->app;
 
         if ($contact->email_to == '' && $contact->user_id != 0) {
-            $contact_user      = User::getInstance($contact->user_id);
-            $contact->email_to = $contact_user->get('email');
+            $contact_user      = $this->getUserFactory()->loadUserById($contact->user_id);
+            $contact->email_to = $contact_user->email;
         }
 
         $templateData = [
@@ -267,18 +286,30 @@ class ContactController extends FormController
         }
 
         try {
-            $mailer = new MailTemplate('com_contact.mail', $app->getLanguage()->getTag());
+            $mailer = new MailTemplate(
+                'com_contact.mail',
+                $app->getLanguage()->getTag(),
+                $this->getMailerFactory()->createMailer(),
+                $this->getLanguageFactory()
+            );
             $mailer->addRecipient($contact->email_to);
             $mailer->setReplyTo($templateData['email'], $templateData['name']);
             $mailer->addTemplateData($templateData);
+            $mailer->addUnsafeTags(['name', 'email', 'body']);
             $sent = $mailer->send();
 
             // If we are supposed to copy the sender, do so.
-            if ($emailCopyToSender == true && !empty($data['contact_email_copy'])) {
-                $mailer = new MailTemplate('com_contact.mail.copy', $app->getLanguage()->getTag());
+            if ($emailCopyToSender && !empty($data['contact_email_copy'])) {
+                $mailer = new MailTemplate(
+                    'com_contact.mail.copy',
+                    $app->getLanguage()->getTag(),
+                    $this->getMailerFactory()->createMailer(),
+                    $this->getLanguageFactory()
+                );
                 $mailer->addRecipient($templateData['email']);
                 $mailer->setReplyTo($templateData['email'], $templateData['name']);
                 $mailer->addTemplateData($templateData);
+                $mailer->addUnsafeTags(['name', 'email', 'body']);
                 $sent = $mailer->send();
             }
         } catch (MailDisabledException | phpMailerException $exception) {
@@ -287,7 +318,7 @@ class ContactController extends FormController
 
                 $sent = false;
             } catch (\RuntimeException $exception) {
-                $this->app->enqueueMessage(Text::_($exception->errorMessage()), 'warning');
+                $this->app->enqueueMessage(Text::_($exception->getMessage()), 'warning');
 
                 $sent = false;
             }
@@ -330,7 +361,7 @@ class ContactController extends FormController
      */
     protected function allowEdit($data = [], $key = 'id')
     {
-        $recordId = (int) isset($data[$key]) ? $data[$key] : 0;
+        $recordId = isset($data[$key]) ? (int) $data[$key] : 0;
 
         if (!$recordId) {
             return false;
@@ -350,7 +381,7 @@ class ContactController extends FormController
 
             // Fallback on edit.own.
             if ($user->authorise('core.edit.own', $this->option . '.category.' . $categoryId)) {
-                return ($record->created_by === $user->id);
+                return $record->created_by === $user->id;
             }
 
             return false;

@@ -17,9 +17,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Session\Session as BaseSession;
 use Joomla\Session\StorageInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Class for managing HTTP sessions
@@ -31,16 +29,16 @@ class Session extends BaseSession
     /**
      * Constructor
      *
-     * @param   StorageInterface     $store       A StorageInterface implementation.
-     * @param   DispatcherInterface  $dispatcher  DispatcherInterface for the session to use.
-     * @param   array                $options     Optional parameters. Supported keys include:
-     *                                            - name: The session name
-     *                                            - id: The session ID
-     *                                            - expire: The session lifetime in seconds
+     * @param   ?StorageInterface     $store       A StorageInterface implementation.
+     * @param   ?DispatcherInterface  $dispatcher  DispatcherInterface for the session to use.
+     * @param   array                 $options     Optional parameters. Supported keys include:
+     *                                             - name: The session name
+     *                                             - id: The session ID
+     *                                             - expire: The session lifetime in seconds
      *
      * @since   1.0
      */
-    public function __construct(StorageInterface $store = null, DispatcherInterface $dispatcher = null, array $options = [])
+    public function __construct(?StorageInterface $store = null, ?DispatcherInterface $dispatcher = null, array $options = [])
     {
         // Extra hash the name of the session for b/c with Joomla 3.x or the session is never found.
         if (isset($options['name'])) {
@@ -100,7 +98,7 @@ class Session extends BaseSession
     {
         $user = Factory::getUser();
 
-        return ApplicationHelper::getHash($user->get('id', 0) . Factory::getApplication()->getSession()->getToken($forceNew));
+        return ApplicationHelper::getHash($user->id . Factory::getApplication()->getSession()->getToken($forceNew));
     }
 
     /**
@@ -150,7 +148,7 @@ class Session extends BaseSession
      *
      * @since   1.5
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Load the session service from the dependency injection container or via $app->getSession()
      *              Example: Factory::getApplication()->getSession();
      */
@@ -176,7 +174,7 @@ class Session extends BaseSession
      */
     public function get($name, $default = null)
     {
-        // Handle B/C by checking if a namespace was passed to the method, will be removed at 5.0
+        // Handle B/C by checking if a namespace was passed to the method, will be removed at 7.0
         if (\func_num_args() > 2) {
             $args = \func_get_args();
 
@@ -192,7 +190,7 @@ class Session extends BaseSession
         }
 
         if (parent::has($name)) {
-            // Parent is used because of b/c, can be changed in Joomla 5
+            // Parent is used because of b/c, can be changed in Joomla 6
             return parent::get($name, $default);
         }
 
@@ -202,11 +200,11 @@ class Session extends BaseSession
          * This is no longer the case in Joomla 4 and will be converted
          * when saving new values in `self::set()`
          */
-        if (strpos($name, '.') !== false && parent::has('__' . $name)) {
+        if (str_contains($name, '.') && parent::has('__' . $name)) {
             return parent::get('__' . $name, $default);
         }
 
-        // More b/c for retrieving sessions that originated in Joomla 3. This will be removed in Joomla 5
+        // More b/c for retrieving sessions that originated in Joomla 3. This will be removed in Joomla 6
         // as no sessions should have this format anymore!
         if (parent::has('__default.' . $name)) {
             return parent::get('__default.' . $name, $default);
@@ -227,7 +225,7 @@ class Session extends BaseSession
      */
     public function set($name, $value = null)
     {
-        // Handle B/C by checking if a namespace was passed to the method, will be removed at 5.0
+        // Handle B/C by checking if a namespace was passed to the method, will be removed at 7.0
         if (\func_num_args() > 2) {
             $args = \func_get_args();
 
@@ -256,7 +254,7 @@ class Session extends BaseSession
      */
     public function has($name)
     {
-        // Handle B/C by checking if a namespace was passed to the method, will be removed at 5.0
+        // Handle B/C by checking if a namespace was passed to the method, will be removed at 7.0
         if (\func_num_args() > 1) {
             $args = \func_get_args();
 
@@ -281,11 +279,11 @@ class Session extends BaseSession
          * This is no longer the case in Joomla 4 and will be converted
          * when saving new values in `self::set()`
          */
-        if (strpos($name, '.') !== false && parent::has('__' . $name)) {
+        if (str_contains($name, '.') && parent::has('__' . $name)) {
             return true;
         }
 
-        // More b/c for retrieving sessions that originated in Joomla 3. This will be removed in Joomla 5
+        // More b/c for retrieving sessions that originated in Joomla 3. This will be removed in Joomla 6
         // as no sessions should have this format anymore!
         return parent::has('__default.' . $name);
     }
@@ -299,7 +297,7 @@ class Session extends BaseSession
      */
     public function clear()
     {
-        // Handle B/C by checking if parameters were passed to this method; if so proxy to the new remove() method, will be removed at 5.0
+        // Handle B/C by checking if parameters were passed to this method; if so proxy to the new remove() method, will be removed at 7.0
         if (\func_num_args() >= 1) {
             $args = \func_get_args();
 

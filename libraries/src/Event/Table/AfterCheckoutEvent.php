@@ -9,12 +9,10 @@
 
 namespace Joomla\CMS\Event\Table;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
- * Event class for JTable's onAfterCheckout event
+ * Event class for \Joomla\CMS\Table\Table onAfterCheckout event
  *
  * @since  4.0.0
  */

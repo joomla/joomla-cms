@@ -19,9 +19,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Console command for performing session garbage collection
@@ -107,7 +105,7 @@ class SessionGcCommand extends AbstractCommand implements ContainerAwareInterfac
     {
         if (!$this->getContainer()->has("session.web.$application")) {
             throw new \InvalidArgumentException(
-                sprintf(
+                \sprintf(
                     'The `%s` application is not a valid option.',
                     $application
                 )

@@ -12,11 +12,9 @@ namespace Joomla\Component\Templates\Administrator\View\Style;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Object\CMSObject;
+use Joomla\Component\Templates\Administrator\Model\StyleModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a template style.
@@ -26,9 +24,9 @@ use Joomla\CMS\Object\CMSObject;
 class JsonView extends BaseHtmlView
 {
     /**
-     * The CMSObject (on success, false on failure)
+     * The item
      *
-     * @var   CMSObject
+     * @var   \stdClass
      */
     protected $item;
 
@@ -42,7 +40,7 @@ class JsonView extends BaseHtmlView
     /**
      * The model state
      *
-     * @var   CMSObject
+     * @var   \Joomla\Registry\Registry
      */
     protected $state;
 
@@ -57,8 +55,11 @@ class JsonView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
+        /** @var StyleModel $model */
+        $model = $this->getModel();
+
         try {
-            $this->item = $this->get('Item');
+            $this->item = $model->getItem();
         } catch (\Exception $e) {
             $app = Factory::getApplication();
             $app->enqueueMessage($e->getMessage(), 'error');
@@ -66,7 +67,7 @@ class JsonView extends BaseHtmlView
             return false;
         }
 
-        $paramsList = $this->item->getProperties();
+        $paramsList = get_object_vars($this->item);
 
         unset($paramsList['xml']);
 

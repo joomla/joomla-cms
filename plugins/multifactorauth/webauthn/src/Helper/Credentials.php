@@ -10,18 +10,15 @@
 
 namespace Joomla\Plugin\Multifactorauth\Webauthn\Helper;
 
-use Exception;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\CMS\WebAuthn\Server;
 use Joomla\Plugin\Multifactorauth\Webauthn\CredentialRepository;
-use Joomla\Plugin\Multifactorauth\Webauthn\Hotfix\Server;
 use Joomla\Session\SessionInterface;
-use Laminas\Diactoros\ServerRequestFactory;
-use Webauthn\AttestedCredentialData;
 use Webauthn\AuthenticationExtensions\AuthenticationExtensionsClientInputs;
 use Webauthn\AuthenticatorSelectionCriteria;
 use Webauthn\PublicKeyCredentialCreationOptions;
@@ -31,9 +28,7 @@ use Webauthn\PublicKeyCredentialRpEntity;
 use Webauthn\PublicKeyCredentialSource;
 use Webauthn\PublicKeyCredentialUserEntity;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper class to aid in credentials creation (link an authenticator to a user account)
@@ -60,11 +55,7 @@ abstract class Credentials
                 self::getUserEntity($user),
                 PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
                 self::getPubKeyDescriptorsForUser($user),
-                new AuthenticatorSelectionCriteria(
-                    AuthenticatorSelectionCriteria::AUTHENTICATOR_ATTACHMENT_NO_PREFERENCE,
-                    false,
-                    AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED
-                ),
+                new AuthenticatorSelectionCriteria(),
                 new AuthenticationExtensionsClientInputs()
             );
 
@@ -90,7 +81,7 @@ abstract class Credentials
      *
      * @param   string   $data   The JSON-encoded data returned by the browser during the authentication flow
      *
-     * @return  AttestedCredentialData|null
+     * @return  ?PublicKeyCredentialSource
      * @throws  \Exception  When something does not check out
      * @since   4.2.0
      */
@@ -107,11 +98,11 @@ abstract class Credentials
 
         try {
             $publicKeyCredentialCreationOptions = unserialize(base64_decode($encodedOptions));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $publicKeyCredentialCreationOptions = null;
         }
 
-        if (!is_object($publicKeyCredentialCreationOptions) || !($publicKeyCredentialCreationOptions instanceof PublicKeyCredentialCreationOptions)) {
+        if (!\is_object($publicKeyCredentialCreationOptions) || !($publicKeyCredentialCreationOptions instanceof PublicKeyCredentialCreationOptions)) {
             throw new \RuntimeException(Text::_('PLG_MULTIFACTORAUTH_WEBAUTHN_ERR_CREATE_NO_PK'));
         }
 
@@ -128,7 +119,7 @@ abstract class Credentials
         return self::getWebauthnServer($myUser->id)->loadAndCheckAttestationResponse(
             base64_decode($data),
             $publicKeyCredentialCreationOptions,
-            ServerRequestFactory::fromGlobals()
+            Uri::getInstance()->toString(['host'])
         );
     }
 
@@ -208,7 +199,7 @@ abstract class Credentials
         $publicKeyCredentialRequestOptions = unserialize($serializedOptions);
 
         if (
-            !is_object($publicKeyCredentialRequestOptions)
+            !\is_object($publicKeyCredentialRequestOptions)
             || empty($publicKeyCredentialRequestOptions)
             || !($publicKeyCredentialRequestOptions instanceof PublicKeyCredentialRequestOptions)
         ) {
@@ -222,7 +213,7 @@ abstract class Credentials
             $data,
             $publicKeyCredentialRequestOptions,
             self::getUserEntity($user),
-            ServerRequestFactory::fromGlobals()
+            Uri::getInstance()->toString(['host'])
         );
     }
 
@@ -241,7 +232,7 @@ abstract class Credentials
         $scheme    = Uri::getInstance()->getScheme();
         $subdomain = ($scheme == 'https') ? 'secure' : 'www';
 
-        return sprintf('%s://%s.gravatar.com/avatar/%s.jpg?s=%u&d=mm', $scheme, $subdomain, md5($user->email), $size);
+        return \sprintf('%s://%s.gravatar.com/avatar/%s.jpg?s=%u&d=mm', $scheme, $subdomain, md5($user->email), $size);
     }
 
     /**
@@ -276,7 +267,7 @@ abstract class Credentials
         try {
             $app      = Factory::getApplication();
             $siteName = $app->get('sitename');
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $siteName = 'Joomla! Site';
         }
 
@@ -290,20 +281,10 @@ abstract class Credentials
             ''
         );
 
-        $refClass       = new \ReflectionClass(Server::class);
-        $refConstructor = $refClass->getConstructor();
-        $params         = $refConstructor->getParameters();
-
-        if (count($params) === 3) {
-            // WebAuthn library 2, 3
-            $server = new Server($rpEntity, $repository, null);
-        } else {
-            // WebAuthn library 4 (based on the deprecated comments in library version 3)
-            $server = new Server($rpEntity, $repository);
-        }
+        $server = new Server($rpEntity, $repository);
 
         // Ed25519 is only available with libsodium
-        if (!function_exists('sodium_crypto_sign_seed_keypair')) {
+        if (!\function_exists('sodium_crypto_sign_seed_keypair')) {
             $server->setSelectedAlgorithms(['RS256', 'RS512', 'PS256', 'PS512', 'ES256', 'ES512']);
         }
 

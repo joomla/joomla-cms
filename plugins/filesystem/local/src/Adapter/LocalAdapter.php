@@ -10,25 +10,24 @@
 
 namespace Joomla\Plugin\Filesystem\Local\Adapter;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\File;
-use Joomla\CMS\Filesystem\Folder;
-use Joomla\CMS\Filesystem\Path;
 use Joomla\CMS\Helper\MediaHelper;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Image\Exception\UnparsableImageException;
 use Joomla\CMS\Image\Image;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\String\PunycodeHelper;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\CurrentUserTrait;
 use Joomla\Component\Media\Administrator\Adapter\AdapterInterface;
 use Joomla\Component\Media\Administrator\Exception\FileNotFoundException;
 use Joomla\Component\Media\Administrator\Exception\InvalidPathException;
+use Joomla\Filesystem\Exception\FilesystemException;
+use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
+use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Local file adapter.
@@ -37,6 +36,8 @@ use Joomla\Component\Media\Administrator\Exception\InvalidPathException;
  */
 class LocalAdapter implements AdapterInterface
 {
+    use CurrentUserTrait;
+
     /**
      * The root path to gather file information from.
      *
@@ -251,12 +252,16 @@ class LocalAdapter implements AdapterInterface
      */
     public function createFile(string $name, string $path, $data): string
     {
-        $name      = $this->getSafeName($name);
+        // Uploads use the sanitizing of the Media Manager options, which can keep letters of any script
+        $name      = MediaHelper::sanitizeFileName($name);
         $localPath = $this->getLocalPath($path . '/' . $name);
 
         $this->checkContent($localPath, $data);
 
-        File::write($localPath, $data);
+        try {
+            File::write($localPath, $data);
+        } catch (FilesystemException) {
+        }
 
         if ($this->thumbnails && MediaHelper::isImage(pathinfo($localPath)['basename'])) {
             $thumbnailPaths = $this->getLocalThumbnailPaths($localPath);
@@ -294,7 +299,10 @@ class LocalAdapter implements AdapterInterface
 
         $this->checkContent($localPath, $data);
 
-        File::write($localPath, $data);
+        try {
+            File::write($localPath, $data);
+        } catch (FilesystemException) {
+        }
 
         if ($this->thumbnails && MediaHelper::isImage(pathinfo($localPath)['basename'])) {
             $thumbnailPaths = $this->getLocalThumbnailPaths($localPath);
@@ -324,25 +332,33 @@ class LocalAdapter implements AdapterInterface
         $thumbnailPaths = $this->getLocalThumbnailPaths($localPath);
 
         if (is_file($localPath)) {
-            if ($this->thumbnails && !empty($thumbnailPaths['fs']) && is_file($thumbnailPaths['fs'])) {
-                File::delete($thumbnailPaths['fs']);
-            }
+            try {
+                if ($this->thumbnails && !empty($thumbnailPaths['fs']) && is_file($thumbnailPaths['fs'])) {
+                    File::delete($thumbnailPaths['fs']);
+                }
 
-            $success = File::delete($localPath);
+                $success = File::delete($localPath);
+            } catch (\Throwable $exception) {
+                throw new \Exception('Delete not possible!', 500, $exception);
+            }
         } else {
-            if (!Folder::exists($localPath)) {
+            if (!is_dir(Path::clean($localPath))) {
                 throw new FileNotFoundException();
             }
 
-            $success = Folder::delete($localPath);
+            try {
+                $success = Folder::delete($localPath);
 
-            if ($this->thumbnails && !empty($thumbnailPaths['fs']) && is_dir($thumbnailPaths['fs'])) {
-                Folder::delete($thumbnailPaths['fs']);
+                if ($this->thumbnails && !empty($thumbnailPaths['fs']) && is_dir($thumbnailPaths['fs'])) {
+                    Folder::delete($thumbnailPaths['fs']);
+                }
+            } catch (FilesystemException | \UnexpectedValueException $exception) {
+                throw new \Exception('Delete not possible!', 500, $exception);
             }
         }
 
         if (!$success) {
-            throw new \Exception('Delete not possible!');
+            throw new \Exception(Text::_('COM_MEDIA_DELETE_NOT_POSSIBLE'));
         }
     }
 
@@ -391,9 +407,9 @@ class LocalAdapter implements AdapterInterface
 
         // Dates
         $obj->create_date             = $createDate->format('c', true);
-        $obj->create_date_formatted   = HTMLHelper::_('date', $createDate, Text::_('DATE_FORMAT_LC5'));
+        $obj->create_date_formatted   = $createDate->format(Text::_('DATE_FORMAT_LC5'), true);
         $obj->modified_date           = $modifiedDate->format('c', true);
-        $obj->modified_date_formatted = HTMLHelper::_('date', $modifiedDate, Text::_('DATE_FORMAT_LC5'));
+        $obj->modified_date_formatted = $modifiedDate->format(Text::_('DATE_FORMAT_LC5'), true);
 
         if ($obj->mime_type === 'image/svg+xml' && $obj->extension === 'svg') {
             $obj->thumb_path = $this->getUrl($obj->path);
@@ -408,7 +424,7 @@ class LocalAdapter implements AdapterInterface
                 $obj->height = $props->height;
 
                 $obj->thumb_path = $this->thumbnails ? $this->getThumbnail($path) : $this->getUrl($obj->path);
-            } catch (UnparsableImageException $e) {
+            } catch (UnparsableImageException) {
                 // Ignore the exception - it's an image that we don't know how to parse right now
             }
         }
@@ -430,7 +446,7 @@ class LocalAdapter implements AdapterInterface
         $dateObj = Factory::getDate($date);
 
         $timezone = Factory::getApplication()->get('offset');
-        $user     = Factory::getUser();
+        $user     = $this->getCurrentUser();
 
         if ($user->id) {
             $userTimezone = $user->getParam('timezone');
@@ -473,7 +489,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         $name     = $this->getFileName($destinationPath);
-        $safeName = $this->getSafeName($name);
+        $safeName = $this->getSafeDestinationName($name, is_dir($sourcePath));
 
         // If the safe name is different normalise the file name
         if ($safeName != $name) {
@@ -510,15 +526,21 @@ class LocalAdapter implements AdapterInterface
     {
         if (is_dir($destinationPath)) {
             // If the destination is a folder we create a file with the same name as the source
-            $destinationPath = $destinationPath . '/' . $this->getFileName($sourcePath);
+            $destinationPath .= '/' . $this->getFileName($sourcePath);
+        }
+
+        if (!MediaHelper::checkFileName($this->getFileName($destinationPath))) {
+            throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_EXTENSION_INVALID'));
         }
 
         if (file_exists($destinationPath) && !$force) {
-            throw new \Exception('Copy file is not possible as destination file already exists');
+            throw new \Exception(Text::_('COM_MEDIA_COPY_FILE_NOT_POSSIBLE_FILE_ALREADY_EXISTS'));
         }
 
-        if (!File::copy($sourcePath, $destinationPath)) {
-            throw new \Exception('Copy file is not possible');
+        try {
+            File::copy($sourcePath, $destinationPath);
+        } catch (FilesystemException) {
+            throw new \Exception(Text::_('COM_MEDIA_COPY_FILE_NOT_POSSIBLE'));
         }
     }
 
@@ -537,15 +559,19 @@ class LocalAdapter implements AdapterInterface
     private function copyFolder(string $sourcePath, string $destinationPath, bool $force = false)
     {
         if (file_exists($destinationPath) && !$force) {
-            throw new \Exception('Copy folder is not possible as destination folder already exists');
+            throw new \Exception(Text::_('COM_MEDIA_COPY_FOLDER_ALREADY_EXISTS'));
         }
 
-        if (is_file($destinationPath) && !File::delete($destinationPath)) {
-            throw new \Exception('Copy folder is not possible as destination folder is a file and can not be deleted');
+        try {
+            if (is_file($destinationPath)) {
+                File::delete($destinationPath);
+            }
+        } catch (FilesystemException) {
+            throw new \Exception(Text::_('COM_MEDIA_COPY_FOLDER_DESTINATION_CAN_NOT_DELETE'));
         }
 
         if (!Folder::copy($sourcePath, $destinationPath, '', $force)) {
-            throw new \Exception('Copy folder is not possible');
+            throw new \Exception(Text::_('COM_MEDIA_COPY_FOLDER_NOT_POSSIBLE'));
         }
     }
 
@@ -575,11 +601,17 @@ class LocalAdapter implements AdapterInterface
         }
 
         $name     = $this->getFileName($destinationPath);
-        $safeName = $this->getSafeName($name);
+        $safeName = $this->getSafeDestinationName($name, is_dir($sourcePath));
 
         // If transliterating could not happen, and all characters except of the file extension are filtered out, then throw an error.
         if ($safeName === pathinfo($sourcePath, PATHINFO_EXTENSION)) {
             throw new \Exception(Text::_('COM_MEDIA_ERROR_MAKESAFE'));
+        }
+
+        // Check for special characters that would be sanitized (except for case differences in extensions)
+        if (mb_strtolower($name, 'UTF-8') !== mb_strtolower($safeName, 'UTF-8')) {
+            // There are differences other than case in the extension
+            throw new \Exception(Text::_('JLIB_MEDIA_ERROR_WARNFILENAME'));
         }
 
         // If the safe name is different normalise the file name
@@ -615,19 +647,21 @@ class LocalAdapter implements AdapterInterface
     {
         if (is_dir($destinationPath)) {
             // If the destination is a folder we create a file with the same name as the source
-            $destinationPath = $destinationPath . '/' . $this->getFileName($sourcePath);
+            $destinationPath .= '/' . $this->getFileName($sourcePath);
         }
 
-        if (!MediaHelper::checkFileExtension(pathinfo($destinationPath, PATHINFO_EXTENSION))) {
-            throw new \Exception('Move file is not possible as the extension is invalid');
+        if (!MediaHelper::checkFileName($this->getFileName($destinationPath))) {
+            throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_EXTENSION_INVALID'));
         }
 
         if (file_exists($destinationPath) && !$force) {
-            throw new \Exception('Move file is not possible as destination file already exists');
+            throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_ALREADY_EXISTS'));
         }
 
-        if (!File::move($sourcePath, $destinationPath)) {
-            throw new \Exception('Move file is not possible');
+        try {
+            File::move($sourcePath, $destinationPath);
+        } catch (FilesystemException) {
+            throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_NOT_POSSIBLE'));
         }
     }
 
@@ -646,18 +680,22 @@ class LocalAdapter implements AdapterInterface
     private function moveFolder(string $sourcePath, string $destinationPath, bool $force = false)
     {
         if (file_exists($destinationPath) && !$force) {
-            throw new \Exception('Move folder is not possible as destination folder already exists');
+            throw new \Exception(Text::_('COM_MEDIA_MOVE_FOLDER_ALREADY_EXISTS'));
         }
 
-        if (is_file($destinationPath) && !File::delete($destinationPath)) {
-            throw new \Exception('Move folder is not possible as destination folder is a file and can not be deleted');
+        try {
+            if (is_file($destinationPath)) {
+                File::delete($destinationPath);
+            }
+        } catch (FilesystemException) {
+            throw new \Exception(Text::_('COM_MEDIA_MOVE_FOLDER_NOT_POSSIBLE'));
         }
 
         if (is_dir($destinationPath)) {
             // We need to bypass exception thrown in JFolder when destination exists
             // So we only copy it in forced condition, then delete the source to simulate a move
             if (!Folder::copy($sourcePath, $destinationPath, '', true)) {
-                throw new \Exception('Move folder to an existing destination failed');
+                throw new \Exception(Text::_('COM_MEDIA_MOVE_FOLDER_EXISTING_DESTINATION_FAILED'));
             }
 
             // Delete the source
@@ -713,12 +751,21 @@ class LocalAdapter implements AdapterInterface
      */
     public function search(string $path, string $needle, bool $recursive = false): array
     {
-        $pattern = Path::clean($this->getLocalPath($path) . '/*' . $needle . '*');
+        // Search term must be a filename fragment, not a path
+        if (preg_match('#[/\\\\]#', $needle) || str_contains($needle, '..')) {
+            throw new InvalidPathException(Text::_('COM_MEDIA_ERROR'));
+        }
+
+        // Escape glob metacharacters so the term is matched literally
+        $needle = $this->escapeGlob($needle);
+
+        // The path is a literal directory, not a pattern: a segment like ".*" must not expand to "." and ".."
+        $localPath = rtrim(Path::clean($this->getLocalPath($path), '/'), '/');
 
         if ($recursive) {
-            $results = $this->rglob($pattern);
+            $results = $this->rglob($localPath, '*' . $needle . '*');
         } else {
-            $results = glob($pattern);
+            $results = glob($this->escapeGlob($localPath) . '/*' . $needle . '*');
         }
 
         $searchResults = [];
@@ -733,22 +780,42 @@ class LocalAdapter implements AdapterInterface
     /**
      * Do a recursive search on a given path
      *
-     * @param   string  $pattern  The pattern for search
+     * @param   string  $path     The directory to search in, taken literally
+     * @param   string  $pattern  The glob pattern for the file names
      * @param   int     $flags    Flags for search
      *
      * @return  array
      *
      * @since   4.0.0
      */
-    private function rglob(string $pattern, int $flags = 0): array
+    private function rglob(string $path, string $pattern, int $flags = 0): array
     {
-        $files = glob($pattern, $flags);
+        $files = glob($this->escapeGlob($path) . '/' . $pattern, $flags);
 
-        foreach (glob(dirname($pattern) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $dir) {
-            $files = array_merge($files, $this->rglob($dir . '/' . $this->getFileName($pattern), $flags));
+        foreach (glob($this->escapeGlob($path) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $dir) {
+            $files = array_merge($files, $this->rglob($dir, $pattern, $flags));
         }
 
         return $files;
+    }
+
+    /**
+     * Escape the glob metacharacters of a string, so that glob() matches it literally
+     *
+     * @param   string  $value  The string to escape
+     *
+     * @return  string
+     *
+     * @since   6.2.1
+     */
+    private function escapeGlob(string $value): string
+    {
+        // The backslash is a directory separator on Windows and can't escape there, so wrap metacharacters in a character class
+        if (DIRECTORY_SEPARATOR !== '\\') {
+            $value = str_replace('\\', '\\\\', $value);
+        }
+
+        return preg_replace('/[*?\[]/', '[$0]', $value);
     }
 
     /**
@@ -783,9 +850,6 @@ class LocalAdapter implements AdapterInterface
             throw new \Exception(Text::_('COM_MEDIA_ERROR_MAKESAFE'));
         }
 
-        // Transform filename to punycode
-        $name = PunycodeHelper::toPunycode($name);
-
         // Get the extension
         $extension = File::getExt($name);
 
@@ -797,6 +861,40 @@ class LocalAdapter implements AdapterInterface
         $nameWithoutExtension = substr($name, 0, \strlen($name) - \strlen($extension));
 
         return $nameWithoutExtension . $extension;
+    }
+
+    /**
+     * Returns the safe name for the destination of a copy or move. Only unsafe characters are removed, the
+     * File Name Format of the Media Manager is for uploads: an existing file like "_MG_1234.jpg" must be able
+     * to keep its name. With Unicode File Names enabled, letters and numbers of any script are safe in a file name.
+     * Folder names keep the sanitizing used when a folder is created.
+     *
+     * @param   string  $name   The file or folder name
+     * @param   bool    $isDir  True when the name is a folder name
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    private function getSafeDestinationName(string $name, bool $isDir): string
+    {
+        if ($isDir || !ComponentHelper::getParams('com_media')->get('unicode_filenames', 0)) {
+            return $this->getSafeName($name);
+        }
+
+        // The same rules as File::makeSafe(), but without the limitation to ASCII
+        $name = (string) preg_replace(['#(\.){2,}#', '#[^\p{L}\p{M}\p{N}._\- ]#u', '#^\.#'], '', $name);
+        $name = trim(rtrim($name, '.'));
+
+        if ($name === '') {
+            throw new \Exception(Text::_('COM_MEDIA_ERROR_MAKESAFE'));
+        }
+
+        // Normalise extension, always lower case
+        $extension = File::getExt($name);
+
+        return substr($name, 0, \strlen($name) - \strlen($extension)) . strtolower($extension);
     }
 
     /**
@@ -820,13 +918,27 @@ class LocalAdapter implements AdapterInterface
         // @todo find a better way to check the input, by not writing the file to the disk
         $tmpFile = Path::clean(\dirname($localPath) . '/' . uniqid() . '.' . strtolower(File::getExt($name)));
 
-        if (!File::write($tmpFile, $mediaContent)) {
+        try {
+            File::write($tmpFile, $mediaContent);
+        } catch (FilesystemException $exception) {
             throw new \Exception(Text::_('JLIB_MEDIA_ERROR_UPLOAD_INPUT'), 500);
         }
 
-        $can = $helper->canUpload(['name' => $name, 'size' => \strlen($mediaContent), 'tmp_name' => $tmpFile], 'com_media');
+        /*
+         * Pass the normalised name so the size, MIME and executable-extension
+         * checks still run without re-validating the existing filename, which may
+         * contain non-ASCII characters preserved from earlier uploads. The prefix makes
+         * sure there is always a name part: makeSafe() removes letters which can't be
+         * transliterated, so without it the first extension would be taken for the name.
+         */
+        $safeName = File::makeSafe('x' . $name);
 
-        File::delete($tmpFile);
+        $can = $helper->canUpload(['name' => $safeName, 'size' => \strlen($mediaContent), 'tmp_name' => $tmpFile], 'com_media');
+
+        try {
+            File::delete($tmpFile);
+        } catch (FilesystemException) {
+        }
 
         if (!$can) {
             throw new \Exception(Text::_('JLIB_MEDIA_ERROR_UPLOAD_INPUT'), 403);
@@ -869,7 +981,7 @@ class LocalAdapter implements AdapterInterface
     private function getLocalPath(string $path): string
     {
         try {
-            return Path::check($this->rootPath . '/' . $path);
+            return Path::check($this->rootPath . '/' . $path, $this->rootPath);
         } catch (\Exception $e) {
             throw new InvalidPathException($e->getMessage());
         }
@@ -893,7 +1005,10 @@ class LocalAdapter implements AdapterInterface
         $path     = str_replace(['\\', '/'], '/', $path);
 
         try {
-            $fs  = Path::check(str_replace($rootPath, JPATH_ROOT . '/media/cache/com_media/thumbs/' . $this->filePath, $path));
+            $fs  = Path::check(
+                str_replace($rootPath, JPATH_ROOT . '/media/cache/com_media/thumbs/' . $this->filePath, $path),
+                JPATH_ROOT . '/media/cache/com_media/thumbs/'
+            );
             $url = str_replace($rootPath, 'media/cache/com_media/thumbs/' . $this->filePath, $path);
 
             return [
@@ -923,7 +1038,7 @@ class LocalAdapter implements AdapterInterface
             return $this->getUrl($path);
         }
 
-        $dir = dirname($thumbnailPaths['fs']);
+        $dir = \dirname($thumbnailPaths['fs']);
 
         if (!is_dir($dir)) {
             Folder::create($dir);
@@ -949,11 +1064,9 @@ class LocalAdapter implements AdapterInterface
      */
     private function createThumbnail(string $path, string $thumbnailPath): bool
     {
-        $image = new Image($path);
-
         try {
-            $image->createThumbnails([$this->thumbnailSize[0] . 'x' . $this->thumbnailSize[1]], $image::SCALE_INSIDE, dirname($thumbnailPath), true);
-        } catch (\Exception $e) {
+            (new Image($path))->createThumbnails([$this->thumbnailSize[0] . 'x' . $this->thumbnailSize[1]], Image::SCALE_INSIDE, \dirname($thumbnailPath), true);
+        } catch (\Exception) {
             return false;
         }
 

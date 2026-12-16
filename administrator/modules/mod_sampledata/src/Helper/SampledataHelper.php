@@ -14,25 +14,23 @@ use Joomla\CMS\Event\AbstractEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_sampledata
  *
  * @since  3.8.0
  */
-abstract class SampledataHelper
+class SampledataHelper
 {
     /**
      * Get a list of sampledata.
      *
      * @return  mixed  An array of sampledata, or false on error.
      *
-     * @since  3.8.0
+     * @since  5.1.0
      */
-    public static function getList()
+    public function getSampledataList()
     {
         PluginHelper::importPlugin('sampledata');
 
@@ -48,5 +46,23 @@ abstract class SampledataHelper
                 )
             )
             ->getArgument('result') ?? [];
+    }
+
+    /**
+     * Get a list of sampledata.
+     *
+     * @return  mixed  An array of sampledata, or false on error.
+     *
+     * @since  3.8.0
+     *
+     * @deprecated 5.1.0 will be removed in 7.0
+     *             Use the non-static method getSampledataList
+     *             Example: Factory::getApplication()->bootModule('mod_sampledata', 'administrator')
+     *                            ->getHelper('SampledataHelper')
+     *                            ->getSampledataList()
+     */
+    public static function getList()
+    {
+        return (new self())->getSampledataList();
     }
 }

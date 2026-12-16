@@ -16,13 +16,15 @@ use Joomla\Component\Users\Administrator\Model\CaptiveModel;
 use Joomla\Component\Users\Administrator\View\Captive\HtmlView;
 use Joomla\Utilities\ArrayHelper;
 
+\defined('_JEXEC') or die;
+
 /**
  * @var HtmlView     $this  View object
  * @var CaptiveModel $model The model
  */
 $model = $this->getModel();
 
-$this->document->getWebAssetManager()
+$this->getDocument()->getWebAssetManager()
         ->useScript('com_users.two-factor-focus');
 
 ?>
@@ -78,12 +80,13 @@ $this->document->getWebAssetManager()
                 <?php
                 $attributes = array_merge(
                     [
-                        'type'        => $this->renderOptions['input_type'],
-                        'name'        => 'code',
-                        'value'       => '',
-                        'placeholder' => $this->renderOptions['placeholder'] ?? null,
-                        'id'          => 'users-mfa-code',
-                        'class'       => 'form-control'
+                        'type'         => $this->renderOptions['input_type'],
+                        'name'         => 'code',
+                        'value'        => '',
+                        'placeholder'  => $this->renderOptions['placeholder'] ?? null,
+                        'id'           => 'users-mfa-code',
+                        'class'        => 'form-control',
+                        'autocomplete' => $this->renderOptions['autocomplete'] ?? 'one-time-code'
                     ],
                     $this->renderOptions['input_attributes']
                 );
@@ -116,7 +119,7 @@ $this->document->getWebAssetManager()
                 <?php if (count($this->records) > 1) : ?>
                     <a id="users-mfa-captive-form-choose-another"
                        class="btn btn-link"
-                       href="<?php echo Route::_('index.php?option=com_users&view=captive&task=select') ?>">
+                       href="<?php echo Route::_('index.php?option=com_users&view=captive&task=captive.select') ?>">
                         <?php echo Text::_('COM_USERS_MFA_USE_DIFFERENT_METHOD'); ?>
                     </a>
                 <?php endif; ?>

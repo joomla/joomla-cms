@@ -15,9 +15,7 @@ use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Ordering field.
@@ -54,7 +52,7 @@ class MenuOrderingField extends ListField
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('a.id', 'value'),
@@ -116,8 +114,8 @@ class MenuOrderingField extends ListField
     {
         if ($this->form->getValue('id', 0) == 0) {
             return '<span class="readonly">' . Text::_('COM_MENUS_ITEM_FIELD_ORDERING_TEXT') . '</span>';
-        } else {
-            return parent::getInput();
         }
+
+        return parent::getInput();
     }
 }

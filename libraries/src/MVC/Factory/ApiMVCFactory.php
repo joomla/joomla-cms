@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\MVC\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Factory to create MVC objects based on a namespace. Note that in an API Application model and table objects will be

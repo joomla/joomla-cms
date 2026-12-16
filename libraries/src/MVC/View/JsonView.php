@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\MVC\View;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Base class for a Joomla Json View

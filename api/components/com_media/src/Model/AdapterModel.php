@@ -13,9 +13,7 @@ namespace Joomla\Component\Media\Api\Model;
 use Joomla\CMS\MVC\Model\BaseModel;
 use Joomla\Component\Media\Administrator\Provider\ProviderManagerHelperTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media web service model supporting a single adapter item.
@@ -35,7 +33,7 @@ class AdapterModel extends BaseModel
      */
     public function getItem(): \stdClass
     {
-        list($provider, $account) = array_pad(explode('-', $this->getState('id'), 2), 2, null);
+        [$provider, $account] = array_pad(explode('-', $this->getState('id'), 2), 2, null);
 
         if ($account === null) {
             throw new \Exception('Account was not set');

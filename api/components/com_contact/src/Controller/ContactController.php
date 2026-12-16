@@ -10,12 +10,20 @@
 
 namespace Joomla\Component\Contact\Api\Controller;
 
+use Doctrine\Inflector\InflectorFactory;
+use Joomla\CMS\Categories\CategoryChangeTrait;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Contact\SubmitContactEvent;
+use Joomla\CMS\Event\Contact\ValidateContactEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\LanguageFactoryAwareInterface;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
+use Joomla\CMS\Mail\MailerFactoryAwareInterface;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Controller\ApiController;
 use Joomla\CMS\MVC\Controller\Exception\SendEmail;
@@ -23,24 +31,27 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Exception\RouteNotFoundException;
 use Joomla\CMS\String\PunycodeHelper;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\User\User;
+use Joomla\CMS\User\UserFactoryAwareInterface;
+use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Registry\Registry;
-use Joomla\String\Inflector;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The contact controller
  *
  * @since  4.0.0
  */
-class ContactController extends ApiController
+class ContactController extends ApiController implements UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
 {
+    use CategoryChangeTrait;
+    use UserFactoryAwareTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
+
     /**
      * The content type of the item.
      *
@@ -94,7 +105,8 @@ class ContactController extends ApiController
             $id = $this->input->post->get('id', 0, 'int');
         }
 
-        $modelName = Inflector::singularize($this->contentType);
+        $inflector = InflectorFactory::create()->build();
+        $modelName = $inflector->singularize($this->contentType);
 
         /** @var  \Joomla\Component\Contact\Site\Model\ContactModel $model */
         $model = $this->getModel($modelName, 'Site');
@@ -121,7 +133,7 @@ class ContactController extends ApiController
         // Contact plugins
         PluginHelper::importPlugin('contact');
 
-        Form::addFormPath(JPATH_COMPONENT_SITE . '/forms');
+        Form::addFormPath(JPATH_SITE . '/components/com_contact/forms');
 
         // Validate the posted data.
         $form = $model->getForm();
@@ -146,7 +158,10 @@ class ContactController extends ApiController
         }
 
         // Validation succeeded, continue with custom handlers
-        $results = $this->app->triggerEvent('onValidateContact', [&$contact, &$data]);
+        $results = $this->getDispatcher()->dispatch('onValidateContact', new ValidateContactEvent('onValidateContact', [
+            'subject' => $contact,
+            'data'    => &$data, // @todo: Remove reference in Joomla 6, @deprecated: Data modification onValidateContact is not allowed, use onSubmitContact instead
+        ]))->getArgument('result', []);
 
         foreach ($results as $result) {
             if ($result instanceof \Exception) {
@@ -155,18 +170,17 @@ class ContactController extends ApiController
         }
 
         // Passed Validation: Process the contact plugins to integrate with other applications
-        $this->app->triggerEvent('onSubmitContact', [&$contact, &$data]);
+        $event = $this->getDispatcher()->dispatch('onSubmitContact', new SubmitContactEvent('onSubmitContact', [
+            'subject' => $contact,
+            'data'    => &$data, // @todo: Remove reference in Joomla 6, see SubmitContactEvent::__constructor()
+        ]));
+        // Get the final data
+        $data = $event->getArgument('data', $data);
 
         // Send the email
-        $sent = false;
-
         $params = ComponentHelper::getParams('com_contact');
 
-        if (!$params->get('custom_reply')) {
-            $sent = $this->_sendEmail($data, $contact, $params->get('show_email_copy', 0));
-        }
-
-        if (!$sent) {
+        if (!$params->get('custom_reply') && !$this->_sendEmail($data, $contact, $params->get('show_email_copy', 0))) {
             throw new SendEmail('Error sending message');
         }
 
@@ -191,8 +205,8 @@ class ContactController extends ApiController
         $app->getLanguage()->load('com_contact', JPATH_SITE, $app->getLanguage()->getTag(), true);
 
         if ($contact->email_to == '' && $contact->user_id != 0) {
-            $contact_user      = User::getInstance($contact->user_id);
-            $contact->email_to = $contact_user->get('email');
+            $contact_user      = $this->getUserFactory()->loadUserById($contact->user_id);
+            $contact->email_to = $contact_user->email;
         }
 
         $templateData = [
@@ -224,18 +238,30 @@ class ContactController extends ApiController
         }
 
         try {
-            $mailer = new MailTemplate('com_contact.mail', $app->getLanguage()->getTag());
+            $mailer = new MailTemplate(
+                'com_contact.mail',
+                $app->getLanguage()->getTag(),
+                $this->getMailerFactory()->createMailer(),
+                $this->getLanguageFactory()
+            );
             $mailer->addRecipient($contact->email_to);
             $mailer->setReplyTo($templateData['email'], $templateData['name']);
             $mailer->addTemplateData($templateData);
+            $mailer->addUnsafeTags(['name', 'email', 'body']);
             $sent = $mailer->send();
 
             // If we are supposed to copy the sender, do so.
-            if ($emailCopyToSender == true && !empty($data['contact_email_copy'])) {
-                $mailer = new MailTemplate('com_contact.mail.copy', $app->getLanguage()->getTag());
+            if ($emailCopyToSender && !empty($data['contact_email_copy'])) {
+                $mailer = new MailTemplate(
+                    'com_contact.mail.copy',
+                    $app->getLanguage()->getTag(),
+                    $this->getMailerFactory()->createMailer(),
+                    $this->getLanguageFactory()
+                );
                 $mailer->addRecipient($templateData['email']);
                 $mailer->setReplyTo($templateData['email'], $templateData['name']);
                 $mailer->addTemplateData($templateData);
+                $mailer->addUnsafeTags(['name', 'email', 'body']);
                 $sent = $mailer->send();
             }
         } catch (MailDisabledException | phpMailerException $exception) {
@@ -244,12 +270,77 @@ class ContactController extends ApiController
 
                 $sent = false;
             } catch (\RuntimeException $exception) {
-                Factory::getApplication()->enqueueMessage(Text::_($exception->errorMessage()), 'warning');
+                Factory::getApplication()->enqueueMessage(Text::_($exception->getMessage()), 'warning');
 
                 $sent = false;
             }
         }
 
         return $sent;
+    }
+
+    /**
+     * Method to check if you can add a new record.
+     *
+     * Like in the administrator, the create permission is checked in the target category.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  boolean
+     *
+     * @since   6.2.1
+     */
+    protected function allowAdd($data = [])
+    {
+        if (!$this->allowCategoryAdd($data)) {
+            return false;
+        }
+
+        return parent::allowAdd($data);
+    }
+
+    /**
+     * Method to check if you can edit an existing record.
+     *
+     * Like in the administrator, the edit permission is checked in the category of the record, because there is no
+     * asset tracking. Moving the record to another category requires the create permission in the target category.
+     *
+     * @param   array   $data  An array of input data.
+     * @param   string  $key   The name of the key for the primary key; default is id.
+     *
+     * @return  boolean
+     *
+     * @since   6.2.1
+     */
+    protected function allowEdit($data = [], $key = 'id')
+    {
+        if (!parent::allowEdit($data, $key)) {
+            return false;
+        }
+
+        $recordId = isset($data[$key]) ? (int) $data[$key] : 0;
+
+        if (!$recordId) {
+            return true;
+        }
+
+        $table = $this->getModel('contact')->getTable();
+
+        if (!$table->load($recordId)) {
+            return false;
+        }
+
+        $user     = $this->app->getIdentity();
+        $category = $this->option . '.category.' . (int) $table->catid;
+
+        if (!$user->authorise('core.edit', $category) && !($user->authorise('core.edit.own', $category) && $table->created_by == $user->id)) {
+            return false;
+        }
+
+        return $this->allowCategoryChange(
+            $table,
+            $recordId,
+            $this->input->get('data', json_decode($this->input->json->getRaw(), true), 'array')
+        );
     }
 }

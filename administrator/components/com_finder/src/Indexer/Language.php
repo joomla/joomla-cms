@@ -15,9 +15,7 @@ use Wamania\Snowball\NotFoundException;
 use Wamania\Snowball\Stemmer\Stemmer;
 use Wamania\Snowball\StemmerFactory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Language support class for the Finder indexer package.
@@ -75,8 +73,13 @@ class Language
         }
 
         try {
-            $this->stemmer = StemmerFactory::create($this->language);
-        } catch (NotFoundException $e) {
+            foreach (StemmerFactory::LANGS as $classname => $isoCodes) {
+                if (\in_array($this->language, $isoCodes)) {
+                    $this->stemmer = StemmerFactory::create($this->language);
+                    break;
+                }
+            }
+        } catch (NotFoundException) {
             // We don't have a stemmer for the language
         }
     }

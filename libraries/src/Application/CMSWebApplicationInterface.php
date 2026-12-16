@@ -14,9 +14,7 @@ use Joomla\CMS\Document\Document;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\CMS\Router\Router;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Interface defining a Joomla! CMS Application class for web applications.
@@ -56,7 +54,7 @@ interface CMSWebApplicationInterface extends SessionAwareWebApplicationInterface
      *
      * @since      4.0.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Inject the router or load it from the dependency injection container
      *              Example: Factory::getContainer()->get($name);
      */
@@ -80,7 +78,8 @@ interface CMSWebApplicationInterface extends SessionAwareWebApplicationInterface
      * @param   string  $key      The key of the user state variable.
      * @param   string  $request  The name of the variable passed in a request.
      * @param   string  $default  The default value for the variable if not found. Optional.
-     * @param   string  $type     Filter for the variable, for valid values see {@link InputFilter::clean()}. Optional.
+     * @param   string  $type     Filter for the variable. Optional.
+     *                  @see      \Joomla\CMS\Filter\InputFilter::clean() for valid values.
      *
      * @return  mixed  The request user state.
      *

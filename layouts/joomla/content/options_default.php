@@ -12,6 +12,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormHelper;
+use Joomla\CMS\Language\Text;
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
@@ -21,7 +22,10 @@ $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
 <fieldset class="<?php echo !empty($displayData->formclass) ? $displayData->formclass : ''; ?>">
     <legend><?php echo $displayData->name; ?></legend>
     <?php if (!empty($displayData->description)) : ?>
-        <p><?php echo $displayData->description; ?></p>
+        <div class="alert alert-info">
+            <span class="icon-info-circle" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('INFO'); ?></span>
+            <?php echo $displayData->description; ?>
+        </div>
     <?php endif; ?>
     <?php $fieldsnames = explode(',', $displayData->fieldsname); ?>
         <div class="form-grid">
@@ -31,7 +35,7 @@ $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
                 <?php $groupClass = $field->type === 'Spacer' ? ' field-spacer' : ''; ?>
                 <?php if ($field->showon) : ?>
                     <?php $wa->useScript('showon'); ?>
-                    <?php $datashowon = ' data-showon=\'' . json_encode(FormHelper::parseShowOnConditions($field->showon, $field->formControl, $field->group)) . '\''; ?>
+                    <?php $datashowon = ' data-showon=\'' . json_encode(FormHelper::parseShowOnConditions($field->showon, $field->formControl, $field->group), JSON_HEX_APOS | JSON_HEX_AMP) . '\''; ?>
                 <?php endif; ?>
 
                     <?php if (isset($displayData->showlabel)) : ?>

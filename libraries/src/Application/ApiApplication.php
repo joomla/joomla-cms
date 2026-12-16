@@ -12,6 +12,10 @@ namespace Joomla\CMS\Application;
 use Joomla\Application\Web\WebClient;
 use Joomla\CMS\Access\Exception\AuthenticationFailed;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Application\AfterApiRouteEvent;
+use Joomla\CMS\Event\Application\AfterDispatchEvent;
+use Joomla\CMS\Event\Application\AfterInitialiseDocumentEvent;
+use Joomla\CMS\Event\Application\BeforeApiRouteEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\ApiRouter;
@@ -24,9 +28,7 @@ use Negotiation\Accept;
 use Negotiation\Exception\InvalidArgument;
 use Negotiation\Negotiator;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Joomla! API Application class
@@ -52,22 +54,30 @@ final class ApiApplication extends CMSApplication
     protected $authenticationPluginType = 'api-authentication';
 
     /**
+     * The active route
+     *
+     * @var    ?Registry
+     * @since  6.2.1
+     */
+    private ?Registry $activeRoute = null;
+
+    /**
      * Class constructor.
      *
-     * @param   JInputJson  $input      An optional argument to provide dependency injection for the application's input
-     *                                  object.  If the argument is a JInput object that object will become the
-     *                                  application's input object, otherwise a default input object is created.
-     * @param   Registry    $config     An optional argument to provide dependency injection for the application's config
-     *                                  object.  If the argument is a Registry object that object will become the
-     *                                  application's config object, otherwise a default config object is created.
-     * @param   WebClient   $client     An optional argument to provide dependency injection for the application's client
-     *                                  object.  If the argument is a WebClient object that object will become the
-     *                                  application's client object, otherwise a default client object is created.
-     * @param   Container   $container  Dependency injection container.
+     * @param   ?JInputJson  $input      An optional argument to provide dependency injection for the application's input
+     *                                   object.  If the argument is a JInput object that object will become the
+     *                                   application's input object, otherwise a default input object is created.
+     * @param   ?Registry    $config     An optional argument to provide dependency injection for the application's config
+     *                                   object.  If the argument is a Registry object that object will become the
+     *                                   application's config object, otherwise a default config object is created.
+     * @param   ?WebClient   $client     An optional argument to provide dependency injection for the application's client
+     *                                   object.  If the argument is a WebClient object that object will become the
+     *                                   application's client object, otherwise a default client object is created.
+     * @param   ?Container   $container  Dependency injection container.
      *
      * @since   4.0.0
      */
-    public function __construct(JInputJson $input = null, Registry $config = null, WebClient $client = null, Container $container = null)
+    public function __construct(?JInputJson $input = null, ?Registry $config = null, ?WebClient $client = null, ?Container $container = null)
     {
         // Register the application name
         $this->name = 'api';
@@ -168,15 +178,33 @@ final class ApiApplication extends CMSApplication
         if ($forceCORS) {
             /**
              * Enable CORS (Cross-origin resource sharing)
-             * Obtain allowed CORS origin from Global Settings.
-             * Set to * (=all) if not set.
+             * Obtain allowed CORS origin(s) from Global Settings.
+             * Set to * (=all) if not set. A comma-separated list of exact
+             * origins is supported, e.g. "https://a.example.com,https://b.example.com".
              */
             $allowedOrigin = $this->get('cors_allow_origin', '*');
-            $this->setHeader('Access-Control-Allow-Origin', $allowedOrigin, true);
-            $this->setHeader('Access-Control-Allow-Headers', 'Authorization');
+            $requestOrigin = $this->input->server->get('HTTP_ORIGIN', null, 'raw');
 
-            if ($this->input->server->getString('HTTP_ORIGIN', null) !== null) {
-                $this->setHeader('Access-Control-Allow-Origin', $this->input->server->getString('HTTP_ORIGIN'), true);
+            if ($allowedOrigin !== '*') {
+                $this->setHeader('Vary', 'Origin', false);
+            }
+
+            if ($allowedOrigin === '*') {
+                /**
+                 * Wildcard configuration: echo back "*". Credentials must never
+                 * be allowed alongside a wildcard origin (browsers reject
+                 * credentialed responses with Access-Control-Allow-Origin: *
+                 * anyway, per the Fetch/CORS specification).
+                 */
+                $this->setHeader('Access-Control-Allow-Origin', '*', true);
+            } elseif ($requestOrigin !== null && $this->isOriginAllowed($requestOrigin, $allowedOrigin)) {
+                /**
+                 * Only reflect the request's Origin header back if it is
+                 * present in the configured whitelist. This is what makes it
+                 * safe to also allow credentials (cookies / HTTP auth) for
+                 * this specific, validated origin.
+                 */
+                $this->setHeader('Access-Control-Allow-Origin', $requestOrigin, true);
                 $this->setHeader('Access-Control-Allow-Credentials', 'true', true);
             }
         }
@@ -186,28 +214,23 @@ final class ApiApplication extends CMSApplication
     }
 
     /**
-     * Gets the name of the current template.
+     * Checks whether a request's Origin header matches an entry in the
+     * configured CORS origin whitelist.
      *
-     * @param   boolean  $params  True to return the template parameters
+     * @param   string  $requestOrigin   The Origin header sent by the browser.
+     * @param   string  $allowedOrigins  The configured cors_allow_origin value; a single
+     *                                   origin, or a comma-separated list of origins.
      *
-     * @return  string|\stdClass
+     * @return  boolean  True if the request origin is present in the whitelist.
      *
-     * @since   4.0.0
+     * @since   5.4.8
+     * @since   6.1.3
      */
-    public function getTemplate($params = false)
+    private function isOriginAllowed(string $requestOrigin, string $allowedOrigins): bool
     {
-        // The API application should not need to use a template
-        if ($params) {
-            $template              = new \stdClass();
-            $template->template    = 'system';
-            $template->params      = new Registry();
-            $template->inheritable = 0;
-            $template->parent      = '';
+        $whitelist = array_map('trim', explode(',', $allowedOrigins));
 
-            return $template;
-        }
-
-        return 'system';
+        return \in_array($requestOrigin, $whitelist, true);
     }
 
     /**
@@ -224,18 +247,24 @@ final class ApiApplication extends CMSApplication
      */
     protected function route()
     {
+        /** @var ApiRouter $router */
         $router = $this->getContainer()->get(ApiRouter::class);
 
         // Trigger the onBeforeApiRoute event.
-        PluginHelper::importPlugin('webservices');
-        $this->triggerEvent('onBeforeApiRoute', [&$router, $this]);
+        PluginHelper::importPlugin('webservices', null, true, $this->getDispatcher());
+        $this->dispatchEvent(
+            'onBeforeApiRoute',
+            new BeforeApiRouteEvent('onBeforeApiRoute', ['router' => $router, 'subject' => $this])
+        );
+
         $caught404 = false;
         $method    = $this->input->getMethod();
 
         try {
             $this->handlePreflight($method, $router);
 
-            $route = $router->parseApiRoute($method);
+            $route             = $router->parseApiRoute($method);
+            $this->activeRoute = new Registry($route);
         } catch (RouteNotFoundException $e) {
             $caught404 = true;
         }
@@ -263,7 +292,7 @@ final class ApiApplication extends CMSApplication
             throw new Exception\NotAcceptable('Could not match accept header', 406);
         }
 
-        /** @var $mediaType Accept */
+        /** @var Accept $mediaType */
         $format = $mediaType->getValue();
 
         if (\array_key_exists($mediaType->getValue(), $this->formatMapper)) {
@@ -299,9 +328,12 @@ final class ApiApplication extends CMSApplication
             }
         }
 
-        $this->triggerEvent('onAfterApiRoute', [$this]);
+        $this->dispatchEvent(
+            'onAfterApiRoute',
+            new AfterApiRouteEvent('onAfterApiRoute', ['subject' => $this])
+        );
 
-        if (!isset($route['vars']['public']) || $route['vars']['public'] === false) {
+        if ($this->activeRoute->get('vars.public') !== true) {
             if (!$this->login(['username' => ''], ['silent' => true, 'action' => 'core.login.api'])) {
                 throw new AuthenticationFailed();
             }
@@ -344,7 +376,7 @@ final class ApiApplication extends CMSApplication
         );
 
         /**
-         * Obtain allowed CORS origin from Global Settings.
+         * Obtain allowed CORS origin(s) from Global Settings.
          * Set to * (=all) if not set.
          */
         $allowedOrigin = $this->get('cors_allow_origin', '*');
@@ -353,7 +385,7 @@ final class ApiApplication extends CMSApplication
          * Obtain allowed CORS headers from Global Settings.
          * Set to sensible default if not set.
          */
-        $allowedHeaders = $this->get('cors_allow_headers', 'Content-Type,X-Joomla-Token');
+        $allowedHeaders = $this->get('cors_allow_headers', 'Content-Type,X-Joomla-Token,Authorization');
 
         /**
          * Obtain allowed CORS methods from Global Settings.
@@ -361,10 +393,30 @@ final class ApiApplication extends CMSApplication
          */
         $allowedMethods = $this->get('cors_allow_methods', implode(',', $matchingRoutesMethods));
 
+        // Obtain the current request ORIGIN from the respective HTTP header
+        $requestOrigin = $this->input->server->get('HTTP_ORIGIN', null, 'raw');
+
         // No use to go through the regular route handling hassle,
         // so let's simply output the headers and exit.
         $this->setHeader('status', '204');
-        $this->setHeader('Access-Control-Allow-Origin', $allowedOrigin);
+
+        if ($allowedOrigin !== '*') {
+            // Set regardless of the outcome so shared caches partition on Origin.
+            $this->setHeader('Vary', 'Origin', false);
+        }
+
+        if ($allowedOrigin === '*') {
+            $this->setHeader('Access-Control-Allow-Origin', '*');
+        } elseif ($requestOrigin !== null && $this->isOriginAllowed($requestOrigin, $allowedOrigin)) {
+            $this->setHeader('Access-Control-Allow-Origin', $requestOrigin);
+            $this->setHeader('Access-Control-Allow-Credentials', 'true');
+        } else {
+            // Invalid cors origin requested, respond early without CORS header
+            $this->setHeader('status', 403, true);
+            $this->sendHeaders();
+            $this->close();
+        }
+
         $this->setHeader('Access-Control-Allow-Headers', $allowedHeaders);
         $this->setHeader('Access-Control-Allow-Methods', $allowedMethods);
         $this->sendHeaders();
@@ -379,7 +431,7 @@ final class ApiApplication extends CMSApplication
      *
      * @since      4.0.0
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Inject the router or load it from the dependency injection container
      *              Example:
      *              Factory::getContainer()->get(ApiRouter::class);
@@ -388,6 +440,18 @@ final class ApiApplication extends CMSApplication
     public function getApiRouter()
     {
         return $this->getContainer()->get(ApiRouter::class);
+    }
+
+    /**
+     * Returns the active route.
+     *
+     * @return  Registry|null
+     *
+     * @since   6.2.1
+     */
+    public function getActiveRoute(): ?Registry
+    {
+        return $this->activeRoute;
     }
 
     /**
@@ -412,14 +476,45 @@ final class ApiApplication extends CMSApplication
         // Set up the params
         $document = Factory::getDocument();
 
-        // Register the document object with Factory
-        Factory::$document = $document;
+        // Trigger the onAfterInitialiseDocument event.
+        PluginHelper::importPlugin('system', null, true, $this->getDispatcher());
+        $this->dispatchEvent(
+            'onAfterInitialiseDocument',
+            new AfterInitialiseDocumentEvent('onAfterInitialiseDocument', ['subject' => $this, 'document' => $document])
+        );
 
         $contents = ComponentHelper::renderComponent($component);
-        $document->setBuffer($contents, 'component');
+        $document->setBuffer($contents, ['type' => 'component']);
 
         // Trigger the onAfterDispatch event.
-        PluginHelper::importPlugin('system');
-        $this->triggerEvent('onAfterDispatch');
+        $this->dispatchEvent(
+            'onAfterDispatch',
+            new AfterDispatchEvent('onAfterDispatch', ['subject' => $this])
+        );
+    }
+
+    /**
+     * Gets current template data
+     *
+     * This overrides the parent to skip the template validity check to prevent InvalidArgumentException being thrown
+     * when getTemplate() is called in the API application
+     *
+     * @param   boolean  $params  An optional associative array of configuration settings
+     *
+     * @return  string|\stdClass  The name of the template if the params argument is false. The template object if the params argument is true.
+     *
+     * @since   6.1.1
+     */
+    public function getTemplate($params = false)
+    {
+        if (!\is_object($this->template)) {
+            $this->initialiseTemplate();
+        }
+
+        if ($params) {
+            return $this->template;
+        }
+
+        return $this->template->template;
     }
 }

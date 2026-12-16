@@ -11,14 +11,14 @@ namespace Joomla\CMS\Crypt;
 
 use Joomla\Crypt\Crypt as JCrypt;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Crypt is a Joomla Platform class for handling basic encryption/decryption of data.
  *
  * @since  3.0.0
+ * @deprecated  6.2.0 will be removed in 8.0
+ *                Please use \Joomla\Crypt\Crypt instead
  */
 class Crypt extends JCrypt
 {
@@ -35,6 +35,8 @@ class Crypt extends JCrypt
      * @return  boolean  True if the two strings are exactly the same.
      *
      * @since   3.2
+     * @deprecated  6.2.0 will be removed in 8.0
+     *                Please use hash_equals() instead
      */
     public static function timingSafeCompare($known, $unknown)
     {
@@ -45,17 +47,17 @@ class Crypt extends JCrypt
          * than that. However, this does not prevent a misguided server administrator from disabling
          * hash_equals in php.ini. Hence the need for checking whether the function exists or not.
          */
-        if (function_exists('hash_equals')) {
+        if (\function_exists('hash_equals')) {
             return hash_equals($known, $unknown);
         }
 
         /**
          * If hash_equals is not available we use a pure PHP implementation by Anthony Ferrara.
          *
-         * @see https://blog.ircmaxell.com/2014/11/its-all-about-time.html
+         * @link https://blog.ircmaxell.com/2014/11/its-all-about-time.html
          */
-        $safeLen = strlen($known);
-        $userLen = strlen($unknown);
+        $safeLen = \strlen($known);
+        $userLen = \strlen($unknown);
 
         if ($userLen != $safeLen) {
             return false;
@@ -64,7 +66,7 @@ class Crypt extends JCrypt
         $result = 0;
 
         for ($i = 0; $i < $userLen; $i++) {
-            $result |= (ord($known[$i]) ^ ord($unknown[$i]));
+            $result |= (\ord($known[$i]) ^ \ord($unknown[$i]));
         }
 
         // They are only identical strings if $result is exactly 0...
@@ -80,9 +82,11 @@ class Crypt extends JCrypt
      *
      * @return  integer
      *
-     * @since   3.5
-     * @ref     mbstring.func_overload
      * @throws  \RuntimeException
+     * @deprecated    6.2.0 will be removed in 8.0
+     *                Please use mb_strlen() instead
+     * @ref     mbstring.func_overload
+     * @since   3.5
      */
     public static function safeStrlen($str)
     {
@@ -118,6 +122,8 @@ class Crypt extends JCrypt
      * @return  string
      *
      * @since   3.5
+     * @deprecated  6.2.0 will be removed in 8.0
+     *                Please use mb_substr() instead
      */
     public static function safeSubstr($str, $start, $length = null)
     {

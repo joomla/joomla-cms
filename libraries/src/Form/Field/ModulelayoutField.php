@@ -11,17 +11,15 @@ namespace Joomla\CMS\Form\Field;
 
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\Path;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Folder;
+use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Form Field to display a list of the layouts for module display from the module or template overrides.
@@ -88,7 +86,7 @@ class ModulelayoutField extends FormField
 
             // Get the database object and a new query object.
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
 
             // Build the query.
             $query->select(
@@ -203,8 +201,8 @@ class ModulelayoutField extends FormField
             );
 
             return implode($html);
-        } else {
-            return '';
         }
+
+        return '';
     }
 }

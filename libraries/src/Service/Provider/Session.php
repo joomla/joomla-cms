@@ -10,8 +10,6 @@
 namespace Joomla\CMS\Service\Provider;
 
 use Joomla\CMS\Application\AdministratorApplication;
-use Joomla\CMS\Application\ApplicationHelper;
-use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\ConsoleApplication;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
@@ -27,17 +25,13 @@ use Joomla\DI\Exception\DependencyResolutionException;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Event\LazyServiceEventListener;
-use Joomla\Event\Priority;
+use Joomla\Input\Input as CMSInput;
 use Joomla\Registry\Registry;
 use Joomla\Session\HandlerInterface;
 use Joomla\Session\SessionEvents;
-use Joomla\Session\SessionInterface;
 use Joomla\Session\Storage\RuntimeStorage;
-use Joomla\Session\StorageInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Service provider for the application's session dependency
@@ -62,10 +56,10 @@ class Session implements ServiceProviderInterface
             function (Container $container) {
                 /** @var Registry $config */
                 $config = $container->get('config');
-                $app    = Factory::getApplication();
+                $input  = $container->get(CMSInput::class);
 
                 // Generate a session name.
-                $name = ApplicationHelper::getHash($config->get('session_name', AdministratorApplication::class));
+                $name = $this->generateSessionName($config, AdministratorApplication::class);
 
                 // Calculate the session lifetime.
                 $lifetime = $config->get('lifetime') ? $config->get('lifetime') * 60 : 900;
@@ -80,15 +74,17 @@ class Session implements ServiceProviderInterface
                     $options['force_ssl'] = true;
                 }
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
-                return $this->buildSession(
-                    new JoomlaStorage($app->getInput(), $handler, $options),
-                    $app,
+                $options['cookie_domain'] = $config->get('cookie_domain', '');
+                $options['cookie_path']   = $config->get('cookie_path', '/');
+
+                return new \Joomla\CMS\Session\Session(
+                    new JoomlaStorage($input, $handler, $options),
                     $container->get(DispatcherInterface::class),
                     $options
                 );
@@ -101,7 +97,7 @@ class Session implements ServiceProviderInterface
             function (Container $container) {
                 /** @var Registry $config */
                 $config = $container->get('config');
-                $app    = Factory::getApplication();
+                $input  = $container->get(CMSInput::class);
 
                 /**
                  * Session handler for the session is always filesystem so it doesn't flip to the database after
@@ -125,15 +121,17 @@ class Session implements ServiceProviderInterface
                     'expire' => $lifetime,
                 ];
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
-                return $this->buildSession(
-                    new JoomlaStorage($app->getInput(), $handler),
-                    $app,
+                $options['cookie_domain'] = $config->get('cookie_domain', '');
+                $options['cookie_path']   = $config->get('cookie_path', '/');
+
+                return new \Joomla\CMS\Session\Session(
+                    new JoomlaStorage($input, $handler, $options),
                     $container->get(DispatcherInterface::class),
                     $options
                 );
@@ -146,10 +144,10 @@ class Session implements ServiceProviderInterface
             function (Container $container) {
                 /** @var Registry $config */
                 $config = $container->get('config');
-                $app    = Factory::getApplication();
+                $input  = $container->get(CMSInput::class);
 
                 // Generate a session name.
-                $name = ApplicationHelper::getHash($config->get('session_name', SiteApplication::class));
+                $name = $this->generateSessionName($config, SiteApplication::class);
 
                 // Calculate the session lifetime.
                 $lifetime = $config->get('lifetime') ? $config->get('lifetime') * 60 : 900;
@@ -164,15 +162,17 @@ class Session implements ServiceProviderInterface
                     $options['force_ssl'] = true;
                 }
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
-                return $this->buildSession(
-                    new JoomlaStorage($app->getInput(), $handler, $options),
-                    $app,
+                $options['cookie_domain'] = $config->get('cookie_domain', '');
+                $options['cookie_path']   = $config->get('cookie_path', '/');
+
+                return new \Joomla\CMS\Session\Session(
+                    new JoomlaStorage($input, $handler, $options),
                     $container->get(DispatcherInterface::class),
                     $options
                 );
@@ -185,10 +185,9 @@ class Session implements ServiceProviderInterface
             function (Container $container) {
                 /** @var Registry $config */
                 $config = $container->get('config');
-                $app    = Factory::getApplication();
 
                 // Generate a session name.
-                $name = ApplicationHelper::getHash($config->get('session_name', ConsoleApplication::class));
+                $name = $this->generateSessionName($config, ConsoleApplication::class);
 
                 // Calculate the session lifetime.
                 $lifetime = $config->get('lifetime') ? $config->get('lifetime') * 60 : 900;
@@ -204,15 +203,14 @@ class Session implements ServiceProviderInterface
                     $options['force_ssl'] = true;
                 }
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
-                return $this->buildSession(
+                return new \Joomla\CMS\Session\Session(
                     new RuntimeStorage(),
-                    $app,
                     $container->get(DispatcherInterface::class),
                     $options
                 );
@@ -236,13 +234,13 @@ class Session implements ServiceProviderInterface
             ->share(
                 'session.manager',
                 function (Container $container) {
-                    if (!$container->has('session.handler')) {
+                    if (!$container->has(\SessionHandlerInterface::class)) {
                         throw new DependencyResolutionException(
                             'The "session.handler" service has not been created, make sure you have created the "session" service first.'
                         );
                     }
 
-                    return new SessionManager($container->get('session.handler'));
+                    return new SessionManager($container->get(\SessionHandlerInterface::class));
                 },
                 true
             );
@@ -258,7 +256,7 @@ class Session implements ServiceProviderInterface
                      */
                     if (!Factory::$application) {
                         throw new DependencyResolutionException(
-                            sprintf(
+                            \sprintf(
                                 'Creating the "session.metadata_manager" service requires %s::$application be initialised.',
                                 Factory::class
                             )
@@ -287,32 +285,20 @@ class Session implements ServiceProviderInterface
     }
 
     /**
-     * Build the root session service
+     * This is a straight up clone of \Joomla\CMS\Application\ApplicationHelper::getHash but instead getting the secret
+     * directly from the DIC rather than via the application - as we haven't actually set the app up yet in Factory
      *
-     * @param   StorageInterface         $storage     The session storage engine.
-     * @param   CMSApplicationInterface  $app         The application instance.
-     * @param   DispatcherInterface      $dispatcher  The event dispatcher.
-     * @param   array                    $options     The configured session options.
+     * @param   Registry  $config       The application configuration.
+     * @param   string    $seedDefault  The default seed for the secret if there isn't a session name configured
+     *                                  globally. This is the relevant application's classname
      *
-     * @return  SessionInterface
+     * @return  string
      *
      * @since   4.0.0
      */
-    private function buildSession(
-        StorageInterface $storage,
-        CMSApplicationInterface $app,
-        DispatcherInterface $dispatcher,
-        array $options
-    ): SessionInterface {
-        $input = $app->getInput();
-
-        if (method_exists($app, 'afterSessionStart')) {
-            $dispatcher->addListener(SessionEvents::START, [$app, 'afterSessionStart'], Priority::HIGH);
-        }
-
-        $session = new \Joomla\CMS\Session\Session($storage, $dispatcher, $options);
-
-        return $session;
+    private function generateSessionName(Registry $config, string $seedDefault): string
+    {
+        return md5($config->get('secret') . $config->get('session_name', $seedDefault));
     }
 
     /**

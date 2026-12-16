@@ -10,7 +10,7 @@
 
 namespace Joomla\Plugin\Installer\Web\Extension;
 
-use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Event\Installer\AddInstallationTabEvent;
 use Joomla\CMS\Form\Rule\UrlRule;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -18,17 +18,16 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Updater\Update;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
+use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Support for the "Install from Web" tab
  *
  * @since  3.2
  */
-final class WebInstaller extends CMSPlugin
+final class WebInstaller extends CMSPlugin implements SubscriberInterface
 {
     /**
      * The URL for the remote server.
@@ -37,15 +36,6 @@ final class WebInstaller extends CMSPlugin
      * @since  4.0.0
      */
     public const REMOTE_URL = 'https://appscdn.joomla.org/webapps/';
-
-    /**
-     * The application object.
-     *
-     * @var    CMSApplication
-     * @since  4.0.0
-     * @deprecated 6.0 Is needed for template overrides, use getApplication instead
-     */
-    protected $app;
 
     /**
      * The URL to install from
@@ -64,13 +54,27 @@ final class WebInstaller extends CMSPlugin
     private $rtl = null;
 
     /**
+     * Returns an array of events this subscriber will listen to.
+     *
+     * @return  array
+     *
+     * @since   5.0.0
+     */
+    public static function getSubscribedEvents(): array
+    {
+        return ['onInstallerAddInstallationTab' => 'onInstallerAddInstallationTab'];
+    }
+
+    /**
      * Event listener for the `onInstallerAddInstallationTab` event.
      *
-     * @return  array  Returns an array with the tab information
+     * @param   AddInstallationTabEvent  $event  The event instance
+     *
+     * @return  void
      *
      * @since   4.0.0
      */
-    public function onInstallerAddInstallationTab()
+    public function onInstallerAddInstallationTab(AddInstallationTabEvent $event)
     {
         // Load language files
         $this->loadLanguage();
@@ -125,7 +129,7 @@ final class WebInstaller extends CMSPlugin
         $tab['content'] = ob_get_clean();
         $tab['content'] = '<legend>' . $tab['label'] . '</legend>' . $tab['content'];
 
-        return $tab;
+        $event->addResult($tab);
     }
 
     /**

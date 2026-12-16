@@ -11,16 +11,15 @@
 namespace Joomla\Plugin\Fields\Integer\Extension;
 
 use Joomla\Component\Fields\Administrator\Plugin\FieldsPlugin;
+use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Fields Integer Plugin
  *
  * @since  3.7.0
  */
-final class Integer extends FieldsPlugin
+final class Integer extends FieldsPlugin implements SubscriberInterface
 {
 }

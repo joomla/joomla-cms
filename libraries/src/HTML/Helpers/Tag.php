@@ -14,12 +14,11 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Utility class for tags
@@ -52,8 +51,10 @@ abstract class Tag
 
         if (!isset(static::$items[$hash])) {
             $config = (array) $config;
-            $db     = Factory::getDbo();
-            $query  = $db->getQuery(true)
+            $db     = Factory::getContainer()->get(DatabaseInterface::class);
+            $user   = Factory::getApplication()->getIdentity();
+
+            $query  = $db->createQuery()
                 ->select(
                     [
                         $db->quoteName('a.id'),
@@ -64,12 +65,17 @@ abstract class Tag
                 ->from($db->quoteName('#__tags', 'a'))
                 ->where($db->quoteName('a.parent_id') . ' > 0');
 
+            // Filter on user access level
+            if (!$user->authorise('core.admin')) {
+                $query->whereIn($db->quoteName('a.access'), $user->getAuthorisedViewLevels());
+            }
+
             // Filter on the published state
             if (isset($config['filter.published'])) {
                 if (is_numeric($config['filter.published'])) {
                     $query->where('a.published = :published')
                         ->bind(':published', $config['filter.published'], ParameterType::INTEGER);
-                } elseif (is_array($config['filter.published'])) {
+                } elseif (\is_array($config['filter.published'])) {
                     $config['filter.published'] = ArrayHelper::toInteger($config['filter.published']);
                     $query->whereIn($db->quoteName('a.published'), $config['filter.published']);
                 }
@@ -77,10 +83,10 @@ abstract class Tag
 
             // Filter on the language
             if (isset($config['filter.language'])) {
-                if (is_string($config['filter.language'])) {
+                if (\is_string($config['filter.language'])) {
                     $query->where($db->quoteName('a.language') . ' = :language')
                         ->bind(':language', $config['filter.language']);
-                } elseif (is_array($config['filter.language'])) {
+                } elseif (\is_array($config['filter.language'])) {
                     $query->whereIn($db->quoteName('a.language'), $config['filter.language'], ParameterType::STRING);
                 }
             }
@@ -117,7 +123,7 @@ abstract class Tag
         $hash   = md5(serialize($config));
         $config = (array) $config;
         $db     = Factory::getDbo();
-        $query  = $db->getQuery(true)
+        $query  = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('a.id'),
@@ -134,7 +140,7 @@ abstract class Tag
             if (is_numeric($config['filter.published'])) {
                 $query->where($db->quoteName('a.published') . ' = :published')
                     ->bind(':published', $config['filter.published'], ParameterType::INTEGER);
-            } elseif (is_array($config['filter.published'])) {
+            } elseif (\is_array($config['filter.published'])) {
                 $config['filter.published'] = ArrayHelper::toInteger($config['filter.published']);
                 $query->whereIn($db->quoteName('a.published'), $config['filter.published']);
             }
@@ -167,7 +173,7 @@ abstract class Tag
      *
      * @since   3.1
      *
-     * @deprecated  4.0 will be removed in 6.0
+     * @deprecated  4.0 will be removed in 7.0
      *              Will be removed without replacement
      */
     public static function ajaxfield($selector = '#jform_tags', $allowCustom = true)

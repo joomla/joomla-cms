@@ -16,28 +16,32 @@ use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Tags\Site\Helper\RouteHelper;
+use Joomla\Database\DatabaseAwareInterface;
+use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_tags_similar
  *
  * @since  3.1
  */
-abstract class TagsSimilarHelper
+class TagsSimilarHelper implements DatabaseAwareInterface
 {
+    use DatabaseAwareTrait;
+
     /**
-     * Get a list of tags
+     * Get a list of items with similar tags
      *
      * @param   Registry  &$params  Module parameters
      *
      * @return  array
+     *
+     * @since   5.1.0
      */
-    public static function getList(&$params)
+    public function getItems(&$params)
     {
         $app    = Factory::getApplication();
         $option = $app->getInput()->get('option');
@@ -49,8 +53,8 @@ abstract class TagsSimilarHelper
             return [];
         }
 
-        $db         = Factory::getDbo();
-        $user       = Factory::getUser();
+        $db         = $this->getDatabase();
+        $user       = $app->getIdentity();
         $groups     = $user->getAuthorisedViewLevels();
         $matchtype  = $params->get('matchtype', 'all');
         $ordering   = $params->get('ordering', 'count');
@@ -70,7 +74,7 @@ abstract class TagsSimilarHelper
         $tagsToMatch = explode(',', $tagsToMatch);
         $tagCount    = \count($tagsToMatch);
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query
             ->select(
                 [
@@ -102,6 +106,7 @@ abstract class TagsSimilarHelper
                 $db->quoteName('#__content_types', 'ct'),
                 $db->quoteName('m.type_alias') . ' = ' . $db->quoteName('ct.type_alias')
             )
+            ->join('LEFT', $db->quoteName('#__categories', 'tc'), $db->quoteName('tc.id') . ' = ' . $db->quoteName('cc.core_catid'))
             ->whereIn($db->quoteName('m.tag_id'), $tagsToMatch)
             ->whereIn($db->quoteName('t.access'), $groups)
             ->where($db->quoteName('cc.core_state') . ' = 1')
@@ -110,6 +115,14 @@ abstract class TagsSimilarHelper
                 [
                     $db->quoteName('cc.core_access') . ' IN (' . implode(',', $query->bindArray($groups)) . ')',
                     $db->quoteName('cc.core_access') . ' = 0',
+                ],
+                'OR'
+            )
+            ->extendWhere(
+                'AND',
+                [
+                    $db->quoteName('cc.core_catid') . ' = 0',
+                    $db->quoteName('tc.access') . ' IN (' . implode(',', $query->bindArray($groups)) . ')',
                 ],
                 'OR'
             )
@@ -140,6 +153,14 @@ abstract class TagsSimilarHelper
                     $db->quoteName('cc.core_publish_down') . ' IS NULL',
                     $db->quoteName('cc.core_publish_down') . ' = :nullDateDown',
                     $db->quoteName('cc.core_publish_down') . ' >= :nowDateDown',
+                ],
+                'OR'
+            )
+            ->extendWhere(
+                'AND',
+                [
+                    $db->quoteName('cc.core_catid') . ' = 0',
+                    $db->quoteName('tc.published') . ' = 1',
                 ],
                 'OR'
             )
@@ -198,7 +219,7 @@ abstract class TagsSimilarHelper
 
         try {
             $results = $db->loadObjectList();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $results = [];
             $app->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
         }
@@ -217,5 +238,23 @@ abstract class TagsSimilarHelper
         }
 
         return $results;
+    }
+
+    /**
+     * Get a list of items with similar tags
+     *
+     * @param   Registry  &$params  Module parameters
+     *
+     * @return  array
+     *
+     * @deprecated 5.1.0 will be removed in 7.0
+     *             Use the non-static method getItems
+     *             Example: Factory::getApplication()->bootModule('mod_tags_similar', 'site')
+     *                          ->getHelper('TagsSimilarHelper')
+     *                          ->getItems($params)
+     */
+    public static function getList(&$params)
+    {
+        return (new self())->getItems($params);
     }
 }

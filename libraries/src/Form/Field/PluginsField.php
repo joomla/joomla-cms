@@ -13,9 +13,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Form Field class for the Joomla Framework.
@@ -125,7 +123,7 @@ class PluginsField extends ListField
 
         // Get list of plugins
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('element', 'value'),
@@ -148,7 +146,7 @@ class PluginsField extends ListField
             );
 
         if ((string) $this->element['useaccess'] === 'true') {
-            $query->whereIn($db->quoteName('access'), Factory::getUser()->getAuthorisedViewLevels());
+            $query->whereIn($db->quoteName('access'), $this->getCurrentUser()->getAuthorisedViewLevels());
         }
 
         $options   = $db->setQuery($query)->loadObjectList();

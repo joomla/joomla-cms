@@ -18,9 +18,7 @@ use Joomla\CMS\Serializer\JoomlaSerializer;
 use Joomla\CMS\Uri\Uri;
 use Tobscure\JsonApi\Collection;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The component view
@@ -32,13 +30,13 @@ class JsonapiView extends BaseApiView
     /**
      * Execute and display a template script.
      *
-     * @param   array|null  $items  Array of items
+     * @param   ?array  $items  Array of items
      *
      * @return  string
      *
      * @since   4.0.0
      */
-    public function displayList(array $items = null)
+    public function displayList(?array $items = null)
     {
         try {
             $component = ComponentHelper::getComponent($this->get('component_name'));
@@ -85,7 +83,7 @@ class JsonapiView extends BaseApiView
             $previousPage                = clone $currentUrl;
             $previousPageQuery           = $currentPageQuery;
             $previousOffset              = $currentPageQuery['offset'] - $limit;
-            $previousPageQuery['offset'] = $previousOffset >= 0 ? $previousOffset : 0;
+            $previousPageQuery['offset'] = max($previousOffset, 0);
             $previousPage->setVar('page', $previousPageQuery);
 
             $this->getDocument()->addLink('first', $this->queryEncode((string) $firstPage))
@@ -128,7 +126,7 @@ class JsonapiView extends BaseApiView
      */
     protected function prepareItem($item)
     {
-        $item->id = ExtensionHelper::getExtensionRecord($this->get('component_name'), 'component')->extension_id;
+        $item->id = ExtensionHelper::getExtensionRecord($this->component_name, 'component')->extension_id;
 
         return $item;
     }

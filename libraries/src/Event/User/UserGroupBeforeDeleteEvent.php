@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * Joomla! Content Management System
+ *
+ * @copyright  (C) 2023 Open Source Matters, Inc. <https://www.joomla.org>
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace Joomla\CMS\Event\User;
+
+use Joomla\CMS\Event\Model\BeforeDeleteEvent as ModelBeforeDeleteEvent;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Class for Model event.
+ * Example:
+ *  new UserGroupBeforeDeleteEvent('onEventName', ['context' => 'com_example.example', 'subject' => $itemObjectToDelete]);
+ *
+ * @since  5.0.0
+ */
+final class UserGroupBeforeDeleteEvent extends ModelBeforeDeleteEvent
+{
+    /**
+     * The argument names, in order expected by legacy plugins.
+     *
+     * @var array
+     *
+     * @since  5.0.0
+     * @deprecated 5.0 will be removed in 7.0
+     *
+     * @TODO: In Joomla 7 the event should use 'context', 'subject' only
+     */
+    protected $legacyArgumentsOrder = ['data', 'context', 'subject'];
+}

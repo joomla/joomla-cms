@@ -13,9 +13,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Log\LogEntry;
 use Joomla\CMS\Log\Logger;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Joomla! Syslog Log class
@@ -81,11 +79,11 @@ class SyslogLogger extends Logger
         $sysOptions = 0;
 
         if ($this->options['sys_add_pid']) {
-            $sysOptions = $sysOptions | LOG_PID;
+            $sysOptions |= LOG_PID;
         }
 
         if ($this->options['sys_use_stderr']) {
-            $sysOptions = $sysOptions | LOG_PERROR;
+            $sysOptions |= LOG_PERROR;
         }
 
         // Default logging facility is LOG_USER for Windows compatibility.

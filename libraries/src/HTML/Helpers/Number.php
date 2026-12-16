@@ -11,9 +11,7 @@ namespace Joomla\CMS\HTML\Helpers;
 
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * HTML helper class for rendering numbers.
@@ -55,10 +53,10 @@ abstract class Number
             $oBytes = $bytes;
         } else {
             preg_match('/(.*?)\s?((?:[KMGTPEZY]i?)?B?)$/i', trim($bytes), $matches);
-            list(, $oBytes, $oUnit) = $matches;
+            [, $oBytes, $oUnit] = $matches;
 
             if ($oUnit && is_numeric($oBytes)) {
-                $oBase  = $iec && strpos($oUnit, 'i') === false ? 1000 : 1024;
+                $oBase  = $iec && !str_contains($oUnit, 'i') ? 1000 : 1024;
                 $factor = pow($oBase, stripos('BKMGTPEZY', $oUnit[0]));
                 $oBytes *= $factor;
             }
@@ -79,11 +77,11 @@ abstract class Number
         $iecSuffixes = ['b', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
 
         // User supplied method
-        if (in_array($unit, $iecSuffixes)) {
+        if (\in_array($unit, $iecSuffixes)) {
             $base   = 1024;
             $i      = array_search($unit, $iecSuffixes, true);
             $suffix = $unit;
-        } elseif (in_array($unit, $stdSuffixes)) {
+        } elseif (\in_array($unit, $stdSuffixes)) {
             $base   = $iec ? 1000 : 1024;
             $i      = array_search($unit, $stdSuffixes, true);
             $suffix = $unit;

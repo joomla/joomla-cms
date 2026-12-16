@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * Joomla! Content Management System
+ *
+ * @copyright  (C) 2023 Open Source Matters, Inc. <https://www.joomla.org>
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace Joomla\CMS\Event\User;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Class for User event.
+ * Example:
+ *  new AfterLogoutEvent('onEventName', ['subject' => $parameters, 'options' => $options]);
+ *
+ * @since  5.0.0
+ */
+class AfterLogoutEvent extends AbstractLogoutEvent
+{
+    /**
+     * The argument names, in order expected by legacy plugins.
+     *
+     * @var array
+     *
+     * @since  5.0.0
+     * @deprecated 5.0 will be removed in 7.0
+     */
+    protected $legacyArgumentsOrder = ['options', 'subject'];
+}

@@ -13,9 +13,7 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Namespace based implementation of the ComponentDispatcherFactoryInterface
@@ -60,13 +58,13 @@ class ComponentDispatcherFactory implements ComponentDispatcherFactoryInterface
      * Creates a dispatcher.
      *
      * @param   CMSApplicationInterface  $application  The application
-     * @param   Input                    $input        The input object, defaults to the one in the application
+     * @param   ?Input                   $input        The input object, defaults to the one in the application
      *
      * @return  DispatcherInterface
      *
      * @since   4.0.0
      */
-    public function createDispatcher(CMSApplicationInterface $application, Input $input = null): DispatcherInterface
+    public function createDispatcher(CMSApplicationInterface $application, ?Input $input = null): DispatcherInterface
     {
         $name = ucfirst($application->getName());
 

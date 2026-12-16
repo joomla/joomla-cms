@@ -10,14 +10,14 @@
 
 namespace Joomla\Component\Users\Site\Controller;
 
+use Joomla\CMS\Application\CMSWebApplicationInterface;
+use Joomla\CMS\Event\Model;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Profile controller class for Users.
@@ -37,7 +37,7 @@ class ProfileController extends BaseController
     {
         $app         = $this->app;
         $user        = $this->app->getIdentity();
-        $loginUserId = (int) $user->get('id');
+        $loginUserId = (int) $user->id;
 
         // Get the current user id.
         $userId     = $this->input->getInt('user_id');
@@ -50,10 +50,8 @@ class ProfileController extends BaseController
             return false;
         }
 
-        $cookieLogin = $user->get('cookieLogin');
-
         // Check if the user logged in with a cookie
-        if (!empty($cookieLogin)) {
+        if (isset($user->cookieLogin) && !empty($user->cookieLogin)) {
             // If so, the user must login to edit the password and other data.
             $app->enqueueMessage(Text::_('JGLOBAL_REMEMBER_MUST_LOGIN'), 'message');
             $this->setRedirect(Route::_('index.php?option=com_users&view=login', false));
@@ -88,7 +86,12 @@ class ProfileController extends BaseController
         /** @var \Joomla\Component\Users\Site\Model\ProfileModel $model */
         $model  = $this->getModel('Profile', 'Site');
         $user   = $this->app->getIdentity();
-        $userId = (int) $user->get('id');
+        $userId = (int) $user->id;
+
+        // Only allow logged in Users
+        if ($user->guest) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
 
         // Get the user data.
         $requestData = $app->getInput()->post->get('jform', [], 'array');
@@ -105,9 +108,13 @@ class ProfileController extends BaseController
 
         // Send an object which can be modified through the plugin event
         $objData = (object) $requestData;
-        $app->triggerEvent(
+        $this->getDispatcher()->dispatch(
             'onContentNormaliseRequestData',
-            ['com_users.user', $objData, $form]
+            new Model\NormaliseRequestDataEvent('onContentNormaliseRequestData', [
+                'context' => 'com_users.user',
+                'data'    => $objData,
+                'subject' => $form,
+            ])
         );
         $requestData = (array) $objData;
 
@@ -120,11 +127,11 @@ class ProfileController extends BaseController
             $errors = $model->getErrors();
 
             // Push up to three validation messages out to the user.
-            for ($i = 0, $n = count($errors); $i < $n && $i < 3; $i++) {
+            for ($i = 0, $n = \count($errors); $i < $n && $i < 3; $i++) {
                 if ($errors[$i] instanceof \Exception) {
-                    $app->enqueueMessage($errors[$i]->getMessage(), 'warning');
+                    $app->enqueueMessage($errors[$i]->getMessage(), CMSWebApplicationInterface::MSG_ERROR);
                 } else {
-                    $app->enqueueMessage($errors[$i], 'warning');
+                    $app->enqueueMessage($errors[$i], CMSWebApplicationInterface::MSG_ERROR);
                 }
             }
 

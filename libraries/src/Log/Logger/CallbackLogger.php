@@ -12,9 +12,7 @@ namespace Joomla\CMS\Log\Logger;
 use Joomla\CMS\Log\LogEntry;
 use Joomla\CMS\Log\Logger;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Joomla! Callback Log class
@@ -49,7 +47,7 @@ class CallbackLogger extends Logger
 
         // Throw an exception if there is not a valid callback
         if (!isset($this->options['callback']) || !\is_callable($this->options['callback'])) {
-            throw new \RuntimeException(sprintf('%s created without valid callback function.', \get_class($this)));
+            throw new \RuntimeException(\sprintf('%s created without valid callback function.', \get_class($this)));
         }
 
         $this->callback = $this->options['callback'];

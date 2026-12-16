@@ -15,21 +15,23 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Nested;
-use Joomla\CMS\Versioning\VersionableTableInterface;
-use Joomla\Database\DatabaseDriver;
+use Joomla\CMS\User\CurrentUserInterface;
+use Joomla\CMS\User\CurrentUserTrait;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Event\DispatcherInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tags table
  *
  * @since  3.1
  */
-class TagTable extends Nested implements VersionableTableInterface
+class TagTable extends Nested implements CurrentUserInterface
 {
+    use CurrentUserTrait;
+
     /**
      * An array of key names to be json encoded in the bind function
      *
@@ -49,13 +51,16 @@ class TagTable extends Nested implements VersionableTableInterface
     /**
      * Constructor
      *
-     * @param   DatabaseDriver  $db  A database connector object
+     * @param   DatabaseInterface     $db          Database connector object
+     * @param   ?DispatcherInterface  $dispatcher  Event dispatcher for this table
+     *
+     * @since   3.1.0
      */
-    public function __construct(DatabaseDriver $db)
+    public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         $this->typeAlias = 'com_tags.tag';
 
-        parent::__construct('#__tags', 'id', $db);
+        parent::__construct('#__tags', 'id', $db, $dispatcher);
     }
 
     /**
@@ -151,7 +156,7 @@ class TagTable extends Nested implements VersionableTableInterface
     }
 
     /**
-     * Overridden \JTable::store to set modified data and user id.
+     * Overridden \Joomla\CMS\Table\Table::store to set modified data and user id.
      *
      * @param   boolean  $updateNulls  True to update fields even if they are null.
      *
@@ -162,11 +167,11 @@ class TagTable extends Nested implements VersionableTableInterface
     public function store($updateNulls = true)
     {
         $date = Factory::getDate();
-        $user = Factory::getUser();
+        $user = $this->getCurrentUser();
 
         if ($this->id) {
             // Existing item
-            $this->modified_user_id = $user->get('id');
+            $this->modified_user_id = $user->id;
             $this->modified_time    = $date->toSql();
         } else {
             // New tag. A tag created and created_by field can be set by the user,
@@ -176,7 +181,7 @@ class TagTable extends Nested implements VersionableTableInterface
             }
 
             if (empty($this->created_user_id)) {
-                $this->created_user_id = $user->get('id');
+                $this->created_user_id = $user->id;
             }
 
             if (!(int) $this->modified_time) {
@@ -189,9 +194,9 @@ class TagTable extends Nested implements VersionableTableInterface
         }
 
         // Verify that the alias is unique
-        $table = new static($this->getDbo());
+        $table = new static($this->getDatabase());
 
-        if ($table->load(['alias' => $this->alias]) && ($table->id != $this->id || $this->id == 0)) {
+        if ($table->load(['alias' => $this->alias, 'parent_id' => (int) $this->parent_id]) && ($table->id != $this->id || $this->id == 0)) {
             $this->setError(Text::_('COM_TAGS_ERROR_UNIQUE_ALIAS'));
 
             // Is the existing tag trashed?

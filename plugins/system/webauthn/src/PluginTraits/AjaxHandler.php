@@ -11,9 +11,8 @@
 namespace Joomla\Plugin\System\Webauthn\PluginTraits;
 
 use Joomla\CMS\Application\CMSApplication;
-use Joomla\CMS\Event\AbstractEvent;
 use Joomla\CMS\Event\GenericEvent;
-use Joomla\CMS\Event\Plugin\System\Webauthn\Ajax;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\Plugin\System\Webauthn\Ajax as PlgSystemWebauthnAjax;
 use Joomla\CMS\Event\Plugin\System\Webauthn\AjaxChallenge as PlgSystemWebauthnAjaxChallenge;
 use Joomla\CMS\Event\Plugin\System\Webauthn\AjaxCreate as PlgSystemWebauthnAjaxCreate;
@@ -24,12 +23,10 @@ use Joomla\CMS\Event\Plugin\System\Webauthn\AjaxSaveLabel as PlgSystemWebauthnAj
 use Joomla\CMS\Event\Result\ResultAwareInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
+use Joomla\CMS\Plugin\Attribute\AllowUnauthorizedAdministratorAccess;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Event\Event;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Allows the plugin to handle AJAX requests in the backend of the site, where com_ajax is not
@@ -46,20 +43,24 @@ trait AjaxHandler
      * through the special onAfterInitialize handler we have created to work around com_ajax usage
      * limitations in the backend.
      *
-     * @param   Event  $event  The event we are handling
+     * @param   AjaxEvent  $event  The event we are handling
      *
      * @return  void
      *
      * @throws  \Exception
      * @since   4.0.0
      */
-    public function onAjaxWebauthn(Ajax $event): void
+    #[AllowUnauthorizedAdministratorAccess]
+    public function onAjaxWebauthn(AjaxEvent $event): void
     {
         $input = $this->getApplication()->getInput();
 
         // Get the return URL from the session
         $returnURL = $this->getApplication()->getSession()->get('plg_system_webauthn.returnUrl', Uri::base());
         $result    = null;
+
+        // Load plugin language files
+        $this->loadLanguage();
 
         try {
             Log::add("Received AJAX callback.", Log::DEBUG, 'webauthn.system');
@@ -82,8 +83,7 @@ trait AjaxHandler
             }
 
             // Call the plugin event onAjaxWebauthnSomething where Something is the akaction param.
-            /** @var AbstractEvent|ResultAwareInterface $triggerEvent */
-            $eventName    = 'onAjaxWebauthn' . ucfirst($akaction);
+            $eventName = 'onAjaxWebauthn' . ucfirst($akaction);
 
             switch ($eventName) {
                 case 'onAjaxWebauthn':

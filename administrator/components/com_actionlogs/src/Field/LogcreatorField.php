@@ -12,14 +12,14 @@ namespace Joomla\Component\Actionlogs\Administrator\Field;
 
 use Joomla\CMS\Form\Field\ListField;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Field to load a list of all users that have logged actions
  *
  * @since  3.9.0
+ *
+ * @deprecated  5.3  will be removed in 7.0 without replacement
  */
 class LogcreatorField extends ListField
 {
@@ -57,7 +57,7 @@ class LogcreatorField extends ListField
             $db = $this->getDatabase();
 
             // Construct the query
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('u.id', 'value'))
                 ->select($db->quoteName('u.username', 'text'))
                 ->from($db->quoteName('#__users', 'u'))

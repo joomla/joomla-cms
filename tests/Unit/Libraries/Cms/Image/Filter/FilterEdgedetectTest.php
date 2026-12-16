@@ -29,7 +29,7 @@ class FilterEdgedetectTest extends UnitTestCase
         parent::setUp();
 
         // Verify that GD support for PHP is available.
-        if (!extension_loaded('gd')) {
+        if (!\extension_loaded('gd')) {
             $this->markTestSkipped('No GD support so skipping Image tests.');
         }
     }
@@ -72,7 +72,7 @@ class FilterEdgedetectTest extends UnitTestCase
 
         $filter->execute([]);
 
-        $this->assertEquals(
+        $this->assertSame(
             187,
             imagecolorat($imageHandle, 51, 25) >> 16 & 0xFF
         );

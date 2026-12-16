@@ -16,13 +16,13 @@ use Joomla\CMS\Factory as CmsFactory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Toolbar\Toolbar;
+use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Utility\Utility;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * HtmlDocument class, provides an easy interface to parse and display a HTML document
@@ -55,7 +55,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * @var    string
      * @since  1.7.0
      */
-    public $template = null;
+    public $template;
 
     /**
      * Base url
@@ -63,15 +63,15 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * @var    string
      * @since  1.7.0
      */
-    public $baseurl = null;
+    public $baseurl;
 
     /**
-     * Array of template parameters
+     * Registry of template parameters
      *
-     * @var    array
+     * @var    Registry
      * @since  1.7.0
      */
-    public $params = null;
+    public $params;
 
     /**
      * File name
@@ -79,7 +79,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * @var    array
      * @since  1.7.0
      */
-    public $_file = null;
+    public $_file;
 
     /**
      * Script nonce (string if set, null otherwise)
@@ -87,7 +87,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * @var    string|null
      * @since  4.0.0
      */
-    public $cspNonce = null;
+    public $cspNonce;
 
     /**
      * String holding parsed template
@@ -111,7 +111,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * @var    integer
      * @since  1.7.0
      */
-    protected $_caching = null;
+    protected $_caching;
 
     /**
      * Set to true when the document should be output as HTML5
@@ -120,6 +120,14 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      * @since  4.0.0
      */
     private $html5 = true;
+
+    /**
+     * List of type \Joomla\CMS\Toolbar\Toolbar
+     *
+     * @var    Toolbar[]
+     * @since  5.0.0
+     */
+    private $toolbars = [];
 
     /**
      * Class constructor
@@ -161,7 +169,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
         $data['custom']        = $this->_custom;
 
         /**
-         * @deprecated  4.0 will be removed in 6.0
+         * @deprecated  4.0 will be removed in 7.0
          *              This property is for backwards compatibility. Pass text through script options in the future
          */
         $data['scriptText']    = Text::getScriptStrings();
@@ -518,7 +526,8 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
             return parent::$_buffer;
         }
 
-        $title = $attribs['title'] ?? null;
+        $name  ??= '';
+        $title = $attribs['title'] ?? '';
 
         if (isset(parent::$_buffer[$type][$name][$title])) {
             return parent::$_buffer[$type][$name][$title];
@@ -526,7 +535,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
 
         $renderer = $this->loadRenderer($type);
 
-        if ($this->_caching == true && $type === 'modules' && $name !== 'debug') {
+        if ($this->_caching && $type === 'modules' && $name !== 'debug') {
             /** @var  \Joomla\CMS\Document\Renderer\Html\ModulesRenderer  $renderer */
             /** @var  \Joomla\CMS\Cache\Controller\OutputController  $cache */
             $cache  = $this->getCacheControllerFactory()->createCacheController('output', ['defaultgroup' => 'com_modules']);
@@ -548,12 +557,14 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
                 return Cache::getWorkarounds($cbuffer[$hash], ['mergehead' => 1]);
             }
 
-            $options               = [];
-            $options['nopathway']  = 1;
-            $options['nomodules']  = 1;
-            $options['modulemode'] = 1;
+            $options = [
+                'nopathway'  => 1,
+                'nomodules'  => 1,
+                'modulemode' => 1,
+            ];
 
             $this->setBuffer($renderer->render($name, $attribs, null), $type, $name);
+
             $data = parent::$_buffer[$type][$name][$title];
 
             $tmpdata = Cache::setWorkarounds($data, $options);
@@ -686,7 +697,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      *
      * @since   1.7.0
      *
-     * @deprecated  4.4 will be removed in 6.0
+     * @deprecated  4.4 will be removed in 7.0
      *              Load the active menu item directly and count the children with the php count function
      *              `$children = count($app->getMenu()->getActive()->getChildren())` beware getActive could be `null`
      */
@@ -694,7 +705,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
     {
         $active = CmsFactory::getApplication()->getMenu()->getActive();
 
-        return $active ? count($active->getChildren()) : 0;
+        return $active ? \count($active->getChildren()) : 0;
     }
 
     /**
@@ -719,8 +730,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
             // Get the file content
             ob_start();
             require $directory . '/' . $filename;
-            $contents = ob_get_contents();
-            ob_end_clean();
+            $contents = ob_get_clean();
         }
 
         return $contents;
@@ -761,11 +771,14 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
         // Load the language file for the template
         $lang = CmsFactory::getLanguage();
 
+        if ($inherits) {
+            $lang->load('tpl_' . $inherits, $directory . '/' . $inherits)
+                || $lang->load('tpl_' . $inherits, JPATH_BASE);
+        }
+
         // 1.5 or core then 1.6
         $lang->load('tpl_' . $template, JPATH_BASE)
-            || ($inherits !== '' && $lang->load('tpl_' . $inherits, JPATH_BASE))
-            || $lang->load('tpl_' . $template, $directory . '/' . $template)
-            || ($inherits !== '' && $lang->load('tpl_' . $inherits, $directory . '/' . $inherits));
+            || $lang->load('tpl_' . $template, $directory . '/' . $template);
 
         // Assign the variables
         $this->baseurl  = Uri::base(true);
@@ -774,6 +787,58 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
 
         // Load
         $this->_template = $this->_loadTemplate($baseDir, $file);
+
+        return $this;
+    }
+
+    /**
+     * Returns a toolbar object or null
+     *
+     * @param   string   $toolbar
+     * @param   boolean  $create
+     *
+     * @return  ?Toolbar
+     *
+     * @since   5.0.0
+     */
+    public function getToolbar(string $toolbar = 'toolbar', bool $create = true): ?Toolbar
+    {
+        if (empty($this->toolbars[$toolbar])) {
+            if (!$create) {
+                return null;
+            }
+
+            $this->toolbars[$toolbar] = CmsFactory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($toolbar);
+        }
+
+        return $this->toolbars[$toolbar];
+    }
+
+    /**
+     * Returns the toolbar array
+     *
+     * @return  array
+     *
+     * @since   5.0.0
+     */
+    public function getToolbars(): array
+    {
+        return $this->toolbars;
+    }
+
+    /**
+     * Adds a new or replace an existing toolbar object
+     *
+     * @param   string   $name
+     * @param   Toolbar  $toolbar
+     *
+     * @return  $this
+     *
+     * @since   5.0.0
+     */
+    public function setToolbar(string $name, Toolbar $toolbar): self
+    {
+        $this->toolbars[$name] = $toolbar;
 
         return $this;
     }
@@ -789,28 +854,28 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
     {
         $matches = [];
 
-        if (preg_match_all('#<jdoc:include\ type="([^"]+)"(.*)\/>#iU', $this->_template, $matches)) {
+        if (preg_match_all('#<jdoc:include\ type="([^"]+)"(.*)\/>#iU', $this->_template, $matches, PREG_SET_ORDER)) {
             $messages            = [];
             $template_tags_first = [];
             $template_tags_last  = [];
 
-            // Step through the jdocs in reverse order.
-            for ($i = \count($matches[0]) - 1; $i >= 0; $i--) {
-                $type    = $matches[1][$i];
-                $attribs = empty($matches[2][$i]) ? [] : Utility::parseAttributes($matches[2][$i]);
+            foreach ($matches as $match) {
+                $type    = $match[1];
+                $attribs = empty($match[2]) ? [] : Utility::parseAttributes($match[2]);
                 $name    = $attribs['name'] ?? null;
 
                 // Separate buffers to be executed first and last
                 if ($type === 'module' || $type === 'modules') {
-                    $template_tags_first[$matches[0][$i]] = ['type' => $type, 'name' => $name, 'attribs' => $attribs];
+                    $template_tags_first[$match[0]] = ['type' => $type, 'name' => $name, 'attribs' => $attribs];
                 } elseif ($type === 'message') {
-                    $messages = [$matches[0][$i] => ['type' => $type, 'name' => $name, 'attribs' => $attribs]];
+                    $messages = [$match[0] => ['type' => $type, 'name' => $name, 'attribs' => $attribs]];
                 } else {
-                    $template_tags_last[$matches[0][$i]] = ['type' => $type, 'name' => $name, 'attribs' => $attribs];
+                    $template_tags_last[$match[0]] = ['type' => $type, 'name' => $name, 'attribs' => $attribs];
                 }
             }
 
-            $this->_template_tags = $template_tags_first + $messages + array_reverse($template_tags_last);
+
+            $this->_template_tags = $template_tags_first + $messages + $template_tags_last;
         }
 
         return $this;

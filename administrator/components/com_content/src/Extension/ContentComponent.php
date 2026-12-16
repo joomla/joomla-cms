@@ -19,23 +19,26 @@ use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Fields\FieldsServiceInterface;
+use Joomla\CMS\Fields\FieldsFormServiceInterface;
+use Joomla\CMS\Fields\FieldsServiceTrait;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper as LibraryContentHelper;
 use Joomla\CMS\HTML\HTMLRegistryAwareTrait;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Schemaorg\SchemaorgServiceInterface;
+use Joomla\CMS\Schemaorg\SchemaorgServiceTrait;
 use Joomla\CMS\Tag\TagServiceInterface;
 use Joomla\CMS\Tag\TagServiceTrait;
+use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\CMS\Workflow\WorkflowServiceInterface;
 use Joomla\CMS\Workflow\WorkflowServiceTrait;
 use Joomla\Component\Content\Administrator\Helper\ContentHelper;
 use Joomla\Component\Content\Administrator\Service\HTML\AdministratorService;
 use Joomla\Component\Content\Administrator\Service\HTML\Icon;
+use Joomla\Database\DatabaseInterface;
 use Psr\Container\ContainerInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Component class for com_content
@@ -45,8 +48,9 @@ use Psr\Container\ContainerInterface;
 class ContentComponent extends MVCComponent implements
     BootableExtensionInterface,
     CategoryServiceInterface,
-    FieldsServiceInterface,
+    FieldsFormServiceInterface,
     AssociationServiceInterface,
+    SchemaorgServiceInterface,
     WorkflowServiceInterface,
     RouterServiceInterface,
     TagServiceInterface
@@ -55,9 +59,11 @@ class ContentComponent extends MVCComponent implements
     use RouterServiceTrait;
     use HTMLRegistryAwareTrait;
     use WorkflowServiceTrait;
-    use CategoryServiceTrait, TagServiceTrait {
+    use SchemaorgServiceTrait;
+    use CategoryServiceTrait, TagServiceTrait, FieldsServiceTrait {
         CategoryServiceTrait::getTableNameForSection insteadof TagServiceTrait;
         CategoryServiceTrait::getStateColumnForSection insteadof TagServiceTrait;
+        CategoryServiceTrait::prepareForm insteadof FieldsServiceTrait;
     }
 
     /** @var array Supported functionality */
@@ -121,8 +127,13 @@ class ContentComponent extends MVCComponent implements
      */
     public function boot(ContainerInterface $container)
     {
-        $this->getRegistry()->register('contentadministrator', new AdministratorService());
-        $this->getRegistry()->register('contenticon', new Icon());
+        $contentAdministrator = new AdministratorService();
+        $contentAdministrator->setDatabase($container->get(DatabaseInterface::class));
+        $this->getRegistry()->register('contentadministrator', $contentAdministrator);
+
+        $icon = new Icon();
+        $icon->setUserFactory($container->get(UserFactoryInterface::class));
+        $this->getRegistry()->register('contenticon', $icon);
 
         // The layout joomla.content.icons does need a general icon service
         $this->getRegistry()->register('icon', $this->getRegistry()->getService('contenticon'));
@@ -181,6 +192,24 @@ class ContentComponent extends MVCComponent implements
     }
 
     /**
+     * Returns valid contexts for schemaorg
+     *
+     * @return  array
+     *
+     * @since  5.0.0
+     */
+    public function getSchemaorgContexts(): array
+    {
+        Factory::getLanguage()->load('com_content', JPATH_ADMINISTRATOR);
+
+        $contexts = [
+            'com_content.article' => Text::_('COM_CONTENT'),
+        ];
+
+        return $contexts;
+    }
+
+    /**
      * Returns valid contexts
      *
      * @return  array
@@ -201,7 +230,7 @@ class ContentComponent extends MVCComponent implements
     /**
      * Returns the workflow context based on the given category section
      *
-     * @param   string  $section  The section
+     * @param   ?string  $section  The section
      *
      * @return  string|null
      *
@@ -217,13 +246,13 @@ class ContentComponent extends MVCComponent implements
     /**
      * Returns the table for the count items functions for the given section.
      *
-     * @param   string  $section  The section
+     * @param   ?string  $section  The section
      *
      * @return  string|null
      *
      * @since   4.0.0
      */
-    protected function getTableNameForSection(string $section = null)
+    protected function getTableNameForSection(?string $section = null)
     {
         return '#__content';
     }
@@ -231,7 +260,7 @@ class ContentComponent extends MVCComponent implements
     /**
      * Returns a table name for the state association
      *
-     * @param   string  $section  An optional section to separate different areas in the component
+     * @param   ?string  $section  An optional section to separate different areas in the component
      *
      * @return  string
      *
@@ -253,7 +282,7 @@ class ContentComponent extends MVCComponent implements
     {
         $parts = explode('.', $context);
 
-        if (count($parts) < 2) {
+        if (\count($parts) < 2) {
             return '';
         }
 
@@ -263,7 +292,9 @@ class ContentComponent extends MVCComponent implements
 
         if ($modelname === 'article' && Factory::getApplication()->isClient('site')) {
             return 'Form';
-        } elseif ($modelname === 'featured' && Factory::getApplication()->isClient('administrator')) {
+        }
+
+        if ($modelname === 'featured' && Factory::getApplication()->isClient('administrator')) {
             return 'Article';
         }
 
@@ -323,7 +354,7 @@ class ContentComponent extends MVCComponent implements
     public function countTagItems(array $items, string $extension)
     {
         $parts   = explode('.', $extension);
-        $section = count($parts) > 1 ? $parts[1] : null;
+        $section = \count($parts) > 1 ? $parts[1] : null;
 
         $config = (object) [
             'related_tbl'   => ($section === 'category' ? 'categories' : 'content'),

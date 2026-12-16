@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Document;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * RawDocument class, provides an easy interface to parse and display raw output

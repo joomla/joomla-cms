@@ -17,9 +17,7 @@ use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\User\UserFactoryInterface;
 use Webauthn\PublicKeyCredentialSource;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Ajax handler for akaction=create
@@ -42,6 +40,9 @@ trait AjaxHandlerCreate
      */
     public function onAjaxWebauthnCreate(AjaxCreate $event): void
     {
+        // Load plugin language files
+        $this->loadLanguage();
+
         /**
          * Fundamental sanity check: this callback is only allowed after a Public Key has been created server-side and
          * the user it was created for matches the current user.

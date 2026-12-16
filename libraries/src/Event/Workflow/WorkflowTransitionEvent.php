@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event\Workflow;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Event class for Workflow Functionality Used events

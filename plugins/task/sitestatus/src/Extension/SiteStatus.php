@@ -14,15 +14,12 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
 use Joomla\Component\Scheduler\Administrator\Task\Status;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
-use Joomla\Event\DispatcherInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Task plugin with routines to change the offline status of the site. These routines can be used to control planned
@@ -98,16 +95,15 @@ final class SiteStatus extends CMSPlugin implements SubscriberInterface
     /**
      * Constructor.
      *
-     * @param   DispatcherInterface  $dispatcher  The dispatcher
      * @param   array                $config      An optional associative array of configuration settings
      * @param   array                $oldConfig   The old config
      * @param   string               $configFile  The config
      *
      * @since   4.2.0
      */
-    public function __construct(DispatcherInterface $dispatcher, array $config, array $oldConfig, string $configFile)
+    public function __construct(array $config, array $oldConfig, string $configFile)
     {
-        parent::__construct($dispatcher, $config);
+        parent::__construct($config);
 
         $this->oldConfig  = $oldConfig;
         $this->configFile = $configFile;
@@ -123,7 +119,7 @@ final class SiteStatus extends CMSPlugin implements SubscriberInterface
      */
     public function alterSiteStatus(ExecuteTaskEvent $event): void
     {
-        if (!array_key_exists($event->getRoutineId(), self::TASKS_MAP)) {
+        if (!\array_key_exists($event->getRoutineId(), self::TASKS_MAP)) {
             return;
         }
 
@@ -142,7 +138,7 @@ final class SiteStatus extends CMSPlugin implements SubscriberInterface
 
         $newStatus = $config['offline'] ? 'offline' : 'online';
         $exit      = $this->writeConfigFile(new Registry($config));
-        $this->logTask(sprintf($this->getApplication()->getLanguage()->_('PLG_TASK_SITE_STATUS_TASK_LOG_SITE_STATUS'), $oldStatus, $newStatus));
+        $this->logTask(\sprintf($this->getApplication()->getLanguage()->_('PLG_TASK_SITE_STATUS_TASK_LOG_SITE_STATUS'), $oldStatus, $newStatus));
 
         $this->endRoutine($event, $exit);
     }
@@ -162,7 +158,7 @@ final class SiteStatus extends CMSPlugin implements SubscriberInterface
         // Set the configuration file path.
         $file = $this->configFile;
 
-        // Attempt to make the file writeable.
+        // Attempt to make the file writable.
         if (file_exists($file) && Path::isOwner($file) && !Path::setPermissions($file)) {
             $this->logTask($this->getApplication()->getLanguage()->_('PLG_TASK_SITE_STATUS_ERROR_CONFIGURATION_PHP_NOTWRITABLE'), 'notice');
         }
@@ -171,18 +167,18 @@ final class SiteStatus extends CMSPlugin implements SubscriberInterface
             // Attempt to write the configuration file as a PHP class named JConfig.
             $configuration = $config->toString('PHP', ['class' => 'JConfig', 'closingtag' => false]);
             File::write($file, $configuration);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $this->logTask($this->getApplication()->getLanguage()->_('PLG_TASK_SITE_STATUS_ERROR_WRITE_FAILED'), 'error');
 
             return Status::KNOCKOUT;
         }
 
         // Invalidates the cached configuration file
-        if (function_exists('opcache_invalidate')) {
+        if (\function_exists('opcache_invalidate')) {
             opcache_invalidate($file);
         }
 
-        // Attempt to make the file un-writeable.
+        // Attempt to make the file un-writable.
         if (Path::isOwner($file) && !Path::setPermissions($file, '0444')) {
             $this->logTask($this->getApplication()->getLanguage()->_('PLG_TASK_SITE_STATUS_ERROR_CONFIGURATION_PHP_NOTUNWRITABLE'), 'notice');
         }

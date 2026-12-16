@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The PublishedButton class.
@@ -98,7 +96,7 @@ class PublishedButton extends ActionButton
                     $default['icon']      = 'expired';
                 }
 
-                if (array_key_exists('category_published', $options)) {
+                if (\array_key_exists('category_published', $options)) {
                     $categoryPublished = $options['category_published'];
 
                     if ($categoryPublished === 0) {

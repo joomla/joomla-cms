@@ -10,44 +10,58 @@
 
 namespace Joomla\Plugin\Privacy\Actionlogs\Extension;
 
-use Joomla\CMS\User\User;
+use Joomla\CMS\Event\Privacy\ExportRequestEvent;
 use Joomla\Component\Actionlogs\Administrator\Helper\ActionlogsHelper;
 use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
-use Joomla\Component\Privacy\Administrator\Table\RequestTable;
 use Joomla\Database\ParameterType;
+use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Privacy plugin managing Joomla actionlogs data
  *
  * @since  3.9.0
  */
-final class Actionlogs extends PrivacyPlugin
+final class Actionlogs extends PrivacyPlugin implements SubscriberInterface
 {
+    /**
+     * Returns an array of events this subscriber will listen to.
+     *
+     * @return  array
+     *
+     * @since   5.0.0
+     */
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onPrivacyExportRequest' => 'onPrivacyExportRequest',
+        ];
+    }
+
     /**
      * Processes an export request for Joomla core actionlog data
      *
-     * @param   RequestTable  $request  The request record being processed
-     * @param   User          $user     The user account associated with this request if available
+     * @param   ExportRequestEvent  $event  The request event
      *
-     * @return  \Joomla\Component\Privacy\Administrator\Export\Domain[]
+     * @return  void
      *
      * @since   3.9.0
      */
-    public function onPrivacyExportRequest(RequestTable $request, User $user = null)
+    public function onPrivacyExportRequest(ExportRequestEvent $event): void
     {
+        $user = $event->getUser();
+
+        // RequestTable $request, User $user = null
         if (!$user) {
-            return [];
+            return;
         }
 
         $domain = $this->createDomain('user_action_logs', 'joomla_user_action_logs_data');
         $db     = $this->getDatabase();
         $userId = (int) $user->id;
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(['a.*', $db->quoteName('u.name')])
             ->from($db->quoteName('#__action_logs', 'a'))
             ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('a.user_id') . ' = ' . $db->quoteName('u.id'))
@@ -58,8 +72,8 @@ final class Actionlogs extends PrivacyPlugin
 
         $data = $db->loadObjectList();
 
-        if (!count($data)) {
-            return [];
+        if (!\count($data)) {
+            return;
         }
 
         $data    = ActionlogsHelper::getCsvData($data);
@@ -75,6 +89,6 @@ final class Actionlogs extends PrivacyPlugin
             $domain->addItem($this->createItemFromArray($item));
         }
 
-        return [$domain];
+        $event->addResult([$domain]);
     }
 }

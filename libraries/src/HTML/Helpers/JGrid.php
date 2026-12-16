@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('JPATH_PLATFORM') or die;
-// phpcs:enable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
 
 /**
  * Utility class for creating HTML Grids
@@ -62,23 +60,24 @@ abstract class JGrid
     ) {
         $html = [];
 
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options       = $prefix;
-            $activeTitle   = array_key_exists('active_title', $options) ? $options['active_title'] : $activeTitle;
-            $inactiveTitle = array_key_exists('inactive_title', $options) ? $options['inactive_title'] : $inactiveTitle;
-            $tip           = array_key_exists('tip', $options) ? $options['tip'] : $tip;
-            $activeClass   = array_key_exists('active_class', $options) ? $options['active_class'] : $activeClass;
-            $inactiveClass = array_key_exists('inactive_class', $options) ? $options['inactive_class'] : $inactiveClass;
-            $enabled       = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $translate     = array_key_exists('translate', $options) ? $options['translate'] : $translate;
-            $checkbox      = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix        = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $activeTitle   = \array_key_exists('active_title', $options) ? $options['active_title'] : $activeTitle;
+            $inactiveTitle = \array_key_exists('inactive_title', $options) ? $options['inactive_title'] : $inactiveTitle;
+            $tip           = \array_key_exists('tip', $options) ? $options['tip'] : $tip;
+            $activeClass   = \array_key_exists('active_class', $options) ? $options['active_class'] : $activeClass;
+            $inactiveClass = \array_key_exists('inactive_class', $options) ? $options['inactive_class'] : $inactiveClass;
+            $enabled       = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $translate     = \array_key_exists('translate', $options) ? $options['translate'] : $translate;
+            $checkbox      = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix        = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         if ($tip) {
             $title  = $enabled ? $activeTitle : $inactiveTitle;
             $title  = $translate ? Text::_($title) : $title;
-            $ariaid = $checkbox . $task . $i . '-desc';
+            // Escaped once, used for aria-labelledby and the tooltip id
+            $ariaid = htmlspecialchars($checkbox . $task . $i . '-desc', ENT_QUOTES, 'UTF-8');
 
             // Don't show empty tooltip.
             if ($title === '') {
@@ -90,7 +89,9 @@ abstract class JGrid
             Factory::getDocument()->getWebAssetManager()->useScript('list-view');
 
             $html[] = '<a href="#" class="js-grid-item-action tbody-icon' . ($activeClass === 'publish' ? ' active' : '') . '"';
-            $html[] = ' data-item-id="' . $checkbox . $i . '" data-item-task="' . $prefix . $task . '" data-item-form-id="' . $formId . '"';
+            $html[] = ' data-item-id="' . htmlspecialchars($checkbox . $i, ENT_QUOTES, 'UTF-8') . '"'
+                . ' data-item-task="' . htmlspecialchars($prefix . $task, ENT_QUOTES, 'UTF-8') . '"'
+                . ' data-item-form-id="' . htmlspecialchars((string) $formId, ENT_QUOTES, 'UTF-8') . '"';
             $html[] = $tip ? ' aria-labelledby="' . $ariaid . '"' : '';
             $html[] = '>';
             $html[] = LayoutHelper::render('joomla.icon.iconclass', ['icon' => $activeClass]);
@@ -98,7 +99,7 @@ abstract class JGrid
             $html[] = $tip ? '<div role="tooltip" id="' . $ariaid . '">' . $title . '</div>' : '';
         } else {
             $html[] = '<span class="tbody-icon jgrid"';
-            $html[] = $tip ? ' aria-labelledby="' . $ariaid . '"' : '';
+            $html[] = $tip ? ' tabindex="0" aria-labelledby="' . $ariaid . '"' : '';
             $html[] = '>';
             $html[] = LayoutHelper::render('joomla.icon.iconclass', ['icon' => $inactiveClass]);
             $html[] = '</span>';
@@ -130,22 +131,22 @@ abstract class JGrid
      */
     public static function state($states, $value, $i, $prefix = '', $enabled = true, $translate = true, $checkbox = 'cb', $formId = null)
     {
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options   = $prefix;
-            $enabled   = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $translate = array_key_exists('translate', $options) ? $options['translate'] : $translate;
-            $checkbox  = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix    = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $enabled   = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $translate = \array_key_exists('translate', $options) ? $options['translate'] : $translate;
+            $checkbox  = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix    = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         $state         = ArrayHelper::getValue($states, (int) $value, $states[0]);
-        $task          = array_key_exists('task', $state) ? $state['task'] : $state[0];
-        $text          = array_key_exists('text', $state) ? $state['text'] : (array_key_exists(1, $state) ? $state[1] : '');
-        $activeTitle   = array_key_exists('active_title', $state) ? $state['active_title'] : (array_key_exists(2, $state) ? $state[2] : '');
-        $inactiveTitle = array_key_exists('inactive_title', $state) ? $state['inactive_title'] : (array_key_exists(3, $state) ? $state[3] : '');
-        $tip           = array_key_exists('tip', $state) ? $state['tip'] : (array_key_exists(4, $state) ? $state[4] : false);
-        $activeClass   = array_key_exists('active_class', $state) ? $state['active_class'] : (array_key_exists(5, $state) ? $state[5] : '');
-        $inactiveClass = array_key_exists('inactive_class', $state) ? $state['inactive_class'] : (array_key_exists(6, $state) ? $state[6] : '');
+        $task          = \array_key_exists('task', $state) ? $state['task'] : $state[0];
+        $text          = \array_key_exists('text', $state) ? $state['text'] : (\array_key_exists(1, $state) ? $state[1] : '');
+        $activeTitle   = \array_key_exists('active_title', $state) ? $state['active_title'] : (\array_key_exists(2, $state) ? $state[2] : '');
+        $inactiveTitle = \array_key_exists('inactive_title', $state) ? $state['inactive_title'] : (\array_key_exists(3, $state) ? $state[3] : '');
+        $tip           = \array_key_exists('tip', $state) ? $state['tip'] : (\array_key_exists(4, $state) ? $state[4] : false);
+        $activeClass   = \array_key_exists('active_class', $state) ? $state['active_class'] : (\array_key_exists(5, $state) ? $state[5] : '');
+        $inactiveClass = \array_key_exists('inactive_class', $state) ? $state['inactive_class'] : (\array_key_exists(6, $state) ? $state[6] : '');
 
         return static::action(
             $i,
@@ -190,11 +191,11 @@ abstract class JGrid
         $publishDown = null,
         $formId = null
     ) {
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options  = $prefix;
-            $enabled  = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $checkbox = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix   = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $enabled  = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $checkbox = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix   = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         $states = [
@@ -278,11 +279,11 @@ abstract class JGrid
      */
     public static function isdefault($value, $i, $prefix = '', $enabled = true, $checkbox = 'cb', $formId = null, $active_class = 'icon-color-featured icon-star', $inactive_class = 'icon-unfeatured')
     {
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options  = $prefix;
-            $enabled  = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $checkbox = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix   = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $enabled  = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $checkbox = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix   = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         $states = [
@@ -310,23 +311,23 @@ abstract class JGrid
         // Build the active state filter options.
         $options = [];
 
-        if (!array_key_exists('published', $config) || $config['published']) {
+        if (!\array_key_exists('published', $config) || $config['published']) {
             $options[] = HTMLHelper::_('select.option', '1', 'JPUBLISHED');
         }
 
-        if (!array_key_exists('unpublished', $config) || $config['unpublished']) {
+        if (!\array_key_exists('unpublished', $config) || $config['unpublished']) {
             $options[] = HTMLHelper::_('select.option', '0', 'JUNPUBLISHED');
         }
 
-        if (!array_key_exists('archived', $config) || $config['archived']) {
+        if (!\array_key_exists('archived', $config) || $config['archived']) {
             $options[] = HTMLHelper::_('select.option', '2', 'JARCHIVED');
         }
 
-        if (!array_key_exists('trash', $config) || $config['trash']) {
+        if (!\array_key_exists('trash', $config) || $config['trash']) {
             $options[] = HTMLHelper::_('select.option', '-2', 'JTRASHED');
         }
 
-        if (!array_key_exists('all', $config) || $config['all']) {
+        if (!\array_key_exists('all', $config) || $config['all']) {
             $options[] = HTMLHelper::_('select.option', '*', 'JALL');
         }
 
@@ -350,11 +351,11 @@ abstract class JGrid
      */
     public static function checkedout($i, $editorName, $time, $prefix = '', $enabled = false, $checkbox = 'cb', $formId = null)
     {
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options  = $prefix;
-            $enabled  = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $checkbox = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix   = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $enabled  = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $checkbox = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix   = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         $text          = $editorName . '<br>' . HTMLHelper::_('date', $time, Text::_('DATE_FORMAT_LC')) . '<br>' . HTMLHelper::_('date', $time, 'H:i');
@@ -394,12 +395,12 @@ abstract class JGrid
      */
     public static function orderUp($i, $task = 'orderup', $prefix = '', $text = 'JLIB_HTML_MOVE_UP', $enabled = true, $checkbox = 'cb', $formId = null)
     {
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options  = $prefix;
-            $text     = array_key_exists('text', $options) ? $options['text'] : $text;
-            $enabled  = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $checkbox = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix   = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $text     = \array_key_exists('text', $options) ? $options['text'] : $text;
+            $enabled  = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $checkbox = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix   = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         return static::action($i, $task, $prefix, $text, $text, false, 'uparrow', 'uparrow_disabled', $enabled, true, $checkbox, $formId);
@@ -429,12 +430,12 @@ abstract class JGrid
         $checkbox = 'cb',
         $formId = null
     ) {
-        if (is_array($prefix)) {
+        if (\is_array($prefix)) {
             $options  = $prefix;
-            $text     = array_key_exists('text', $options) ? $options['text'] : $text;
-            $enabled  = array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
-            $checkbox = array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
-            $prefix   = array_key_exists('prefix', $options) ? $options['prefix'] : '';
+            $text     = \array_key_exists('text', $options) ? $options['text'] : $text;
+            $enabled  = \array_key_exists('enabled', $options) ? $options['enabled'] : $enabled;
+            $checkbox = \array_key_exists('checkbox', $options) ? $options['checkbox'] : $checkbox;
+            $prefix   = \array_key_exists('prefix', $options) ? $options['prefix'] : '';
         }
 
         return static::action($i, $task, $prefix, $text, $text, false, 'downarrow', 'downarrow_disabled', $enabled, true, $checkbox, $formId);

@@ -14,7 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-$user = \Joomla\CMS\Factory::getApplication()->getIdentity();
+$user = $app->getIdentity();
 
 /** @var  \Joomla\CMS\Menu\MenuItem  $root */
 ?>
@@ -48,9 +48,9 @@ $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
                         <?php if ($params->get('menu_show', 1)) : ?>
                             <li class="list-group-item d-flex align-items-center">
                                 <?php $class = $params->get('menu-quicktask') ? '' : 'class="flex-grow-1"'; ?>
-                                <a <?php echo $class; ?> href="<?php echo $item->link; ?>"
-                                    <?php echo $item->target === '_blank' ? ' title="' . Text::sprintf('JBROWSERTARGET_NEW_TITLE', Text::_($item->title)) . '"' : ''; ?>
-                                    <?php echo $item->target ? ' target="' . $item->target . '"' : ''; ?>>
+                                <a <?php echo $class; ?> href="<?php echo htmlspecialchars((string) $item->link, ENT_QUOTES, 'UTF-8', false); ?>"
+                                    <?php echo $item->target === '_blank' ? ' title="' . htmlspecialchars(Text::sprintf('JBROWSERTARGET_NEW_TITLE', Text::_($item->title)), ENT_QUOTES, 'UTF-8') . '"' : ''; ?>
+                                    <?php echo $item->target ? ' target="' . htmlspecialchars($item->target, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>
                                     <?php if (!empty($params->get('menu_image'))) : ?>
                                         <?php
                                         $image = htmlspecialchars($params->get('menu_image'), ENT_QUOTES, 'UTF-8');
@@ -62,7 +62,7 @@ $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
                                     <?php echo ($params->get('menu_text', 1)) ? htmlspecialchars(Text::_($item->title), ENT_QUOTES, 'UTF-8') : ''; ?>
                                     <?php if ($item->ajaxbadge) : ?>
                                         <span class="menu-badge">
-                                            <span class="icon-spin icon-spinner mt-1 system-counter float-end" data-url="<?php echo $item->ajaxbadge; ?>"></span>
+                                            <span class="icon-spin icon-spinner mt-1 system-counter float-end" data-url="<?php echo htmlspecialchars((string) $item->ajaxbadge, ENT_QUOTES, 'UTF-8', false); ?>"></span>
                                         </span>
                                     <?php endif; ?>
                                 </a>
@@ -73,8 +73,8 @@ $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
                                     <?php if (!$permission || $user->authorise($permission, $scope)) : ?>
                                         <span class="menu-quicktask">
                                             <?php
-                                            $link = $params->get('menu-quicktask');
-                                            $icon = $params->get('menu-quicktask-icon', 'plus');
+                                            $link = htmlspecialchars((string) $params->get('menu-quicktask'), ENT_QUOTES, 'UTF-8', false);
+                                            $icon = htmlspecialchars((string) $params->get('menu-quicktask-icon', 'plus'), ENT_QUOTES, 'UTF-8');
 
                                             $title = Text::_($params->get('menu-quicktask-title'));
 
@@ -93,8 +93,23 @@ $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
                                 <?php endif; ?>
                                 <?php if ($item->dashboard) : ?>
                                     <span class="menu-dashboard">
-                                        <a href="<?php echo Route::_('index.php?option=com_cpanel&view=cpanel&dashboard=' . $item->dashboard); ?>">
-                                            <span class="icon-th-large" title="<?php echo htmlentities(Text::sprintf('MOD_MENU_DASHBOARD_LINK', Text::_($child->title))); ?>"></span>
+                                        <?php
+                                        $titleDashboard = htmlspecialchars(Text::sprintf('MOD_MENU_DASHBOARD_LINK', Text::_($child->title)), ENT_QUOTES, 'UTF-8');
+
+                                        // Prepare the Dashboard icon. We use our own icon, not Fontawesome
+                                        $pathDashboard = 'media/templates/administrator/atum/images/icons/dashboard.svg';
+                                        $attrDashboard = [
+                                            'loading'     => 'eager',
+                                            'decoding'    => 'async',
+                                            'aria-hidden' => 'true',
+                                            'class'       => 'atum-dashboard',
+                                            'height'      => '18',
+                                        ];
+                                        $iconDashboard  = HTMLHelper::_('image', $pathDashboard, '', $attrDashboard, false, 0);
+                                        ?>
+                                        <a href="<?php echo Route::_('index.php?option=com_cpanel&view=cpanel&dashboard=' . $item->dashboard); ?>" title="<?php echo $titleDashboard; ?>">
+                                            <span><?php echo $iconDashboard; ?></span>
+                                            <span class="visually-hidden"><?php echo $titleDashboard; ?></span>
                                         </a>
                                     </span>
                                 <?php endif; ?>

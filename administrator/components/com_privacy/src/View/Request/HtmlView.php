@@ -13,18 +13,13 @@ namespace Joomla\Component\Privacy\Administrator\View\Request;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Object\CMSObject;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\Component\Privacy\Administrator\Model\RequestsModel;
+use Joomla\Component\Privacy\Administrator\Model\RequestModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Request view class
@@ -52,7 +47,7 @@ class HtmlView extends BaseHtmlView
     /**
      * The item record
      *
-     * @var    CMSObject
+     * @var    \stdClass
      * @since  3.9.0
      */
     protected $item;
@@ -60,7 +55,7 @@ class HtmlView extends BaseHtmlView
     /**
      * The state information
      *
-     * @var    CMSObject
+     * @var    \Joomla\Registry\Registry
      * @since  3.9.0
      */
     protected $state;
@@ -78,8 +73,10 @@ class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null)
     {
-        /** @var RequestsModel $model */
-        $model       = $this->getModel();
+        /** @var RequestModel $model */
+        $model = $this->getModel();
+        $model->setUseExceptions(true);
+
         $this->item  = $model->getItem();
         $this->state = $model->getState();
 
@@ -98,12 +95,11 @@ class HtmlView extends BaseHtmlView
 
         // Variables only required for the edit layout
         if ($this->getLayout() === 'edit') {
-            $this->form = $this->get('Form');
-        }
+            $this->form = $model->getForm();
 
-        // Check for errors.
-        if (count($errors = $this->get('Errors'))) {
-            throw new GenericDataException(implode("\n", $errors), 500);
+            // Add form control fields
+            $this->form
+                ->addControlField('task');
         }
 
         $this->addToolbar();
@@ -122,7 +118,7 @@ class HtmlView extends BaseHtmlView
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
 
-        $toolbar = Toolbar::getInstance();
+        $toolbar = $this->getDocument()->getToolbar();
 
         // Set the title and toolbar based on the layout
         if ($this->getLayout() === 'edit') {
@@ -173,8 +169,8 @@ class HtmlView extends BaseHtmlView
 
                     break;
 
-                // Item is in a "locked" state and cannot transition
                 default:
+                    // Item is in a "locked" state and cannot transition
                     break;
             }
 

@@ -12,26 +12,25 @@ namespace Joomla\Plugin\Fields\Imagelist\Extension;
 
 use Joomla\CMS\Form\Form;
 use Joomla\Component\Fields\Administrator\Plugin\FieldsPlugin;
+use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Fields Imagelist Plugin
  *
  * @since  3.7.0
  */
-final class Imagelist extends FieldsPlugin
+final class Imagelist extends FieldsPlugin implements SubscriberInterface
 {
     /**
      * Transforms the field into a DOM XML element and appends it as a child on the given parent.
      *
-     * @param   stdClass    $field   The field.
+     * @param   \stdClass    $field   The field.
      * @param   \DOMElement  $parent  The field node parent.
-     * @param   Form        $form    The form.
+     * @param   Form         $form    The form.
      *
-     * @return  \DOMElement
+     * @return  ?\DOMElement
      *
      * @since   3.7.0
      */
@@ -43,8 +42,13 @@ final class Imagelist extends FieldsPlugin
             return $fieldNode;
         }
 
+        $multiple = $field->params->get('multiple', '0') === '1';
+
+        $fieldNode->setAttribute('hide_none', $multiple ? 'true' : 'false');
         $fieldNode->setAttribute('hide_default', 'true');
-        $fieldNode->setAttribute('directory', '/images/' . $fieldNode->getAttribute('directory'));
+        $directory = trim((string) $fieldNode->getAttribute('directory'), '/');
+        $fieldNode->setAttribute('directory', $directory === '' ? 'images' : 'images/' . $directory);
+        $fieldNode->setAttribute('layout', 'joomla.form.field.list-fancy-select');
 
         return $fieldNode;
     }

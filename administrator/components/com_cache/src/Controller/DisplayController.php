@@ -10,14 +10,13 @@
 
 namespace Joomla\Component\Cache\Administrator\Controller;
 
+use Joomla\CMS\Event\Cache\AfterPurgeEvent;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Cache Controller
@@ -131,7 +130,7 @@ class DisplayController extends BaseController
             $this->app->enqueueMessage(Text::_('COM_CACHE_MSG_SOME_CACHE_GROUPS_CLEARED'), 'warning');
         }
 
-        $this->app->triggerEvent('onAfterPurge', []);
+        $this->getDispatcher()->dispatch('onAfterPurge', new AfterPurgeEvent('onAfterPurge'));
         $this->setRedirect('index.php?option=com_cache&view=cache');
     }
 

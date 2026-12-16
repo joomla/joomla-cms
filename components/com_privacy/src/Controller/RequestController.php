@@ -15,11 +15,10 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Privacy\Site\Model\ConfirmModel;
+use Joomla\Component\Privacy\Site\Model\RemindModel;
 use Joomla\Component\Privacy\Site\Model\RequestModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Request action controller class.
@@ -40,6 +39,17 @@ class RequestController extends BaseController
         // Check the request token.
         $this->checkToken('post');
 
+        // Submitting and confirming information requests is restricted to authenticated users
+        if ($this->app->getIdentity()->guest) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_users&view=login&return=' . base64_encode('index.php?option=com_privacy&view=confirm'), false),
+                Text::_('JGLOBAL_YOU_MUST_LOGIN_FIRST'),
+                'error'
+            );
+
+            return false;
+        }
+
         /** @var ConfirmModel $model */
         $model = $this->getModel('Confirm', 'Site');
         $data  = $this->input->post->get('jform', [], 'array');
@@ -59,19 +69,21 @@ class RequestController extends BaseController
             $this->setRedirect(Route::_('index.php?option=com_privacy&view=confirm', false), $message, 'error');
 
             return false;
-        } elseif ($return === false) {
+        }
+
+        if ($return === false) {
             // Confirm failed.
             // Go back to the confirm form.
             $message = Text::sprintf('COM_PRIVACY_ERROR_CONFIRMING_REQUEST_FAILED', $model->getError());
             $this->setRedirect(Route::_('index.php?option=com_privacy&view=confirm', false), $message, 'notice');
 
             return false;
-        } else {
-            // Confirm succeeded.
-            $this->setRedirect(Route::_(Uri::root()), Text::_('COM_PRIVACY_CONFIRM_REQUEST_SUCCEEDED'), 'info');
-
-            return true;
         }
+
+        // Confirm succeeded.
+        $this->setRedirect(Route::_(Uri::root()), Text::_('COM_PRIVACY_CONFIRM_REQUEST_SUCCEEDED'), 'info');
+
+        return true;
     }
 
     /**
@@ -85,6 +97,17 @@ class RequestController extends BaseController
     {
         // Check the request token.
         $this->checkToken('post');
+
+        // Submitting and confirming information requests is restricted to authenticated users
+        if ($this->app->getIdentity()->guest) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_users&view=login&return=' . base64_encode('index.php?option=com_privacy&view=request'), false),
+                Text::_('JGLOBAL_YOU_MUST_LOGIN_FIRST'),
+                'error'
+            );
+
+            return false;
+        }
 
         /** @var RequestModel $model */
         $model = $this->getModel('Request', 'Site');
@@ -105,19 +128,21 @@ class RequestController extends BaseController
             $this->setRedirect(Route::_('index.php?option=com_privacy&view=request', false), $message, 'error');
 
             return false;
-        } elseif ($return === false) {
+        }
+
+        if ($return === false) {
             // Confirm failed.
             // Go back to the confirm form.
             $message = Text::sprintf('COM_PRIVACY_ERROR_CREATING_REQUEST_FAILED', $model->getError());
             $this->setRedirect(Route::_('index.php?option=com_privacy&view=request', false), $message, 'notice');
 
             return false;
-        } else {
-            // Confirm succeeded.
-            $this->setRedirect(Route::_(Uri::root()), Text::_('COM_PRIVACY_CREATE_REQUEST_SUCCEEDED'), 'info');
-
-            return true;
         }
+
+        // Confirm succeeded.
+        $this->setRedirect(Route::_(Uri::root()), Text::_('COM_PRIVACY_CREATE_REQUEST_SUCCEEDED'), 'info');
+
+        return true;
     }
 
     /**
@@ -132,7 +157,7 @@ class RequestController extends BaseController
         // Check the request token.
         $this->checkToken('post');
 
-        /** @var ConfirmModel $model */
+        /** @var RemindModel $model */
         $model = $this->getModel('Remind', 'Site');
         $data  = $this->input->post->get('jform', [], 'array');
 
@@ -151,18 +176,20 @@ class RequestController extends BaseController
             $this->setRedirect(Route::_('index.php?option=com_privacy&view=remind', false), $message, 'error');
 
             return false;
-        } elseif ($return === false) {
+        }
+
+        if ($return === false) {
             // Confirm failed.
             // Go back to the confirm form.
             $message = Text::sprintf('COM_PRIVACY_ERROR_CONFIRMING_REMIND_FAILED', $model->getError());
             $this->setRedirect(Route::_('index.php?option=com_privacy&view=remind', false), $message, 'notice');
 
             return false;
-        } else {
-            // Confirm succeeded.
-            $this->setRedirect(Route::_(Uri::root()), Text::_('COM_PRIVACY_CONFIRM_REMIND_SUCCEEDED'), 'info');
-
-            return true;
         }
+
+        // Confirm succeeded.
+        $this->setRedirect(Route::_(Uri::root()), Text::_('COM_PRIVACY_CONFIRM_REMIND_SUCCEEDED'), 'info');
+
+        return true;
     }
 }

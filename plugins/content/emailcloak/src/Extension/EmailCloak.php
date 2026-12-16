@@ -10,45 +10,111 @@
 
 namespace Joomla\Plugin\Content\EmailCloak\Extension;
 
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\Event\CustomFields\AfterPrepareFieldEvent;
+use Joomla\CMS\Event\Finder\ResultEvent;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Event\SubscriberInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Email cloak plugin class.
  *
  * @since  1.5
  */
-final class EmailCloak extends CMSPlugin
+final class EmailCloak extends CMSPlugin implements SubscriberInterface
 {
     /**
-     * Plugin that cloaks all emails in content from spambots via Javascript.
+     * Returns an array of events this subscriber will listen to.
      *
-     * @param   string   $context  The context of the content being passed to the plugin.
-     * @param   mixed    &$row     An object with a "text" property or the string to be cloaked.
-     * @param   mixed    &$params  Additional parameters.
-     * @param   integer  $page     Optional page number. Unused. Defaults to zero.
+     * @return  array
+     *
+     * @since   5.0.0
+     */
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onContentPrepare'                => 'onContentPrepare',
+            'onFinderResult'                  => 'onFinderResult',
+            'onCustomFieldsAfterPrepareField' => 'onCustomFieldsAfterPrepareField',
+        ];
+    }
+
+    /**
+     * Plugin that cloaks all emails in com_finder from spambots via Javascript.
+     *
+     * @param   ResultEvent  $event  Event instance
      *
      * @return  void
      */
-    public function onContentPrepare($context, &$row, &$params, $page = 0)
+    public function onFinderResult(ResultEvent $event)
+    {
+        $item = $event->getItem();
+
+        // If the item does not have a text property there is nothing to do
+        if (!isset($item->description)) {
+            return;
+        }
+
+        $text = $this->cloak($item->description);
+
+        if ($text) {
+            $item->description = $text;
+        }
+    }
+
+    /**
+     * Plugin that cloaks all emails in content from spambots via Javascript.
+     *
+     * @param   ContentPrepareEvent  $event  Event instance
+     *
+     * @return  void
+     */
+    public function onContentPrepare(ContentPrepareEvent $event)
     {
         // Don't run if in the API Application
         // Don't run this plugin when the content is being indexed
-        if ($this->getApplication()->isClient('api') || $context === 'com_finder.indexer') {
+        if ($this->getApplication()->isClient('api') || $event->getContext() === 'com_finder.indexer') {
             return;
         }
 
-        // If the row is not an object or does not have a text property there is nothing to do
-        if (!is_object($row) || !property_exists($row, 'text')) {
+        // Get content item
+        $item = $event->getItem();
+
+        // If the item does not have a text property there is nothing to do
+        if (!isset($item->text)) {
             return;
         }
 
-        $this->cloak($row->text, $params);
+        $text = $this->cloak($item->text);
+
+        if ($text) {
+            $item->text = $text;
+        }
+    }
+
+    /**
+     * Plugin that cloaks all emails in a custom field.
+     *
+     * @param   AfterPrepareFieldEvent  $event  Event instance
+     *
+     * @return  void
+     */
+    public function onCustomFieldsAfterPrepareField(AfterPrepareFieldEvent $event)
+    {
+        // If the value is empty then there is nothing to do
+        if (empty($event->getValue())) {
+            return;
+        }
+
+        $text = $this->cloak($event->getValue());
+
+        if ($text) {
+            $event->updateValue($text);
+        }
     }
 
     /**
@@ -61,42 +127,58 @@ final class EmailCloak extends CMSPlugin
      */
     private function getPattern($link, $text)
     {
-        $pattern = '~(?:<a ([^>]*)href\s*=\s*"mailto:' . $link . '"([^>]*))>' . $text . '</a>~i';
+        $pattern = '~(?:<a\s([^<>]*)href\s*=\s*"mailto:' . $link . '"([^<>]*))>' . $text . '</a>~iu';
 
         return $pattern;
     }
 
     /**
+     * Replace all matches of a pattern in one pass.
+     *
+     * Using a single pass keeps the runtime linear in the size of the text. Rescanning the already
+     * processed text from its start after every replacement is quadratic.
+     *
+     * @param   string    $pattern   The regular expression.
+     * @param   string    $text      The text to search in.
+     * @param   callable  $callback  Receives the groups of a match and returns its replacement.
+     *
+     * @return  string
+     *
+     * @since   6.2.1
+     */
+    private function replaceAll(string $pattern, string $text, callable $callback): string
+    {
+        // A PCRE error (for example invalid UTF-8) results in null, the text is then left as it is
+        return preg_replace_callback($pattern, $callback, $text) ?? $text;
+    }
+
+    /**
      * Cloak all emails in text from spambots via Javascript.
      *
-     * @param   string  &$text    The string to be cloaked.
-     * @param   mixed   &$params  Additional parameters. Parameter "mode" (integer, default 1)
-     *                             replaces addresses with "mailto:" links if nonzero.
+     * @param   string  $text    The string to be cloaked.
      *
-     * @return  void
+     * @return  string
      */
-    private function cloak(&$text, &$params)
+    private function cloak($text)
     {
         /*
-         * Check for presence of {emailcloak=off} which is explicits disables this
-         * bot for the item.
+         * Check for presence of {emailcloak=off} which explicitly disables the
+         * plugin for the item.
          */
         if (StringHelper::strpos($text, '{emailcloak=off}') !== false) {
-            $text = StringHelper::str_ireplace('{emailcloak=off}', '', $text);
-
-            return;
+            return StringHelper::str_ireplace('{emailcloak=off}', '', $text);
         }
 
-        // Simple performance check to determine whether bot should process further.
+        // Simple performance check to determine whether the plugin should process further.
         if (StringHelper::strpos($text, '@') === false) {
-            return;
+            return '';
         }
 
         $mode = (int) $this->params->def('mode', 1);
         $mode = $mode === 1;
 
         // Example: any@example.org
-        $searchEmail = '([\w\.\'\-\+]+\@(?:[a-z0-9\.\-]+\.)+(?:[a-zA-Z0-9\-]{2,24}))';
+        $searchEmail = "([\p{L}\p{N}\.\'\-\+\_]+\@(?:[\.\-\p{L}\p{N}]+\.)+(?:[\-\p{L}\p{N}]{2,24}))";
 
         // Example: any@example.org?subject=anyText
         $searchEmailLink = $searchEmail . '([?&][\x20-\x7f][^"<>]+)';
@@ -121,18 +203,17 @@ final class EmailCloak extends CMSPlugin
         $pattern = $this->getPattern($searchEmail, $searchEmail);
         $pattern = str_replace('"mailto:', '"([\x20-\x7f][^<>]+/)', $pattern);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[3][0];
-            $mailText      = $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[3];
+            $mailText      = $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search and fix derivatives of link code <a href="http://mce_host/ourdirectory/email@example.org"
@@ -142,18 +223,17 @@ final class EmailCloak extends CMSPlugin
         $pattern = $this->getPattern($searchEmail, $searchText);
         $pattern = str_replace('"mailto:', '"([\x20-\x7f][^<>]+/)', $pattern);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[3][0];
-            $mailText      = $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[3];
+            $mailText      = $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org"
@@ -161,18 +241,17 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchEmail);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@amail.com"
@@ -180,18 +259,17 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchEmailSpan);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0] . $regs[5][0] . $regs[6][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4] . $regs[5] . $regs[6];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@amail.com">
@@ -199,17 +277,16 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchTextSpan);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0] . $regs[5][0] . $regs[6][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4] . $regs[5] . $regs[6];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org">
@@ -217,17 +294,16 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchText);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org">
@@ -235,17 +311,16 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchImage);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org">
@@ -253,17 +328,16 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchImage . $searchEmail);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0] . $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4] . $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org">
@@ -271,17 +345,16 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmail, $searchImage . $searchText);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0];
-            $mailText      = $regs[4][0] . $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[3][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2];
+            $mailText      = $regs[4] . $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[3];
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org?
@@ -289,11 +362,11 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchEmail);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Needed for handling of Body parameter
             $mail = str_replace('&amp;', '&', $mail);
@@ -301,9 +374,8 @@ final class EmailCloak extends CMSPlugin
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@example.org?
@@ -311,20 +383,19 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchText);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Needed for handling of Body parameter
             $mail = str_replace('&amp;', '&', $mail);
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@amail.com?subject= Text"
@@ -332,18 +403,17 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchEmailSpan);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0] . $regs[6][0] . $regs[7][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5] . $regs[6] . $regs[7];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code <a href="mailto:email@amail.com?subject= Text">
@@ -351,17 +421,16 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchTextSpan);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0] . $regs[6][0] . $regs[7][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5] . $regs[6] . $regs[7];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code
@@ -369,11 +438,11 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchImage);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Needed for handling of Body parameter
             $mail = str_replace('&amp;', '&', $mail);
@@ -381,9 +450,8 @@ final class EmailCloak extends CMSPlugin
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code
@@ -391,11 +459,11 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchImage . $searchEmail);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0] . $regs[6][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5] . $regs[6];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Needed for handling of Body parameter
             $mail = str_replace('&amp;', '&', $mail);
@@ -403,9 +471,8 @@ final class EmailCloak extends CMSPlugin
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 1, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for derivatives of link code
@@ -413,11 +480,11 @@ final class EmailCloak extends CMSPlugin
          */
         $pattern = $this->getPattern($searchEmailLink, $searchImage . $searchText);
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail          = $regs[2][0] . $regs[3][0];
-            $mailText      = $regs[5][0] . $regs[6][0];
-            $attribsBefore = $regs[1][0];
-            $attribsAfter  = $regs[4][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail          = $regs[2] . $regs[3];
+            $mailText      = $regs[5] . $regs[6];
+            $attribsBefore = $regs[1];
+            $attribsAfter  = $regs[4];
 
             // Needed for handling of Body parameter
             $mail = str_replace('&amp;', '&', $mail);
@@ -425,38 +492,35 @@ final class EmailCloak extends CMSPlugin
             // Check to see if mail text is different from mail addy
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mailText, 0, $attribsBefore, $attribsAfter);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($regs[0][0]));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for plain text email addresses, such as email@example.org but within HTML tags:
          * <img src="..." title="email@example.org"> or <input type="text" placeholder="email@example.org">
          * The '<[^<]*>(*SKIP)(*F)|' trick is used to exclude this kind of occurrences
          */
-        $pattern = '~<[^<]*(?<!\/)>(*SKIP)(*F)|<[^>]+?(\w*=\"' . $searchEmail . '\")[^>]*\/>~i';
+        $pattern = '~<[^<]*(?<!\/)>(*SKIP)(*F)|<[^<>]+?(\w*=\"' . $searchEmail . '\")[^<>]*\/>~iu';
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail        = $regs[0][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail        = $regs[0];
             $replacement = HTMLHelper::_('email.cloak', $mail, 0, $mail);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($mail));
-        }
+            return $replacement;
+        });
 
         /*
          * Search for plain text email addresses, such as email@example.org but within HTML attributes:
          * <a title="email@example.org" href="#">email</a> or <li title="email@example.org">email</li>
          */
-        $pattern = '(<[^>]+?(\w*=\"' . $searchEmail . '")[^>]*>[^<]+<[^<]+>)';
+        $pattern = '~(<[^<>]+?(\w*=\"' . $searchEmail . '")[^<>]*>[^<]+<[^<]+>)~iu';
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail        = $regs[0][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail        = $regs[0];
             $replacement =  HTMLHelper::_('email.cloak', $mail, 0, $mail);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[0][1], strlen($mail));
-        }
+            return $replacement;
+        });
 
         /*
         * Search for plain text email addresses, such as email@example.org but not within HTML tags:
@@ -465,14 +529,15 @@ final class EmailCloak extends CMSPlugin
         * The '<[^<]*(?<!\/(?:src))>(*SKIP)(*F)|' exclude image files with @ in filename
         */
 
-        $pattern = '~<[^<]*(?<!\/(?:src))>(*SKIP)(*F)|' . $searchEmail . '~i';
+        $pattern = '~<[^<]*(?<!\/(?:src))>(*SKIP)(*F)|' . $searchEmail . '~iu';
 
-        while (preg_match($pattern, $text, $regs, PREG_OFFSET_CAPTURE)) {
-            $mail        = $regs[1][0];
+        $text = $this->replaceAll($pattern, $text, function (array $regs) use ($mode): string {
+            $mail        = $regs[1];
             $replacement = HTMLHelper::_('email.cloak', $mail, $mode, $mail);
 
-            // Replace the found address with the js cloaked email
-            $text = substr_replace($text, $replacement, $regs[1][1], strlen($mail));
-        }
+            return $replacement;
+        });
+
+        return $text;
     }
 }

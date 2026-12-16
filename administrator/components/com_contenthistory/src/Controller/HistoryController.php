@@ -15,9 +15,7 @@ use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Contenthistory list controller class.
@@ -67,7 +65,7 @@ class HistoryController extends AdminController
 
             // Toggle keep forever status of the selected items.
             if ($model->keep($cid)) {
-                $this->setMessage(Text::plural('COM_CONTENTHISTORY_N_ITEMS_KEEP_TOGGLE', count($cid)));
+                $this->setMessage(Text::plural('COM_CONTENTHISTORY_N_ITEMS_KEEP_TOGGLE', \count($cid)));
             } else {
                 $this->setMessage($model->getError(), 'error');
             }
