@@ -25,7 +25,8 @@ use Joomla\String\Normalise;
  *
  * @since  __DEPLOY_VERSION__
  */
-abstract class EventFactory {
+abstract class EventFactory
+{
     use CoreEventAware;
 
     /**
@@ -58,8 +59,8 @@ abstract class EventFactory {
          * the onTableBeforeLoad event name.
          */
         if (empty($eventClassName) || !class_exists($eventClassName, true)) {
-            $bareName = strpos($eventName, 'on') === 0 ? substr($eventName, 2) : $eventName;
-            $parts = Normalise::fromCamelCase($bareName, true);
+            $bareName       = strpos($eventName, 'on') === 0 ? substr($eventName, 2) : $eventName;
+            $parts          = Normalise::fromCamelCase($bareName, true);
             $eventClassName = __NAMESPACE__ . '\\' . ucfirst(array_shift($parts)) . '\\';
             $eventClassName .= implode('', $parts);
             $eventClassName .= 'Event';

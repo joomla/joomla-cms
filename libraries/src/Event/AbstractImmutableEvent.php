@@ -10,7 +10,6 @@
 namespace Joomla\CMS\Event;
 
 use Joomla\Event\AbstractEvent;
-use BadMethodCallException;
 
 \defined('_JEXEC') or die;
 
@@ -64,7 +63,7 @@ class AbstractImmutableEvent extends AbstractEvent
                 $value = $this->{$methodName1}($value);
             } elseif (method_exists($this, $methodName2)) {
                 @trigger_error(
-                    sprintf(
+                    \sprintf(
                         'Use method "%s" for value pre-processing is deprecated, and will not work in Joomla 6. Use "%s" instead. Event %s',
                         $methodName2,
                         $methodName1,

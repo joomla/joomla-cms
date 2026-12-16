@@ -10,8 +10,8 @@
 namespace Joomla\CMS\Table;
 
 use Joomla\CMS\Access\Rules;
-use Joomla\CMS\Event\EventFactory;
 use Joomla\CMS\Event\Checkin\AfterCheckinEvent as GlobalAfterCheckinEvent;
+use Joomla\CMS\Event\EventFactory;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Object\LegacyErrorHandlingTrait;
