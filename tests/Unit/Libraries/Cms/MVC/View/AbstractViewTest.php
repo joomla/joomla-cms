@@ -37,8 +37,7 @@ class AbstractViewTest extends UnitTestCase
     #[TestDox('gets the injected name')]
     public function testGetInjectedName()
     {
-        $view = new class () extends AbstractView
-        {
+        $view = new class () extends AbstractView {
             public function __construct($config = [])
             {
                 $this->_name = 'unit test';
@@ -79,8 +78,7 @@ class AbstractViewTest extends UnitTestCase
     #[TestDox('has the injected option')]
     public function testInjectedOption()
     {
-        $view = new class () extends AbstractView
-        {
+        $view = new class () extends AbstractView {
             public function __construct($config = [])
             {
                 $this->option = 'unit test';
@@ -151,8 +149,7 @@ class AbstractViewTest extends UnitTestCase
     #[TestDox('can get data')]
     public function testLegacyGetData()
     {
-        $view = new class extends AbstractView
-        {
+        $view = new class () extends AbstractView {
             protected $unit = 'test';
 
             public function display($tpl = null)

@@ -10,7 +10,6 @@
 namespace Joomla\CMS\MVC\View;
 
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Associations;
@@ -130,7 +129,7 @@ class FormView extends HtmlView
     /**
      * Constructor
      */
-    public function __construct($config = array())
+    public function __construct($config = [])
     {
         parent::__construct($config);
 

@@ -10,7 +10,6 @@
 namespace Joomla\CMS\MVC\View;
 
 use Joomla\CMS\Application\ApplicationHelper;
-use Joomla\CMS\Document\Document;
 use Joomla\CMS\Document\DocumentAwareInterface;
 use Joomla\CMS\Document\DocumentAwareTrait;
 use Joomla\CMS\Factory;
@@ -272,7 +271,7 @@ abstract class AbstractView implements ViewInterface, DispatcherAwareInterface, 
             default:
                 $trace = debug_backtrace();
                 trigger_error(
-                    sprintf(
+                    \sprintf(
                         'Undefined property via __get(): %1$s in %2$s on line %3$s',
                         $name,
                         $trace[0]['file'],
@@ -308,7 +307,7 @@ abstract class AbstractView implements ViewInterface, DispatcherAwareInterface, 
             default:
                 $this->$name = $value;
                 trigger_error(
-                    sprintf(
+                    \sprintf(
                         'Setting an undefined class property via __set() is deprecated. ' .
                         'Ensure that : %1$s is defined in the class from 6.0',
                         $name,

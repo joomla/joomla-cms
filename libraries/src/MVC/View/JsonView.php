@@ -67,7 +67,7 @@ class JsonView extends AbstractView
     public function setDocument(Document $document): void
     {
         if (!$document instanceof JsonDocument) {
-            throw new \InvalidArgumentException(sprintf('%s requires an instance of %s', static::class, JsonDocument::class));
+            throw new \InvalidArgumentException(\sprintf('%s requires an instance of %s', static::class, JsonDocument::class));
         }
 
         parent::setDocument($document);

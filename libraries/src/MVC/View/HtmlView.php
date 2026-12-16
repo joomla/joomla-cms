@@ -148,7 +148,7 @@ class HtmlView extends AbstractView implements CurrentUserInterface
     public function setDocument(Document $document): void
     {
         if (!$document instanceof HtmlDocument) {
-            throw new \InvalidArgumentException(sprintf('%s requires an instance of %s', static::class, HtmlDocument::class));
+            throw new \InvalidArgumentException(\sprintf('%s requires an instance of %s', static::class, HtmlDocument::class));
         }
 
         parent::setDocument($document);
@@ -173,7 +173,7 @@ class HtmlView extends AbstractView implements CurrentUserInterface
             [
                 'eventClass' => DisplayEvent::class,
                 'subject'    => $this,
-                'extension'  => $context
+                'extension'  => $context,
             ]
         );
         $this->dispatchEvent($beforeDisplayEvent);
@@ -186,7 +186,7 @@ class HtmlView extends AbstractView implements CurrentUserInterface
                 'eventClass' => DisplayEvent::class,
                 'subject'    => $this,
                 'extension'  => $context,
-                'source'     => $result
+                'source'     => $result,
             ]
         );
 

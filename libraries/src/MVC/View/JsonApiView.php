@@ -78,7 +78,7 @@ abstract class JsonApiView extends JsonView
      *
      * @since   4.0.0
      */
-    public function __construct($config = array())
+    public function __construct($config = [])
     {
         if ($this->serializer === null) {
             $this->serializer = new JoomlaSerializer($this->type);
@@ -98,7 +98,7 @@ abstract class JsonApiView extends JsonView
     public function setDocument(Document $document): void
     {
         if (!$document instanceof JsonapiDocument) {
-            throw new \InvalidArgumentException(sprintf('%s requires an instance of %s', static::class, JsonapiDocument::class));
+            throw new \InvalidArgumentException(\sprintf('%s requires an instance of %s', static::class, JsonapiDocument::class));
         }
 
         parent::setDocument($document);

@@ -10,8 +10,8 @@
 namespace Joomla\CMS\MVC\View;
 
 use Joomla\CMS\Document\Document;
-use Joomla\CMS\Document\FeedDocument;
 use Joomla\CMS\Document\Feed\FeedItem;
+use Joomla\CMS\Document\FeedDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\RouteHelper;
 use Joomla\CMS\Language\Text;
@@ -37,7 +37,7 @@ class CategoryFeedView extends AbstractView
     public function setDocument(Document $document): void
     {
         if (!$document instanceof FeedDocument) {
-            throw new \InvalidArgumentException(sprintf('%s requires an instance of %s', static::class, FeedDocument::class));
+            throw new \InvalidArgumentException(\sprintf('%s requires an instance of %s', static::class, FeedDocument::class));
         }
 
         parent::setDocument($document);
@@ -84,9 +84,9 @@ class CategoryFeedView extends AbstractView
         $this->getDocument()->link = Route::_(RouteHelper::getCategoryRoute($app->getInput()->getInt('id'), $language = 0, $extension));
 
         $app->getInput()->set('limit', $app->get('feed_limit'));
-        $siteEmail        = $app->get('mailfrom');
-        $fromName         = $app->get('fromname');
-        $feedEmail        = $app->get('feed_email', 'none');
+        $siteEmail                   = $app->get('mailfrom');
+        $fromName                    = $app->get('fromname');
+        $feedEmail                   = $app->get('feed_email', 'none');
         $this->getDocument()->editor = $fromName;
 
         if ($feedEmail !== 'none') {
