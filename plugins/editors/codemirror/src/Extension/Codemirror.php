@@ -12,20 +12,22 @@ namespace Joomla\Plugin\Editors\CodeMirror\Extension;
 
 use Joomla\CMS\Event\Editor\EditorSetupEvent;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Event\DispatcherAwareInterface;
+use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Plugin\Editors\CodeMirror\Provider\CodeMirrorProvider;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * CodeMirror Editor Plugin.
  *
  * @since  1.6
  */
-final class Codemirror extends CMSPlugin implements SubscriberInterface
+final class Codemirror extends CMSPlugin implements SubscriberInterface, DispatcherAwareInterface
 {
+    use DispatcherAwareTrait;
+
     /**
      * Returns an array of events this subscriber will listen to.
      *

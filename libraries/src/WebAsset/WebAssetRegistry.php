@@ -17,9 +17,7 @@ use Joomla\Event\DispatcherAwareInterface;
 use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Web Asset Registry class
@@ -304,7 +302,8 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
                 $this->addRegistryFile('templates/' . $template . '/joomla.asset.json');
                 break;
             case 1:
-                $this->addRegistryFile('administrator/templates/' . $template . '/joomla.asset.json');
+                // Use basename() for cases when the administrator folder were redefined
+                $this->addRegistryFile(basename(JPATH_ADMINISTRATOR) . '/templates/' . $template . '/joomla.asset.json');
                 break;
             default:
                 break;

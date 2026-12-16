@@ -13,9 +13,7 @@ namespace Joomla\Plugin\System\Webauthn\PluginTraits;
 use Joomla\CMS\Event\Plugin\System\Webauthn\AjaxSaveLabel;
 use Joomla\CMS\User\User;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Ajax handler for akaction=savelabel
@@ -90,7 +88,7 @@ trait AjaxHandlerSaveLabel
         // Save the new label
         try {
             $repository->setLabel($credentialId, $newLabel);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $event->addResult(false);
 
             return;

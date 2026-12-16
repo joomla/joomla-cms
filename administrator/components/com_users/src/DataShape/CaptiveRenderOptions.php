@@ -10,9 +10,7 @@
 
 namespace Joomla\Component\Users\Administrator\DataShape;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * @property  string $pre_message         Custom HTML to display above the MFA form
@@ -71,8 +69,8 @@ class CaptiveRenderOptions extends DataShapeObject
     /**
      * Attributes other than type and id which will be added to the HTML input box.
      *
-     * @var    array
-     * @@since 4.2.0
+     * @var   array
+     * @since 4.2.0
      */
     protected $input_attributes = [];
 
@@ -185,10 +183,10 @@ class CaptiveRenderOptions extends DataShapeObject
     /**
      * Setter for the input_attributes property.
      *
-     * @param   array  $value  The value to set
+     * @param  array  $value  The value to set
      *
-     * @return  void
-     * @@since  4.2.0
+     * @return void
+     * @since  4.2.0
      */
     // phpcs:ignore
     protected function setInput_attributes(array $value)

@@ -12,9 +12,7 @@ namespace Joomla\Component\Languages\Api\View\Overrides;
 
 use Joomla\CMS\MVC\View\JsonApiView as BaseApiView;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The overrides view
@@ -97,8 +95,7 @@ class JsonapiView extends BaseApiView
     {
         $item->id    = $item->key;
         $item->value = $item->override;
-        unset($item->key);
-        unset($item->override);
+        unset($item->key, $item->override);
 
         return parent::prepareItem($item);
     }

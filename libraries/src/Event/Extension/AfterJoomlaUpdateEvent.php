@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Event\Extension;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class for Joomla Update events
@@ -26,7 +24,7 @@ class AfterJoomlaUpdateEvent extends AbstractJoomlaUpdateEvent
      * @var array
      *
      * @since  5.2.0
-     * @deprecated 5.2.0 will be removed in 6.0
+     * @deprecated 5.2.0 will be removed in 7.0
      */
     protected $legacyArgumentsOrder = ['oldVersion'];
 

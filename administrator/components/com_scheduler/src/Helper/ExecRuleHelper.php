@@ -17,9 +17,7 @@ use Joomla\Component\Scheduler\Administrator\Task\Task;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper class for supporting task execution rules.
@@ -111,12 +109,12 @@ class ExecRuleHelper
                 $nextExec      = $string ? $nextExec->toSql() : $nextExec;
                 break;
             case 'interval-days':
-                $now                 = Factory::getDate('now', 'UTC');
-                $intervalDays        = $executionRules['interval-days'];
-                $interval            = new \DateInterval('P' . $intervalDays . 'D');
-                $nextExec            = $now->add($interval);
-                $execTime            = $executionRules['exec-time'];
-                list($hour, $minute) = explode(':', $execTime);
+                $now             = Factory::getDate('now', 'UTC');
+                $intervalDays    = $executionRules['interval-days'];
+                $interval        = new \DateInterval('P' . $intervalDays . 'D');
+                $nextExec        = $now->add($interval);
+                $execTime        = $executionRules['exec-time'];
+                [$hour, $minute] = explode(':', $execTime);
                 $nextExec->setTime($hour, $minute);
                 $nextExec = $string ? $nextExec->toSql() : $nextExec;
                 break;
@@ -130,8 +128,8 @@ class ExecRuleHelper
                 $nextExecMonth  = $nextExec->format('n');
                 $nextExec->setDate($nextExecYear, $nextExecMonth, $execDay);
 
-                $execTime            = $executionRules['exec-time'];
-                list($hour, $minute) = explode(':', $execTime);
+                $execTime        = $executionRules['exec-time'];
+                [$hour, $minute] = explode(':', $execTime);
                 $nextExec->setTime($hour, $minute);
                 $nextExec = $string ? $nextExec->toSql() : $nextExec;
                 break;
@@ -163,7 +161,7 @@ class ExecRuleHelper
     private function dateTimeToSql(\DateTime $dateTime): string
     {
         static $db;
-        $db = $db ?? Factory::getContainer()->get(DatabaseInterface::class);
+        $db ??= Factory::getContainer()->get(DatabaseInterface::class);
 
         return $dateTime->format($db->getDateFormat());
     }

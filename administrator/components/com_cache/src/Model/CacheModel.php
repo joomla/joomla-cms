@@ -10,21 +10,17 @@
 
 namespace Joomla\Component\Cache\Administrator\Model;
 
-use Joomla\CMS\Cache\Cache;
 use Joomla\CMS\Cache\CacheController;
 use Joomla\CMS\Cache\Exception\CacheConnectingException;
 use Joomla\CMS\Cache\Exception\UnsupportedCacheException;
 use Joomla\CMS\Event\Cache\AfterPurgeEvent;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Cache Model
@@ -153,10 +149,10 @@ class CacheModel extends ListModel
                 } else {
                     $this->_data = [];
                 }
-            } catch (CacheConnectingException $exception) {
+            } catch (CacheConnectingException) {
                 $this->setError(Text::_('COM_CACHE_ERROR_CACHE_CONNECTION_FAILED'));
                 $this->_data = [];
-            } catch (UnsupportedCacheException $exception) {
+            } catch (UnsupportedCacheException) {
                 $this->setError(Text::_('COM_CACHE_ERROR_CACHE_DRIVER_UNSUPPORTED'));
                 $this->_data = [];
             }
@@ -172,16 +168,13 @@ class CacheModel extends ListModel
      */
     public function getCache()
     {
-        $app = Factory::getApplication();
-
         $options = [
             'defaultgroup' => '',
-            'storage'      => $app->get('cache_handler', ''),
             'caching'      => true,
-            'cachebase'    => $app->get('cache_path', JPATH_CACHE),
         ];
 
-        return Cache::getInstance('', $options);
+        return $this->getCacheControllerFactory()
+            ->createCacheController('output', $options);
     }
 
     /**
@@ -224,9 +217,9 @@ class CacheModel extends ListModel
     {
         try {
             $this->getCache()->clean($group);
-        } catch (CacheConnectingException $exception) {
+        } catch (CacheConnectingException) {
             return false;
-        } catch (UnsupportedCacheException $exception) {
+        } catch (UnsupportedCacheException) {
             return false;
         }
 
@@ -263,10 +256,10 @@ class CacheModel extends ListModel
     public function purge()
     {
         try {
-            Factory::getCache('')->gc();
-        } catch (CacheConnectingException $exception) {
+            $this->getCache()->gc();
+        } catch (CacheConnectingException) {
             return false;
-        } catch (UnsupportedCacheException $exception) {
+        } catch (UnsupportedCacheException) {
             return false;
         }
 

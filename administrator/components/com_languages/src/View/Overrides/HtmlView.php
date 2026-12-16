@@ -11,15 +11,13 @@
 namespace Joomla\Component\Languages\Administrator\View\Overrides;
 
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Languages\Administrator\Model\OverridesModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View for language overrides list.
@@ -61,6 +59,22 @@ class HtmlView extends BaseHtmlView
     protected $languages;
 
     /**
+     * Holds overrides indexed by language tag.
+     *
+     * @var    array
+     * @since  6.1.0
+     */
+    protected $languageOverrides;
+
+    /**
+     * Holds content languages data keyed by language tag.
+     *
+     * @var    array
+     * @since  6.1.0
+     */
+    protected $contentLanguages;
+
+    /**
      * Form object for search filters
      *
      * @var  \Joomla\CMS\Form\Form
@@ -87,17 +101,21 @@ class HtmlView extends BaseHtmlView
     {
         /** @var OverridesModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
-        $this->state         = $model->getState();
-        $this->items         = $model->getOverrides();
-        $this->pagination    = $model->getPagination();
-        $this->filterForm    = $model->getFilterForm();
-        $this->activeFilters = $model->getActiveFilters();
+        $this->state             = $model->getState();
+        $this->items             = $model->getOverrides();
+        $this->pagination        = $model->getPagination();
+        $this->filterForm        = $model->getFilterForm();
+        $this->activeFilters     = $model->getActiveFilters();
+        $this->languages         = $model->getLanguages();
+        $this->languageOverrides = $model->getLanguageOverrides();
+        $this->contentLanguages  = LanguageHelper::getLanguages('lang_code');
 
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors));
-        }
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         $this->addToolbar();
         parent::display($tpl);

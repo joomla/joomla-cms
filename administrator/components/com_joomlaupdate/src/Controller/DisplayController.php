@@ -15,9 +15,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Update Controller
@@ -76,8 +74,7 @@ class DisplayController extends BaseController
                 $state->set('log_file', $this->app->get('log_path') . '/joomla_update.php');
             }
 
-            // Perform update source preference check and refresh update information.
-            $model->applyUpdateSite();
+            // Refresh update information.
             $model->refreshUpdates();
 
             // Push the model into the view (as default).

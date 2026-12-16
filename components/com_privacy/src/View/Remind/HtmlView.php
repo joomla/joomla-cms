@@ -18,9 +18,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Component\Privacy\Site\Model\RemindModel;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Remind confirmation view class
@@ -78,7 +76,7 @@ class HtmlView extends BaseHtmlView
         $model        = $this->getModel();
         $this->form   = $model->getForm();
         $this->state  = $model->getState();
-        $this->params = $this->state->params;
+        $this->params = $this->state->get('params');
 
         // Check for errors.
         if (\count($errors = $model->getErrors())) {

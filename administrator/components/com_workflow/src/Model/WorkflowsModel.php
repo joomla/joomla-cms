@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model class for workflows
@@ -165,7 +163,7 @@ class WorkflowsModel extends ListModel
             $item->count_transitions = 0;
         }
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select(
             [
@@ -180,7 +178,7 @@ class WorkflowsModel extends ListModel
 
         $status = $db->setQuery($query)->loadObjectList('workflow_id');
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select(
             [
@@ -216,7 +214,7 @@ class WorkflowsModel extends ListModel
     public function getListQuery()
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select(
             [

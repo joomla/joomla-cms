@@ -18,9 +18,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Languages Strings Model
@@ -51,7 +49,7 @@ class StringsModel extends BaseDatabaseModel
         }
 
         // Create the insert query.
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->insert($db->quoteName('#__overrider'))
             ->columns(
                 [
@@ -90,7 +88,7 @@ class StringsModel extends BaseDatabaseModel
         // Parse all found ini files and add the strings to the database cache.
         foreach ($files as $file) {
             // Only process if language file is for selected language
-            if (strpos($file, $language, \strlen($base)) === false) {
+            if (!str_contains(substr($file, \strlen($base)), $language)) {
                 continue;
             }
 
@@ -142,7 +140,7 @@ class StringsModel extends BaseDatabaseModel
             $searchstring = '%' . $filter->clean($searchTerm, 'TRIM') . '%';
 
             // Create the search query.
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select(
                     [
                         $db->quoteName('constant'),

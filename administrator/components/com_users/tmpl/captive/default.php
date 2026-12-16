@@ -16,6 +16,8 @@ use Joomla\Component\Users\Administrator\Model\CaptiveModel;
 use Joomla\Component\Users\Administrator\View\Captive\HtmlView;
 use Joomla\Utilities\ArrayHelper;
 
+\defined('_JEXEC') or die;
+
 /**
  * @var HtmlView     $this  View object
  * @var CaptiveModel $model The model
@@ -117,7 +119,7 @@ $this->getDocument()->getWebAssetManager()
                 <?php if (count($this->records) > 1) : ?>
                     <a id="users-mfa-captive-form-choose-another"
                        class="btn btn-link"
-                       href="<?php echo Route::_('index.php?option=com_users&view=captive&task=select') ?>">
+                       href="<?php echo Route::_('index.php?option=com_users&view=captive&task=captive.select') ?>">
                         <?php echo Text::_('COM_USERS_MFA_USE_DIFFERENT_METHOD'); ?>
                     </a>
                 <?php endif; ?>

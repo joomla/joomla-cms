@@ -33,6 +33,8 @@ use Joomla\Session\SessionInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+\defined('_JEXEC') or die;
+
 /**
  * Joomla! Installation Application class.
  *
@@ -120,10 +122,6 @@ final class CliInstallationApplication extends Application implements CMSApplica
 
         // Store the debug value to config based on the JDEBUG flag.
         $this->config->set('debug', JDEBUG);
-
-        \define('JPATH_COMPONENT', JPATH_BASE);
-        \define('JPATH_COMPONENT_SITE', JPATH_SITE);
-        \define('JPATH_COMPONENT_ADMINISTRATOR', JPATH_ADMINISTRATOR);
 
         // Register the config to Factory.
         Factory::$config   = $this->config;
@@ -310,22 +308,5 @@ final class CliInstallationApplication extends Application implements CMSApplica
     public function isClient($identifier)
     {
         return 'cli_installation' === $identifier;
-    }
-
-    /**
-     * Flag if the application instance is a CLI or web based application.
-     *
-     * Helper function, you should use the native PHP functions to detect if it is a CLI application.
-     *
-     * @return  boolean
-     *
-     * @since       4.3.0
-     *
-     * @deprecated   4.3 will be removed in 5.0
-     *               Use $app->isClient('cli_installation') instead
-     */
-    public function isCli()
-    {
-        return $this->isClient('cli_installation');
     }
 }

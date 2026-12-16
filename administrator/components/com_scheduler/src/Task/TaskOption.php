@@ -13,9 +13,7 @@ namespace Joomla\Component\Scheduler\Administrator\Task;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The TaskOption class is used as a utility container for available plugin-provided task routines.
@@ -79,6 +77,18 @@ class TaskOption
     }
 
     /**
+     * Method to get the type title.
+     *
+     * @return  string  The type title.
+     *
+     * @since  5.3.0
+     */
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    /**
      * Magic method to allow read-only access to private properties.
      *
      * @param   string  $name  The object property requested.
@@ -105,7 +115,7 @@ class TaskOption
                     Log::WARNING,
                     'deprecated'
                 );
-            } catch (\RuntimeException $e) {
+            } catch (\RuntimeException) {
                 // Pass
             }
 

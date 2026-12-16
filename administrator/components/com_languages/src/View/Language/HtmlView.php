@@ -13,15 +13,12 @@ namespace Joomla\Component\Languages\Administrator\View\Language;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Languages\Administrator\Model\LanguageModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML View class for the Languages component.
@@ -71,16 +68,16 @@ class HtmlView extends BaseHtmlView
     {
         /** @var LanguageModel $model */
         $model = $this->getModel();
+        $model->setUseExceptions(true);
 
         $this->item  = $model->getItem();
         $this->form  = $model->getForm();
         $this->state = $model->getState();
         $this->canDo = ContentHelper::getActions('com_languages');
 
-        // Check for errors.
-        if (\count($errors = $model->getErrors())) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         $this->addToolbar();
         parent::display($tpl);
