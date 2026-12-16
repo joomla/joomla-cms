@@ -296,10 +296,12 @@ class JoomlaFieldSubform extends HTMLElement {
             const oldSetId = fieldset.id;
             fieldset.id = idNew;
 
-            const groupLbl = row.querySelector(`label[for="${oldSetId}"]`);
+            const groupLbl = row.querySelector(`label[for="${oldSetId}"], [id="${oldSetId}-lbl"]`);
 
             if (groupLbl) {
-              groupLbl.setAttribute('for', idNew);
+              if (groupLbl.matches('label')) {
+                groupLbl.setAttribute('for', idNew);
+              }
 
               if (groupLbl.id) {
                 groupLbl.setAttribute('id', `${idNew}-lbl`);
@@ -329,10 +331,12 @@ class JoomlaFieldSubform extends HTMLElement {
             const oldSetId = fieldset.id;
             fieldset.id = idNew;
 
-            const groupLbl = row.querySelector(`label[for="${oldSetId}"]`);
+            const groupLbl = row.querySelector(`label[for="${oldSetId}"], [id="${oldSetId}-lbl"]`);
 
             if (groupLbl) {
-              groupLbl.setAttribute('for', idNew);
+              if (groupLbl.matches('label')) {
+                groupLbl.setAttribute('for', idNew);
+              }
 
               if (groupLbl.id) {
                 groupLbl.setAttribute('id', `${idNew}-lbl`);
@@ -393,11 +397,14 @@ class JoomlaFieldSubform extends HTMLElement {
     // Helper method to test whether Handler was clicked
     function getMoveHandler(element) {
       return !element.form // This need to test whether the element is :input
-      && element.matches(that.buttonMove) ? element : element.closest(that.buttonMove);
+        && element.matches(that.buttonMove)
+        ? element
+        : element.closest(that.buttonMove);
     }
 
     // Helper method to move row to selected position
     function switchRowPositions(src, dest) {
+      if (src === dest) return;
       let isRowBefore = false;
       if (src.parentNode === dest.parentNode) {
         for (let cur = src; cur; cur = cur.previousSibling) {
@@ -507,8 +514,8 @@ class JoomlaFieldSubform extends HTMLElement {
     // - "esc" to cancel selection
     this.addEventListener('keydown', (event) => {
       if ((event.code !== KEYCODE.ESC
-          && event.code !== KEYCODE.SPACE
-          && event.code !== KEYCODE.ENTER) || event.target.form
+        && event.code !== KEYCODE.SPACE
+        && event.code !== KEYCODE.ENTER) || event.target.form
         || !event.target.matches(that.repeatableElement)) {
         return;
       }

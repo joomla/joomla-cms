@@ -21,9 +21,7 @@ use Joomla\Component\Config\Administrator\Model\ComponentModel;
 use Joomla\Component\Config\Api\View\Component\JsonapiView;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The component controller
@@ -171,6 +169,7 @@ class ComponentController extends ApiController
      *
      * @return  boolean
      *
+     * @since   5.4.6
      * @since   6.1.1
      */
     protected function allowEdit($data = [], $key = 'id')

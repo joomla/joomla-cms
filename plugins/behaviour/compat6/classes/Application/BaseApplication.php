@@ -13,9 +13,7 @@ use Joomla\Application\AbstractApplication;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla Platform Base Application Class
@@ -24,7 +22,7 @@ use Joomla\Registry\Registry;
  *
  * @since       3.0.0
  *
- * @deprecated  4.3 will be removed in 6.0
+ * @deprecated  4.3 will be removed in 7.0
  *              Application classes should directly be based on \Joomla\Application\AbstractApplication
  *              don't use this class anymore
  */

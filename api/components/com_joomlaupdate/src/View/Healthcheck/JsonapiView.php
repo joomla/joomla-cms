@@ -17,9 +17,7 @@ use Joomla\Component\Joomlaupdate\Administrator\Model\UpdateModel;
 use Joomla\Database\DatabaseInterface;
 use Tobscure\JsonApi\Resource;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The healthcheck view
@@ -70,7 +68,7 @@ class JsonapiView extends BaseApiView
             'db_type'                  => $db->name,
             'db_version'               => $db->getVersion(),
             'cms_version'              => JVERSION,
-            'server_os'                => php_uname('s') . ' ' . php_uname('r'),
+            'server_os'                => \function_exists('php_uname') ? php_uname('s') . ' ' . php_uname('r') : (getenv('OSTYPE') ?: \PHP_OS),
             'update_requirement_state' => $updateModel->getAutoUpdateRequirementsState(),
         ];
 

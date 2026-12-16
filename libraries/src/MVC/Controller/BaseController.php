@@ -12,6 +12,8 @@ namespace Joomla\CMS\MVC\Controller;
 use Joomla\Application\AbstractApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
+use Joomla\CMS\Cache\CacheControllerFactoryAwareInterface;
+use Joomla\CMS\Cache\CacheControllerFactoryAwareTrait;
 use Joomla\CMS\Cache\Exception\CacheExceptionInterface;
 use Joomla\CMS\Document\DocumentAwareInterface;
 use Joomla\CMS\Factory;
@@ -37,9 +39,7 @@ use Psr\Log\LoggerAwareTrait;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Controller
@@ -49,10 +49,15 @@ use Psr\Log\NullLogger;
  *
  * @since  2.5.5
  */
-class BaseController implements ControllerInterface, DispatcherAwareInterface, LoggerAwareInterface
+class BaseController implements
+    ControllerInterface,
+    DispatcherAwareInterface,
+    LoggerAwareInterface,
+    CacheControllerFactoryAwareInterface
 {
     use LoggerAwareTrait;
     use DispatcherAwareTrait;
+    use CacheControllerFactoryAwareTrait;
 
     /**
      * The base path of the controller
@@ -688,7 +693,8 @@ class BaseController implements ControllerInterface, DispatcherAwareInterface, L
 
             try {
                 /** @var \Joomla\CMS\Cache\Controller\ViewController $cache */
-                $cache = Factory::getCache($option, 'view');
+                $cache = $this->getCacheControllerFactory()
+                    ->createCacheController('view', ['defaultgroup' => $option]);
                 $cache->get($view, 'display');
             } catch (CacheExceptionInterface) {
                 $view->display();
@@ -1220,7 +1226,7 @@ class BaseController implements ControllerInterface, DispatcherAwareInterface, L
      * Get the event dispatcher.
      *
      * The override was made to keep a backward compatibility for legacy component.
-     * TODO: Remove the override in 6.0
+     * TODO: Remove the override in 7.0
      *
      * @return  DispatcherInterface
      *
@@ -1231,7 +1237,7 @@ class BaseController implements ControllerInterface, DispatcherAwareInterface, L
     {
         if (!$this->dispatcher) {
             @trigger_error(
-                \sprintf('Dispatcher for %s should be set through MVC factory. It will throw an exception in 6.0', __CLASS__),
+                \sprintf('Dispatcher for %s should be set through MVC factory. It will throw an exception in 7.0', __CLASS__),
                 E_USER_DEPRECATED
             );
 
