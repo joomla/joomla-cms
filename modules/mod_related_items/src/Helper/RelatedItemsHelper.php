@@ -23,9 +23,7 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_related_items
@@ -186,7 +184,7 @@ class RelatedItemsHelper implements DatabaseAwareInterface
      *
      * @since   1.6
      *
-     * @deprecated  4.4.0  will be removed in 6.0
+     * @deprecated  4.4.0  will be removed in 7.0
      *              Use the non-static method getRelatedArticles
      *              Example: Factory::getApplication()->bootModule('mod_related_items', 'site')
      *                           ->getHelper('RelatedItemsHelper')

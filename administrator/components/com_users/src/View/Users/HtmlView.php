@@ -17,9 +17,7 @@ use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Users\Administrator\Model\UsersModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View class for a list of users.
@@ -99,7 +97,7 @@ class HtmlView extends BaseHtmlView
 
         // Add form control fields
         $this->filterForm
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('boxchecked', '0');
 
         $this->addToolbar();
@@ -159,6 +157,7 @@ class HtmlView extends BaseHtmlView
 
             if ($canDo->get('core.delete')) {
                 $childBar->delete('users.delete', 'JTOOLBAR_DELETE')
+                    ->icon('icon-exclamation-triangle')
                     ->message('JGLOBAL_CONFIRM_DELETE')
                     ->listCheck(true);
             }

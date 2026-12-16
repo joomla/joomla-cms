@@ -20,9 +20,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Filesystem\File;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Main indexer class for the Finder indexer package.
@@ -121,7 +119,7 @@ class Indexer
     public function __construct(?DatabaseInterface $db = null)
     {
         if ($db === null) {
-            @trigger_error('Database will be mandatory in 5.0.', E_USER_DEPRECATED);
+            @trigger_error('Database will be mandatory in 7.0.', E_USER_DEPRECATED);
             $db = Factory::getContainer()->get(DatabaseInterface::class);
         }
 
@@ -157,7 +155,7 @@ class Indexer
         }
 
         // If we couldn't load from the internal state, try the session.
-        $session = Factory::getSession();
+        $session = Factory::getApplication()->getSession();
         $data    = $session->get('_finder.state', null);
 
         // If the state is empty, load the values for the first time.
@@ -244,7 +242,7 @@ class Indexer
         static::$state = $data;
 
         // Set the new session state.
-        Factory::getSession()->set('_finder.state', $data);
+        Factory::getApplication()->getSession()->set('_finder.state', $data);
 
         return true;
     }
@@ -262,7 +260,7 @@ class Indexer
         self::$state = null;
 
         // Reset the session state to null.
-        Factory::getSession()->set('_finder.state', null);
+        Factory::getApplication()->getSession()->set('_finder.state', null);
     }
 
     /**
@@ -370,7 +368,7 @@ class Indexer
         } else {
             // Update the link.
             $entry->link_id = $linkId;
-            $db->updateObject('#__finder_links', $entry, 'link_id');
+            $db->updateObject('#__finder_links', $entry, 'link_id', true);
         }
 
         // Set up the variables we will need during processing.
@@ -436,7 +434,7 @@ class Indexer
                     $count += $this->tokenizeToDb($item->$property, $group, $item->language, $format, $count);
 
                     // Check if we're approaching the memory limit of the token table.
-                    if ($count > static::$state->options->get('memory_table_limit', 30000)) {
+                    if ($count > static::$state->options->get('memory_table_limit', 7500)) {
                         $this->toggleTables(false);
                     }
                 }
@@ -734,8 +732,13 @@ class Indexer
         $query2->select('COUNT(lt.link_id)')
             ->from($db->quoteName('#__finder_links_terms', 'lt'))
             ->where($db->quoteName('lt.term_id') . ' = ' . $db->quoteName('t.term_id'));
-        $query->update($db->quoteName('#__finder_terms', 't'))
-            ->set($db->quoteName('t.links') . ' = (' . $query2 . ')');
+        if ($serverType === 'mysql') {
+            $query->update($db->quoteName('#__finder_terms', 't'))
+                ->set($db->quoteName('t.links') . ' = (' . $query2 . ')');
+        } else {
+            $query->update($db->quoteName('#__finder_terms', 't'))
+                ->set($db->quoteName('links') . ' = (' . $query2 . ')');
+        }
         $db->setQuery($query);
         $db->execute();
 

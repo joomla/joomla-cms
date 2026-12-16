@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Image;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class to manipulate an image.
@@ -174,7 +172,7 @@ class Image
         }
 
         // Get the image file information.
-        $info = getimagesize($path);
+        $info = @getimagesize($path);
 
         if (!$info) {
             throw new Exception\UnparsableImageException('Unable to get properties for the image.');
@@ -1121,7 +1119,9 @@ class Image
     public function destroy()
     {
         if ($this->isLoaded()) {
-            return imagedestroy($this->getHandle());
+            $this->handle = null;
+
+            return true;
         }
 
         return false;

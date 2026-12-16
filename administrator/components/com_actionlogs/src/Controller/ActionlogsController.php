@@ -23,9 +23,7 @@ use Joomla\Component\Actionlogs\Administrator\Model\ActionlogsModel;
 use Joomla\Input\Input;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Actionlogs list controller class.
@@ -110,7 +108,7 @@ class ActionlogsController extends AdminController
             $output = fopen("php://output", "w");
 
             foreach ($rows as $row) {
-                fputcsv($output, $row, $csvDelimiter);
+                fputcsv($output, $row, $csvDelimiter, escape: "");
             }
 
             fclose($output);

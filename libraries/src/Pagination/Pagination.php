@@ -17,9 +17,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\Filter\InputFilter;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Pagination Class. Provides a common interface for content pagination for the Joomla! CMS.
@@ -570,6 +568,8 @@ class Pagination
 
         $limits[] = HTMLHelper::_('select.option', '50', Text::_('J50'));
         $limits[] = HTMLHelper::_('select.option', '100', Text::_('J100'));
+        $limits[] = HTMLHelper::_('select.option', '200', Text::_('J200'));
+        $limits[] = HTMLHelper::_('select.option', '500', Text::_('J500'));
         $limits[] = HTMLHelper::_('select.option', '0', Text::_('JALL'));
 
         $selected = $this->viewall ? 0 : $this->limit;

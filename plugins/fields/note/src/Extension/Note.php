@@ -15,9 +15,7 @@ use Joomla\Component\Fields\Administrator\Plugin\FieldsPlugin;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Fields Note Plugin
@@ -47,7 +45,6 @@ final class Note extends FieldsPlugin implements SubscriberInterface
             return;
         }
 
-        $form->removeField('default_value');
         $form->removeField('required');
         $form->removeField('hint', 'params');
         $form->removeField('class', 'params');

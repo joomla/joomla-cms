@@ -12,7 +12,7 @@ namespace Joomla\CMS\Console;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Console\Command\AbstractCommand;
-use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseFactory;
 use Joomla\Registry\Registry;
 use Symfony\Component\Console\Input\Input;
 use Symfony\Component\Console\Input\InputArgument;
@@ -20,9 +20,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Console command Setting Configuration options
@@ -363,7 +361,7 @@ class SetConfigurationCommand extends AbstractCommand
 
         // Get a database object.
         try {
-            $db = DatabaseDriver::getInstance($settings);
+            $db = (new DatabaseFactory())->getDriver($settings['driver'], $settings);
             $db->getVersion();
         } catch (\Exception $e) {
             $this->ioStyle->error(

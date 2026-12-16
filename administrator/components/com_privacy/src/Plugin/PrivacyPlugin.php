@@ -18,9 +18,7 @@ use Joomla\Component\Privacy\Administrator\Export\Field;
 use Joomla\Component\Privacy\Administrator\Export\Item;
 use Joomla\Database\DatabaseAwareTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for privacy plugins
@@ -36,7 +34,7 @@ abstract class PrivacyPlugin extends CMSPlugin
      *
      * @var    \Joomla\Database\DatabaseDriver
      * @since  3.9.0
-     * @deprecated  4.4.0 will be removed in 6.0 use $this->getDatabase() instead
+     * @deprecated  4.4.0 will be removed in 7.0 use $this->getDatabase() instead
      */
     protected $db;
 

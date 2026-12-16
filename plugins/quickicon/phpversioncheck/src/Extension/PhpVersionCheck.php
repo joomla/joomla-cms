@@ -16,9 +16,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Module\Quickicon\Administrator\Event\QuickIconsEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Plugin to check the PHP version and display a warning about its support status
@@ -126,6 +124,10 @@ final class PhpVersionCheck extends CMSPlugin implements SubscriberInterface
             '8.4' => [
                 'security' => '2026-12-31',
                 'eos'      => '2028-12-31',
+            ],
+            '8.5' => [
+                'security' => '2027-12-31',
+                'eos'      => '2029-12-31',
             ],
         ];
 

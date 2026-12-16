@@ -17,9 +17,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_login
@@ -41,19 +39,23 @@ class LoginHelper
      */
     public function getReturnUrlString(Registry $params, $type, CMSApplicationInterface $app): string
     {
-        $item = $app->getMenu()->getItem($params->get($type));
-
         // Stay on the same page
         $url = Uri::getInstance()->toString();
 
-        if ($item) {
-            $lang = '';
+        $returnMenuId = $params->get($type, 0);
 
-            if ($item->language !== '*' && Multilanguage::isEnabled()) {
-                $lang = '&lang=' . $item->language;
+        if ($returnMenuId > 0) {
+            $item = $app->getMenu()->getItem($returnMenuId);
+
+            if ($item) {
+                $lang = '';
+
+                if ($item->language !== '*' && Multilanguage::isEnabled()) {
+                    $lang = '&lang=' . $item->language;
+                }
+
+                $url = 'index.php?Itemid=' . $item->id . $lang;
             }
-
-            $url = 'index.php?Itemid=' . $item->id . $lang;
         }
 
         return base64_encode($url);

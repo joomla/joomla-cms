@@ -17,6 +17,9 @@ use Joomla\CMS\Uri\Uri;
 $direction = Factory::getLanguage()->isRtl() ? 'left' : 'right';
 
 /** @var \Joomla\CMS\Installation\View\Remove\HtmlView $this */
+// Add string for title
+Text::script('INSTL_COMPLETE_ADD_EXTRA_LANGUAGE');
+Text::script('INSTL_COMPLETE_TITLE');
 ?>
 <div id="installer-view" data-page-name="remove">
 
@@ -137,6 +140,7 @@ $direction = Factory::getLanguage()->isRtl() ? 'left' : 'right';
         </div>
     </fieldset>
 
+    <?php if (empty($this->autoUpdatesDisabled)) : ?>
     <fieldset id="automatedUpdates" class="j-install-step active">
         <legend class="j-install-step-header">
             <?php echo Text::_('INSTL_AUTOMATED_UPDATES'); ?>
@@ -149,6 +153,7 @@ $direction = Factory::getLanguage()->isRtl() ? 'left' : 'right';
             </button>
         </div>
     </fieldset>
+    <?php endif; ?>
 
     <div id="installRecommended" class="j-install-step active">
         <div class="j-install-step-form">

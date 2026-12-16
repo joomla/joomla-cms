@@ -19,9 +19,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Contact Component Contact Model
@@ -54,7 +52,7 @@ class FormModel extends \Joomla\Component\Contact\Administrator\Model\ContactMod
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|boolean  A Form object on success, false on failure
+     * @return  Form|boolean  A Form object, false on failure
      *
      * @since   4.0.0
      */

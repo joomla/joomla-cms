@@ -18,9 +18,7 @@ use Joomla\CMS\Table\ContentType;
 use Joomla\CMS\Workflow\WorkflowServiceInterface;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handle the versioning of content items
@@ -138,6 +136,8 @@ class Versioning
             }
         }
 
+        // Mark this as a legacy version so that it will be restored using legacy way
+        $historyTable->is_legacy    = 1;
         $historyTable->version_data = json_encode($data);
         $historyTable->version_note = $note;
 

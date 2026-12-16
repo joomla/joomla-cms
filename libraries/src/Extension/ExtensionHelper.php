@@ -12,9 +12,7 @@ namespace Joomla\CMS\Extension;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Helper class.
@@ -176,6 +174,9 @@ class ExtensionHelper
         ['plugin', 'compat6', 'behaviour', 0],
         ['plugin', 'taggable', 'behaviour', 0],
         ['plugin', 'versionable', 'behaviour', 0],
+
+        // Core plugin extensions - captcha
+        ['plugin', 'powcaptcha', 'captcha', 0],
 
         // Core plugin extensions - content
         ['plugin', 'confirmconsent', 'content', 0],
