@@ -249,12 +249,12 @@ class GroupModel extends AdminModel
             // Decode the existing parameters.
             $params = json_decode($extension->params, true);
 
-            if (!is_array($params)) {
+            if (!\is_array($params)) {
                 $params = [];
             }
 
             // Ensure the filters array exists.
-            if (!isset($params['filters']) || !is_array($params['filters'])) {
+            if (!isset($params['filters']) || !\is_array($params['filters'])) {
                 $params['filters'] = [];
             }
 
