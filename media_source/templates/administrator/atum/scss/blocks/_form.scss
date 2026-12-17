@@ -90,6 +90,52 @@
   inline-size: 100%;
 }
 
+// Field descriptions
+
+.control-group .control-label {
+  display: flex;
+  align-items: flex-start;
+}
+
+.field-description-button {
+  --btn-padding-y: 0;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+// Vertical / stacked layouts
+.control-group.stack .control-label,
+.stack .control-label,
+.form-vertical .control-group .control-label {
+  justify-content: flex-start;
+}
+
+.control-group.stack .field-description-button,
+.stack .field-description-button,
+.form-vertical .control-group .field-description-button {
+  margin-inline-start: .5rem;
+}
+
+// Hide the individual popover button when global help is enabled
+.control-group:has(.hide-aware-inline-help:not(.d-none)) .field-description-button {
+  display: none;
+}
+
+// Field description popover
+.field-description-popover {
+  position: fixed;
+  position-area: bottom;
+  position-try-fallbacks: flip-block;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: .5rem 1rem;
+  margin: .5rem 0;
+  font-weight: 400;
+  background-color: light-dark(#fff, #1e1e1e);
+  border: var(--border-width) solid var(--template-bg-dark-20);
+  border-radius: var(--border-radius);
+  box-shadow: rgba(0, 0, 0, .1) 0 4px 32px;
+}
+
 .spacer {
   hr {
     inline-size: 380px;
