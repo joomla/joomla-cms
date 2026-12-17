@@ -35,6 +35,7 @@ use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Joomla\Component\Content\Administrator\Event\Model\FeatureEvent;
+use Joomla\Component\Content\Administrator\Service\PreviewTokenService;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Filter\OutputFilter;
@@ -367,6 +368,56 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
         if (empty($table->id)) {
             $table->reorder('catid = ' . (int) $table->catid . ' AND state >= 0');
         }
+    }
+
+    /**
+     * Create a preview token and store its signing key with the article.
+     *
+     * @param   int  $id                The article ID.
+     * @param   int  $expiresInMinutes  The token lifetime in minutes.
+     *
+     * @return  string  The preview token.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function createPreviewToken(int $id, int $expiresInMinutes): string
+    {
+        $db = $this->getDatabase();
+
+        $query = $db->createQuery()
+            ->select($db->quoteName('attribs'))
+            ->from($db->quoteName('#__content'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $db->setQuery($query);
+        $attribs = $db->loadResult();
+
+        if ($attribs === null) {
+            return '';
+        }
+
+        $registry = new Registry($attribs);
+        $result   = (new PreviewTokenService())->createToken(
+            $id,
+            $expiresInMinutes,
+            (array) $registry->get('preview_tokens', [])
+        );
+
+        $registry->set('preview_tokens', $result['keys']);
+        $attribs = (string) $registry;
+
+        $query = $db->createQuery()
+            ->update($db->quoteName('#__content'))
+            ->set($db->quoteName('attribs') . ' = :attribs')
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':attribs', $attribs)
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $db->setQuery($query);
+        $db->execute();
+
+        return $result['token'];
     }
 
     /**
@@ -796,6 +847,26 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
 
             if (isset($msg)) {
                 $app->enqueueMessage($msg, 'warning');
+            }
+        }
+
+        // Preserve preview signing keys added after the edit form was loaded.
+        if (isset($data['attribs'])) {
+            $id = (int) ($data['id'] ?? 0);
+
+            if ($id > 0) {
+                $db    = $this->getDatabase();
+                $query = $db->createQuery()
+                    ->select($db->quoteName('attribs'))
+                    ->from($db->quoteName('#__content'))
+                    ->where($db->quoteName('id') . ' = :id')
+                    ->bind(':id', $id, ParameterType::INTEGER);
+                $db->setQuery($query);
+
+                $storedAttribs = new Registry((string) $db->loadResult());
+                $formAttribs   = new Registry($data['attribs']);
+                $formAttribs->set('preview_tokens', $storedAttribs->get('preview_tokens', []));
+                $data['attribs'] = (string) $formAttribs;
             }
         }
 

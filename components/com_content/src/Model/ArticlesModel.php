@@ -686,6 +686,8 @@ class ArticlesModel extends ListModel
         // Convert the parameter fields into objects.
         foreach ($items as $i => $item) {
             $articleParams = new Registry($item->attribs);
+            $articleParams->remove('preview_tokens');
+            $item->attribs = (string) $articleParams;
 
             // Unpack readmore and layout params
             $item->alternative_readmore = $articleParams->get('alternative_readmore');
