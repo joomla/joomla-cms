@@ -607,49 +607,6 @@
         "dependencies": [],
         "licenseFilename": ""
       },
-      "@claviska/jquery-minicolors": {
-        "name": "minicolors",
-        "js": {
-          "jquery.minicolors.js": "js/jquery-minicolors.js",
-          "jquery.minicolors.min.js": "js/jquery.minicolors.min.js"
-        },
-        "css": {
-          "jquery.minicolors.css": "css/jquery.minicolors.css"
-        },
-        "filesExtra": {
-          "jquery.minicolors.png": "css/jquery.minicolors.png"
-        },
-        "provideAssets": [
-          {
-            "name": "minicolors",
-            "type": "style",
-            "uri": "jquery.minicolors.css"
-          },
-          {
-            "name": "minicolors",
-            "type": "script",
-            "uri": "jquery.minicolors.min.js",
-            "dependencies": [
-              "jquery"
-            ],
-            "attributes": {
-              "defer": true
-            }
-          },
-          {
-            "name": "minicolors",
-            "type": "preset",
-            "dependencies": [
-              "minicolors#style",
-              "minicolors#script"
-            ]
-          }
-        ],
-        "dependencies": [
-          "jquery"
-        ],
-        "licenseFilename": "LICENSE.md"
-      },
       "@codemirror/view": {
         "name": "codemirror",
         "licenseFilename": "LICENSE"
@@ -831,6 +788,40 @@
             ]
           }
         ]
+      },
+      "@melloware/coloris": {
+        "name": "coloris",
+        "js": {
+          "dist/umd/coloris.js": "js/coloris.js"
+        },
+        "css": {
+          "dist/coloris.css": "css/coloris.css"
+        },
+        "provideAssets": [
+          {
+            "name": "coloris",
+            "type": "style",
+            "uri": "coloris.css"
+          },
+          {
+            "name": "coloris",
+            "type": "script",
+            "uri": "coloris.js",
+            "attributes": {
+              "defer": true
+            }
+          },
+          {
+            "name": "coloris",
+            "type": "preset",
+            "dependencies": [
+              "coloris#style",
+              "coloris#script"
+            ]
+          }
+        ],
+        "dependencies": [],
+        "licenseFilename": "LICENSE"
       }
     },
     "errorPages": {
