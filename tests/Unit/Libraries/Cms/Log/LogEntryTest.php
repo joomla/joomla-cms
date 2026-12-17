@@ -147,9 +147,10 @@ class LogEntryTest extends UnitTestCase
     #[TestDox('redacts the temporary directory out of the message')]
     public function testTemporaryDirectoryIsRedacted(): void
     {
-        $entry = new LogEntry(sys_get_temp_dir() . '/upload.tmp failed');
+        // The file name must not contain "tmp", Path::removeRoot() would also replace that on systems with /tmp as temp folder.
+        $entry = new LogEntry(sys_get_temp_dir() . '/upload.dat failed');
 
-        $this->assertSame('[TMP]/upload.tmp failed', $entry->message);
+        $this->assertSame('[TMP]/upload.dat failed', $entry->message);
     }
 
     /**
