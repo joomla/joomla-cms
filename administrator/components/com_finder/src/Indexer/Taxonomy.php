@@ -137,6 +137,9 @@ class Taxonomy
             $paccess   = $parent->access ?? $access;
             $planguage = $parent->language ?? $language;
 
+            // An archived parent keeps the taxonomy of its children, like a published one.
+            $pstate = \in_array((int) $pstate, [1, 2], true) ? 1 : 0;
+
             $parentId = self::addNestedNode($branch, $parent, $pstate, $paccess, $planguage, $branchId);
         } else {
             $parentId = $branchId;
