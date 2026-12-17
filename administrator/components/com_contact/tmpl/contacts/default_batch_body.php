@@ -49,6 +49,25 @@ $noUser    = true;
             </div>
         </div>
     </div>
+    <?php // Like in the form, the creator can only be changed with access to the users ?>
+    <?php if ($this->getCurrentUser()->authorise('core.manage', 'com_users')) : ?>
+        <div class="row">
+            <div class="form-group col-md-6">
+                <div class="controls">
+                    <label id="batch-linked-creator-lbl" for="batch-linked-creator">
+                        <?php echo Text::_('COM_CONTACT_BATCH_LINKED_CREATOR_LABEL'); ?>
+                    </label>
+                    <select name="batch[linked_creator]" class="form-select" id="batch-linked-creator" aria-describedby="batch-linked-creator-desc">
+                        <option value=""><?php echo Text::_('COM_CONTACT_BATCH_LINKED_CREATOR_KEEP'); ?></option>
+                        <option value="1"><?php echo Text::_('COM_CONTACT_BATCH_LINKED_CREATOR_SET'); ?></option>
+                    </select>
+                    <div id="batch-linked-creator-desc" class="small text-muted">
+                        <?php echo Text::_('COM_CONTACT_BATCH_LINKED_CREATOR_DESC'); ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
 </div>
 <div class="btn-toolbar p-3">
     <joomla-toolbar-button task="contact.batch" class="ms-auto">
