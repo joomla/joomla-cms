@@ -84,7 +84,7 @@
     "phpmailer/phpmailer": "^6.10.0",
     "psr/link": "~1.1.1",
     "symfony/console": "^6.4.25",
-    "symfony/error-handler": "^6.4.24",
+    "symfony/error-handler": "^6.4.53",
     "symfony/ldap": "^6.4.24",
     "symfony/options-resolver": "^6.4.25",
     "symfony/polyfill-mbstring": "^1.33.0",
