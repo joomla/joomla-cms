@@ -18,6 +18,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
 use Joomla\Component\Scheduler\Administrator\Task\Status;
+use Joomla\Component\Scheduler\Administrator\Task\Task;
 use Joomla\Event\EventInterface;
 use Joomla\Filesystem\Path;
 use Joomla\Utilities\ArrayHelper;
@@ -46,6 +47,14 @@ trait TaskPluginTrait
     protected $snapshot = [];
 
     /**
+     * The task of the running routine. Its logger is used by {@see logTask()}.
+     *
+     * @var    ?Task
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?Task $routineTask = null;
+
+    /**
      * Set information to {@see $snapshot} when initializing a routine.
      *
      * @param   ExecuteTaskEvent  $event  The onExecuteTask event.
@@ -60,7 +69,8 @@ trait TaskPluginTrait
             return;
         }
 
-        $this->snapshot['logCategory'] = $event->getArgument('subject')->logCategory;
+        $this->routineTask             = $event->getArgument('subject');
+        $this->snapshot['logCategory'] = $this->routineTask->logCategory;
         $this->snapshot['plugin']      = $this->_name;
         $this->snapshot['startTime']   = microtime(true);
         $this->snapshot['status']      = Status::RUNNING;
@@ -221,7 +231,6 @@ trait TaskPluginTrait
      *
      * @since  4.1.0
      * @throws \Exception
-     * @todo   : use dependency injection here (starting from the Task & Scheduler classes).
      */
     protected function logTask(string $message, string $priority = 'info'): void
     {
@@ -240,9 +249,17 @@ trait TaskPluginTrait
             $langLoaded = true;
         }
 
-        $category = $this->snapshot['logCategory'];
+        $message  = Text::_('COM_SCHEDULER_ROUTINE_LOG_PREFIX') . $message;
+        $priority = isset($priorityMap[$priority]) ? $priority : 'info';
 
-        Log::add(Text::_('COM_SCHEDULER_ROUTINE_LOG_PREFIX') . $message, $priorityMap[$priority] ?? Log::INFO, $category);
+        // Use the logger of the task if a routine is running, otherwise fall back to the global log.
+        if ($this->routineTask instanceof Task) {
+            $this->routineTask->log($message, $priority);
+
+            return;
+        }
+
+        Log::add($message, $priorityMap[$priority], $this->snapshot['logCategory'] ?? '');
     }
 
     /**
