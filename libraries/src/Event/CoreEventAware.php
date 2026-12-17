@@ -108,6 +108,8 @@ trait CoreEventAware
         'onContentChangeState'          => Model\AfterChangeStateEvent::class,
         'onCategoryChangeState'         => Model\AfterCategoryChangeStateEvent::class,
         'onBeforeBatch'                 => Model\BeforeBatchEvent::class,
+        'onBatchPrepareForm'            => Model\BatchPrepareFormEvent::class,
+        'onBatchProcess'                => Model\BatchProcessEvent::class,
         'onContentCleanCache'           => Model\AfterCleanCacheEvent::class,
         // User
         'onUserAuthenticate'         => User\AuthenticationEvent::class,
