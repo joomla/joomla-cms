@@ -68,6 +68,55 @@ class ResultTest extends UnitTestCase
      *
      * @since   __DEPLOY_VERSION__
      */
+    public function testSerializeKeepsThePropertyFormats(): void
+    {
+        /** @var Result $obj */
+        $obj = $this->createNoConstructorMock();
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'file', 'rtf');
+
+        $this->assertSame(['file' => 'rtf'], unserialize(serialize($obj))->getPropertyFormats());
+
+        // The serialised data is used for the signature of an item, so a changed format has to change it as well.
+        $signature = md5(serialize($obj));
+        $obj->addInstruction(Indexer::TEXT_CONTEXT, 'file', 'txt');
+
+        $this->assertNotSame($signature, md5(serialize($obj)));
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testUnserializeDataOfOlderVersions(): void
+    {
+        /** @var Result $obj */
+        $obj        = $this->createNoConstructorMock();
+        $obj->title = 'MyTitle';
+        $obj->setElement('this', 'that');
+
+        // Objects stored in the index by older versions don't contain the formats yet
+        $data = $obj->__serialize();
+        array_pop($data);
+
+        /** @var Result $restored */
+        $restored = $this->createNoConstructorMock();
+        $restored->__unserialize($data);
+
+        $this->assertSame('MyTitle', $restored->title);
+        $this->assertSame('that', $restored->getElement('this'));
+        $this->assertSame([], $restored->getPropertyFormats());
+    }
+
+    /**
+     * @return void
+     *
+     * @throws \ReflectionException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
     public function testAddInstructionWithFormat(): void
     {
         /** @var Result $obj */

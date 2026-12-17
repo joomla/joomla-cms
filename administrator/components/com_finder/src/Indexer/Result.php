@@ -552,6 +552,7 @@ class Result implements \Serializable
         }
 
         // This order must match EXACTLY the order of the $properties in the self::__unserialize method
+        // New properties have to be appended at the end, so that objects serialised by older versions can still be read.
         return [
             $this->access,
             $this->defaultLanguage,
@@ -572,6 +573,7 @@ class Result implements \Serializable
             $this->title,
             $this->type_id,
             $this->url,
+            $this->formats,
         ];
     }
 
@@ -603,15 +605,25 @@ class Result implements \Serializable
             'title',
             'type_id',
             'url',
+            'formats',
         ];
 
         foreach ($properties as $k => $v) {
-            $this->$v = $serialized[$k];
+            // Objects serialised by older versions don't contain the newer properties, keep the defaults for those.
+            if (\array_key_exists($k, $serialized)) {
+                $this->$v = $serialized[$k];
+            }
         }
 
         foreach ($this->taxonomy as $nodes) {
             foreach ($nodes as $node) {
-                $curTaxonomy  = Taxonomy::getTaxonomy($node->id);
+                $curTaxonomy = Taxonomy::getTaxonomy($node->id);
+
+                // The node might have been deleted since the item was indexed.
+                if (!$curTaxonomy) {
+                    continue;
+                }
+
                 $node->state  = $curTaxonomy->state;
                 $node->access = $curTaxonomy->access;
             }
