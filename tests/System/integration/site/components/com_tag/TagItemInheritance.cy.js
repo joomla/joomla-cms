@@ -12,6 +12,7 @@ describe('Test in frontend that a tag page does not inherit items from child tag
   const createdArticleIds = [];
   let parentTagId;
   let childTagId;
+  let rootRgt;
 
   before(() => {
     /**
@@ -20,7 +21,7 @@ describe('Test in frontend that a tag page does not inherit items from child tag
      * does not make room for it by itself.
      */
     cy.task('queryDB', 'SELECT rgt FROM #__tags WHERE id = 1').then((rows) => {
-      const rootRgt = rows[0].rgt;
+      rootRgt = rows[0].rgt;
 
       return cy.db_createTag({
         title: parentTitle,
@@ -54,6 +55,7 @@ describe('Test in frontend that a tag page does not inherit items from child tag
     cy.db_createCategory({ extension: 'com_content' }).then((categoryId) => {
       const article = (title, tagId) => ({
         title,
+        alias: title.toLowerCase().replaceAll(' ', '-'),
         catid: categoryId,
         introtext: `<p>${title}</p>`,
         fulltext: '',
@@ -87,6 +89,7 @@ describe('Test in frontend that a tag page does not inherit items from child tag
 
     cy.task('queryDB', `DELETE FROM #__contentitem_tag_map WHERE tag_id IN (${childTagId}, ${parentTagId})`);
     cy.task('queryDB', `DELETE FROM #__tags WHERE id IN (${childTagId}, ${parentTagId})`);
+    cy.task('queryDB', `UPDATE #__tags SET rgt = ${rootRgt} WHERE id = 1`);
   });
 
   it('can list only the items tagged with the parent tag itself', () => {

@@ -18,7 +18,7 @@ const setTagMode = (mode) => cy
 
     return cy.task(
       'queryDB',
-      `UPDATE #__extensions SET params = '${JSON.stringify(params)}' WHERE element = 'com_tags' AND type = 'component'`,
+      `UPDATE #__extensions SET params = '${JSON.stringify(params).replaceAll("'", "''")}' WHERE element = 'com_tags' AND type = 'component'`,
     );
   });
 
@@ -26,10 +26,11 @@ describe('Test in frontend that the tag mode does not change which items a tag p
   const createdArticleIds = [];
   let parentTagId;
   let childTagId;
+  let rootRgt;
 
   before(() => {
     cy.task('queryDB', 'SELECT rgt FROM #__tags WHERE id = 1').then((rows) => {
-      const rootRgt = rows[0].rgt;
+      rootRgt = rows[0].rgt;
 
       return cy.db_createTag({
         title: parentTitle,
@@ -61,6 +62,7 @@ describe('Test in frontend that the tag mode does not change which items a tag p
     cy.db_createCategory({ extension: 'com_content' }).then((categoryId) => {
       const article = (title, tagId) => ({
         title,
+        alias: title.toLowerCase().replaceAll(' ', '-'),
         catid: categoryId,
         introtext: `<p>${title}</p>`,
         fulltext: '',
@@ -95,6 +97,7 @@ describe('Test in frontend that the tag mode does not change which items a tag p
 
     cy.task('queryDB', `DELETE FROM #__contentitem_tag_map WHERE tag_id IN (${childTagId}, ${parentTagId})`);
     cy.task('queryDB', `DELETE FROM #__tags WHERE id IN (${childTagId}, ${parentTagId})`);
+    cy.task('queryDB', `UPDATE #__tags SET rgt = ${rootRgt} WHERE id = 1`);
   });
 
   [null, 'flat', 'tree'].forEach((mode) => {

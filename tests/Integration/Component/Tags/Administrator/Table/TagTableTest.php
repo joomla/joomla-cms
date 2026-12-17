@@ -101,6 +101,16 @@ class TagTableTest extends IntegrationTestCase implements DBTestInterface
             . " VALUES (1, 0, 0, 1, 0, '', 'ROOT', 'root', '', '', 1, 1, '{}', '', '', '{}', 42,"
             . " '2026-01-01 00:00:00', '', 42, '2026-01-01 00:00:00', '{}', '{}', 0, '*', 1)"
         )->execute();
+
+        /*
+         * Inserting the root with an explicit id does not advance the sequence on PostgreSQL, so the first stored
+         * tag would get id 1 again. MySQL continues after the highest id on its own.
+         */
+        if ($db->getServerType() === 'postgresql') {
+            $db->setQuery(
+                'SELECT setval(pg_get_serial_sequence(' . $db->quote($db->replacePrefix('#__tags')) . ", 'id'), 1)"
+            )->execute();
+        }
     }
 
     /**
