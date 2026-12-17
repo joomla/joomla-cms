@@ -2479,7 +2479,7 @@ parameters:
 			path: administrator/components/com_installer/src/View/Update/HtmlView.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]administrator/components/com_installer/src/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\administrator/components/com_installer/src/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: administrator/components/com_installer/src/View/Update/HtmlView.php
@@ -2706,17 +2706,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				3\.1\.4 will be removed in 7\.0
-				             Will be removed without replacement
-				             Catch thrown Exceptions instead of getError$#
-			'''
-			identifier: method.deprecated
-			count: 2
-			path: administrator/components/com_languages/src/Controller/InstalledController.php
-
-		-
-			message: '''
 				#^Call to deprecated method getInstance\(\) of class Joomla\\CMS\\Language\\Language\:
 				4\.3 will be removed in 7\.0
 				             Use the language factory instead
@@ -2759,17 +2748,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_languages/src/Controller/OverrideController.php
-
-		-
-			message: '''
-				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				3\.1\.4 will be removed in 7\.0
-				             Will be removed without replacement
-				             Catch thrown Exceptions instead of getError$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_languages/src/Controller/OverridesController.php
 
 		-
 			message: '''
@@ -5794,13 +5772,13 @@ parameters:
 			path: administrator/includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms/configuration\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: administrator/includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]configuration\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\libraries/bootstrap\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: administrator/includes/framework.php
@@ -6066,26 +6044,6 @@ parameters:
 			path: api/components/com_contact/src/View/Contacts/JsonapiView.php
 
 		-
-			message: '''
-				#^Call to method getDispatcher\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_content/src/View/Articles/JsonapiView.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_content/src/View/Articles/JsonapiView.php
-
-		-
 			message: '#^File must contain \\defined\(''_JEXEC''\) or die; directly after the namespace and use statements\.$#'
 			identifier: joomla.jexecCheck
 			count: 1
@@ -6147,86 +6105,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/Controller/AdaptersController.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/Controller/MediaController.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/Model/AdapterModel.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/Model/AdaptersModel.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/Model/MediaModel.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/Model/MediumModel.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/View/Adapters/JsonapiView.php
-
-		-
-			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 1
-			path: api/components/com_media/src/View/Media/JsonapiView.php
-
-		-
-			message: '''
 				#^Access to deprecated property \$document of class Joomla\\CMS\\MVC\\View\\JsonApiView\:
 				4\.4\.0 will be made private in 7\.0
 				            Use \$this\-\>getDocument\(\) instead$#
@@ -6273,13 +6151,13 @@ parameters:
 			path: api/includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms/configuration\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: api/includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]configuration\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\libraries/bootstrap\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: api/includes/framework.php
@@ -7637,19 +7515,19 @@ parameters:
 			path: includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms/configuration\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]configuration\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\libraries/bootstrap\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/framework.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\libraries/bootstrap\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: installation/includes/framework.php
@@ -7955,16 +7833,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
-				4\.3 will be removed in 7\.0
-				             This interface will be removed without replacement as the Joomla 3\.x compatibility layer will be removed$#
-			'''
-			identifier: method.deprecatedInterface
-			count: 4
-			path: layouts/joomla/content/category_default.php
-
-		-
-			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
 				             Use the language service in the DI container or get from the application object
@@ -8070,30 +7938,6 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: layouts/joomla/tinymce/textarea.php
-
-		-
-			message: '''
-				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
-				4\.3 will be removed in 7\.0
-				             Use the language service in the DI container or get from the application object
-				             Example\:
-				             Factory\:\:getApplication\(\)\-\>getLanguage\(\);$#
-			'''
-			identifier: staticMethod.deprecated
-			count: 1
-			path: layouts/joomla/toolbar/basic.php
-
-		-
-			message: '''
-				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
-				4\.3 will be removed in 7\.0
-				             Use the language service in the DI container or get from the application object
-				             Example\:
-				             Factory\:\:getApplication\(\)\-\>getLanguage\(\);$#
-			'''
-			identifier: staticMethod.deprecated
-			count: 1
-			path: layouts/joomla/toolbar/dropdown.php
 
 		-
 			message: '#^Call to method escape\(\) on an unknown class FileLayout\.$#'
@@ -13590,17 +13434,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method triggerEvent\(\) of class Joomla\\CMS\\Application\\WebApplication\:
-				4\.0 will be removed in 7\.0
-				             Use the Dispatcher method instead
-				             Example\: Factory\:\:getApplication\(\)\-\>getDispatcher\(\)\-\>dispatch\(\$eventName, \$event\);$#
-			'''
-			identifier: method.deprecated
-			count: 4
-			path: modules/mod_articles_news/src/Helper/ArticlesNewsHelper.php
-
-		-
-			message: '''
 				#^Call to deprecated method register\(\) of class JLoader\:
 				4\.3 will be removed in 7\.0
 				             Classes should be autoloaded\. Use JLoader\:\:registerPrefix\(\) or JLoader\:\:registerNamespace\(\) to
@@ -13963,9 +13796,15 @@ parameters:
 			path: plugins/multifactorauth/email/src/Extension/Email.php
 
 		-
-			message: '#^Path in require_once\(\) "[^"]*[/\\]administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms/administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
-			count: 2
+			count: 1
+			path: plugins/quickicon/downloadkey/src/Extension/Downloadkey.php
+
+		-
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
 			path: plugins/quickicon/downloadkey/src/Extension/Downloadkey.php
 
 		-
@@ -14341,25 +14180,25 @@ parameters:
 			path: templates/cassiopeia/error.php
 
 		-
-			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/component\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require\(\) "/__w/joomla\-cms/joomla\-cms\\templates/cassiopeia/component\.php" is not a file or it does not exist\.$#'
 			identifier: require.fileNotFound
 			count: 1
 			path: templates/cassiopeia_extended/component.php
 
 		-
-			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/error\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require\(\) "/__w/joomla\-cms/joomla\-cms\\templates/cassiopeia/error\.php" is not a file or it does not exist\.$#'
 			identifier: require.fileNotFound
 			count: 1
 			path: templates/cassiopeia_extended/error.php
 
 		-
-			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/index\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require\(\) "/__w/joomla\-cms/joomla\-cms\\templates/cassiopeia/index\.php" is not a file or it does not exist\.$#'
 			identifier: require.fileNotFound
 			count: 1
 			path: templates/cassiopeia_extended/index.php
 
 		-
-			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/offline\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require\(\) "/__w/joomla\-cms/joomla\-cms\\templates/cassiopeia/offline\.php" is not a file or it does not exist\.$#'
 			identifier: require.fileNotFound
 			count: 1
 			path: templates/cassiopeia_extended/offline.php
