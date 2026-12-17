@@ -66,6 +66,8 @@ class BooleanRuleTest extends UnitTestCase
     #[DataProvider('dataTest')]
     public function testRule(bool $expected, \SimpleXMLElement $element, string $value): void
     {
-        $this->assertSame($expected, (new BooleanRule())->test($element, $value));
+        $rule = new BooleanRule();
+        $rule->test($element, $value);
+        $this->assertSame($expected, $rule->isValid());
     }
 }
