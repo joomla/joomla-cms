@@ -28,6 +28,7 @@ use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\User\UserHelper;
+use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
 \defined('_JEXEC') or die;
@@ -197,7 +198,7 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
         $app->getDispatcher()->dispatch($event->getName(), $event);
 
         // Check for a user and that the tokens match.
-        if (empty($user) || $user->activation !== $token) {
+        if (empty($user) || $this->getResetTokenData($user)[0] !== $token) {
             $this->setError(Text::_('COM_USERS_USER_NOT_FOUND'));
 
             return false;
@@ -291,7 +292,7 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
         // Find the user id for the given token.
         $db    = $this->getDatabase();
         $query = $db->createQuery()
-            ->select($db->quoteName(['activation', 'id', 'block']))
+            ->select($db->quoteName(['activation', 'id', 'block', 'lastResetTime', 'resetToken', 'resetTokenTime']))
             ->from($db->quoteName('#__users'))
             ->where($db->quoteName('username') . ' = :username')
             ->bind(':username', $data['username']);
@@ -312,14 +313,16 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
             return false;
         }
 
-        if (!$user->activation) {
+        [$resetToken, $resetTokenTime, $isLegacyToken] = $this->getResetTokenData($user);
+
+        if (!$resetToken) {
             $this->setError(Text::_('COM_USERS_USER_NOT_FOUND'));
 
             return false;
         }
 
         // Verify the token
-        if (!UserHelper::verifyPassword($data['token'], $user->activation)) {
+        if (!UserHelper::verifyPassword($data['token'], $resetToken)) {
             $this->setError(Text::_('COM_USERS_USER_NOT_FOUND'));
 
             return false;
@@ -332,9 +335,17 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
             return false;
         }
 
+        // Make sure the token hasn't expired.
+        if ($this->isResetTokenExpired($resetTokenTime)) {
+            $this->clearResetToken((int) $user->id, $isLegacyToken);
+            $this->setError(Text::_('COM_USERS_RESET_TOKEN_EXPIRED'));
+
+            return false;
+        }
+
         // Push the user data into the session.
         $app = Factory::getApplication();
-        $app->setUserState('com_users.reset.token', $user->activation);
+        $app->setUserState('com_users.reset.token', $resetToken);
         $app->setUserState('com_users.reset.user', $user->id);
 
         return true;
@@ -438,7 +449,8 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
         $token       = ApplicationHelper::getHash(UserHelper::genRandomPassword());
         $hashedToken = UserHelper::hashPassword($token);
 
-        $user->activation = $hashedToken;
+        $user->resetToken     = $hashedToken;
+        $user->resetTokenTime = Factory::getDate()->toSql();
 
         $event = AbstractEvent::create(
             'onUserBeforeResetRequest',
@@ -539,5 +551,93 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
         }
 
         return $result;
+    }
+
+    /**
+     * Get the hashed password reset token of a user and the date it was created.
+     *
+     * @param   object  $user  The user record. Needs the activation, lastResetTime, resetToken and resetTokenTime properties.
+     *
+     * @return  array  The hashed token (empty string if there is none), the creation date and whether the token
+     *                 was found in the activation column (legacy storage).
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getResetTokenData(object $user): array
+    {
+        if (!empty($user->resetToken)) {
+            return [$user->resetToken, $user->resetTokenTime ?? null, false];
+        }
+
+        /**
+         * Until 6.3 the hashed reset token was stored in the activation column. Registration activation tokens
+         * are plain MD5 hashes, so only password hashes are treated as reset tokens here.
+         *
+         * @deprecated  6.3 will be removed in 8.0
+         *              Reset tokens are stored in the resetToken column.
+         */
+        $activation = (string) ($user->activation ?? '');
+
+        if ($activation !== '' && password_get_info($activation)['algoName'] !== 'unknown') {
+            @trigger_error(
+                'Storing the password reset token in the activation column is deprecated and will be removed in 8.0. Use the resetToken column instead.',
+                E_USER_DEPRECATED
+            );
+
+            return [$activation, $user->lastResetTime ?? null, true];
+        }
+
+        return ['', null, false];
+    }
+
+    /**
+     * Check if a password reset token has expired.
+     *
+     * @param   ?string  $tokenTime  The date the token was created.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function isResetTokenExpired(?string $tokenTime): bool
+    {
+        if (empty($tokenTime)) {
+            return true;
+        }
+
+        $lifetime = max(1, (int) Factory::getApplication()->getParams()->get('reset_token_lifetime', 24));
+
+        return (Factory::getDate()->toUnix() - Factory::getDate($tokenTime)->toUnix()) > $lifetime * 3600;
+    }
+
+    /**
+     * Remove the password reset token of a user.
+     *
+     * @param   integer  $userId         The user id.
+     * @param   boolean  $isLegacyToken  True if the token is stored in the activation column.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function clearResetToken(int $userId, bool $isLegacyToken = false): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->update($db->quoteName('#__users'))
+            ->set($db->quoteName('resetToken') . ' = ' . $db->quote(''))
+            ->set($db->quoteName('resetTokenTime') . ' = NULL')
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $userId, ParameterType::INTEGER);
+
+        if ($isLegacyToken) {
+            $query->set($db->quoteName('activation') . ' = ' . $db->quote(''));
+        }
+
+        try {
+            $db->setQuery($query)->execute();
+        } catch (\RuntimeException) {
+            // The token stays, but it is expired and can't be used anyway.
+        }
     }
 }

@@ -250,6 +250,11 @@ class User extends Table
             $this->lastResetTime = null;
         }
 
+        // Set the resetTokenTime timestamp
+        if (empty($this->resetTokenTime)) {
+            $this->resetTokenTime = null;
+        }
+
         $uid = (int) $this->id;
 
         // Check for existing username
