@@ -1410,7 +1410,8 @@ class Nested extends Table
         $hasLevel    = \array_key_exists('level', $fields);
         $hasAlias    = \array_key_exists('alias', $fields);
         $hasPath     = \array_key_exists('path', $fields);
-        $hasOrdering = \array_key_exists('ordering', $fields);
+        $ordering    = $this->getColumnAlias('ordering');
+        $hasOrdering = \array_key_exists($ordering, $fields);
 
         // Read the whole adjacency list in a single query.
         $columns = [$k, 'parent_id', 'lft', 'rgt'];
@@ -1421,25 +1422,26 @@ class Nested extends Table
             }
         }
 
-        if ($hasOrdering) {
-            $columns[] = 'ordering';
-        }
-
         $query = $db->getQuery(true)
             ->select($db->quoteName($columns))
             ->from($db->quoteName($this->_tbl));
+
+        // The ordering column may be aliased. It is always read as 'ordering'.
+        if ($hasOrdering) {
+            $query->select($db->quoteName($ordering, 'ordering'));
+        }
 
         $rows = $db->setQuery($query)->loadObjectList($k);
 
         /*
          * Index the children by parent and sort each sibling group.
          *
-         * When an ordering column is present it is the authoritative sort key and
-         * the result is stable across runs. Without one we fall back to lft, which
-         * is the value this method is about to change -- see the note in
-         * rebuild() on what that means for partial application.
+         * When an ordering column is present it is the primary sort key. Siblings
+         * with the same ordering value keep their current order, so lft is the
+         * next key, just as in the recursive implementation. Without an ordering
+         * column lft is the only key. The id only breaks the remaining ties, which
+         * makes the result deterministic.
          */
-        $sortKey  = $hasOrdering ? 'ordering' : 'lft';
         $children = [];
 
         foreach ($rows as $id => $row) {
@@ -1449,8 +1451,16 @@ class Nested extends Table
         foreach ($children as &$group) {
             usort(
                 $group,
-                function ($a, $b) use ($rows, $sortKey) {
-                    return [(int) $rows[$a]->$sortKey, (int) $a] <=> [(int) $rows[$b]->$sortKey, (int) $b];
+                function ($a, $b) use ($rows, $hasOrdering) {
+                    $keyA = [(int) $rows[$a]->lft, (int) $a];
+                    $keyB = [(int) $rows[$b]->lft, (int) $b];
+
+                    if ($hasOrdering) {
+                        array_unshift($keyA, (int) $rows[$a]->ordering);
+                        array_unshift($keyB, (int) $rows[$b]->ordering);
+                    }
+
+                    return $keyA <=> $keyB;
                 }
             );
         }
@@ -1631,7 +1641,7 @@ class Nested extends Table
         $transaction = !$this->_locked;
 
         if ($transaction) {
-            $db->transactionStart();
+            $db->transactionStart(true);
         }
 
         try {
@@ -1646,14 +1656,14 @@ class Nested extends Table
             }
         } catch (\Throwable $e) {
             if ($transaction) {
-                $db->transactionRollback();
+                $db->transactionRollback(true);
             }
 
             throw $e;
         }
 
         if ($transaction) {
-            $db->transactionCommit();
+            $db->transactionCommit(true);
         }
 
         return \count($dirty);
