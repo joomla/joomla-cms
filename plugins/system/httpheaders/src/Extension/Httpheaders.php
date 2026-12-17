@@ -374,6 +374,43 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
             $staticHeaderConfiguration['cross-origin-opener-policy#both'] = $coop;
         }
 
+        // Permissions-Policy is opt-in: the default is disabled, so
+        // existing installations keep their current behaviour on
+        // upgrade until the site owner selects a policy. A value set
+        // through the additional headers below takes precedence, so
+        // existing configurations keep their own policy.
+        $permissionsPolicy = $this->params->get('permissionspolicy', 'disabled');
+
+        $additionalPermissionsPolicy = false;
+        $additionalHttpHeaders       = $this->params->get('additional_httpheader', []);
+
+        foreach (\is_array($additionalHttpHeaders) || \is_object($additionalHttpHeaders) ? $additionalHttpHeaders : [] as $additionalHttpHeader) {
+            if (
+                \is_object($additionalHttpHeader)
+                && isset($additionalHttpHeader->key, $additionalHttpHeader->value, $additionalHttpHeader->client)
+                && \is_string($additionalHttpHeader->key)
+                && \is_string($additionalHttpHeader->value)
+                && trim($additionalHttpHeader->value) !== ''
+                && \in_array($additionalHttpHeader->client, ['site', 'administrator', 'both'], true)
+                && strtolower($additionalHttpHeader->key) === 'permissions-policy'
+            ) {
+                $additionalPermissionsPolicy = true;
+                break;
+            }
+        }
+
+        // Only the two values offered by the setting are sent, so a
+        // stored value outside those options cannot inject a header.
+        if (
+            \in_array($permissionsPolicy, [
+                'camera=(), microphone=(), geolocation=()',
+                'accelerometer=(), bluetooth=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), serial=(), usb=()',
+            ], true)
+            && !$additionalPermissionsPolicy
+        ) {
+            $staticHeaderConfiguration['permissions-policy#both'] = $permissionsPolicy;
+        }
+
         // Generate the strict-transport-security header and make sure the site is SSL
         if ($this->params->get('hsts', 0) === 1 && Uri::getInstance()->isSsl() === true) {
             $hstsOptions   = [];

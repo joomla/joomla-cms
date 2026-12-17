@@ -60,6 +60,18 @@
 					<option value="unsafe-none">unsafe-none</option>
 				</field>
 				<field
+					name="permissionspolicy"
+					type="list"
+					label="PLG_SYSTEM_HTTPHEADERS_PERMISSIONSPOLICY"
+					description="PLG_SYSTEM_HTTPHEADERS_PERMISSIONSPOLICY_DESC"
+					default="disabled"
+					validate="options"
+					>
+					<option value="disabled">JDISABLED</option>
+					<option value="camera=(), microphone=(), geolocation=()">PLG_SYSTEM_HTTPHEADERS_PERMISSIONSPOLICY_MINIMAL</option>
+					<option value="accelerometer=(), bluetooth=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), serial=(), usb=()">PLG_SYSTEM_HTTPHEADERS_PERMISSIONSPOLICY_RESTRICTIVE</option>
+				</field>
+				<field
 					name="additional_httpheader"
 					type="subform"
 					label="PLG_SYSTEM_HTTPHEADERS_ADDITIONAL_HEADER"
