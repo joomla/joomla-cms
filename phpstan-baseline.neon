@@ -2479,6 +2479,12 @@ parameters:
 			path: administrator/components/com_installer/src/View/Update/HtmlView.php
 
 		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]administrator/components/com_installer/src/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: administrator/components/com_installer/src/View/Update/HtmlView.php
+
+		-
 			message: '''
 				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				7\.0$#
@@ -5788,6 +5794,18 @@ parameters:
 			path: administrator/includes/framework.php
 
 		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: administrator/includes/framework.php
+
+		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]configuration\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: administrator/includes/framework.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -6068,6 +6086,12 @@ parameters:
 			path: api/components/com_content/src/View/Articles/JsonapiView.php
 
 		-
+			message: '#^File must contain \\defined\(''_JEXEC''\) or die; directly after the namespace and use statements\.$#'
+			identifier: joomla.jexecCheck
+			count: 1
+			path: api/components/com_joomlaupdate/src/Controller/BaseController.php
+
+		-
 			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -6247,6 +6271,24 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: api/includes/framework.php
+
+		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: api/includes/framework.php
+
+		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]configuration\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: api/includes/framework.php
+
+		-
+			message: '#^File must contain \\defined\(''_JEXEC''\) or die; directly after the namespace and use statements\.$#'
+			identifier: joomla.jexecCheck
+			count: 1
+			path: cli/joomla.php
 
 		-
 			message: '''
@@ -7593,6 +7635,24 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: includes/framework.php
+
+		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: includes/framework.php
+
+		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]configuration\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: includes/framework.php
+
+		-
+			message: '#^Path in require_once\(\) "[^"]*[/\\]libraries/bootstrap\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: installation/includes/framework.php
 
 		-
 			message: '''
@@ -9257,11 +9317,11 @@ parameters:
 			path: libraries/src/Event/Finder/AbstractFinderEvent.php
 
 		-
-			message: """
-				#^Access to deprecated property \\$resultIsFalseable of class Joomla\\\\CMS\\\\Event\\\\Installer\\\\AddInstallationTabEvent\\:
-				4\\.3 will be removed in 7\\.0\r
-				             You should use nullable values or exceptions instead of returning boolean false results\\.$#
-			"""
+			message: '''
+				#^Access to deprecated property \$resultIsFalseable of class Joomla\\CMS\\Event\\Installer\\AddInstallationTabEvent\:
+				4\.3 will be removed in 7\.0
+				             You should use nullable values or exceptions instead of returning boolean false results\.$#
+			'''
 			identifier: property.deprecated
 			count: 1
 			path: libraries/src/Event/Installer/AddInstallationTabEvent.php
@@ -13903,15 +13963,9 @@ parameters:
 			path: plugins/multifactorauth/email/src/Extension/Email.php
 
 		-
-			message: '#^Path in require_once\(\) "D\:\\apachefriends\\xampp\\htdocs\\j42/administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "[^"]*[/\\]administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
-			count: 1
-			path: plugins/quickicon/downloadkey/src/Extension/Downloadkey.php
-
-		-
-			message: '#^Path in require_once\(\) "D\:\\apachefriends\\xampp\\htdocs\\j42\\administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
-			count: 1
+			count: 2
 			path: plugins/quickicon/downloadkey/src/Extension/Downloadkey.php
 
 		-
@@ -14285,6 +14339,30 @@ parameters:
 			identifier: property.protected
 			count: 3
 			path: templates/cassiopeia/error.php
+
+		-
+			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/component\.php" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: templates/cassiopeia_extended/component.php
+
+		-
+			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/error\.php" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: templates/cassiopeia_extended/error.php
+
+		-
+			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/index\.php" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: templates/cassiopeia_extended/index.php
+
+		-
+			message: '#^Path in require\(\) "[^"]*[/\\]templates/cassiopeia/offline\.php" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: templates/cassiopeia_extended/offline.php
 
 		-
 			message: '#^Access to protected property Joomla\\CMS\\Document\\ErrorDocument\:\:\$_error\.$#'
