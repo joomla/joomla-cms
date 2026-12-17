@@ -84,7 +84,7 @@ class FiltersField extends FormField
 
         foreach ($groups as $group) {
             if (!isset($this->value[$group->value])) {
-                $this->value[$group->value] = ['filter_type' => 'BL', 'filter_tags' => '', 'filter_attributes' => ''];
+                $this->value[$group->value] = ['filter_type' => '', 'filter_tags' => '', 'filter_attributes' => ''];
             }
 
             $group_filter = $this->value[$group->value];
@@ -106,6 +106,8 @@ class FiltersField extends FormField
                 . ' data-id="' . ($group->value) . '" '
                 . ' class="novalidate form-select"'
                 . '>';
+            $html[] = '					<option value=""' . ($group_filter['filter_type'] === '' ? ' selected="selected"' : '') . '>'
+                . Text::_('COM_CONFIG_FIELD_FILTERS_INHERITED') . '</option>';
             $html[] = '					<option value="BL"' . ($group_filter['filter_type'] == 'BL' ? ' selected="selected"' : '') . '>'
                 . Text::_('COM_CONFIG_FIELD_FILTERS_DEFAULT_FORBIDDEN_LIST') . '</option>';
             $html[] = '					<option value="CBL"' . ($group_filter['filter_type'] == 'CBL' ? ' selected="selected"' : '') . '>'
