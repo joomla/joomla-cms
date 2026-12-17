@@ -1287,6 +1287,9 @@ class JoomlaInstallerScript
             // From 6.2.0-beta2 to 6.2.0-beta3
             '/media/vendor/tinymce/langs/cy.min.js',
             '/media/vendor/tinymce/langs/cy.min.js.gz',
+            // From 6.2.2 to 6.2.3
+            '/administrator/components/com_admin/sql/updates/mysql/5.4.11-2026-11-13.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/5.4.11-2026-11-13.sql',
         ];
 
         $folders = [
