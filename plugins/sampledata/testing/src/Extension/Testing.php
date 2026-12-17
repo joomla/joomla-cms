@@ -46,6 +46,15 @@ final class Testing extends CMSPlugin implements SubscriberInterface
     private const TEST_USER_PASSWORD = 'joomla-testing';
 
     /**
+     * The note set on all items of the testing sample data which have a note field, so that they can be found and removed again
+     *
+     * @var    string
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private const SAMPLEDATA_NOTE = 'testing sampledata';
+
+    /**
      * Affects constructor behavior. If true, language files will be loaded automatically.
      *
      * @var    boolean
@@ -164,6 +173,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'created_user_id' => $user->id,
                 'language'        => '*',
                 'description'     => '',
+                'note'            => self::SAMPLEDATA_NOTE,
             ];
 
             try {
@@ -195,6 +205,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             'created_user_id' => $user->id,
             'language'        => '*',
             'description'     => '',
+            'note'            => self::SAMPLEDATA_NOTE,
         ];
 
         try {
@@ -226,6 +237,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 'created_user_id' => $user->id,
                 'language'        => '*',
                 'description'     => '',
+                'note'            => self::SAMPLEDATA_NOTE,
             ];
 
             try {
@@ -4922,9 +4934,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                 $module['published'] = 1;
             }
 
-            if (!isset($module['note'])) {
-                $module['note'] = '';
-            }
+            $module['note'] = self::SAMPLEDATA_NOTE;
 
             if (!isset($module['content'])) {
                 $module['content'] = '';
@@ -5124,7 +5134,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
                         $taskParams
                     )
                 ),
-                'note' => '',
+                'note' => self::SAMPLEDATA_NOTE,
             ];
 
             if (!$table->bind($data) || !$table->check() || !$table->store()) {
@@ -5657,7 +5667,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             'state'       => 1,
             'access'      => $access,
             'language'    => '*',
-            'note'        => '',
+            'note'        => self::SAMPLEDATA_NOTE,
             'description' => '',
             'params'      => '{"display_readonly":"1"}',
         ];
@@ -5702,7 +5712,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $field['name']          = 'testing-' . $key . '-' . $type;
             $field['label']         = $title;
             $field['description']   = '';
-            $field['note']          = '';
+            $field['note']          = self::SAMPLEDATA_NOTE;
             $field['default_value'] = '';
             $field['group_id']      = $groupId;
             $field['state']         = 1;
@@ -5800,6 +5810,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $category['level']           = $level;
             $category['alias']           = ApplicationHelper::stringURLSafe($category['title']);
             $category['associations']    = [];
+            $category['note']            = self::SAMPLEDATA_NOTE;
 
             // Set params to empty if not set
             if (!isset($category['params'])) {
@@ -5865,6 +5876,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $article['associations'] = [];
             $article['metakey']      = '';
             $article['metadesc']     = '';
+            $article['note']         = self::SAMPLEDATA_NOTE;
 
             // Set article to published if not set.
             if (!isset($article['state'])) {
@@ -6024,7 +6036,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
             $menuItem['alias']           = ApplicationHelper::stringURLSafe($menuItem['title']);
             $menuItem['published']       = 1;
             $menuItem['language']        = '*';
-            $menuItem['note']            = '';
+            $menuItem['note']            = self::SAMPLEDATA_NOTE;
             $menuItem['img']             = '';
             $menuItem['browserNav']      = 0;
             $menuItem['associations']    = [];
