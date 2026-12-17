@@ -96,6 +96,7 @@ class TemplateModel extends AdminModel
             $form->removeField('disable_htmllayout', 'params');
             $form->removeField('htmllayout', 'params');
             $form->removeField('disable_logofile', 'params');
+            $form->removeGroup('params.styles');
         }
 
         if (!$params->get('copy_mails')) {

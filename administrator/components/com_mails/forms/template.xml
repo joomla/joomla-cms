@@ -241,6 +241,102 @@
 				<option value="1">JENABLED</option>
 			</field>
 
+			<fields name="styles">
+				<field
+					name="fontFamily"
+					type="list"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_FONT_FAMILY"
+					default=""
+					validate="options"
+					showon=".disable_htmllayout!:0"
+				>
+					<option value="">JGLOBAL_USE_GLOBAL</option>
+					<option value="Arial, sans-serif">COM_MAILS_FIELD_MAILTEMPLATE_FONT_FAMILY_ARIAL</option>
+					<option value="'Times New Roman', serif">COM_MAILS_FIELD_MAILTEMPLATE_FONT_FAMILY_TIMES</option>
+				</field>
+
+				<field
+					name="backgroundColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_BACKGROUND_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="headerBackgroundColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_HEADER_BACKGROUND_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="headerTextColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_HEADER_TEXT_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="bodyBackgroundColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_BODY_BACKGROUND_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="bodyTextColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_BODY_TEXT_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="bodyLinkColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_BODY_LINK_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="footerBackgroundColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_FOOTER_BACKGROUND_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="footerTextColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_FOOTER_TEXT_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+
+				<field
+					name="footerLinkColor"
+					type="color"
+					label="COM_MAILS_FIELD_MAILTEMPLATE_FOOTER_LINK_COLOR"
+					default=""
+					filter="color"
+					showon=".disable_htmllayout!:0"
+				/>
+			</fields>
+
 		</fieldset>
 	</fields>
 </form>
