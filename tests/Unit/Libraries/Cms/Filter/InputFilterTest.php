@@ -21,6 +21,24 @@ use Joomla\Tests\Unit\UnitTestCase;
 class InputFilterTest extends UnitTestCase
 {
     /**
+     * The size of a single read performed by InputFilter::isSafeFile().
+     *
+     * @var    integer
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private const READ_CHUNK = 131072;
+
+    /**
+     * Temporary files created during the tests, removed on tear down.
+     *
+     * @var    string[]
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private $tmpFiles = [];
+
+    /**
      * @return  array
      *
      * @since   5.4.0
@@ -99,5 +117,133 @@ class InputFilterTest extends UnitTestCase
 
         $this->assertSame($input, $result);
         $this->assertLessThan(1.0, $time);
+    }
+
+    /**
+     * Remove any temporary files created during a test.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        foreach ($this->tmpFiles as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+
+        $this->tmpFiles = [];
+
+        parent::tearDown();
+    }
+
+    /**
+     * Write the given content to a temporary file and return a file descriptor
+     * array in the shape expected by InputFilter::isSafeFile().
+     *
+     * @param   string  $content  The raw file content.
+     * @param   string  $name     The reported (intended) file name.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function descriptorFor(string $content, string $name): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'jfilter');
+        file_put_contents($path, $content);
+        $this->tmpFiles[] = $path;
+
+        return [
+            'name'     => $name,
+            'type'     => 'application/octet-stream',
+            'tmp_name' => $path,
+            'error'    => 0,
+            'size'     => \strlen($content),
+        ];
+    }
+
+    /**
+     * A dangerous signature that straddles a read boundary must still be
+     * detected. Here the 17-byte "__HALT_COMPILER()" phar stub is positioned so
+     * that 11 of its bytes fall before the boundary, which previously defeated
+     * the (too small) overlap that is carried over between reads.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @testdox  Test that isSafeFile detects a phar stub spanning the read boundary
+     */
+    public function testIsSafeFileDetectsPharStubAcrossReadBoundary()
+    {
+        $stub    = '__HALT_COMPILER()';
+        $content = str_repeat('A', self::READ_CHUNK - 11) . $stub . str_repeat('B', 50000);
+
+        $this->assertFalse(
+            InputFilter::isSafeFile($this->descriptorFor($content, 'evil.jpg')),
+            'A phar stub spanning the read boundary must be detected as unsafe'
+        );
+    }
+
+    /**
+     * The same detection must hold at a later read boundary, not just the first.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @testdox  Test that isSafeFile detects a phar stub spanning a later read boundary
+     */
+    public function testIsSafeFileDetectsPharStubAcrossSecondReadBoundary()
+    {
+        $stub    = '__HALT_COMPILER()';
+        $content = str_repeat('A', (2 * self::READ_CHUNK) - 11) . $stub . str_repeat('B', 10000);
+
+        $this->assertFalse(
+            InputFilter::isSafeFile($this->descriptorFor($content, 'evil.jpg')),
+            'A phar stub spanning a later read boundary must also be detected as unsafe'
+        );
+    }
+
+    /**
+     * A PHP open tag spanning the read boundary must still be detected.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @testdox  Test that isSafeFile detects a php tag spanning the read boundary
+     */
+    public function testIsSafeFileDetectsPhpTagAcrossReadBoundary()
+    {
+        $content = str_repeat('A', self::READ_CHUNK - 3) . '<?php echo 1;' . str_repeat('B', 1000);
+
+        $this->assertFalse(
+            InputFilter::isSafeFile($this->descriptorFor($content, 'evil.png')),
+            'A <?php tag spanning the read boundary must be detected as unsafe'
+        );
+    }
+
+    /**
+     * A large, benign file that contains none of the scanned signatures must
+     * not be falsely reported as unsafe.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @testdox  Test that isSafeFile still accepts a large file without any dangerous signature
+     */
+    public function testIsSafeFileAllowsLargeBenignFile()
+    {
+        $content = str_repeat("\x89PNG\r\n\x1a\n", 60000);
+
+        $this->assertTrue(
+            InputFilter::isSafeFile($this->descriptorFor($content, 'image.png')),
+            'A large file without any dangerous signature must be considered safe'
+        );
     }
 }
