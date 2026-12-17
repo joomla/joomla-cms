@@ -80,6 +80,58 @@
           :aria-label="translate('COM_WORKFLOW_GRAPH_CONTROLS')"
         />
 
+        <Panel
+          v-if="stages.length > 1"
+          position="top-right"
+          class="arrange-panel d-flex align-items-center gap-2 p-2"
+        >
+          <label
+            for="workflow-stages-per-row"
+            class="text-nowrap"
+          >{{ translate('COM_WORKFLOW_GRAPH_STAGES_PER_ROW') }}</label>
+          <select
+            id="workflow-stages-per-row"
+            v-model.number="stagesPerRow"
+            class="form-select form-select-sm w-auto"
+            :disabled="arranging"
+          >
+            <option
+              v-for="n in [1, 2, 3, 4, 5, 6]"
+              :key="n"
+              :value="n"
+            >
+              {{ n }}
+            </option>
+          </select>
+          <button
+            type="button"
+            class="toolbar-button btn btn-secondary btn-sm d-flex align-items-center gap-1 text-nowrap"
+            :disabled="arranging"
+            :aria-busy="arranging ? 'true' : 'false'"
+            @click="arrangeStages()"
+          >
+            <span
+              v-if="arranging"
+              class="spinner-border spinner-border-sm"
+              aria-hidden="true"
+            />
+            <span
+              v-else
+              class="icon icon-sitemap"
+              aria-hidden="true"
+            />
+            {{ arranging ? translate('COM_WORKFLOW_GRAPH_ARRANGING') : translate('COM_WORKFLOW_GRAPH_ARRANGE_STAGES') }}
+          </button>
+          <button
+            v-if="cancellable"
+            type="button"
+            class="toolbar-button btn btn-outline-secondary btn-sm text-nowrap"
+            @click="cancelArrangeStages"
+          >
+            {{ translate('COM_WORKFLOW_GRAPH_ARRANGE_CANCEL') }}
+          </button>
+        </Panel>
+
         <ControlsPanel
           v-if="workflow?.canCreate"
           class="canvas-controls-panel"
@@ -155,11 +207,11 @@
 
 <script>
 import {
-  ref, computed, onMounted, onUnmounted, watch,
+  ref, computed, onMounted, onUnmounted, watch, provide, nextTick,
 } from 'vue';
 import { useStore } from 'vuex';
 import JoomlaDialog from 'joomla.dialog';
-import { VueFlow, useVueFlow } from '@vue-flow/core';
+import { VueFlow, Panel, useVueFlow } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import { MiniMap } from '@vue-flow/minimap';
 import stageNode from '../nodes/StageNode.vue';
@@ -169,6 +221,9 @@ import ControlsPanel from './ControlsPanel.vue';
 import { announce, setupDialogFocusHandlers } from '../../utils/focus-utils.es6.js';
 import { generatePositionedNodes, createSpecialNode } from '../../utils/positioning.es6.js';
 import { generateStyledEdges } from '../../utils/edges.es6.js';
+import { routeEdges } from '../../utils/untangle.es6.js';
+import { labelSize, arrangeLayout, jobKey } from '../../utils/arrange-job.es6.js';
+import workflowGraphApi from '../../app/WorkflowGraphApi.es6.js';
 import { setupGlobalShortcuts } from '../../utils/keyboard-manager.es6.js';
 import { debounce } from '../../utils/utils.es6';
 import AccessibilityFixer from '../../utils/accessibility-fixer.es6.js';
@@ -178,6 +233,7 @@ export default {
   name: 'WorkflowCanvas',
   components: {
     VueFlow,
+    Panel,
     Background,
     MiniMap,
     CustomControls,
@@ -198,7 +254,7 @@ export default {
   setup(props, { emit }) {
     const store = useStore();
     const {
-      fitView, zoomIn, zoomOut, viewport, setViewport, onViewportChange,
+      fitView, zoomIn, zoomOut, viewport, setViewport, onViewportChange, getNodes,
     } = useVueFlow();
 
     const isTransitionMode = ref(false);
@@ -463,6 +519,192 @@ export default {
       })), special];
     });
 
+    const routingEdges = computed(() => transitions.value.map((transition) => ({
+      id: String(transition.id),
+      source: transition.from_stage_id === -1 ? 'from_any' : String(transition.from_stage_id),
+      target: String(transition.to_stage_id),
+      title: transition.title,
+    })));
+
+    /**
+     * Routes of all transitions, recomputed whenever a stage moves or changes size:
+     * every line gets its own place on the side of a box and its own lane,
+     * so no two lines coincide. Edges without a route (stage not measured yet)
+     * fall back to CustomEdge's own path.
+     */
+    const routes = computed(() => {
+      const rects = new Map();
+      getNodes.value.forEach((node) => {
+        const width = node.dimensions?.width;
+        const height = node.dimensions?.height;
+        if (!width || !height) return;
+        const position = node.computedPosition || node.position;
+        rects.set(String(node.id), {
+          x: position.x, y: position.y, w: width, h: height,
+        });
+      });
+      const result = {};
+      routeEdges(rects, routingEdges.value, { labelSize, rtl: document.documentElement.dir === 'rtl' }).forEach((route) => {
+        result[route.id] = route;
+      });
+      return result;
+    });
+    provide('workflowRoutes', routes);
+
+    const STAGES_PER_ROW_KEY = 'joomla.workflowGraph.stagesPerRow';
+    // the user's own choice, remembered in this browser; otherwise 3
+    const stagesPerRow = ref(Math.min(6, Math.max(1, parseInt(window.localStorage?.getItem(STAGES_PER_ROW_KEY), 10) || 3)));
+    watch(stagesPerRow, (value) => window.localStorage?.setItem(STAGES_PER_ROW_KEY, String(value)));
+    const arranging = ref(false);
+    const cancellable = ref(false);
+    let layoutWorker = null;
+    let cancelArrange = null;
+
+    function stopLayoutWorker() {
+      if (layoutWorker) layoutWorker.terminate();
+      layoutWorker = null;
+      cancelArrange = null;
+      cancellable.value = false;
+    }
+    onUnmounted(stopLayoutWorker);
+
+    /**
+     * Run the arrange job in the layout worker, off the page's main thread, so the
+     * editor stays responsive and the search can be cancelled. Resolves with the
+     * result, or with null when cancelled; rejects when there is no worker or it fails.
+     */
+    function arrangeInWorker(job, onProgress) {
+      const { layoutWorkerUrl } = Joomla.getOptions('com_workflow', {});
+      if (!layoutWorkerUrl || typeof Worker === 'undefined') {
+        return Promise.reject(new Error('No layout worker available'));
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          layoutWorker = new Worker(layoutWorkerUrl);
+        } catch (error) {
+          reject(error);
+          return;
+        }
+        cancelArrange = () => {
+          stopLayoutWorker();
+          resolve(null);
+        };
+        cancellable.value = true;
+        layoutWorker.addEventListener('message', ({ data }) => {
+          if (data.type === 'progress') {
+            onProgress(data);
+            return;
+          }
+          stopLayoutWorker();
+          if (data.type === 'done') resolve(data);
+          else reject(new Error(data.message));
+        });
+        layoutWorker.addEventListener('error', (event) => {
+          event.preventDefault();
+          stopLayoutWorker();
+          reject(new Error(event.message || 'The layout worker failed'));
+        });
+        layoutWorker.postMessage({ job });
+      });
+    }
+
+    function cancelArrangeStages() {
+      if (cancelArrange) cancelArrange();
+    }
+
+    /**
+     * Arrange the stages with as few crossings as possible, in reading order:
+     * one column (1 stage per row), or a grid of at most stagesPerRow columns.
+     * While the search runs, the canvas shows the best drawing so far; Cancel puts
+     * the stages back where they were. Positions are saved only at the end.
+     * initial: arranging a workflow that is opened for the first time; its positions
+     * are saved only when the user may save them.
+     */
+    async function arrangeStages(initial = false) {
+      const measured = getNodes.value.filter((node) => node.id !== 'from_any' && node.dimensions?.width);
+      if (measured.length < 2 || arranging.value) return;
+      arranging.value = true;
+      const ids = new Set(measured.map((node) => String(node.id)));
+      const original = measured.map((node) => ({ id: String(node.id), x: node.position.x, y: node.position.y }));
+      const defaultStage = stages.value.find((stage) => stage.default);
+      const fromAny = getNodes.value.find((node) => node.id === 'from_any');
+      const origin = fromAny ? fromAny.position.y + 200 : 0;
+      const job = {
+        nodes: measured.map((node) => ({ id: String(node.id), width: node.dimensions.width, height: node.dimensions.height })),
+        edges: routingEdges.value.filter((edge) => ids.has(edge.source) && ids.has(edge.target)),
+        roots: defaultStage ? [String(defaultStage.id)] : [],
+        perRow: stagesPerRow.value,
+        // a right-to-left language reads the workflow from the right
+        rtl: document.documentElement.dir === 'rtl',
+      };
+      const place = (positions) => Promise.all(Object.entries(positions).map(([id, position]) => store.dispatch('updateStagePosition', {
+        id, x: position.x + 100, y: position.y + origin,
+      })));
+      const restore = () => Promise.all(original.map((position) => store.dispatch('updateStagePosition', position)));
+
+      const key = jobKey(job);
+      const { workflowId } = store.state;
+
+      try {
+        // an arrangement found earlier for exactly this graph, these sizes and this
+        // number of stages per row; if the server does not answer quickly, search
+        const stored = await Promise.race([
+          workflowGraphApi.getArrangedLayout(workflowId, key).catch(() => null),
+          new Promise((resolve) => { setTimeout(() => resolve(null), 3000); }),
+        ]);
+        const complete = stored && job.nodes.every((node) => stored[node.id]);
+
+        let result = complete ? { positions: stored } : null;
+        if (!result) {
+          try {
+            result = await arrangeInWorker(job, (progress) => place(progress.positions));
+          } catch (workerError) {
+            // No worker (an old browser, or blocked by the site's security policy):
+            // run the search here; the page waits until it is done.
+            await restore();
+            await new Promise((resolve) => { setTimeout(resolve, 30); });
+            result = arrangeLayout(job);
+          }
+          if (!result) {
+            await restore();
+            announce(liveRegion.value, translate('COM_WORKFLOW_GRAPH_ARRANGE_CANCELLED'));
+            return;
+          }
+          // for the next time; a failure only means searching again then
+          workflowGraphApi.storeArrangedLayout(workflowId, key, result.positions).catch(() => {});
+        }
+        await place(result.positions);
+        if (!initial || Joomla.getOptions('com_workflow', {}).canSavePositions) {
+          saveStatus.value = 'unsaved';
+          updateSaveMessage();
+          saveNodePosition();
+        }
+        announce(liveRegion.value, translate(complete ? 'COM_WORKFLOW_GRAPH_STAGES_ARRANGED_STORED' : 'COM_WORKFLOW_GRAPH_STAGES_ARRANGED'));
+        await nextTick();
+        fitView({ padding: 0.4, duration: 300 });
+      } catch (error) {
+        await restore();
+        notifications.error(translate('COM_WORKFLOW_GRAPH_ARRANGE_FAILED'));
+      } finally {
+        stopLayoutWorker();
+        arranging.value = false;
+      }
+    }
+
+    // A workflow whose stages have no stored positions yet (it is opened for the
+    // first time) is arranged as soon as all its stages are measured
+    let arrangedOnOpen = false;
+    const allMeasured = computed(() => {
+      const nodes = getNodes.value.filter((node) => node.id !== 'from_any');
+      return nodes.length > 1 && nodes.every((node) => node.dimensions?.width);
+    });
+    watch([allMeasured, loading], () => {
+      if (arrangedOnOpen || loading.value || !allMeasured.value || !store.state.unarranged) return;
+      arrangedOnOpen = true;
+      store.commit('SET_UNARRANGED', false);
+      arrangeStages(true);
+    }, { immediate: true });
+
     const styledEdges = computed(() => generateStyledEdges(transitions.value, {
       selectedId: selectedTransition.value,
     }).map((edge) => ({
@@ -566,6 +808,11 @@ export default {
       addTransition,
       clearSelection,
       handleNodeDragStop,
+      arrangeStages,
+      cancelArrangeStages,
+      stagesPerRow,
+      arranging,
+      cancellable,
     };
   },
 };

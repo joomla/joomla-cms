@@ -9,6 +9,8 @@ export default {
     state.workflow = workflow;
   },
   SET_STAGES(state, stages) {
+    const stored = (value) => typeof value === 'number' && !Number.isNaN(value);
+    state.unarranged = stages.length > 1 && !stages.some((stage) => stored(stage?.position?.x) && stored(stage?.position?.y));
     state.stages = stages.map((stage, idx) => ({
       ...stage,
       position: {
@@ -29,6 +31,9 @@ export default {
   },
   SET_ERROR(state, error) {
     state.error = error;
+  },
+  SET_UNARRANGED(state, unarranged) {
+    state.unarranged = unarranged;
   },
   UPDATE_STAGE_POSITION(state, { id, x, y }) {
     state.stages = state.stages.map((stage) => {
