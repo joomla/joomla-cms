@@ -9,94 +9,24 @@
 
 namespace Joomla\CMS\Document;
 
-use Psr\Link\EvolvableLinkProviderInterface;
+use Joomla\Preload\PreloadManagerInterface as FrameworkPreloadManagerInterface;
 
 \defined('_JEXEC') or die;
 
-/**
- * Joomla! Preload Manager Interface
- *
- * @since  4.0.0
- */
-interface PreloadManagerInterface
-{
-    /**
-     * Get the link provider
-     *
-     * @return  EvolvableLinkProviderInterface
-     *
-     * @since   4.0.0
-     */
-    public function getLinkProvider(): EvolvableLinkProviderInterface;
+// The interface is an alias of the framework interface, so that both names are interchangeable in type declarations.
+class_alias(FrameworkPreloadManagerInterface::class, PreloadManagerInterface::class);
+// phpcs:enable PSR1.Files.SideEffects
 
+// This is never executed, it only makes the deprecated interface known to IDEs and static analysers.
+if (false) {
     /**
-     * Set the link provider
+     * Joomla! Preload Manager Interface
      *
-     * @param   EvolvableLinkProviderInterface  $linkProvider  The link provider
-     *
-     * @return  $this
-     *
-     * @since   4.0.0
+     * @since  4.0.0
+     * @deprecated  __DEPLOY_VERSION__ will be removed in 8.0
+     *              Use Joomla\Preload\PreloadManagerInterface directly
      */
-    public function setLinkProvider(EvolvableLinkProviderInterface $linkProvider);
-
-    /**
-     * Preloads a resource.
-     *
-     * @param   string  $uri         A public path
-     * @param   array   $attributes  The attributes of this link (e.g. "array('as' => true)", "array('crossorigin' => 'use-credentials')")
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function preload(string $uri, array $attributes = []);
-
-    /**
-     * Resolves a resource origin as early as possible.
-     *
-     * @param   string  $uri         A public path
-     * @param   array   $attributes  The attributes of this link (e.g. "array('as' => true)", "array('pr' => 0.5)")
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function dnsPrefetch(string $uri, array $attributes = []);
-
-    /**
-     * Initiates an early connection to a resource (DNS resolution, TCP handshake, TLS negotiation).
-     *
-     * @param   string  $uri         A public path
-     * @param   array   $attributes  The attributes of this link (e.g. "array('as' => true)", "array('pr' => 0.5)")
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function preconnect(string $uri, array $attributes = []);
-
-    /**
-     * Indicates to the client that it should prefetch this resource.
-     *
-     * @param   string  $uri         A public path
-     * @param   array   $attributes  The attributes of this link (e.g. "array('as' => true)", "array('pr' => 0.5)")
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function prefetch(string $uri, array $attributes = []);
-
-    /**
-     * Indicates to the client that it should prerender this resource.
-     *
-     * @param   string  $uri         A public path
-     * @param   array   $attributes  The attributes of this link (e.g. "array('as' => true)", "array('pr' => 0.5)")
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function prerender(string $uri, array $attributes = []);
+    interface PreloadManagerInterface extends FrameworkPreloadManagerInterface
+    {
+    }
 }
