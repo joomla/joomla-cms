@@ -1068,13 +1068,24 @@ class Query
                 $this->operators[] = $terms[$i];
 
                 // Tokenize the next term (current plus one).
-                $others = $this->filterTokens($this->tokenizePhrase($terms[$i + 1], $lang), $params);
+                $others = $this->tokenizePhrase($terms[$i + 1], $lang);
 
-                if (!$others) {
-                    continue;
+                /*
+                 * An item is excluded as soon as it contains one of the excluded terms. A phrase can only be
+                 * excluded when it fits into a single token, otherwise every item containing just one word or
+                 * one part of the phrase would be excluded. Such a phrase is ignored instead.
+                 */
+                if (\count($others) > 1) {
+                    foreach ($others as $other) {
+                        $pending[] = [$other, false, 'ignored'];
+                    }
+
+                    $others = [];
                 }
 
-                // Add the next tokens to the stack, they are not required.
+                $others = $this->filterTokens($others, $params);
+
+                // Add the next token to the stack, it is not required.
                 foreach ($others as $other) {
                     $pending[] = [$other, false, 'excluded'];
                 }
@@ -1159,12 +1170,18 @@ class Query
          * Now that all tokens of the query are known, resolve them against the
          * terms table in one go instead of running a query per token.
          */
-        $this->getTokensData(array_column($pending, 0));
+        $this->getTokensData(array_column(array_filter($pending, static fn ($entry) => $entry[2] !== 'ignored'), 0));
 
         // Distribute the tokens over the stacks in the order they were collected.
         foreach ($pending as [$token, $required, $stack]) {
             // Set the required flag for the token.
             $token->required = $required;
+
+            if ($stack === 'ignored') {
+                $this->ignored[] = $token;
+
+                continue;
+            }
 
             if ($stack === 'excluded') {
                 if ((bool) $token->matches) {
@@ -1320,7 +1337,7 @@ class Query
      *
      * @return  Token[]  The array of Token objects.
      *
-     * @since   6.2.0
+     * @since   __DEPLOY_VERSION__
      * @throws  \Exception on database error.
      */
     protected function getTokensData(array $tokens)
@@ -1492,7 +1509,7 @@ class Query
      *
      * @return  string  The placeholder of the bound value.
      *
-     * @since   6.2.0
+     * @since   __DEPLOY_VERSION__
      */
     private function bindTerm(QueryInterface $query, $value, array &$bound)
     {
@@ -1513,7 +1530,7 @@ class Query
      *
      * @return  string  The select expression including its column alias.
      *
-     * @since   6.2.0
+     * @since   __DEPLOY_VERSION__
      */
     private function buildTokenMarker(array $cases)
     {
@@ -1534,7 +1551,7 @@ class Query
      *
      * @return  void
      *
-     * @since   6.2.0
+     * @since   __DEPLOY_VERSION__
      */
     private function addMatch(Token $token, $match)
     {
@@ -1553,7 +1570,7 @@ class Query
      *
      * @return  void
      *
-     * @since   6.2.0
+     * @since   __DEPLOY_VERSION__
      * @throws  \Exception on database error.
      */
     private function suggestTokens(array $tokens)
