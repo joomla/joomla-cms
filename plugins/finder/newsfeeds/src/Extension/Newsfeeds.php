@@ -143,8 +143,6 @@ final class Newsfeeds extends Adapter implements SubscriberInterface
 
         if ($context === 'com_newsfeeds.newsfeed') {
             $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
         } else {
             return;
         }
