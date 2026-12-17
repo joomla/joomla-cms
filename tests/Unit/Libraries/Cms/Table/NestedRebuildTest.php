@@ -15,6 +15,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\Dispatcher;
 use Joomla\Tests\Unit\UnitTestCase;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /**
  * Tests for the query behaviour of Nested::rebuild().
@@ -181,12 +182,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  The whole adjacency list is read in a single query
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('The whole adjacency list is read in a single query')]
     public function testTheAdjacencyListIsReadInOneQuery()
     {
         $rows = [1 => ['parent_id' => 0, 'lft' => 0, 'rgt' => 0, 'level' => 0, 'alias' => 'root', 'path' => '', 'ordering' => 0]];
@@ -208,12 +208,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  Only the rows whose values change are written
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Only the rows whose values change are written')]
     public function testOnlyChangedRowsAreWritten()
     {
         $rows = $this->correctTree();
@@ -231,12 +230,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  A tree that is already correct is not written at all
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A tree that is already correct is not written at all')]
     public function testACorrectTreeIsNotWritten()
     {
         $table = $this->createTable($this->fullColumns(), $this->correctTree());
@@ -248,12 +246,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  A wrong path alone is enough to make a row dirty
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A wrong path alone is enough to make a row dirty')]
     public function testAWrongPathMakesARowDirty()
     {
         $rows = $this->correctTree();
@@ -270,12 +267,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  Writes are wrapped in a transaction
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Writes are wrapped in a transaction')]
     public function testWritesAreWrappedInATransaction()
     {
         $rows           = $this->correctTree();
@@ -289,12 +285,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  A failing write rolls the transaction back and rethrows
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A failing write rolls the transaction back and rethrows')]
     public function testAFailingWriteRollsBack()
     {
         $rows           = $this->correctTree();
@@ -315,12 +310,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  A cycle in the adjacency list throws instead of looping forever
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A cycle in the adjacency list throws instead of looping forever')]
     public function testACycleThrows()
     {
         $rows = [
@@ -338,12 +332,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  A node that points at itself is reported as a cycle
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A node that points at itself is reported as a cycle')]
     public function testASelfReferenceIsACycle()
     {
         $rows = [
@@ -367,12 +360,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  Siblings are sorted by the ordering column when the table has one
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Siblings are sorted by the ordering column when the table has one')]
     public function testSiblingsAreSortedByOrderingWhenPresent()
     {
         $rows = [
@@ -396,12 +388,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  Siblings are sorted by lft when the table has no ordering column
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Siblings are sorted by lft when the table has no ordering column')]
     public function testSiblingsAreSortedByLeftWithoutAnOrderingColumn()
     {
         $columns = ['id', 'parent_id', 'lft', 'rgt', 'level', 'alias', 'path'];
@@ -426,12 +417,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  Only the columns the table actually has are written
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Only the columns the table actually has are written')]
     public function testOnlyExistingColumnsAreWritten()
     {
         // An assets style table: no alias, no level, no path, no ordering.
@@ -457,12 +447,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  Nodes outside the subtree being rebuilt are never written
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Nodes outside the subtree being rebuilt are never written')]
     public function testNodesOutsideTheSubtreeAreNotWritten()
     {
         $rows = $this->correctTree();
@@ -483,12 +472,11 @@ class NestedRebuildTest extends UnitTestCase
     }
 
     /**
-     * @testdox  The virtual parent 0 is computed but never written
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('The virtual parent 0 is computed but never written')]
     public function testTheVirtualParentIsNotWritten()
     {
         $rows = $this->correctTree();
