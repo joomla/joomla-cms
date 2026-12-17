@@ -383,6 +383,8 @@ class Indexer
         // Truncate the tokens aggregate table.
         $db->truncateTable('#__finder_tokens_aggregate');
 
+        $formats = $item->getPropertyFormats();
+
         /*
          * Process the item's content. The items can customize their
          * processing instructions to define extra properties to process
@@ -395,6 +397,12 @@ class Indexer
                 if (empty($item->$property)) {
                     continue;
                 }
+
+                /**
+                 * Discover the parser to use. For legacy reasons a set $format takes precedence,
+                 * otherwise we use the format that is set or fallback to html
+                 */
+                $parseFormat = $format == 'html' ? ($formats[$property] ?? 'html') : $format;
 
                 // Tokenize the property.
                 if (\is_array($item->$property)) {
@@ -411,7 +419,7 @@ class Indexer
                         }
 
                         // Tokenize a string of content and add it to the database.
-                        $count += $this->tokenizeToDb($ip, $group, $item->language, $format, $count);
+                        $count += $this->tokenizeToDb($ip, $group, $item->language, $parseFormat, $count);
 
                         // Check if we're approaching the memory limit of the token table.
                         if ($count > static::$state->options->get('memory_table_limit', 7500)) {
@@ -431,7 +439,7 @@ class Indexer
                     }
 
                     // Tokenize a string of content and add it to the database.
-                    $count += $this->tokenizeToDb($item->$property, $group, $item->language, $format, $count);
+                    $count += $this->tokenizeToDb($item->$property, $group, $item->language, $parseFormat, $count);
 
                     // Check if we're approaching the memory limit of the token table.
                     if ($count > static::$state->options->get('memory_table_limit', 7500)) {
@@ -817,8 +825,9 @@ class Indexer
     /**
      * Method to parse input, tokenize it, and then add it to the database.
      *
-     * @param   string|resource  $input    String or resource to use as input. A resource input will automatically be chunked to conserve
-     *                                     memory. Strings will be chunked if longer than 2K in size.
+     * @param   string|resource  $input    String or resource to use as input. A resource input in a plain text format (html, txt)
+     *                                     will automatically be chunked to conserve memory, other formats are read in one go.
+     *                                     Strings will be chunked by the parser if longer than 32K in size.
      * @param   integer          $context  The context of the input. See context constants.
      * @param   string           $lang     The language of the input.
      * @param   string           $format   The format of the input.
@@ -836,12 +845,24 @@ class Indexer
             return $count;
         }
 
+        /*
+         * Only plain text formats can be cut into pieces at a space character. Other formats like RTF have
+         * a structure which spans the whole document, so a resource is read completely for them.
+         */
+        if (\is_resource($input) && !\in_array($format, ['html', 'txt'], true)) {
+            $input = stream_get_contents($input);
+
+            if ($input === false || $input === '') {
+                return $count;
+            }
+        }
+
         // If the input is a resource, batch the process out.
         if (\is_resource($input)) {
             // Batch the process out to avoid memory limits.
             while (!feof($input)) {
                 // Read into the buffer.
-                $buffer .= fread($input, 2048);
+                $buffer .= fread($input, 32768);
 
                 /*
                  * If we haven't reached the end of the file, seek to the last
