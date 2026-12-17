@@ -92,7 +92,8 @@
             document.getElementById(`finder-${context[0].replace(/\s+/g, '-').toLowerCase()}`).innerHTML = Joomla.sanitizeHtml(`${json.pluginState[context[0]].offset} of ${json.pluginState[context[0]].total}`);
           });
         }
-        if (offset < totalItems) {
+        // Stop when a batch didn't index anything, even if the item count says otherwise.
+        if (offset < totalItems && (json.start || json.batchOffset > 0)) {
           getRequest('indexer.batch');
         } else if (!optimized) {
           optimized = true;
