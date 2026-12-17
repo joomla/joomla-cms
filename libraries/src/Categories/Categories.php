@@ -17,9 +17,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\DatabaseNotFoundException;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories Class.
@@ -375,6 +373,19 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
 
             if ($this->_options['published'] == 1) {
                 $subQuery->where($db->quoteName($db->escape('i.' . $this->_statefield)) . ' = 1');
+
+                if (isset($this->_options['check_dates']) && $this->_options['check_dates']) {
+                    $nullDate = $db->getNullDate();
+                    $nowDate  = Factory::getDate()->toSql();
+
+                    $subQuery->where('(' . $db->quoteName('i.publish_up') . ' IS NULL OR ' . $db->quoteName('i.publish_up') . ' = :nullDate1 OR ' . $db->quoteName('i.publish_up') . ' <= :nowDate1)')
+                        ->where('(' . $db->quoteName('i.publish_down') . ' IS NULL OR ' . $db->quoteName('i.publish_down') . ' = :nullDate2 OR ' . $db->quoteName('i.publish_down') . ' >= :nowDate2)');
+
+                    $query->bind(':nullDate1', $nullDate)
+                        ->bind(':nowDate1', $nowDate)
+                        ->bind(':nullDate2', $nullDate)
+                        ->bind(':nowDate2', $nowDate);
+                }
             }
 
             if ($this->_options['currentlang'] !== 0) {

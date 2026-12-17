@@ -16,9 +16,7 @@ use Joomla\CMS\MVC\View\AbstractView;
 use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\Component\Contact\Site\Model\ContactModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to create a VCF for a contact item
@@ -101,7 +99,11 @@ class VcfView extends AbstractView
 
         $rev = date('c', strtotime($item->modified));
 
-        Factory::getApplication()->setHeader('Content-disposition', 'attachment; filename="' . $card_name . '.vcf"', true);
+        Factory::getApplication()->setHeader(
+            'Content-disposition',
+            'attachment; filename="' . str_replace('"', '', $card_name) . '.vcf"',
+            true
+        );
 
         $vcard   = [];
         $vcard[] = 'BEGIN:VCARD';

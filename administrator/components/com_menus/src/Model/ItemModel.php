@@ -29,9 +29,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Item Model for Menus.
@@ -233,6 +231,15 @@ class ItemModel extends AdminModel
                 // Not fatal error
                 $this->setError(Text::sprintf('JGLOBAL_BATCH_MOVE_ROW_NOT_FOUND', $pk));
                 continue;
+            }
+
+            // Check that the user is allowed to access the item
+            $itemMenuTypeId = (int) $this->getMenuTypeId($table->menutype);
+
+            if ($table->menutype === 'main' || !$user->authorise('core.edit', 'com_menus.menu.' . $itemMenuTypeId)) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+                return false;
             }
 
             // Copy is a bit tricky, because we also need to copy the children
@@ -529,11 +536,15 @@ class ItemModel extends AdminModel
             // Disable fields for display.
             $form->setFieldAttribute('menuordering', 'disabled', 'true');
             $form->setFieldAttribute('published', 'disabled', 'true');
+            $form->setFieldAttribute('publish_up', 'disabled', 'true');
+            $form->setFieldAttribute('publish_down', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is an article you can edit.
             $form->setFieldAttribute('menuordering', 'filter', 'unset');
             $form->setFieldAttribute('published', 'filter', 'unset');
+            $form->setFieldAttribute('publish_up', 'filter', 'unset');
+            $form->setFieldAttribute('publish_down', 'filter', 'unset');
         }
 
         // Filter available menus
@@ -934,7 +945,16 @@ class ItemModel extends AdminModel
 
         if (!$app->isClient('api')) {
             $parentId = $app->getUserState('com_menus.edit.item.parent_id');
-            $menuType = $app->getUserStateFromRequest('com_menus.items.menutype', 'menutype', '', 'string');
+
+            /**
+             * When editing an existing item, read menutype from request only (don't update session).
+             * When creating a new item, use getUserStateFromRequest which updates the session so that Save & Close returns to the new item's menu.
+             */
+            if ($pk) {
+                $menuType = $app->getInput()->getString('menutype', '');
+            } else {
+                $menuType = $app->getUserStateFromRequest('com_menus.items.menutype', 'menutype', '', 'string');
+            }
         } else {
             $parentId = null;
             $menuType = $app->getInput()->get('com_menus.items.menutype');
@@ -963,8 +983,8 @@ class ItemModel extends AdminModel
         // Forced client id will override/clear menuType if conflicted
         $forcedClientId = $app->getInput()->get('client_id', null, 'string');
 
-        if (!$app->isClient('api')) {
-            // Set the menu type and client id on the list view state, so we return to this menu after saving.
+        if (!$app->isClient('api') && !$pk) {
+            // Set the menu type and client id on the list view state (when creating new item), so we return to this menu after saving.
             $app->setUserState('com_menus.items.menutype', $menuType);
             $app->setUserState('com_menus.items.client_id', $clientId);
         }
@@ -1041,6 +1061,52 @@ class ItemModel extends AdminModel
         $menu = $this->getMenuType($menutype);
 
         return (int) $menu->id;
+    }
+
+    /**
+     * Gets the parent items for a given menu type.
+     *
+     * @param   string  $menutype  The menu type.
+     *
+     * @return  array  An array of menu item objects with id, title, and level properties.
+     *
+     * @since   6.1.3
+     */
+    public function getParentItems(string $menutype): array
+    {
+        $db       = $this->getDatabase();
+        $clientId = $menutype === 'main' ? 1 : 0;
+
+        if ($menutype !== 'main') {
+            $clientQuery = $db->createQuery()
+                ->select($db->quoteName('client_id'))
+                ->from($db->quoteName('#__menu_types'))
+                ->where($db->quoteName('menutype') . ' = :menutype')
+                ->bind(':menutype', $menutype);
+            $clientId = (int) $db->setQuery($clientQuery)->loadResult();
+        }
+
+        $query = $db->createQuery()
+            ->select(
+                [
+                    $db->quoteName('id'),
+                    $db->quoteName('title'),
+                    $db->quoteName('level'),
+                ]
+            )
+            ->from($db->quoteName('#__menu'))
+            ->where(
+                [
+                    $db->quoteName('menutype') . ' = :menutype',
+                    $db->quoteName('client_id') . ' = :clientId',
+                ]
+            )
+            ->whereIn($db->quoteName('published'), [0, 1], ParameterType::INTEGER)
+            ->bind(':menutype', $menutype)
+            ->bind(':clientId', $clientId, ParameterType::INTEGER)
+            ->order($db->quoteName('lft'));
+
+        return $db->setQuery($query)->loadObjectList() ?: [];
     }
 
     /**
