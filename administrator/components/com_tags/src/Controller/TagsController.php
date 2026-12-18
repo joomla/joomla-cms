@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Tags\Administrator\Controller;
 
+use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\Response\JsonResponse;
@@ -93,5 +94,41 @@ class TagsController extends AdminController
         $result['name']   = Text::plural('COM_TAGS_N_QUICKICON', $amount);
 
         echo new JsonResponse($result);
+    }
+
+    /**
+     * Method to search tags with AJAX
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function searchAjax()
+    {
+        $user = $this->app->getIdentity();
+
+        // Receive request data
+        $filters = [
+            'like'      => trim($this->input->get('like', '', 'string')),
+            'title'     => trim($this->input->get('title', '', 'string')),
+            'flanguage' => $this->input->get('flanguage', null, 'word'),
+            'published' => $this->input->get('published', 1, 'int'),
+            'parent_id' => $this->input->get('parent_id', 0, 'int'),
+            'access'    => $user->getAuthorisedViewLevels(),
+        ];
+
+        if ((!$user->authorise('core.edit.state', 'com_tags')) && (!$user->authorise('core.edit', 'com_tags'))) {
+            // Filter on published for those who do not have edit or edit.state rights.
+            $filters['published'] = 1;
+        }
+
+        $results = TagsHelper::searchTags($filters);
+
+        if ($results) {
+            // Output a JSON object
+            echo json_encode($results);
+        }
+
+        $this->app->close();
     }
 }
