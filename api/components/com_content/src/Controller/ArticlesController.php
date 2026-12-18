@@ -101,16 +101,6 @@ class ArticlesController extends ApiController
             $this->modelState->set('filter.stage', $filter->clean($apiFilterInfo['stage'], 'INT'));
         }
 
-        $apiListInfo = $this->input->get('list', [], 'array');
-
-        if (\array_key_exists('ordering', $apiListInfo)) {
-            $this->modelState->set('list.ordering', $filter->clean($apiListInfo['ordering'], 'STRING'));
-        }
-
-        if (\array_key_exists('direction', $apiListInfo)) {
-            $this->modelState->set('list.direction', $filter->clean($apiListInfo['direction'], 'STRING'));
-        }
-
         return parent::displayList();
     }
 
