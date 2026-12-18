@@ -15,6 +15,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\User\User;
+use Joomla\Component\Users\Administrator\DataShape\MethodDescriptor;
 use Joomla\Component\Users\Administrator\DataShape\SetupRenderOptions;
 use Joomla\Component\Users\Administrator\Helper\Mfa as MfaHelper;
 use Joomla\Component\Users\Administrator\Table\MfaTable;
@@ -59,7 +60,10 @@ class MethodModel extends BaseDatabaseModel
             ];
         }
 
-        return $this->mfaMethods[$method];
+        $descriptor = $this->mfaMethods[$method];
+
+        // MFA plugins describe their Methods with MethodDescriptor objects; only the built-in backup codes are an array.
+        return $descriptor instanceof MethodDescriptor ? $descriptor->asArray() : $descriptor;
     }
 
     /**
