@@ -408,11 +408,7 @@ class UpdateModel extends BaseDatabaseModel
         }
 
         // Remove protocol, path and query string from URL
-        $basename = basename($packageURL);
-
-        if (str_contains($basename, '?')) {
-            $basename = substr($basename, 0, strpos($basename, '?'));
-        }
+        $basename = $this->getPackageFileName($packageURL);
 
         // Find the path to the temp directory and the local package.
         $tempdir  = (string) InputFilter::getInstance(
@@ -460,7 +456,48 @@ class UpdateModel extends BaseDatabaseModel
 
         $response['check'] = $this->isChecksumValid($target, $updateInfo['object']);
 
+        // Do not keep a package that failed the check, the next attempt would use it again instead of downloading
+        if ($response['check'] === false && is_file($target)) {
+            try {
+                File::delete($target);
+            } catch (FilesystemException) {
+                // The controller reports the failed check
+            }
+        }
+
         return $response;
+    }
+
+    /**
+     * Returns the name the update package is stored with in the temp directory. The name is taken from the
+     * download URL, reduced to the characters that are safe in a file name and always ends with .zip.
+     *
+     * @param   string  $url  The URL of the update package
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getPackageFileName(string $url): string
+    {
+        // Remove protocol, path and query string from URL
+        $name = basename($url);
+
+        if (str_contains($name, '?')) {
+            $name = substr($name, 0, strpos($name, '?'));
+        }
+
+        $name = File::makeSafe($name);
+
+        if ($name === '') {
+            $name = 'joomla-update-package';
+        }
+
+        if (strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'zip') {
+            $name .= '.zip';
+        }
+
+        return $name;
     }
 
     /**
@@ -865,7 +902,7 @@ class UpdateModel extends BaseDatabaseModel
         if (empty($basename)) {
             $updateInfo = $this->getUpdateInformation();
             $packageURL = $updateInfo['object']->downloadurl->_data;
-            $basename   = basename($packageURL);
+            $basename   = $this->getPackageFileName($packageURL);
         }
 
         // Get the package name.
