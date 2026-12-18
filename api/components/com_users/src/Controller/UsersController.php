@@ -15,7 +15,7 @@ use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\ApiController;
 use Joomla\CMS\User\UserHelper;
-use Joomla\Component\Fields\Administrator\Traits\ApiCustomFieldsTrait;
+use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -29,8 +29,6 @@ use Tobscure\JsonApi\Exception\InvalidParameterException;
  */
 class UsersController extends ApiController
 {
-    use ApiCustomFieldsTrait;
-
     /**
      * The content type of the item.
      *
@@ -58,7 +56,14 @@ class UsersController extends ApiController
      */
     protected function preprocessSaveData(array $data): array
     {
-        $data = $this->prepareCustomFieldValues($data, 'com_users.user');
+        foreach (FieldsHelper::getFields('com_users.user') as $field) {
+            if (isset($data[$field->name])) {
+                !isset($data['com_fields']) && $data['com_fields'] = [];
+
+                $data['com_fields'][$field->name] = $data[$field->name];
+                unset($data[$field->name]);
+            }
+        }
 
         if ($this->input->getMethod() === 'PATCH') {
             $body = $this->input->get('data', json_decode($this->input->json->getRaw(), true), 'array');
