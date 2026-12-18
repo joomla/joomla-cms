@@ -73,8 +73,9 @@ class ArticlesHelper implements DatabaseAwareInterface
         $user = $app->getIdentity();
 
         // Access filter
-        $access     = !ComponentHelper::getParams('com_content')->get('show_noauth');
-        $authorised = Access::getAuthorisedViewLevels($user->id);
+        $contentParams = ComponentHelper::getParams('com_content');
+        $access        = !$contentParams->get('show_noauth');
+        $authorised    = Access::getAuthorisedViewLevels($user->id);
         $articles->setState('filter.access', $access);
 
         // Prep for Normal or Dynamic Modes
@@ -413,11 +414,13 @@ class ArticlesHelper implements DatabaseAwareInterface
                 $item->imageSrc     = '';
 
                 if ($params->get('img_intro_full') === 'intro' && !empty($images->image_intro)) {
-                    $item->imageSrc       = htmlspecialchars($images->image_intro, ENT_COMPAT, 'UTF-8');
-                    $images->float_intro .= ' mod-articles-image';
+                    $figureClass         = empty($images->float_intro) ? $contentParams->get('float_intro', '') : $images->float_intro;
+                    $item->imageSrc      = htmlspecialchars($images->image_intro, ENT_COMPAT, 'UTF-8');
+                    $images->float_intro = trim($figureClass . ' mod-articles-image');
                 } elseif ($params->get('img_intro_full') === 'full' && !empty($images->image_fulltext)) {
-                    $item->imageSrc          = htmlspecialchars($images->image_fulltext, ENT_COMPAT, 'UTF-8');
-                    $images->float_fulltext .= ' mod-articles-image';
+                    $figureClass            = empty($images->float_fulltext) ? $contentParams->get('float_fulltext', '') : $images->float_fulltext;
+                    $item->imageSrc         = htmlspecialchars($images->image_fulltext, ENT_COMPAT, 'UTF-8');
+                    $images->float_fulltext = trim($figureClass . ' mod-articles-image');
                 }
 
                 $item->images = json_encode($images);
