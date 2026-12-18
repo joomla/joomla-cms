@@ -384,6 +384,21 @@ class RegistrationModel extends FormModel implements UserFactoryAwareInterface, 
             $data->language = Factory::getLanguage()->getTag();
         }
 
+        // The frontend language field lives in the params group (forms/sitelang.xml), so preselect the
+        // active site language there. Keep a language the user already chose, for example when the form
+        // is redisplayed after a validation error.
+        if (Multilanguage::isEnabled()) {
+            if (empty($data->params)) {
+                $data->params = new \stdClass();
+            } elseif (\is_array($data->params)) {
+                $data->params = (object) $data->params;
+            }
+
+            if (empty($data->params->language)) {
+                $data->params->language = Factory::getApplication()->getLanguage()->getTag();
+            }
+        }
+
         $this->preprocessData('com_users.registration', $data);
 
         return $data;
