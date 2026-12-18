@@ -1291,6 +1291,7 @@ class JoomlaInstallerScript
             '/administrator/components/com_admin/sql/updates/mysql/5.4.11-2026-11-13.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/5.4.11-2026-11-13.sql',
             '/libraries/vendor/web-auth/cose-lib/.agents/skills/merge-up/SKILL.md',
+            '/media/templates/administrator/atum/scss/pages/_com_contenthistory.scss',
         ];
 
         $folders = [
