@@ -277,6 +277,17 @@ parameters:
 				             Throw an Exception instead of using setError$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: administrator/components/com_banners/src/Model/ClientModel.php
+
+		-
+			message: '''
+				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
+				3\.1\.4 will be removed in 7\.0
+				             Will be removed without replacement
+				             Throw an Exception instead of using setError$#
+			'''
+			identifier: method.deprecated
 			count: 4
 			path: administrator/components/com_banners/src/Model/ClientsModel.php
 
