@@ -473,7 +473,10 @@
           {
             "name": "jquery-noconflict",
             "type": "script",
-            "uri": "jquery-noconflict.min.js"
+            "uri": "jquery-noconflict.min.js",
+            "dependencies": [
+              "jquery"
+            ]
           }
         ],
         "dependencies": [],
