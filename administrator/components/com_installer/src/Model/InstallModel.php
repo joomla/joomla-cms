@@ -245,7 +245,7 @@ class InstallModel extends BaseDatabaseModel
         $app->setUserState('com_installer.extension_message', $installer->get('extension_message'));
         $app->setUserState('com_installer.redirect_url', $installer->get('redirect_url'));
 
-        // Cleanup the install files. Folder installs have no package file or extract directory.
+        // Cleanup the install files.
         if (!empty($package['packagefile'])) {
             if (!is_file($package['packagefile'])) {
                 $package['packagefile'] = $app->get('tmp_path') . '/' . $package['packagefile'];
