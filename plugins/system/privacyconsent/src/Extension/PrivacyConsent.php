@@ -136,8 +136,16 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
         // Check that the privacy is checked if required ie only in registration from frontend.
         $input  = $this->getApplication()->getInput();
         $option = $input->get('option');
-        $task   = $input->post->get('task');
-        $form   = $input->post->get('jform', [], 'array');
+
+        // The controller strips the prefix from the task in the input data, so check the
+        // original task in the POST and GET data to also catch a task passed in the URL.
+        $task = $input->post->get('task');
+
+        if (!\in_array($task, ['registration.register', 'profile.save'])) {
+            $task = $input->get->get('task');
+        }
+
+        $form = $input->post->get('jform', [], 'array');
 
         if (
             $option == 'com_users' && \in_array($task, ['registration.register', 'profile.save'])
@@ -174,8 +182,16 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
 
         $input  = $this->getApplication()->getInput();
         $option = $input->get('option');
-        $task   = $input->post->get('task');
-        $form   = $input->post->get('jform', [], 'array');
+
+        // The controller strips the prefix from the task in the input data, so check the
+        // original task in the POST and GET data to also catch a task passed in the URL.
+        $task = $input->post->get('task');
+
+        if (!\in_array($task, ['registration.register', 'profile.save'])) {
+            $task = $input->get->get('task');
+        }
+
+        $form = $input->post->get('jform', [], 'array');
 
         if (
             $option == 'com_users'
