@@ -48,8 +48,6 @@ class Filter
     {
         $db     = $this->getDatabase();
         $query  = $db->createQuery();
-        $user   = Factory::getUser();
-        $groups = implode(',', $user->getAuthorisedViewLevels());
         $html   = '';
         $filter = null;
 
@@ -80,21 +78,12 @@ class Filter
             }
         }
 
-        // Build the query to get the branch data and the number of child nodes.
+        // Build the query to get the branches
         $query->clear()
-            ->select('t.*, count(c.id) AS children')
-            ->from($db->quoteName('#__finder_taxonomy') . ' AS t')
-            ->join('INNER', $db->quoteName('#__finder_taxonomy') . ' AS c ON c.parent_id = t.id')
-            ->where('t.parent_id = 1')
-            ->where('t.state = 1')
-            ->where('t.access IN (' . $groups . ')')
-            ->group('t.id, t.parent_id, t.state, t.access, t.title, c.parent_id')
+            ->select('t.*')
+            ->from($db->quoteName('#__finder_taxonomy', 't'))
+            ->where($db->quoteName('t.parent_id') . ' = 1')
             ->order('t.lft, t.title');
-
-        // Limit the branch children to a predefined filter.
-        if ($filter) {
-            $query->where('c.id IN(' . $filter->data . ')');
-        }
 
         // Load the branches.
         $db->setQuery($query);
@@ -105,39 +94,31 @@ class Filter
             return null;
         }
 
-        // Check that we have at least one branch.
-        if (\count($branches) === 0) {
-            return null;
-        }
-
-        $branch_keys = array_keys($branches);
-        $html .= HTMLHelper::_('bootstrap.startAccordion', 'accordion', ['active' => 'accordion-' . $branch_keys[0]]);
-
         // Load plugin language files.
         LanguageHelper::loadPluginLanguage();
 
-        // Iterate through the branches and build the branch groups.
-        foreach ($branches as $bk => $bv) {
-            // If the multi-lang plugin is enabled then drop the language branch.
-            if ($bv->title === 'Language' && Multilanguage::isEnabled()) {
-                continue;
-            }
+        $lang = Factory::getLanguage();
 
-            // Build the query to get the child nodes for this branch.
+        // Load the nodes of the branches.
+        foreach ($branches as $bk => $bv) {
+            // Build the query to get the child nodes for this branch, including the parent title.
             $query->clear()
                 ->select('t.*')
-                ->from($db->quoteName('#__finder_taxonomy') . ' AS t')
-                ->where('t.lft > ' . (int) $bv->lft)
-                ->where('t.rgt < ' . (int) $bv->rgt)
-                ->where('t.state = 1')
-                ->where('t.access IN (' . $groups . ')')
-                ->order('t.lft, t.title');
+                ->select($db->quoteName('e.title', 'parent_title'))
+                ->from($db->quoteName('#__finder_taxonomy', 't'))
+                ->leftJoin($db->quoteName('#__finder_taxonomy', 'e'), $db->quoteName('e.id') . ' = ' . $db->quoteName('t.parent_id'))
+                ->where($db->quoteName('t.lft') . ' > :lft')
+                ->where($db->quoteName('t.rgt') . ' < :rgt')
+                ->order('t.lft, t.title')
+                ->bind(':lft', $bv->lft, ParameterType::INTEGER)
+                ->bind(':rgt', $bv->rgt, ParameterType::INTEGER);
 
-            // Self-join to get the parent title.
-            $query->select('e.title AS parent_title')
-                ->join('LEFT', $db->quoteName('#__finder_taxonomy', 'e') . ' ON ' . $db->quoteName('e.id') . ' = ' . $db->quoteName('t.parent_id'));
+            // Limit the nodes to a predefined filter.
+            if ($filter) {
+                $query->whereIn($db->quoteName('t.id'), array_map('intval', explode(',', $filter->data)));
+            }
 
-            // Load the branches.
+            // Load the nodes.
             $db->setQuery($query);
 
             try {
@@ -146,9 +127,14 @@ class Filter
                 return null;
             }
 
-            // Translate node titles if possible.
-            $lang = Factory::getLanguage();
+            // Drop branches without nodes.
+            if (!$nodes) {
+                unset($branches[$bk]);
 
+                continue;
+            }
+
+            // Translate node titles if possible.
             foreach ($nodes as $nv) {
                 if (trim($nv->parent_title, '*') === 'Language') {
                     $title = LanguageHelper::branchLanguageTitle($nv->title);
@@ -160,31 +146,49 @@ class Filter
                 $nv->title = $title;
             }
 
-            // Adding slides
-            $html .= HTMLHelper::_(
-                'bootstrap.addSlide',
-                'accordion',
-                Text::sprintf(
-                    'COM_FINDER_FILTER_BRANCH_LABEL',
-                    Text::_(LanguageHelper::branchSingular($bv->title)) . ' - ' . \count($nodes)
-                ),
-                'accordion-' . $bk
+            $bv->nodes = $nodes;
+        }
+
+        // Check that we have at least one branch.
+        if (\count($branches) === 0) {
+            return null;
+        }
+
+        $branch_keys = array_keys($branches);
+        $html .= HTMLHelper::_('bootstrap.startAccordion', 'accordion', ['active' => 'accordion-' . $branch_keys[0]]);
+
+        // Iterate through the branches and build the branch groups.
+        foreach ($branches as $bk => $bv) {
+            $label = Text::sprintf(
+                'COM_FINDER_FILTER_BRANCH_LABEL',
+                Text::_(LanguageHelper::branchSingular($bv->title)) . ' - ' . \count($bv->nodes)
             );
+
+            if ((int) $bv->state !== 1) {
+                $label .= ' (' . Text::_('JUNPUBLISHED') . ')';
+            }
+
+            // Adding slides
+            $html .= HTMLHelper::_('bootstrap.addSlide', 'accordion', $label, 'accordion-' . $bk);
 
             // Populate the toggle button.
             $html .= '<button class="btn btn-secondary js-filter" type="button" data-id="tax-' . $bk . '"><span class="icon-square" aria-hidden="true"></span> '
                 . Text::_('JGLOBAL_SELECTION_INVERT') . '</button><hr>';
 
             // Populate the group with nodes.
-            foreach ($nodes as $nk => $nv) {
+            foreach ($bv->nodes as $nk => $nv) {
                 // Determine if the node should be checked.
                 $checked = \in_array($nk, $activeNodes) ? ' checked="checked"' : '';
+
+                // Mark nodes which are unpublished in Content Maps.
+                $state = (int) $nv->state !== 1 ? ' <span class="badge bg-secondary">' . Text::_('JUNPUBLISHED') . '</span>' : '';
 
                 // Build a node.
                 $html .= '<div class="form-check">';
                 $html .= '<label class="form-check-label">';
                 $html .= '<input type="checkbox" class="form-check-input selector filter-node' . $classSuffix
-                    . ' tax-' . $bk . '" value="' . $nk . '" name="t[]"' . $checked . '> ' . str_repeat('&mdash;', $nv->level - 2) . $nv->title;
+                    . ' tax-' . $bk . '" value="' . $nk . '" name="t[]"' . $checked . '> ' . str_repeat('&mdash;', $nv->level - 2)
+                    . htmlspecialchars($nv->title, ENT_QUOTES, 'UTF-8') . $state;
                 $html .= '</label>';
                 $html .= '</div>';
             }
@@ -250,11 +254,11 @@ class Filter
                 }
             }
 
-            // Build the query to get the branch data and the number of child nodes.
+            // Build the query to get the branch data and the number of nodes in the branch.
             $query->clear()
                 ->select('t.*, count(c.id) AS children')
                 ->from($db->quoteName('#__finder_taxonomy') . ' AS t')
-                ->join('INNER', $db->quoteName('#__finder_taxonomy') . ' AS c ON c.parent_id = t.id')
+                ->innerJoin($db->quoteName('#__finder_taxonomy', 'c'), 'c.lft > t.lft AND c.rgt < t.rgt')
                 ->where('t.parent_id = 1')
                 ->where('t.state = 1')
                 ->where('t.access IN (' . $groups . ')')
@@ -313,10 +317,11 @@ class Filter
                 $query->select('e.title AS parent_title')
                     ->join('LEFT', $db->quoteName('#__finder_taxonomy', 'e') . ' ON ' . $db->quoteName('e.id') . ' = ' . $db->quoteName('t.parent_id'));
 
-                // Limit the nodes to a predefined filter.
-                if (!empty($filter->data)) {
-                    $query->whereIn('t.id', explode(",", $filter->data));
-                }
+                /*
+                 * The nodes aren't limited to a predefined filter here, but when the tree is flattened. Otherwise the
+                 * selected nodes whose parent node isn't selected would be dropped.
+                 */
+                $selected = !empty($filter->data) ? array_map('intval', explode(',', $filter->data)) : null;
 
                 // Load the branches.
                 $db->setQuery($query);
@@ -339,11 +344,10 @@ class Filter
                         $title = $language->hasKey($key) ? Text::_($key) : $node->title;
                     }
 
-                    if ($node->level > 2) {
-                        $node->title = str_repeat('-', $node->level - 2) . $title;
-                    } else {
-                        $node->title = $title;
-                        $root[]      = $branches[$bk]->nodes[$node_id];
+                    $node->title = $title;
+
+                    if ($node->level <= 2) {
+                        $root[] = $branches[$bk]->nodes[$node_id];
                     }
 
                     if ($node->parent_id && isset($branches[$bk]->nodes[$node->parent_id])) {
@@ -354,7 +358,14 @@ class Filter
                     }
                 }
 
-                $branches[$bk]->nodes = $this->reduce($root);
+                $branches[$bk]->nodes = $this->reduce($root, $selected);
+
+                // Drop branches without nodes.
+                if (!$branches[$bk]->nodes) {
+                    unset($branches[$bk]);
+
+                    continue;
+                }
 
                 // Add the Search All option to the branch.
                 array_unshift($bv->nodes, ['id' => null, 'title' => Text::_('COM_FINDER_FILTER_SELECT_ALL_LABEL')]);
@@ -510,20 +521,32 @@ class Filter
     /**
      * Method to flatten a tree to a sorted array
      *
-     * @param   \stdClass[]  $array
+     * If a list of selected node ids is given, only these nodes are returned. A selected node whose parent isn't
+     * selected is indented as if the parent didn't exist.
+     *
+     * @param   \stdClass[]  $array     The nodes of the current level of the tree
+     * @param   ?int[]       $selected  The ids of the nodes to return, or null for all nodes
+     * @param   int          $depth     The indentation of the current level
      *
      * @return  \stdClass[]  Flat array of all nodes of a tree with the children after each parent
      *
      * @since   5.1.0
      */
-    private function reduce(array $array)
+    private function reduce(array $array, ?array $selected = null, int $depth = 0)
     {
         $return = [];
 
         foreach ($array as $item) {
-            $return[] = $item;
+            $childDepth = $depth;
+
+            if ($selected === null || \in_array((int) $item->id, $selected, true)) {
+                $item->title = str_repeat('-', $depth) . $item->title;
+                $return[]    = $item;
+                $childDepth  = $depth + 1;
+            }
+
             if (isset($item->children)) {
-                $return = array_merge($return, $this->reduce($item->children));
+                $return = array_merge($return, $this->reduce($item->children, $selected, $childDepth));
             }
         }
 
