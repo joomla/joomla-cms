@@ -185,7 +185,7 @@ abstract class InstallerHelper
                     'extractdir'  => null,
                     'packagefile' => $archivename,
                     'type'        => false,
-                    'diskfull'    => (strpos($msg, 'Unable to write') !== false || strpos($msg, 'Unable to create') !== false),
+                    'msg'         => $msg,
                 ];
             }
 

@@ -206,7 +206,7 @@ class InstallModel extends BaseDatabaseModel
                 InstallerHelper::cleanupInstall($package['packagefile'], $package['extractdir']);
             }
 
-            if (isset($package['diskfull']) && $package['diskfull'] === true) {
+            if (isset($package['msg'])) {
                 $app->enqueueMessage(Text::_('JLIB_INSTALLER_ABORT_DISK_FULL'), 'error');
             } else {
                 $app->enqueueMessage(Text::_('JLIB_INSTALLER_ABORT_DETECTMANIFEST'), 'error');
