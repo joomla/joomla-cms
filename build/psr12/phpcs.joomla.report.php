@@ -98,6 +98,8 @@ class Joomla implements \PHP_CodeSniffer\Reports\Report
 
     private function prepareProcessing($file, $phpcsFile, $line, $column, $error)
     {
+        static $replace = null;
+
         switch ($error['source']) {
             case 'PSR1.Files.SideEffects.FoundWithSymbols':
                 $fileContent = file_get_contents($file);
@@ -118,8 +120,6 @@ class Joomla implements \PHP_CodeSniffer\Reports\Report
                     if (file_exists($targetFile)) {
                         $fileContent = file_get_contents($targetFile);
                     }
-
-                    static $replace = null;
 
                     if ($replace === null) {
                         $replace = [
@@ -181,8 +181,6 @@ class Joomla implements \PHP_CodeSniffer\Reports\Report
                 if (file_exists($targetFile)) {
                     $fileContent = file_get_contents($targetFile);
                 }
-
-                static $replace = null;
 
                 if ($replace === null) {
                     $replace = [

@@ -375,7 +375,7 @@ class LdapPluginTest extends UnitTestCase
 
                                         public function getIterator(): \Traversable
                                         {
-                                            return null;
+                                            return new \EmptyIterator();
                                         }
 
                                         public function offsetExists(mixed $offset): bool
