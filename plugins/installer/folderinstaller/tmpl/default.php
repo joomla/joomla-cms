@@ -39,7 +39,7 @@ $this->getApplication()->getDocument()->getWebAssetManager()
 </div>
 <div class="control-group">
     <div class="controls">
-        <button type="button" class="btn btn-primary" id="installbutton_directory" onclick="Joomla.submitbuttonfolder()">
+        <button type="button" class="btn btn-primary" id="installbutton_directory">
             <?php echo Text::_('PLG_INSTALLER_FOLDERINSTALLER_BUTTON'); ?>
         </button>
     </div>
