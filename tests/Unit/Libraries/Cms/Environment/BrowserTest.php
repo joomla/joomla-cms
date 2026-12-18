@@ -175,4 +175,96 @@ class BrowserTest extends UnitTestCase
         $this->assertSame($expectedMajorVersion, $this->browser->getMajor());
         $this->assertSame($expectedMobile, $this->browser->isMobile());
     }
+
+    /**
+     * Data provider for the testBrowserVersionWithoutMinorPart method
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function dataVersionsWithoutMinorPart(): array
+    {
+        return [
+            'Safari 18' => [
+                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18 Safari/605.1.15',
+                'safari',
+                '18',
+                '0',
+            ],
+            'Edge 18' => [
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/18',
+                'edg',
+                '18',
+                '0',
+            ],
+            'Opera 18' => [
+                'Opera/18 (Windows NT 10.0; Win64; x64)',
+                'opera',
+                '18',
+                '0',
+            ],
+            'Opera Chromium 18' => [
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/18',
+                'opera',
+                '18',
+                '0',
+            ],
+            'Chrome 18' => [
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/18 Safari/537.36',
+                'chrome',
+                '18',
+                '0',
+            ],
+            'Firefox 18' => [
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:18.0) Gecko/20100101 Firefox/18',
+                'firefox',
+                '18',
+                '0',
+            ],
+            'Mozilla 18' => [
+                'Mozilla/18',
+                'mozilla',
+                '18',
+                '0',
+            ],
+        ];
+    }
+
+    /**
+     * @param   string  $userAgent             The user agent to test
+     * @param   string  $expectedBrowser       The expected browser value
+     * @param   string  $expectedMajorVersion  The expected major version value
+     * @param   string  $expectedMinorVersion  The expected minor version value
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('dataVersionsWithoutMinorPart')]
+    #[TestDox('A browser version without a minor part is correctly detected')]
+    public function testBrowserVersionWithoutMinorPart($userAgent, $expectedBrowser, $expectedMajorVersion, $expectedMinorVersion)
+    {
+        $warnings = [];
+
+        set_error_handler(
+            static function ($severity, $message) use (&$warnings) {
+                $warnings[] = $message;
+
+                return true;
+            },
+            E_WARNING
+        );
+
+        try {
+            $this->browser->match($userAgent);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings);
+        $this->assertSame($expectedBrowser, $this->browser->getBrowser());
+        $this->assertSame($expectedMajorVersion, $this->browser->getMajor());
+        $this->assertSame($expectedMinorVersion, $this->browser->getMinor());
+    }
 }
