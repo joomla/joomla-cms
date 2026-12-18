@@ -22,16 +22,17 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
-use Joomla\CMS\Table\Table;
+use Joomla\CMS\Table\Module;
 use Joomla\CMS\Workflow\Workflow;
+use Joomla\Component\Categories\Administrator\Table\CategoryTable;
+use Joomla\Component\Content\Administrator\Table\ArticleTable;
+use Joomla\Component\Menus\Administrator\Table\MenuTable;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\Exception\ExecutionFailureException;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Sampledata - Multilang Plugin
@@ -541,7 +542,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
     {
         // Create a new db object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query
             ->update($db->quoteName('#__extensions'))
@@ -599,7 +600,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
     {
         // Create a new db object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Disable main menu module with Home set to ALL languages.
         $query
@@ -633,7 +634,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      */
     private function addModuleLanguageSwitcher()
     {
-        $tableModule = Table::getInstance('Module', 'Joomla\\CMS\\Table\\');
+        $tableModule = new Module($this->getDatabase());
 
         $moduleData  = [
             'id'        => 0,
@@ -682,7 +683,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      */
     private function addModuleMenu($itemLanguage)
     {
-        $tableModule = Table::getInstance('Module', 'Joomla\\CMS\\Table\\');
+        $tableModule = new Module($this->getDatabase());
         $title       = 'Main menu ' . $itemLanguage->language;
 
         $moduleData = [
@@ -765,7 +766,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      *
      * @param   \stdClass  $itemLanguage  Language Object.
      *
-     * @return  Table|boolean Menu Item Object. False otherwise.
+     * @return  MenuTable|boolean Menu Item Object. False otherwise.
      *
      * @since   4.0.0
      */
@@ -840,7 +841,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * @param   \stdClass  $itemLanguage  Language Object.
      * @param   integer   $categoryId    The id of the category displayed by the blog.
      *
-     * @return  Table|boolean Menu Item Object. False otherwise.
+     * @return  MenuTable|boolean Menu Item Object. False otherwise.
      *
      * @since   4.0.0
      */
@@ -922,7 +923,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
 
         foreach ($groupedAssociations as $context => $associations) {
             $key   = md5(json_encode($associations));
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->insert($db->quoteName('#__associations'));
 
             foreach ($associations as $language => $id) {
@@ -970,7 +971,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
     {
         // Create a new db object.
         $db       = $this->getDatabase();
-        $query    = $db->getQuery(true);
+        $query    = $db->createQuery();
         $moduleId = (int) $moduleId;
 
         // Add Module in Module menus.
@@ -995,7 +996,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      *
      * @param   \stdClass  $itemLanguage  Language Object.
      *
-     * @return  Table|boolean Category Object. False otherwise.
+     * @return  CategoryTable|boolean Category Object. False otherwise.
      *
      * @since   4.0.0
      */
@@ -1066,7 +1067,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * @param   \stdClass  $itemLanguage  Language Object.
      * @param   integer   $categoryId    The id of the category where we want to add the article.
      *
-     * @return  Table|boolean Article Object. False otherwise.
+     * @return  ArticleTable|boolean Article Object. False otherwise.
      *
      * @since   4.0.0
      */
@@ -1139,7 +1140,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
         // Get the new item ID.
         $newId = $article->get('id');
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->insert($db->quoteName('#__content_frontpage'))
             ->values($newId . ', 0, NULL, NULL');
 
@@ -1176,7 +1177,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
     private function publishContentLanguages()
     {
         // Publish the Content Languages.
-        $tableLanguage = Table::getInstance('Language');
+        $tableLanguage = new \Joomla\CMS\Table\Language($this->getDatabase());
 
         $siteLanguages = $this->getInstalledlangs('site');
 
@@ -1283,7 +1284,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
     {
         // Create a new db object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Select field element from the extensions table.
         $query->select($db->quoteName(['element', 'name']))
@@ -1364,7 +1365,7 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Select the admin user ID
         $query

@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Media\Api\Controller;
 
+use Doctrine\Inflector\InflectorFactory;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Filter\InputFilter;
@@ -19,12 +20,9 @@ use Joomla\Component\Media\Administrator\Exception\FileExistsException;
 use Joomla\Component\Media\Administrator\Exception\InvalidPathException;
 use Joomla\Component\Media\Administrator\Provider\ProviderManagerHelperTrait;
 use Joomla\Component\Media\Api\Model\MediumModel;
-use Joomla\String\Inflector;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media web service controller.
@@ -243,7 +241,17 @@ class MediaController extends ApiController
     {
         $user = $this->app->getIdentity();
 
-        return $user->authorise('core.create', 'com_media');
+        // Adding a file or folder always needs the permission to create, as the target may not exist yet
+        if (!$user->authorise('core.create', 'com_media')) {
+            return false;
+        }
+
+        // In the override mode, adding a file will override and therefore edit an existing file
+        if ($this->input->json->get('override', false)) {
+            return $user->authorise('core.edit', 'com_media');
+        }
+
+        return true;
     }
 
     /**
@@ -262,6 +270,12 @@ class MediaController extends ApiController
     {
         // Access check.
         if (!$this->allowEdit()) {
+            throw new NotAllowed('JLIB_APPLICATION_ERROR_CREATE_RECORD_NOT_PERMITTED', 403);
+        }
+
+        // Without an existing item in the URL, the request creates a new file or folder.
+        // Same check as in MediumModel::save(), which also treats "0" as no item.
+        if (!$this->input->get('path', '', 'STRING') && !$this->allowAdd()) {
             throw new NotAllowed('JLIB_APPLICATION_ERROR_CREATE_RECORD_NOT_PERMITTED', 403);
         }
 
@@ -314,7 +328,8 @@ class MediaController extends ApiController
     protected function save($recordKey = null)
     {
         // Explicitly get the single item model name.
-        $modelName = $this->input->get('model', Inflector::singularize($this->contentType));
+        $inflector = InflectorFactory::create()->build();
+        $modelName = $this->input->get('model', $inflector->singularize($this->contentType));
 
         /** @var MediumModel $model */
         $model = $this->getModel($modelName, '', ['ignore_request' => true, 'state' => $this->modelState]);
@@ -377,7 +392,8 @@ class MediaController extends ApiController
 
         $this->modelState->set('path', $this->input->get('path', '', 'STRING'));
 
-        $modelName = $this->input->get('model', Inflector::singularize($this->contentType));
+        $inflector = InflectorFactory::create()->build();
+        $modelName = $this->input->get('model', $inflector->singularize($this->contentType));
         $model     = $this->getModel($modelName, '', ['ignore_request' => true, 'state' => $this->modelState]);
 
         $model->delete();
@@ -388,11 +404,14 @@ class MediaController extends ApiController
     /**
      * Method to check if it's allowed to delete an existing file or folder.
      *
+     * @param array  $data An array of input data.
+     * @param string  $key The name of the key for the primary key; default is id.
+     *
      * @return  boolean
      *
      * @since   4.1.0
      */
-    protected function allowDelete(): bool
+    protected function allowDelete($data = [], $key = 'id'): bool
     {
         $user = $this->app->getIdentity();
 

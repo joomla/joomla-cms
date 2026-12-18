@@ -15,9 +15,7 @@ use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Automated Updates model for the Joomla Core Installer.
@@ -51,7 +49,7 @@ class AutomatedUpdatesModel extends BaseInstallationModel implements DatabaseAwa
     {
         // Get the params of com_joomlaupdate
         $db        = $this->getDatabase();
-        $query     = $db->getQuery(true);
+        $query     = $db->createQuery();
 
         $query->select('params')
             ->from($db->quoteName('#__extensions'))

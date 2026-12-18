@@ -15,9 +15,7 @@ use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Stores collected data into files
@@ -165,7 +163,7 @@ class FileStorage extends \DebugBar\Storage\FileStorage
             return false;
         }
 
-        $currentUser           = Factory::getUser();
+        $currentUser           = Factory::getApplication()->getIdentity();
         $currentUserId         = $currentUser->id;
         $currentUserSuperAdmin = $currentUser->authorise('core.admin');
 

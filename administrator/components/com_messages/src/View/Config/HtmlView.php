@@ -16,9 +16,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Messages\Administrator\Model\ConfigModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit messages user configuration.
@@ -69,6 +67,10 @@ class HtmlView extends BaseHtmlView
 
         // Bind the record to the form.
         $this->form->bind($this->item);
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         $this->addToolbar();
 

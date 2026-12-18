@@ -16,9 +16,7 @@ use Joomla\Component\Joomlaupdate\Administrator\Enum\AutoupdateState;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Post-installation message about the new Automated Update: condition check.
@@ -26,7 +24,7 @@ use Joomla\Registry\Registry;
  * Returns true it is disabled.
  *
  * @return  bool
- * @since   5.4.0
+ * @since   6.0.0
  */
 function com_joomlaupdate_postinstall_autoupdate_condition(): bool
 {
@@ -39,7 +37,7 @@ function com_joomlaupdate_postinstall_autoupdate_condition(): bool
  * Enables the Automated Update.
  *
  * @return  void
- * @since   5.4.0
+ * @since   6.0.0
  */
 function com_joomlaupdate_postinstall_autoupdate_action(): void
 {

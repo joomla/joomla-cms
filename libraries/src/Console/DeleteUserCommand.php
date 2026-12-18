@@ -22,9 +22,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Console command for deleting a user
@@ -119,7 +117,7 @@ class DeleteUserCommand extends AbstractCommand
         if ($user->block == 0) {
             foreach ($groups as $groupId) {
                 if (Access::checkGroup($groupId, 'core.admin')) {
-                    $queryUser = $db->getQuery(true);
+                    $queryUser = $db->createQuery();
                     $queryUser->select('COUNT(*)')
                         ->from($db->quoteName('#__users', 'u'))
                         ->leftJoin(

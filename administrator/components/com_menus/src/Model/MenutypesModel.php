@@ -14,13 +14,10 @@ use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Event\Menu\AfterGetMenuTypeOptionsEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-use Joomla\CMS\Object\CMSObject;
 use Joomla\Component\Menus\Administrator\Helper\MenusHelper;
 use Joomla\Filesystem\Folder;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Item Types Model for Menus.
@@ -87,7 +84,7 @@ class MenutypesModel extends BaseDatabaseModel
 
         // Get the list of components.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('name'),
@@ -137,7 +134,7 @@ class MenutypesModel extends BaseDatabaseModel
      * Method to create the reverse lookup for link-to-name.
      * (can be used from onAfterGetMenuTypeOptions handlers)
      *
-     * @param   CMSObject  $option  Object with request array or string and title public variables
+     * @param   \stdClass  $option  Object with request array or string and title public variables
      *
      * @return  void
      *
@@ -184,7 +181,7 @@ class MenutypesModel extends BaseDatabaseModel
      * @param   string  $file       File path
      * @param   string  $component  Component option as in URL
      *
-     * @return  array|boolean
+     * @return  \stdClass|boolean
      *
      * @since   1.6
      */
@@ -207,7 +204,7 @@ class MenutypesModel extends BaseDatabaseModel
         // If we have no options to parse, just add the base component to the list of options.
         if (!empty($menu['options']) && $menu['options'] == 'none') {
             // Create the menu option for the component.
-            $o              = new CMSObject();
+            $o              = new \stdClass();
             $o->title       = (string) $menu['name'];
             $o->description = (string) $menu['msg'];
             $o->request     = ['option' => $component];
@@ -233,7 +230,7 @@ class MenutypesModel extends BaseDatabaseModel
         foreach ($children as $child) {
             if ($child->getName() == 'option') {
                 // Create the menu option for the component.
-                $o              = new CMSObject();
+                $o              = new \stdClass();
                 $o->title       = (string) $child['name'];
                 $o->description = (string) $child['msg'];
                 $o->request     = ['option' => $component, (string) $optionsNode['var'] => (string) $child['value']];
@@ -241,7 +238,7 @@ class MenutypesModel extends BaseDatabaseModel
                 $options[] = $o;
             } elseif ($child->getName() == 'default') {
                 // Create the menu option for the component.
-                $o              = new CMSObject();
+                $o              = new \stdClass();
                 $o->title       = (string) $child['name'];
                 $o->description = (string) $child['msg'];
                 $o->request     = ['option' => $component];
@@ -258,7 +255,7 @@ class MenutypesModel extends BaseDatabaseModel
      *
      * @param   string  $component  Component option like in URLs
      *
-     * @return  array|boolean
+     * @return  \stdClass[]|boolean
      *
      * @since   1.6
      */
@@ -307,7 +304,7 @@ class MenutypesModel extends BaseDatabaseModel
                                     foreach ($children as $child) {
                                         if ($child->getName() == 'option') {
                                             // Create the menu option for the component.
-                                            $o              = new CMSObject();
+                                            $o              = new \stdClass();
                                             $o->title       = (string) $child['name'];
                                             $o->description = (string) $child['msg'];
                                             $o->request     = ['option' => $component, 'view' => $view, (string) $optionsNode['var'] => (string) $child['value']];
@@ -315,7 +312,7 @@ class MenutypesModel extends BaseDatabaseModel
                                             $options[] = $o;
                                         } elseif ($child->getName() == 'default') {
                                             // Create the menu option for the component.
-                                            $o              = new CMSObject();
+                                            $o              = new \stdClass();
                                             $o->title       = (string) $child['name'];
                                             $o->description = (string) $child['msg'];
                                             $o->request     = ['option' => $component, 'view' => $view];
@@ -345,7 +342,7 @@ class MenutypesModel extends BaseDatabaseModel
      *
      * @param   string  $component  Component option like in URLs
      *
-     * @return  array|boolean
+     * @return  \stdClass[]|boolean
      *
      * @since   3.7.0
      */
@@ -419,7 +416,7 @@ class MenutypesModel extends BaseDatabaseModel
                 return \strlen($value);
             });
 
-            $options[]  = new CMSObject($o);
+            $options[]  = $o;
 
             // Do not repeat the default view link (index.php?option=com_abc).
             if (\count($o->request) == 1) {
@@ -428,7 +425,7 @@ class MenutypesModel extends BaseDatabaseModel
         }
 
         if ($ro) {
-            $options[] = new CMSObject($ro);
+            $options[] = $ro;
         }
 
         return $options;
@@ -440,7 +437,7 @@ class MenutypesModel extends BaseDatabaseModel
      * @param   string  $component  Component option as in URLs
      * @param   string  $view       Name of the view
      *
-     * @return  array
+     * @return  \stdClass[]
      *
      * @since   1.6
      */
@@ -516,7 +513,7 @@ class MenutypesModel extends BaseDatabaseModel
                 $layout = basename($layout, '.xml');
 
                 // Create the menu option for the layout.
-                $o              = new CMSObject();
+                $o              = new \stdClass();
                 $o->title       = ucfirst($layout);
                 $o->description = '';
                 $o->request     = ['option' => $component, 'view' => $view];

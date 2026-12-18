@@ -15,9 +15,7 @@ use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Plugin to enable loading modules into content (e.g. articles)
@@ -58,6 +56,11 @@ final class LoadModule extends CMSPlugin implements SubscriberInterface
      */
     public function onContentPrepare(ContentPrepareEvent $event)
     {
+        if ($this->getApplication()->isClient('api')) {
+            // Skip processing loadmodule/loadmoduleid tags for API
+            return;
+        }
+
         $context = $event->getContext();
         $article = $event->getItem();
 

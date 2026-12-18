@@ -21,9 +21,7 @@ use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Component\Fields\Administrator\Model\GroupModel;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Group View
@@ -95,6 +93,10 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->addToolbar();
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         parent::display($tpl);
     }

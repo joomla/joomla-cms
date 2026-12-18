@@ -12,9 +12,7 @@ namespace Joomla\CMS\Form\Field;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Supports an HTML select list of menus
@@ -46,7 +44,7 @@ class MenuField extends GroupedlistField
         $showAll    = (string) $this->element['showAll'] === 'true';
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('id'),
@@ -59,7 +57,7 @@ class MenuField extends GroupedlistField
             ->order(
                 [
                     $db->quoteName('client_id'),
-                    $db->quoteName('title'),
+                    $db->quoteName('ordering'),
                 ]
             );
 

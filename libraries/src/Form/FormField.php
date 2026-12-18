@@ -9,6 +9,7 @@
 
 namespace Joomla\CMS\Form;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Form\Field\SubformField;
@@ -21,13 +22,12 @@ use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\DatabaseNotFoundException;
+use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\String\Normalise;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Abstract Form Field class for the Joomla Platform.
@@ -399,6 +399,14 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
     protected $renderLabelLayout = 'joomla.form.renderlabel';
 
     /**
+     * Additional layout paths to look for layout files
+     *
+     * @var   array
+     * @since 6.0.0
+     */
+    protected $layoutPaths = [];
+
+    /**
      * The data-attribute name and values of the form field.
      * For example, data-action-type="click" data-action-type="change"
      *
@@ -425,7 +433,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
 
         // Detect the field type if not set
         if (!isset($this->type)) {
-            $parts = Normalise::fromCamelCase(\get_called_class(), true);
+            $parts = Normalise::fromCamelCase(static::class, true);
 
             if ($parts[0] === 'J') {
                 $this->type = StringHelper::ucfirst($parts[\count($parts) - 1], '_');
@@ -474,6 +482,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
             case 'validationtext':
             case 'showon':
             case 'parentclass':
+            case 'layoutPaths':
                 return $this->$name;
 
             case 'input':
@@ -591,6 +600,10 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
                 $this->$name = (int) $value;
                 break;
 
+            case 'layoutIncludePath':
+                $this->layoutPaths = \is_array($value) ? $value : explode(',', (string) $value);
+                break;
+
             default:
                 // Detect data attribute(s)
                 if (str_starts_with($name, 'data-')) {
@@ -658,7 +671,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
         $attributes = [
             'multiple', 'name', 'id', 'hint', 'class', 'description', 'labelclass', 'onchange', 'onclick', 'validate', 'pattern', 'validationtext',
             'default', 'required', 'disabled', 'readonly', 'autofocus', 'hidden', 'autocomplete', 'spellcheck', 'translateHint', 'translateLabel',
-            'translate_label', 'translateDescription', 'translate_description', 'size', 'showon', ];
+            'translate_label', 'translateDescription', 'translate_description', 'size', 'showon', 'layoutIncludePath'];
 
         $this->default = isset($element['value']) ? (string) $element['value'] : $this->default;
 
@@ -1048,7 +1061,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
 
         if ($this->showon || $hasOptionShowOn) {
             $options['rel']           = ' data-showon=\'' .
-                json_encode(FormHelper::parseShowOnConditions($this->showon, $this->formControl, $this->group)) . '\'';
+                json_encode(FormHelper::parseShowOnConditions($this->showon, $this->formControl, $this->group), JSON_HEX_APOS | JSON_HEX_AMP) . '\'';
             $options['showonEnabled'] = true;
         }
 
@@ -1060,7 +1073,13 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
 
         $data = array_merge($this->collectLayoutData(), $data);
 
-        return $this->getRenderer($this->renderLayout)->render($data);
+        $renderer = $this->getRenderer($this->renderLayout);
+
+        if (isset($options['layoutIncludePath']) && is_dir(Path::check($options['layoutIncludePath']))) {
+            $renderer->addIncludePaths($options['layoutIncludePath']);
+        }
+
+        return $renderer->render($data);
     }
 
     /**
@@ -1099,7 +1118,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
                     return \call_user_func(explode('::', $filter), $value);
                 }
 
-                /** @deprecated Can be removed with Joomla 6.0 since the class alias is deprecated since Joomla 4.0*/
+                /** @deprecated Can be removed with Joomla 7.0 since the class alias is deprecated since Joomla 4.0*/
                 [$class, $method] = explode('::', $filter);
                 if ($class === 'JComponentHelper') {
                     throw new \UnexpectedValueException(
@@ -1108,7 +1127,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
                             \get_class($this),
                             $this->element['name'],
                             $class,
-                            '\\Joomla\\CMS\\Component\\ComponentHelper'
+                            ComponentHelper::class
                         )
                     );
                 }
@@ -1218,7 +1237,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
                 try {
                     $rule->setDatabase($this->getDatabase());
                 } catch (DatabaseNotFoundException) {
-                    @trigger_error('Database must be set, this will not be caught anymore in 5.0.', E_USER_DEPRECATED);
+                    @trigger_error('Database must be set, this will not be caught anymore in 7.0.', E_USER_DEPRECATED);
                     $rule->setDatabase(Factory::getContainer()->get(DatabaseInterface::class));
                 }
             }
@@ -1243,7 +1262,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
                 try {
                     $rule->setDatabase($this->getDatabase());
                 } catch (DatabaseNotFoundException) {
-                    @trigger_error('Database must be set, this will not be caught anymore in 5.0.', E_USER_DEPRECATED);
+                    @trigger_error('Database must be set, this will not be caught anymore in 7.0.', E_USER_DEPRECATED);
                     $rule->setDatabase(Factory::getContainer()->get(DatabaseInterface::class));
                 }
             }
@@ -1372,7 +1391,13 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
     {
         $renderer = new FileLayout('default');
 
-        return $renderer->getDefaultIncludePaths();
+        $paths = $renderer->getDefaultIncludePaths();
+
+        foreach ($this->layoutPaths as $path) {
+            array_unshift($paths, JPATH_ROOT . '/' . ltrim((string) $path, '/'));
+        }
+
+        return $paths;
     }
 
     /**
