@@ -25,9 +25,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media web service controller.
