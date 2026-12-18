@@ -14,9 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Workflow Transitions field.
@@ -82,7 +80,7 @@ class TransitionField extends GroupedlistField
 
             $db = $this->getDatabase();
 
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('workflow_id'))
                 ->from($db->quoteName('#__workflow_stages'))
                 ->where($db->quoteName('id') . ' = ' . (int) $this->workflowStage);
