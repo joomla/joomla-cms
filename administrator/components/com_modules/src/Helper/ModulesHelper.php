@@ -267,10 +267,8 @@ abstract class ModulesHelper
             $parentLoaded = $lang->getPaths('tpl_' . $parent . '.sys');
 
             if (!$parentLoaded) {
-                $lang->load('tpl_' . $parent . '.sys', $path, null, false, false)
-                || $lang->load('tpl_' . $parent . '.sys', $path . '/templates/' . $parent, null, false, false)
-                || $lang->load('tpl_' . $parent . '.sys', $path, $lang->getDefault(), false, false)
-                || $lang->load('tpl_' . $parent . '.sys', $path . '/templates/' . $parent, $lang->getDefault(), false, false);
+                $lang->load('tpl_' . $parent . '.sys', $path)
+                || $lang->load('tpl_' . $parent . '.sys', $path . '/templates/' . $parent);
             }
         }
 
