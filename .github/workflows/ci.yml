@@ -441,7 +441,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: system-test-output
+          name: system-test-output-${{ matrix.browser }}-${{ matrix.config.test_group }}
           path: tests/System/output
           if-no-files-found: ignore
     services:
