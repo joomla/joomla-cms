@@ -1287,6 +1287,10 @@ class JoomlaInstallerScript
             // From 6.2.0-beta2 to 6.2.0-beta3
             '/media/vendor/tinymce/langs/cy.min.js',
             '/media/vendor/tinymce/langs/cy.min.js.gz',
+            // From 6.2.2 to 6.2.3
+            '/administrator/components/com_admin/sql/updates/mysql/5.4.11-2026-11-13.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/5.4.11-2026-11-13.sql',
+            '/libraries/vendor/web-auth/cose-lib/.agents/skills/merge-up/SKILL.md',
         ];
 
         $folders = [
@@ -1383,6 +1387,10 @@ class JoomlaInstallerScript
             // From 6.2.0-alpha1 to 6.2.0-alpha2
             '/administrator/help/en-GB',
             '/administrator/help',
+            // From 6.2.2 to 6.2.3
+            '/libraries/vendor/web-auth/cose-lib/.agents/skills/merge-up',
+            '/libraries/vendor/web-auth/cose-lib/.agents/skills',
+            '/libraries/vendor/web-auth/cose-lib/.agents',
         ];
 
         $status['files_checked']   = $files;
