@@ -10,13 +10,17 @@
 
 namespace Joomla\Module\Languages\Site\Helper;
 
+use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Association\AssociationServiceInterface;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Multilanguage;
+use Joomla\CMS\Menu\MenuItem;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Component\Content\Administrator\Extension\ContentComponent;
 use Joomla\Component\Menus\Administrator\Helper\MenusHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -117,8 +121,8 @@ class LanguagesHelper
                 if ($multilang) {
                     if (isset($cassociations[$language->lang_code])) {
                         $language->link = Route::_($cassociations[$language->lang_code]);
-                    } elseif (isset($associations[$language->lang_code]) && $menu->getItem($associations[$language->lang_code])) {
-                        $itemid         = $associations[$language->lang_code];
+                    } elseif (isset($associations[$language->lang_code]) && ($associatedItem = $menu->getItem($associations[$language->lang_code]))) {
+                        $itemid         = $this->isMenuTargetAvailable($app, $associatedItem) ? $associatedItem->id : $homes[$language->lang_code]->id;
                         $language->link = Route::_('index.php?lang=' . $language->sef . '&Itemid=' . $itemid);
                     } elseif ($active && $active->language === '*') {
                         $language->link = Route::_('index.php?lang=' . $language->sef . '&Itemid=' . $active->id);
@@ -137,6 +141,50 @@ class LanguagesHelper
         }
 
         return $languages;
+    }
+
+    /**
+     * Check the destination of an associated single-article menu item.
+     */
+    private function isMenuTargetAvailable(SiteApplication $app, MenuItem $item): bool
+    {
+        if ($item->type !== 'component'
+            || ($item->query['option'] ?? '') !== 'com_content'
+            || ($item->query['view'] ?? '') !== 'article'
+        ) {
+            return true;
+        }
+
+        $id = (int) ($item->query['id'] ?? 0);
+
+        if (!$id) {
+            return false;
+        }
+
+        // Load the target without inheriting the current article or language from the request.
+        $model = $app->bootComponent('com_content')->getMVCFactory()->createModel('Article', 'Site', ['ignore_request' => true]);
+        $user  = $app->getIdentity();
+        $asset = 'com_content.article.' . $id;
+
+        $model->setCurrentUser($user);
+        $model->setState('params', ComponentHelper::getParams('com_content'));
+
+        if (!$user->authorise('core.edit.state', $asset) && !$user->authorise('core.edit', $asset)) {
+            $model->setState('filter.published', ContentComponent::CONDITION_PUBLISHED);
+            $model->setState('filter.archived', ContentComponent::CONDITION_ARCHIVED);
+        }
+
+        try {
+            $article = $model->getItem($id);
+        } catch (\Exception $e) {
+            if ($e->getCode() != 404) {
+                throw $e;
+            }
+
+            return false;
+        }
+
+        return $article && $article->params->get('access-view');
     }
 
     /**
