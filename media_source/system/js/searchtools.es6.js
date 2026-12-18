@@ -225,7 +225,7 @@ Joomla = window.Joomla || {};
 
       if (sortButton) {
         sortButton.addEventListener('click', () => {
-          sessionStorage.setItem(this.options.sortFocusKey, this.options.orderFieldSelector);
+          sessionStorage.setItem(this.options.sortFocusKey, 'select[name="list[fullordering]"]');
         });
       }
 
