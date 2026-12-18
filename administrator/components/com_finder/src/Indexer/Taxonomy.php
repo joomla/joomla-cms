@@ -131,11 +131,15 @@ class Taxonomy
 
         $parent = $node->getParent();
 
-        $pstate    = $node->state ?? ($node->published ?? $state);
-        $paccess   = $node->access ?? $access;
-        $planguage = $node->language ?? $language;
-
         if ($parent && $parent->title != 'ROOT') {
+            // The parent node is stored with its own state, access and language, not with the ones of the child node.
+            $pstate    = $parent->state ?? ($parent->published ?? $state);
+            $paccess   = $parent->access ?? $access;
+            $planguage = $parent->language ?? $language;
+
+            // An archived parent keeps the taxonomy of its children, like a published one.
+            $pstate = \in_array((int) $pstate, [1, 2], true) ? 1 : 0;
+
             $parentId = self::addNestedNode($branch, $parent, $pstate, $paccess, $planguage, $branchId);
         } else {
             $parentId = $branchId;
@@ -209,12 +213,12 @@ class Taxonomy
             $nodeTable->language = $node->language;
             $nodeTable->setLocation((int) $parentId, 'last-child');
         } else {
-            // Prepare the node object.
-            $nodeTable->id       = (int) $result->id;
-            $nodeTable->title    = $result->title;
-            $nodeTable->access   = (int) $result->access;
-            $nodeTable->language = $node->language;
-            $nodeTable->setLocation($result->parent_id, 'last-child');
+            /*
+             * Only the access has changed. Load the existing node, so its position in the tree
+             * and its state (which can be changed in Content Maps) stay as they are.
+             */
+            $nodeTable->load((int) $result->id);
+            $nodeTable->access = (int) $node->access;
         }
 
         // Check the data.
