@@ -17,6 +17,10 @@ if (document.getElementById('installAddFeatures')) {
   });
 }
 
+document.getElementById('installLanguagesBack')?.addEventListener('click', function () {
+  Joomla.goToPage('remove');
+});
+
 if (document.getElementById('skipLanguages')) {
   document.getElementById('skipLanguages').addEventListener('click', function (e) {
     e.preventDefault();
