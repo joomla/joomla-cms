@@ -250,6 +250,18 @@
       ]
     },
     {
+      "name": "field.time",
+      "type": "script",
+      "uri": "system/fields/time.min.js",
+      "attributes": {
+        "defer": true
+      },
+      "dependencies": [
+        "core",
+        "form.validate"
+      ]
+    },
+    {
       "name": "field.calendar",
       "type": "style",
       "uri": "system/fields/calendar.css"
