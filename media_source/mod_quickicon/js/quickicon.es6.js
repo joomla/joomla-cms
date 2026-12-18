@@ -22,6 +22,7 @@ document.querySelectorAll('.quickicon').forEach((quickicon) => {
     Joomla.request({
       url: counter.dataset.url,
       method: 'GET',
+      ignoreNavigationAbort: true,
       onSuccess: (resp) => {
         let response;
         try {
