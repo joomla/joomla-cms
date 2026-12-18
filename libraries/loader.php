@@ -509,10 +509,15 @@ abstract class JLoader
 
                 // Loop through paths registered to this namespace until we find a match.
                 foreach ($paths as $path) {
+                    $realBasePath  = realpath($path);
                     $classFilePath = realpath($path . DIRECTORY_SEPARATOR . substr_replace($classPath, '', 0, \strlen($nsPath) + 1));
 
                     // We do not allow files outside the namespace root to be loaded
-                    if (strpos($classFilePath, realpath($path)) !== 0) {
+                    if (
+                        $realBasePath === false
+                        || $classFilePath === false
+                        || !str_starts_with($classFilePath, rtrim($realBasePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
+                    ) {
                         continue;
                     }
 
@@ -617,11 +622,19 @@ abstract class JLoader
         $partsCount = \count($parts);
 
         foreach ($lookup as $base) {
+            $realBase = realpath($base);
+
+            if ($realBase === false) {
+                continue;
+            }
+
+            $realBasePrefix = rtrim($realBase, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+
             // Generate the path based on the class name parts.
             $path = realpath($base . '/' . implode('/', array_map('strtolower', $parts)) . '.php');
 
             // Load the file if it exists and is in the lookup path.
-            if (strpos($path, realpath($base)) === 0 && is_file($path)) {
+            if ($path !== false && str_starts_with($path, $realBasePrefix) && is_file($path)) {
                 $found = (bool) include_once $path;
 
                 if ($found) {
@@ -639,7 +652,7 @@ abstract class JLoader
                 $path = realpath($base . '/' . implode('/', array_map('strtolower', [$parts[0], $parts[0]])) . '.php');
 
                 // Load the file if it exists and is in the lookup path.
-                if (strpos($path, realpath($base)) === 0 && is_file($path)) {
+                if ($path !== false && str_starts_with($path, $realBasePrefix) && is_file($path)) {
                     $found = (bool) include_once $path;
 
                     if ($found) {
