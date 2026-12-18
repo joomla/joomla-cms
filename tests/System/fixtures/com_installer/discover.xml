@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+	<name>com_discover</name>
+	<author>Joomla! Project</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Open Source Matters, Inc.</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>1.0.0</version>
+	<description>Component stub for the discover tests of the system tests</description>
+	<administration>
+		<files folder="admin">
+			<filename>discover.xml</filename>
+		</files>
+	</administration>
+</extension>

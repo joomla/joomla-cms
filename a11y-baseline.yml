@@ -1,0 +1,524 @@
+# Known accessibility violations of the system tests.
+# Violations listed here don't fail the accessibility check in CI, new ones do.
+# The format is the same as tests/System/output/a11y-violations.yml, written by the system tests.
+# Update it with: node tests/System/a11y-compare.mjs [--update|--prune] a11y-baseline.yml <violations.yml>
+violations:
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - dark mode > in initial view
+    rule: color-contrast
+    impact: serious
+    description: Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds
+    help: Elements must meet minimum color contrast ratio thresholds
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI
+    nodes:
+      - target: .button-save-new
+        html: |-
+          <button class="button-save-new  dropdown-item last" type="button">
+              <span class="icon-save-new" aria-hidden="true"></span>
+              Save &amp; New</button>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.06 (foreground color: #3d854d, background color: #0f151d, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .first
+        html: |-
+          <button class="button-save  dropdown-item first" type="button">
+              <span class="icon-save" aria-hidden="true"></span>
+              Save to Menu</button>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.06 (foreground color: #3d854d, background color: #0f151d, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - dark mode > when Publishing tab is clicked and datepicker is expanded
+    rule: color-contrast
+    impact: serious
+    description: Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds
+    help: Elements must meet minimum color contrast ratio thresholds
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI
+    nodes:
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(1) > .disabled.othermonth.day:nth-child(3)
+        html: '<td class="day disabled othermonth " style="text-align: center;">30</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 1.32 (foreground color: #272b2f, background color: #0c1117, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(1) > .disabled.othermonth.weekend
+        html: '<td class="day disabled othermonth  weekend" style="text-align: center;">29</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.12 (foreground color: #464a4f, background color: #0c1117, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - light mode > in initial view
+    rule: aria-required-attr
+    impact: critical
+    description: Ensure elements with ARIA roles have all required ARIA attributes
+    help: Required ARIA attributes must be provided
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-required-attr?application=axeAPI
+    nodes:
+      - target: .tox-statusbar__resize-handle
+        html: '<div aria-label="Press the arrow keys to resize the editor." data-mce-name="resize-handle" role="separator" data-alloy-tabstop="true" tabindex="-1" class="tox-statusbar__resize-handle tox-statusbar__resize-cursor-both" aria-valuetext="Editor''s height: 550 pixels, Editor''s width: 796.75 pixels">'
+        failureSummary: |-
+          Fix any of the following:
+            Required ARIA attribute not present: aria-valuenow
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - light mode > in initial view
+    rule: nested-interactive
+    impact: serious
+    description: Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies
+    help: Interactive controls must not be nested
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=axeAPI
+    nodes:
+      - target: div[data-item=""]
+        html: '<div class="choices__item choices__item--selectable" data-item="" data-id="1" data-value="2" aria-selected="true" role="option" data-deletable="">Uncategorised<button type="button" class="choices__button_joomla" aria-label="Remove item: Uncategorised" data-button="">Remove item</button></div>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has focusable descendants. Move them outside of the element, or remove them.
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - light mode > when Publishing tab is clicked and datepicker is expanded
+    rule: color-contrast
+    impact: serious
+    description: Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds
+    help: Elements must meet minimum color contrast ratio thresholds
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI
+    nodes:
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(1) > .disabled.othermonth.day:nth-child(3)
+        html: '<td class="day disabled othermonth " style="text-align: center;">30</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 1.45 (foreground color: #d6d6d6, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(1) > .disabled.othermonth.weekend
+        html: '<td class="day disabled othermonth  weekend" style="text-align: center;">29</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 1.45 (foreground color: #d6d6d6, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(2) > .weekend.day:nth-child(8)
+        html: '<td class="day weekend" style="text-align: center; cursor: pointer;">12</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.84 (foreground color: #999999, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(3) > .today.weekend.day
+        html: '<td class="day today weekend" style="text-align: center; cursor: pointer;">13</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.84 (foreground color: #999999, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(3) > .weekend.day:nth-child(8)
+        html: '<td class="day weekend" style="text-align: center; cursor: pointer;">19</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.84 (foreground color: #999999, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(4) > .weekend.day:nth-child(2)
+        html: '<td class="day weekend" style="text-align: center; cursor: pointer;">20</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.84 (foreground color: #999999, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(4) > .weekend.day:nth-child(8)
+        html: '<td class="day weekend" style="text-align: center; cursor: pointer;">26</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.84 (foreground color: #999999, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: .open > .calendar-container > table > tbody > .daysrow.wk:nth-child(5) > .weekend.day:nth-child(2)
+        html: '<td class="day weekend" style="text-align: center; cursor: pointer;">27</td>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 2.84 (foreground color: #999999, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - light mode > when Publishing tab is clicked and datepicker is expanded
+    rule: select-name
+    impact: critical
+    description: Ensure select element has an accessible name
+    help: Select element must have an accessible name
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/select-name?application=axeAPI
+    nodes:
+      - target: .open > .calendar-container > table > tbody > .calendar-time-row.time > .hours-select.time[colspan="3"] > .time-hours.time[data-chosen="true"]
+        html: '<select class="time time-hours form-control form-select" data-chosen="true" style="width: 100%;">'
+        failureSummary: |-
+          Fix any of the following:
+            Element does not have an implicit (wrapped) <label>
+            Element does not have an explicit <label>
+            aria-label attribute does not exist or is empty
+            aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+            Element has no title attribute
+            Element's default semantics were not overridden with role="none" or role="presentation"
+      - target: .open > .calendar-container > table > tbody > .calendar-time-row.time > .minutes-select.time[colspan="3"] > .time-minutes.time[data-chosen="true"]
+        html: '<select class="time time-minutes form-control form-select" data-chosen="true" style="width: 100%;">'
+        failureSummary: |-
+          Fix any of the following:
+            Element does not have an implicit (wrapped) <label>
+            Element does not have an explicit <label>
+            aria-label attribute does not exist or is empty
+            aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+            Element has no title attribute
+            Element's default semantics were not overridden with role="none" or role="presentation"
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - light mode > when Save is clicked and Title is empty
+    rule: aria-required-attr
+    impact: critical
+    description: Ensure elements with ARIA roles have all required ARIA attributes
+    help: Required ARIA attributes must be provided
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-required-attr?application=axeAPI
+    nodes:
+      - target: .tox-statusbar__resize-handle
+        html: '<div aria-label="Press the arrow keys to resize the editor." data-mce-name="resize-handle" role="separator" data-alloy-tabstop="true" tabindex="-1" class="tox-statusbar__resize-handle tox-statusbar__resize-cursor-both" aria-valuetext="Editor''s height: 550 pixels, Editor''s width: 796.75 pixels">'
+        failureSummary: |-
+          Fix any of the following:
+            Required ARIA attribute not present: aria-valuenow
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Article.cy.js
+    test: Test that article create and edit have no detectable a11y violations - light mode > when Save is clicked and Title is empty
+    rule: nested-interactive
+    impact: serious
+    description: Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies
+    help: Interactive controls must not be nested
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=axeAPI
+    nodes:
+      - target: div[data-item=""]
+        html: '<div class="choices__item choices__item--selectable" data-item="" data-id="1" data-value="2" aria-selected="true" role="option" data-deletable="">Uncategorised<button type="button" class="choices__button_joomla" aria-label="Remove item: Uncategorised" data-button="">Remove item</button></div>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has focusable descendants. Move them outside of the element, or remove them.
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Edit.cy.js
+    test: Test that article edit has no detectable a11y violations - light mode > in edit article initial view
+    rule: aria-required-attr
+    impact: critical
+    description: Ensure elements with ARIA roles have all required ARIA attributes
+    help: Required ARIA attributes must be provided
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-required-attr?application=axeAPI
+    nodes:
+      - target: .tox-statusbar__resize-handle
+        html: '<div aria-label="Press the arrow keys to resize the editor." data-mce-name="resize-handle" role="separator" data-alloy-tabstop="true" tabindex="-1" class="tox-statusbar__resize-handle tox-statusbar__resize-cursor-both" aria-valuetext="Editor''s height: 550 pixels, Editor''s width: 796.75 pixels">'
+        failureSummary: |-
+          Fix any of the following:
+            Required ARIA attribute not present: aria-valuenow
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Edit.cy.js
+    test: Test that article edit has no detectable a11y violations - light mode > in edit article initial view
+    rule: nested-interactive
+    impact: serious
+    description: Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies
+    help: Interactive controls must not be nested
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=axeAPI
+    nodes:
+      - target: div[data-item=""]
+        html: '<div class="choices__item choices__item--selectable" data-item="" data-id="1" data-value="2" aria-selected="true" role="option" data-deletable="">Uncategorised<button type="button" class="choices__button_joomla" aria-label="Remove item: Uncategorised" data-button="">Remove item</button></div>'
+        failureSummary: |-
+          Fix any of the following:
+            Element has focusable descendants. Move them outside of the element, or remove them.
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Edit.cy.js
+    test: Test that article edit has no detectable a11y violations - light mode > in edit article view when Accessibility Check is clicked
+    rule: frame-title
+    impact: serious
+    description: Ensure <iframe> and <frame> elements have an accessible name
+    help: Frames must have an accessible name
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/frame-title?application=axeAPI
+    nodes:
+      - target: .iframe
+        html: <iframe class="iframe" src="/ca11y/index.php/component/content/article/test-article?catid=2&amp;jooa11y=1" name="Accessibility Check" height="480" width="640"></iframe>
+        failureSummary: |-
+          Fix any of the following:
+            Element has no title attribute
+            aria-label attribute does not exist or is empty
+            aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+            Element's default semantics were not overridden with role="none" or role="presentation"
+  - spec: tests/System/integration/administrator/components/com_content/a11y/Edit.cy.js
+    test: Test that article edit has no detectable a11y violations - light mode > in edit article view when Preview is clicked
+    rule: frame-title
+    impact: serious
+    description: Ensure <iframe> and <frame> elements have an accessible name
+    help: Frames must have an accessible name
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/frame-title?application=axeAPI
+    nodes:
+      - target: .iframe
+        html: <iframe class="iframe" src="/ca11y/index.php/component/content/article/test-article?catid=2" name="Preview" height="480" width="640"></iframe>
+        failureSummary: |-
+          Fix any of the following:
+            Element has no title attribute
+            aria-label attribute does not exist or is empty
+            aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+            Element's default semantics were not overridden with role="none" or role="presentation"
+  - spec: tests/System/integration/administrator/components/com_installer/a11y/Install.cy.js
+    test: Test that installation views have no detectable a11y violations - light mode > in Manage Extensions view
+    rule: aria-prohibited-attr
+    impact: serious
+    description: Ensure ARIA attributes are not prohibited for an element's role
+    help: Elements must only use permitted ARIA attributes
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI
+    nodes:
+      - target: span[aria-labelledby="cb19-desc"]
+        html: <span class="tbody-icon jgrid" tabindex="0" aria-labelledby="cb19-desc"><span class="icon-protected" aria-hidden="true"></span></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-labelledby attribute cannot be used on "span" elements with no valid role attribute.
+      - target: span[aria-labelledby="cb4-desc"]
+        html: <span class="tbody-icon jgrid" tabindex="0" aria-labelledby="cb4-desc"><span class="icon-protected" aria-hidden="true"></span></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-labelledby attribute cannot be used on "span" elements with no valid role attribute.
+      - target: span[aria-labelledby="cb7-desc"]
+        html: <span class="tbody-icon jgrid" tabindex="0" aria-labelledby="cb7-desc"><span class="icon-protected" aria-hidden="true"></span></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-labelledby attribute cannot be used on "span" elements with no valid role attribute.
+  - spec: tests/System/integration/administrator/components/com_installer/a11y/Languages.cy.js
+    test: Test that Language installation views have no detectable a11y violations - light mode > in Language Install view
+    rule: aria-prohibited-attr
+    impact: serious
+    description: Ensure ARIA attributes are not prohibited for an element's role
+    help: Elements must only use permitted ARIA attributes
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI
+    nodes:
+      - target: .row0:nth-child(1) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(11) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(13) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(15) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(17) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(19) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(3) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(5) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(7) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row0:nth-child(9) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(10) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(12) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(14) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(16) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(18) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(2) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(20) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(4) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(6) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .row1:nth-child(8) > td:nth-child(4) > .icon-info-circle[aria-label="Info"]
+        html: <span class="icon-info-circle" aria-label="Info" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+  - spec: tests/System/integration/administrator/components/com_installer/a11y/Languages.cy.js
+    test: Test that Language installation views have no detectable a11y violations - light mode > in Manage Languages view
+    rule: aria-prohibited-attr
+    impact: serious
+    description: Ensure ARIA attributes are not prohibited for an element's role
+    help: Elements must only use permitted ARIA attributes
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI
+    nodes:
+      - target: .tbody-icon
+        html: <span class="tbody-icon jgrid" tabindex="0" aria-labelledby="cbunsetDefault0-desc"><span class="icon-color-featured icon-star" aria-hidden="true"></span></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-labelledby attribute cannot be used on "span" elements with no valid role attribute.
+  - spec: tests/System/integration/administrator/components/com_installer/a11y/Update.cy.js
+    test: Test that update views have no detectable a11y violations - dark mode > in Update by upload view
+    rule: color-contrast
+    impact: serious
+    description: Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds
+    help: Elements must meet minimum color contrast ratio thresholds
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI
+    nodes:
+      - target: code
+        html: <code>upload_tmp_dir</code>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 1.77 (foreground color: #c17196, background color: #f0ad4e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+  - spec: tests/System/integration/administrator/components/com_media/a11y/Media.cy.js
+    test: Test that the Media manager has no detectable a11y violations - light mode > in Media initial view
+    rule: aria-prohibited-attr
+    impact: serious
+    description: Ensure ARIA attributes are not prohibited for an element's role
+    help: Elements must only use permitted ARIA attributes
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI
+    nodes:
+      - target: .media-browser-item:nth-child(1) > .media-browser-item-directory[focused="false"] > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(2) > .media-browser-item-directory[focused="false"] > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(3) > .media-browser-item-directory[focused="false"] > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(4) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(3)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(4) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(4)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(5) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(3)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(5) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(4)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+  - spec: tests/System/integration/administrator/components/com_media/a11y/Media.cy.js
+    test: Test that the Media manager has no detectable a11y violations - light mode > when Info drawer is opened
+    rule: color-contrast
+    impact: serious
+    description: Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds
+    help: Elements must meet minimum color contrast ratio thresholds
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI
+    nodes:
+      - target: dt:nth-child(1)
+        html: <dt>Folder</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(11)
+        html: <dt>Size</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(13)
+        html: <dt>MIME Type</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(15)
+        html: <dt>Extension</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(3)
+        html: <dt>Type</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(5)
+        html: <dt>Date Created</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(7)
+        html: <dt>Date Modified</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+      - target: dt:nth-child(9)
+        html: <dt>Dimensions</dt>
+        failureSummary: |-
+          Fix any of the following:
+            Element has insufficient color contrast of 4.49 (foreground color: #707273, background color: #f4f7fa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+  - spec: tests/System/integration/administrator/components/com_media/a11y/Media.cy.js
+    test: Test that the Media manager has no detectable a11y violations - light mode > when Select all is checked on default view
+    rule: aria-prohibited-attr
+    impact: serious
+    description: Ensure ARIA attributes are not prohibited for an element's role
+    help: Elements must only use permitted ARIA attributes
+    helpUrl: https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI
+    nodes:
+      - target: .media-browser-item:nth-child(1) > .media-browser-item-directory[focused="false"] > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(2) > .media-browser-item-directory[focused="false"] > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(3) > .media-browser-item-directory[focused="false"] > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(4) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(3)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(4) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(4)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(5) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(3)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.
+      - target: .media-browser-item:nth-child(5) > .media-browser-image > .media-browser-select[aria-label="Toggle select item"][title="Toggle select item"]:nth-child(4)
+        html: <span class="media-browser-select" aria-label="Toggle select item" title="Toggle select item" tabindex="0"></span>
+        failureSummary: |-
+          Fix all of the following:
+            aria-label attribute cannot be used on "span" elements with no valid role attribute.

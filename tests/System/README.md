@@ -105,6 +105,89 @@ export ELECTRON_ENABLE_LOGGING=1
 npm run cypress:run --browser electron
 ```
 
+## Accessibility Tests
+
+The accessibility tests are in the `a11y` folders below `tests/System/integration`. They use
+[cypress-axe](https://github.com/component-driven/cypress-axe) to check pages against WCAG 2.2 A/AA with the command
+`cy.runAccessibilityScan(theme, scope)`. To run only the accessibility tests on an installed site:
+```
+npx cypress run --spec 'tests/System/integration/**/a11y/**/*.cy.js'
+```
+
+### Violations
+
+By default, violations are logged but don't fail the tests. To let them fail the tests, set `a11yFailOnViolation`:
+```
+npx cypress run --spec 'tests/System/integration/**/a11y/**/*.cy.js' --expose a11yFailOnViolation=true
+```
+
+After every run, all violations are written to `tests/System/output/a11y-violations.yml`. Every entry contains the spec,
+the test, the axe rule with a description and a link explaining how to fix it, and the failing elements with their selector
+and HTML.
+
+### Continuous Integration
+
+The CI job **Accessibility tests** runs the installation and the accessibility tests with Chrome, PHP 8.3 and MySQL 8.0.13.
+The other system test jobs skip the accessibility tests. `tests/System/entrypoint.sh` selects the specs with its sixth argument:
+`all` (default), `a11y` (installation and accessibility tests only) or `no-a11y` (all tests except the accessibility tests).
+
+The job then compares `tests/System/output/a11y-violations.yml` with the baseline `a11y-baseline.yml` in the repository root.
+A violation is identified by spec, test, axe rule and the selector of the failing element.
+* A violation which is not in the baseline fails the job. It is shown as error annotation and in the job summary.
+* A violation from the baseline which was not found anymore is shown as notice. It can be removed from the baseline.
+
+The output of the job, including `a11y-violations.yml` and the screenshots of failed tests, is uploaded as the artifact
+`a11y-test-output`.
+
+### Updating the Baseline
+
+The baseline is updated with the violations file of a CI run. Don't use a local run, its results can differ from the CI.
+Use a complete run of the accessibility tests. Otherwise the violations of the tests which didn't run are treated as fixed.
+
+1. Download the artifact `a11y-test-output` from the run, e.g. with the GitHub CLI:
+   ```
+   gh run download <run-id> -R joomla/joomla-cms -n a11y-test-output -D tmp-a11y
+   ```
+2. Update the baseline:
+   * Remove the fixed violations. New violations are not added, so the baseline only shrinks:
+     ```
+     node tests/System/a11y-compare.mjs --prune a11y-baseline.yml tmp-a11y/a11y-violations.yml
+     ```
+   * Replace the baseline with all violations of the run, including new ones. Only use this for the first baseline or when new
+     violations are accepted deliberately, and explain the reason in the pull request:
+     ```
+     node tests/System/a11y-compare.mjs --update a11y-baseline.yml tmp-a11y/a11y-violations.yml
+     ```
+3. Check the changes with `git diff a11y-baseline.yml` and commit them. Without option, the script does the same comparison
+   as the CI:
+   ```
+   node tests/System/a11y-compare.mjs a11y-baseline.yml tmp-a11y/a11y-violations.yml
+   ```
+
+### Status in Pull Requests
+
+If the job **Accessibility tests** fails for a pull request, the pull request gets the status **Accessibility test output**.
+Its *Details* link downloads the artifact `a11y-test-output` of the failed run. Downloading artifacts requires being logged in
+to GitHub.
+
+When the CI runs again, the status is reset:
+* A new commit doesn't show the status of the previous commit.
+* For a re-run of the same commit, the status is set to *pending* when the run starts. When it ends, the status links to the
+  new output if the tests failed again, otherwise it is set to *success*. GitHub can't delete statuses, so the status stays
+  visible for this commit.
+
+The status is set by the workflow `.github/workflows/a11y-status.yml`. The CI can't do this itself, because pull requests
+from forks only get a read-only token. The necessary steps to set it up:
+1. The workflow file has to be in the default branch of the repository. GitHub only triggers `workflow_run` workflows from
+   the default branch, so the status doesn't work in a pull request which adds or changes the file.
+2. The workflow uses the `GITHUB_TOKEN` with the permissions `actions: read` and `statuses: write`, which it sets itself.
+   No secret is needed. If the repository or organization restricts the permissions of workflows, these two have to be allowed.
+3. The name of the CI workflow (`CI Joomla`), of the job (`Accessibility tests`) and of the artifact (`a11y-test-output`) are
+   used in the workflow file. Change them there as well when they change.
+
+The workflow runs with write access in the context of the base repository. It must never check out or run code of the pull
+request.
+
 
 ## Software Architecture Details
 
