@@ -70,21 +70,27 @@ abstract class MailsHelper
      */
     public static function loadTranslationFiles($extension, $language = 'en-GB')
     {
-        static $cache = [];
+        // Remember the loaded extensions per language object and language tag
+        static $cache = null;
+
+        $cache ??= new \WeakMap();
 
         $extension = strtolower($extension);
-
-        if (isset($cache[$extension])) {
-            return;
-        }
-
-        $lang   = Factory::getApplication()->getLanguage();
-        $source = '';
 
         if ($language instanceof Language) {
             $lang     = $language;
             $language = $language->getTag();
+        } else {
+            $lang = Factory::getApplication()->getLanguage();
         }
+
+        $key = $extension . '|' . $language;
+
+        if (isset($cache[$lang][$key])) {
+            return;
+        }
+
+        $source = '';
 
         switch (substr($extension, 0, 3)) {
             case 'com':
@@ -117,6 +123,8 @@ abstract class MailsHelper
             || $lang->load($extension . '.sys', $source, $language, true);
         }
 
-        $cache[$extension] = true;
+        $loaded       = $cache[$lang] ?? [];
+        $loaded[$key] = true;
+        $cache[$lang] = $loaded;
     }
 }

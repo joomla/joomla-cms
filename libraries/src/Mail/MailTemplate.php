@@ -310,8 +310,10 @@ class MailTemplate
         $language = $app->getLanguage();
         if ($this->language && $this->language !== $language->getTag()) {
             $language = $this->languageFactory->createLanguage($this->language, $app->get('debug_lang'));
-            MailsHelper::loadTranslationFiles($mail->extension, $language);
         }
+
+        // Load the translations of the extension, they are not loaded yet when the mail is sent from another extension
+        MailsHelper::loadTranslationFiles($mail->extension, $language);
 
         if ((int) $config->get('alternative_mailconfig', 0) === 1 && (int) $params->get('alternative_mailconfig', 0) === 1) {
             if ($this->mailer instanceof TransportConfigurableMailerInterface && $params->get('mailer') === 'smtp') {
