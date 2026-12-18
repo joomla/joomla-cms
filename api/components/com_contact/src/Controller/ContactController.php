@@ -83,9 +83,7 @@ class ContactController extends ApiController implements UserFactoryAwareInterfa
      */
     protected function preprocessSaveData(array $data): array
     {
-        $data = $this->prepareCustomFieldValues($data, 'com_contact.contact');
-
-        return $data;
+        return $this->prepareCustomFieldValues($data, 'com_contact.contact');
     }
 
     /**
