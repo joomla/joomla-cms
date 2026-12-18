@@ -34,8 +34,15 @@ extract($displayData);
 $form = $forms[0];
 ?>
 
+<?php if (!empty($label)) : ?>
+<fieldset class="mb-0">
+    <legend class="visually-hidden"><?php echo $label; ?></legend>
+<?php endif; ?>
 <div class="subform-wrapper">
 <?php foreach ($form->getGroup('') as $field) : ?>
     <?php echo $field->renderField(); ?>
 <?php endforeach; ?>
 </div>
+<?php if (!empty($label)) : ?>
+</fieldset>
+<?php endif; ?>
