@@ -28,8 +28,27 @@ if (Joomla.getOptions && typeof Joomla.getOptions === 'function' && Joomla.getOp
       if (element) {
         const instance = new Mark(element);
 
-        // Loop through the terms
-        options.highLight.forEach((term) => instance.mark(term, options));
+        if (options.wordMatch === 'exact') {
+          // mark.js only treats whitespace as a boundary unless given other delimiters.
+          // Keep the apostrophes and hyphens that Finder retains within words.
+          const punctuation = element.textContent.match(/(?!['‘’-])[\p{P}\p{S}]/gu) || [];
+          const finderOptions = {
+            ...options,
+            separateWordSearch: false,
+            exclude: [...options.exclude, '[data-markjs]'],
+          };
+
+          // The Chinese tokenizer indexes Han characters even without word separators.
+          const hanTerms = options.highLight.filter((term) => /^\p{Script=Han}+$/u.test(term));
+          const otherTerms = options.highLight.filter((term) => !hanTerms.includes(term));
+          instance.mark(otherTerms, {
+            ...finderOptions,
+            accuracy: { value: 'exactly', limiters: [...new Set(punctuation)] },
+          });
+          instance.mark(hanTerms, { ...finderOptions, accuracy: 'partially' });
+        } else {
+          options.highLight.forEach((term) => instance.mark(term, options));
+        }
       }
     } else {
       const start = document.querySelector(`#${options.start}`);
