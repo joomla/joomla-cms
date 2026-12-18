@@ -523,7 +523,21 @@ class CssMenu implements DatabaseAwareInterface
         $bestMatch      = null;
         $bestMatchLen   = 0;
 
+        // Dashboard pages (com_cpanel&view=cpanel&dashboard=...) have no leaf menu
+        // item of their own; the section item carries the dashboard name instead.
+        $uri       = Uri::getInstance();
+        $dashboard = ($uri->getVar('option') === 'com_cpanel' && $uri->getVar('view') === 'cpanel')
+            ? $uri->getVar('dashboard')
+            : null;
+
         foreach ($items as $item) {
+            if ($dashboard && !empty($item->dashboard) && $item->dashboard === $dashboard) {
+                $bestMatch    = $item;
+                $bestMatchLen = PHP_INT_MAX;
+
+                continue;
+            }
+
             if (\in_array($item->type, ['separator', 'heading', 'container']) || empty($item->link)) {
                 continue;
             }
