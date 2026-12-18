@@ -13,6 +13,11 @@
   const TREE_UNCHECK_ALL_SELECTOR = '#treeUncheckAll';
   const SUBTREE_ACTION_SELECTOR = 'a.checkall, a.uncheckall';
 
+  // The same values as ModulesComponent::INHERIT_NONE, INHERIT_DIRECT and INHERIT_ALL
+  const INHERIT_NONE = 0;
+  const INHERIT_DIRECT = 1;
+  const INHERIT_ALL = 2;
+
   const getSubmenu = (li) => (li ? li.querySelector(':scope > ul.treeselect-sub') : null);
 
   const getDirectItem = (li) => (li ? li.querySelector(`:scope > ${ITEM_SELECTOR}`) : null);
@@ -61,7 +66,7 @@
 
   const getMode = (select) => {
     const value = parseInt(select.value, 10);
-    return value === 1 || value === 2 ? value : 0;
+    return value === INHERIT_DIRECT || value === INHERIT_ALL ? value : INHERIT_NONE;
   };
 
   // Sets rather than counters: the badge has to name the ancestor responsible.
@@ -112,9 +117,21 @@
   const refreshCheckboxState = (state, checkbox) => {
     const baselineLocked = checkbox.dataset.inheritBaselineDisabled === '1';
     const inheritedLocked = isLocked(state.checkboxLockSources, checkbox);
+    const wasLocked = checkbox.dataset.inheritLocked === '1';
+
+    if (inheritedLocked && !wasLocked) {
+      // Remember the admin's own choice, a row that only came from inheritance doesn't count
+      checkbox.dataset.inheritOwnChecked = checkbox.checked && checkbox.dataset.inheritRow !== '1' ? '1' : '0';
+    }
+
+    checkbox.dataset.inheritLocked = inheritedLocked ? '1' : '0';
 
     if (inheritedLocked) {
       checkbox.checked = true;
+    } else if (wasLocked && !baselineLocked) {
+      // Inheritance no longer covers the item: back to the admin's own choice
+      checkbox.checked = checkbox.dataset.inheritOwnChecked === '1';
+      delete checkbox.dataset.inheritRow;
     } else if (baselineLocked) {
       // A disabled item is only ticked while it passes the module on, and then it is locked above.
       checkbox.checked = false;
@@ -236,7 +253,7 @@
   };
 
   const applyMode = (state, sourceSelect, mode, locking) => {
-    if (mode !== 1 && mode !== 2) {
+    if (mode !== INHERIT_DIRECT && mode !== INHERIT_ALL) {
       return;
     }
 
@@ -247,7 +264,7 @@
     }
 
     const mutate = locking ? addLock : removeLock;
-    const checkboxTargets = mode === 2 ? targets.deepCheckboxes : targets.directCheckboxes;
+    const checkboxTargets = mode === INHERIT_ALL ? targets.deepCheckboxes : targets.directCheckboxes;
 
     // The source's own checkbox is locked too: a parent can't propagate an
     // assignment to its descendants without itself being assigned.
@@ -259,7 +276,7 @@
       mutate(state.checkboxLockSources, checkbox, sourceSelect);
     });
 
-    if (mode === 2) {
+    if (mode === INHERIT_ALL) {
       targets.deepSelects.forEach((select) => {
         mutate(state.selectLockSources, select, sourceSelect);
       });
@@ -267,7 +284,7 @@
   };
 
   const collectAffectedTargets = (state, sourceSelect, mode, checkboxSet, selectSet) => {
-    if (mode !== 1 && mode !== 2) {
+    if (mode !== INHERIT_DIRECT && mode !== INHERIT_ALL) {
       return;
     }
 
@@ -277,7 +294,7 @@
       return;
     }
 
-    const checkboxTargets = mode === 2 ? targets.deepCheckboxes : targets.directCheckboxes;
+    const checkboxTargets = mode === INHERIT_ALL ? targets.deepCheckboxes : targets.directCheckboxes;
 
     if (targets.sourceCheckbox) {
       checkboxSet.add(targets.sourceCheckbox);
@@ -287,7 +304,7 @@
       checkboxSet.add(checkbox);
     });
 
-    if (mode === 2) {
+    if (mode === INHERIT_ALL) {
       targets.deepSelects.forEach((select) => {
         selectSet.add(select);
       });
@@ -446,7 +463,7 @@
   };
 
   const updateSelectMode = (state, sourceSelect) => {
-    const previousMode = state.selectMode.get(sourceSelect) || 0;
+    const previousMode = state.selectMode.get(sourceSelect) || INHERIT_NONE;
     const nextMode = getMode(sourceSelect);
 
     if (previousMode === nextMode) {
@@ -483,7 +500,7 @@
     // single bulk repaint instead of orchestrating per-select updates
     // (each of which would otherwise repaint the whole subtree).
     state.selects.forEach((select) => {
-      select.value = '0';
+      select.value = String(INHERIT_NONE);
       syncHiddenValue(state, select);
     });
 

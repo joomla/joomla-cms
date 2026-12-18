@@ -15,6 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Menus\Administrator\Helper\MenusHelper;
+use Joomla\Component\Modules\Administrator\Extension\ModulesComponent;
 use Joomla\Component\Modules\Administrator\Helper\ModulesHelper;
 
 /** @var \Joomla\Component\Modules\Administrator\View\Module\HtmlView $this */
@@ -107,14 +108,15 @@ if ($inheritEnabled) {
                                 <div class="treeselect-item">
                                     <?php
                                     $uselessMenuItem = in_array($link->type, ['separator', 'heading', 'alias', 'url']);
-                                    $isSource        = $uselessMenuItem && $isParent && !empty($this->item->inherit[$link->value]);
+                                    $storedInherit   = (int) ($this->item->inherit[$link->value] ?? ModulesComponent::INHERIT_NONE);
+                                    $isSource        = $uselessMenuItem && $isParent && \in_array($storedInherit, [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true);
                                     // Such an item is only ticked while it passes the module on to its sub-items.
                                     $checked = $selected && (!$uselessMenuItem || $isSource);
                                     // Without the Inherit to dropdown, unticking it is the way to stop that.
                                     $disabled = $uselessMenuItem && ($inheritEnabled || !$isSource);
                                     $id = 'jform_menuselect';
                                     ?>
-                                    <input type="checkbox" class="novalidate form-check-input" name="jform[assigned][]" id="<?php echo $id . $link->value; ?>" value="<?php echo (int) $link->value; ?>"<?php echo $checked ? ' checked="checked"' : '';
+                                    <input type="checkbox" class="novalidate form-check-input" name="jform[assigned][]" id="<?php echo $id . $link->value; ?>" value="<?php echo (int) $link->value; ?>"<?php echo $storedInherit === ModulesComponent::INHERIT_ADDED ? ' data-inherit-row="1"' : ''; ?><?php echo $checked ? ' checked="checked"' : '';
                                     echo $disabled ? ' disabled="disabled"' : ''; ?>>
                                     <label for="<?php echo $id . $link->value; ?>" class="">
                                         <?php echo $link->text; ?>
@@ -136,7 +138,7 @@ if ($inheritEnabled) {
                                         <?php
                                         // Only a menu item with children can pass a module on, so a stored value is only kept where the dropdown is shown.
                                         $hasInheritControl = $isParent && $link->level != 0;
-                                        $inheritValue      = $hasInheritControl ? (int) ($this->item->inherit[$link->value] ?? 0) : 0;
+                                        $inheritValue      = $hasInheritControl && \in_array($storedInherit, [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true) ? $storedInherit : ModulesComponent::INHERIT_NONE;
                                         ?>
                                         <?php if ($hasInheritControl) : ?>
                                             <?php
@@ -152,9 +154,9 @@ if ($inheritEnabled) {
                                                     data-inherit-menu-title="<?php echo $this->escape($inheritTitle); ?>"
                                                     aria-label="<?php echo $this->escape(Text::sprintf('COM_MODULES_INHERIT_TO_MENU_ITEM_LABEL', $inheritTitle)); ?>"
                                                 >
-                                                    <option value="0"<?php echo $inheritValue === 0 ? ' selected' : ''; ?>><?php echo Text::_('COM_MODULES_INHERIT_NOT_SET'); ?></option>
-                                                    <option value="1"<?php echo $inheritValue === 1 ? ' selected' : ''; ?>><?php echo Text::_('COM_MODULES_INHERIT_DIRECT'); ?></option>
-                                                    <option value="2"<?php echo $inheritValue === 2 ? ' selected' : ''; ?>><?php echo Text::_('COM_MODULES_INHERIT_ALL'); ?></option>
+                                                    <option value="<?php echo ModulesComponent::INHERIT_NONE; ?>"<?php echo $inheritValue === ModulesComponent::INHERIT_NONE ? ' selected' : ''; ?>><?php echo Text::_('COM_MODULES_INHERIT_NOT_SET'); ?></option>
+                                                    <option value="<?php echo ModulesComponent::INHERIT_DIRECT; ?>"<?php echo $inheritValue === ModulesComponent::INHERIT_DIRECT ? ' selected' : ''; ?>><?php echo Text::_('COM_MODULES_INHERIT_DIRECT'); ?></option>
+                                                    <option value="<?php echo ModulesComponent::INHERIT_ALL; ?>"<?php echo $inheritValue === ModulesComponent::INHERIT_ALL ? ' selected' : ''; ?>><?php echo Text::_('COM_MODULES_INHERIT_ALL'); ?></option>
                                                 </select>
                                             </span>
                                             <input type="hidden" name="jform[inherit][<?php echo (int) $link->value; ?>]" value="<?php echo $inheritValue; ?>">

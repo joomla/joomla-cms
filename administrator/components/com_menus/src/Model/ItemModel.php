@@ -23,6 +23,7 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Menus\Administrator\Helper\MenusHelper;
+use Joomla\Component\Modules\Administrator\Extension\ModulesComponent;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
@@ -1939,12 +1940,12 @@ class ItemModel extends AdminModel
     }
 
     /**
-     * Insert missing module-menu rows inherited from ancestor source menu items.
+     * Bring the inherited module-menu rows of menu items in line with their current ancestor sources.
      *
-     * For each menu item, materialised rows are inserted with the same sign as
-     * the ancestor source row, so exclusion-mode inheritance ("All except …")
-     * propagates as exclusions on descendants. The whole set is handled in
-     * three queries, whatever its size.
+     * Missing rows are inserted as INHERIT_ADDED with the same sign as the ancestor source row, so
+     * exclusion-mode inheritance ("All except …") propagates as exclusions on descendants. INHERIT_ADDED
+     * rows that no source covers any more, for example after a move, are removed. Rows the admin set
+     * are never touched. The whole set is handled in four queries, whatever its size.
      *
      * @param   array  $menuIds  An array of menu item IDs (positive).
      *
@@ -1963,34 +1964,53 @@ class ItemModel extends AdminModel
         }
 
         // Rows implied by the sources: "moduleid:signed menuid" => [moduleid, signed menuid]
-        $targets   = [];
-        $moduleIds = [];
+        $targets = [];
 
         foreach ($this->getInheritedModuleIds($menuIds) as $menuId => $moduleSigns) {
             foreach ($moduleSigns as $moduleId => $sign) {
                 $signedMenuId = $sign * $menuId;
 
                 $targets[$moduleId . ':' . $signedMenuId] = [$moduleId, $signedMenuId];
-                $moduleIds[$moduleId]                     = $moduleId;
             }
         }
 
-        if (!$targets) {
-            return;
-        }
-
-        $db    = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select($db->quoteName(['moduleid', 'menuid']))
+        $db        = $this->getDatabase();
+        $signedIds = array_merge(array_values($menuIds), array_map(static fn (int $id): int => -$id, array_values($menuIds)));
+        $query     = $db->createQuery()
+            ->select($db->quoteName(['moduleid', 'menuid', 'inherit']))
             ->from($db->quoteName('#__modules_menu'))
-            ->whereIn($db->quoteName('moduleid'), array_values($moduleIds))
-            ->whereIn($db->quoteName('menuid'), array_values(array_unique(array_column($targets, 1))));
+            ->whereIn($db->quoteName('menuid'), $signedIds);
 
         $db->setQuery($query);
-        $existing = (array) $db->loadObjectList();
 
-        foreach ($existing as $row) {
-            unset($targets[(int) $row->moduleid . ':' . (int) $row->menuid]);
+        // Rows that came from a source which no longer covers the menu item: moduleid => [signed menuid, ...]
+        $stale = [];
+
+        foreach ((array) $db->loadObjectList() as $row) {
+            $key = (int) $row->moduleid . ':' . (int) $row->menuid;
+
+            if (isset($targets[$key])) {
+                unset($targets[$key]);
+            } elseif ((int) $row->inherit === ModulesComponent::INHERIT_ADDED) {
+                $stale[(int) $row->moduleid][] = (int) $row->menuid;
+            }
+        }
+
+        if ($stale) {
+            $conditions = [];
+
+            foreach ($stale as $moduleId => $signedMenuIds) {
+                $conditions[] = '(' . $db->quoteName('moduleid') . ' = ' . (int) $moduleId
+                    . ' AND ' . $db->quoteName('menuid') . ' IN (' . implode(',', ArrayHelper::toInteger($signedMenuIds)) . '))';
+            }
+
+            $delete = $db->createQuery()
+                ->delete($db->quoteName('#__modules_menu'))
+                ->where($db->quoteName('inherit') . ' = ' . ModulesComponent::INHERIT_ADDED)
+                ->extendWhere('AND', $conditions, 'OR');
+
+            $db->setQuery($delete);
+            $db->execute();
         }
 
         if (!$targets) {
@@ -2002,7 +2022,7 @@ class ItemModel extends AdminModel
             ->columns($db->quoteName(['moduleid', 'menuid', 'inherit']));
 
         foreach ($targets as [$moduleId, $signedMenuId]) {
-            $insert->values($moduleId . ',' . $signedMenuId . ',0');
+            $insert->values($moduleId . ',' . $signedMenuId . ',' . ModulesComponent::INHERIT_ADDED);
         }
 
         $db->setQuery($insert);
@@ -2051,10 +2071,10 @@ class ItemModel extends AdminModel
                 . ' AND ' . $db->quoteName('node.menutype') . ' = ' . $db->quoteName('source.menutype')
             )
             ->whereIn($db->quoteName('node.id'), $menuIds)
-            ->where($db->quoteName('src.inherit') . ' IN (1, 2)')
+            ->whereIn($db->quoteName('src.inherit'), [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL])
             ->where(
                 '('
-                . $db->quoteName('src.inherit') . ' = 2 OR '
+                . $db->quoteName('src.inherit') . ' = ' . ModulesComponent::INHERIT_ALL . ' OR '
                 . $db->quoteName('node.level') . ' = (' . $db->quoteName('source.level') . ' + 1)'
                 . ')'
             )
