@@ -372,8 +372,10 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
                     $router->setTainted();
                 }
             } elseif ($this->params->get('remove_default_prefix', 0)) {
-                // We don't have a prefix for the default language, set lang to default language if it is not set
-                if (!$lang) {
+                // We don't have a prefix for the default language, set lang to default language if it is not set.
+                // The home page (empty path) is left unset so that the cookie/browser
+                // language can still be detected in setLanguageApplicationState().
+                if (!$lang && $path !== '') {
                     $uri->setVar('lang', $this->default_lang);
                 }
             } elseif (!isset($this->sefs[$lang])) {
@@ -439,30 +441,71 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
         if (!$lang_code) {
             /**
              * We don't know the language yet and want to discover it.
-             * If we remove the default prefix, call by POST or have nolangfilter set,
+             * If we are called by POST or have nolangfilter set,
              * we simply take the default language.
              */
             if (
-                $this->params->get('remove_default_prefix', 0)
-                || $this->getApplication()->getInput()->getMethod() === 'POST'
+                $this->getApplication()->getInput()->getMethod() === 'POST'
                 || $this->getApplication()->getInput()->get('nolangfilter', 0) == 1
                 || \count($this->getApplication()->getInput()->post) > 0
                 || \count($this->getApplication()->getInput()->files) > 0
             ) {
                 $lang_code = $this->default_lang;
             } else {
-                $lang_code = $this->getLanguageCookie();
+                /**
+                 * When the default prefix is removed, only the home page
+                 * may detect the cookie/browser language. Every other URL
+                 * without a prefix belongs to the default language, and an
+                 * explicit language prefix in the request must be kept, so
+                 * check the original request path as well: by the time this
+                 * rule runs, an explicit prefix has already been consumed
+                 * from the parsed URI.
+                 */
+                $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/');
+                $scriptDir   = trim(\dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
 
-                // No language code. Try using browser settings or default site language
-                if (!$lang_code && $this->params->get('detect_browser', 0) == 1) {
-                    $lang_code = LanguageHelper::detectLanguage();
+                if ($scriptDir !== '' && str_starts_with($requestPath, $scriptDir)) {
+                    $requestPath = trim(substr($requestPath, \strlen($scriptDir)), '/');
                 }
 
-                if (!$lang_code) {
+                if ($requestPath === 'index.php' || str_starts_with($requestPath, 'index.php/')) {
+                    $requestPath = trim(substr($requestPath, \strlen('index.php')), '/');
+                }
+
+                $isHomePage = $uri->getPath() == '' && !$uri->hasVar('option') && $requestPath === '';
+
+                // An explicit language prefix in the request wins and is
+                // stored in the session/cookie, so a later visit to the
+                // home page keeps that choice.
+                $firstSegment = StringHelper::strtolower(explode('/', $requestPath)[0]);
+
+                if ($this->mode_sef && isset($this->sefs[$firstSegment])) {
+                    $lang_code = $this->sefs[$firstSegment]->lang_code;
+                } elseif ($this->params->get('remove_default_prefix', 0) && !$isHomePage) {
                     $lang_code = $this->default_lang;
+                } else {
+                    $lang_code = $this->getLanguageCookie();
+
+                    // No language code. Try using browser settings or default site language
+                    if (!$lang_code && $this->params->get('detect_browser', 0) == 1) {
+                        $lang_code = LanguageHelper::detectLanguage();
+                    }
+
+                    if (!$lang_code || !isset($this->lang_codes[$lang_code])) {
+                        $lang_code = $this->default_lang;
+                    }
                 }
 
-                if (!$this->params->get('remove_default_prefix', 0) && $uri->getPath() == '') {
+                /**
+                 * Redirect the home page to the detected language. When the
+                 * default prefix is removed, the default language home page
+                 * stays at the root, but a detected non-default language
+                 * still redirects to its prefix.
+                 */
+                if (
+                    $isHomePage
+                    && (!$this->params->get('remove_default_prefix', 0) || $lang_code !== $this->default_lang)
+                ) {
                     if ($this->mode_sef) {
                         $path = $this->lang_codes[$lang_code]->sef . '/' . $uri->getPath();
 
@@ -912,7 +955,7 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
         }
 
         // Let's be sure we got a valid language code. Fallback to null.
-        if (!\array_key_exists($languageCode, $this->lang_codes)) {
+        if (!$languageCode || !\array_key_exists($languageCode, $this->lang_codes)) {
             $languageCode = null;
         }
 
