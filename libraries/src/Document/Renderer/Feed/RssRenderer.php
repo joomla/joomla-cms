@@ -179,10 +179,10 @@ class RssRenderer extends DocumentRenderer
 
             $feed .= "		<item>\n";
             $feed .= "			<title>" . htmlspecialchars(strip_tags($item->title), ENT_COMPAT, 'UTF-8') . "</title>\n";
-            $feed .= "			<link>" . str_replace(' ', '%20', $itemlink) . "</link>\n";
+            $feed .= "			<link>" . htmlspecialchars(str_replace(' ', '%20', $itemlink), ENT_COMPAT, 'UTF-8') . "</link>\n";
 
             if (empty($item->guid)) {
-                $feed .= "			<guid isPermaLink=\"true\">" . str_replace(' ', '%20', $itemlink) . "</guid>\n";
+                $feed .= "			<guid isPermaLink=\"true\">" . htmlspecialchars(str_replace(' ', '%20', $itemlink), ENT_COMPAT, 'UTF-8') . "</guid>\n";
             } else {
                 $feed .= "			<guid isPermaLink=\"false\">" . htmlspecialchars($item->guid, ENT_COMPAT, 'UTF-8') . "</guid>\n";
             }
