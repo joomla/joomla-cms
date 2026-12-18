@@ -70,6 +70,9 @@ class UsersController extends ApiController
 
             if (!\array_key_exists('password', $body)) {
                 unset($data['password']);
+            } elseif (!\array_key_exists('password2', $body)) {
+                // A new password needs no repetition, as when a user is created
+                $data['password2'] = $data['password'];
             }
 
             if (!isset($data['groups'])) {
