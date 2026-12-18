@@ -1793,9 +1793,12 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
                 ->set($db->quoteName($publishedField) . ' = ' . (int) $state);
 
             // If publishing, set published date/time if not previously set
-            if ($state && $this->hasField('publish_up') && (int) $this->publish_up == 0) {
+            if ($state === 1 && $this->hasField('publish_up')) {
                 $nowDate = $db->quote(Factory::getDate()->toSql());
-                $query->set($db->quoteName($this->getColumnAlias('publish_up')) . ' = ' . $nowDate);
+                $query->set($db->quoteName($this->getColumnAlias('publish_up'))
+                    . ' = COALESCE('
+                    . $db->quoteName($this->getColumnAlias('publish_up'))
+                    . ', ' . $nowDate . ')');
             }
 
             // Determine if there is checkin support for the table.
