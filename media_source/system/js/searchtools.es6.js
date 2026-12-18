@@ -76,6 +76,8 @@ Joomla = window.Joomla || {};
         orderBtnSelector: '.js-stools-btn-order',
         orderFieldSelector: '.js-stools-field-order',
         orderFieldName: 'list[fullordering]',
+        sortBtnSelector: '.js-stools-btn-sort',
+        sortFocusKey: 'joomla-searchtools-sort-focus',
         limitFieldSelector: '.js-stools-field-limit',
         defaultLimit: 20,
 
@@ -236,6 +238,15 @@ Joomla = window.Joomla || {};
         this.clearButton.addEventListener('click', self.clear);
       }
 
+      // Sorting reloads the page, so remember which sort control was used.
+      const sortButton = document.querySelector(`${this.options.formSelector} ${this.options.sortBtnSelector}`);
+
+      if (sortButton) {
+        sortButton.addEventListener('click', () => {
+          sessionStorage.setItem(this.options.sortFocusKey, 'select[name="list[fullordering]"]');
+        });
+      }
+
       // Check/create ordering field
       this.createOrderField();
 
@@ -262,6 +273,8 @@ Joomla = window.Joomla || {};
               self.toggleDirection();
             }
 
+            sessionStorage.setItem(self.options.sortFocusKey, `[data-order="${newOrderCol}"]`);
+
             if (self.theForm.requestSubmit) {
               self.theForm.requestSubmit();
             } else {
@@ -273,6 +286,16 @@ Joomla = window.Joomla || {};
       });
 
       this.checkActiveStatus(this);
+      this.restoreSortFocus();
+    }
+
+    restoreSortFocus() {
+      const selector = sessionStorage.getItem(this.options.sortFocusKey);
+
+      if (selector) {
+        sessionStorage.removeItem(this.options.sortFocusKey);
+        this.theForm.querySelector(selector)?.focus();
+      }
     }
 
     checkFilter(element) {
