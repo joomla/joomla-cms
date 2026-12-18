@@ -63,7 +63,8 @@
         const levelChildUls = menuItem.querySelectorAll(':scope > ul');
         const ariaControls = [];
         levelChildUls.forEach((childUl) => {
-          childUl.setAttribute('aria-hidden', 'true');
+          // Don't hide a closed submenu from assistive technology here, a template can still show it
+          childUl.removeAttribute('aria-hidden');
           childUl.classList.remove(this.settings.menuHoverClass);
           childUl.id = `${this.idPrefix}-submenu${Nav.idCounter}`;
           Nav.idCounter += 1;
@@ -121,14 +122,14 @@
         case 'Enter':
           if (event.target.nodeName === 'SPAN' && event.target.parentNode.nodeName !== 'A' && subLists.length > 0) {
             event.preventDefault();
-            this.toggleSubMenu(target, subLists, subLists[0]?.getAttribute('aria-hidden') === 'true');
+            this.toggleSubMenu(target, subLists, subLists[0]?.getAttribute('aria-hidden') !== 'false');
           }
           break;
         case ' ':
         case 'Spacebar':
           if (subLists.length > 0) {
             event.preventDefault();
-            this.toggleSubMenu(target, subLists, subLists[0]?.getAttribute('aria-hidden') === 'true');
+            this.toggleSubMenu(target, subLists, subLists[0]?.getAttribute('aria-hidden') !== 'false');
           }
           break;
         case 'Escape': {
@@ -189,18 +190,18 @@
       const subLists = target?.querySelectorAll(':scope > ul');
       if (subLists && subLists.length > 0) {
         event.preventDefault();
-        this.toggleSubMenu(target, subLists, subLists[0]?.getAttribute('aria-hidden') === 'true');
+        this.toggleSubMenu(target, subLists, subLists[0]?.getAttribute('aria-hidden') !== 'false');
       }
     }
 
     toggleSubMenu(target, subLists, open = false) {
       const closeSubMenuTree = (ulChild) => {
-        ulChild.setAttribute('aria-hidden', 'true');
+        ulChild.removeAttribute('aria-hidden');
         ulChild.classList.remove(this.settings.menuHoverClass);
         const parentToggle = ulChild.closest('li')?.querySelector(':scope > [aria-expanded]');
         parentToggle?.setAttribute('aria-expanded', 'false');
         ulChild.querySelectorAll('ul').forEach((descendantUl) => {
-          descendantUl.setAttribute('aria-hidden', 'true');
+          descendantUl.removeAttribute('aria-hidden');
           descendantUl.classList.remove(this.settings.menuHoverClass);
           descendantUl.closest('li')?.querySelector(':scope > [aria-expanded]')?.setAttribute('aria-expanded', 'false');
         });
@@ -267,7 +268,7 @@
           currentLi = parentUl ? parentUl.closest('li') : null;
           if (currentLi) {
             const subLists = currentLi.querySelectorAll(':scope > ul');
-            this.toggleSubMenu(currentLi, subLists, subLists[0]?.getAttribute('aria-hidden') === 'true');
+            this.toggleSubMenu(currentLi, subLists, subLists[0]?.getAttribute('aria-hidden') !== 'false');
           }
         }
       }
