@@ -26,7 +26,7 @@
 					type="list"
 					label="PLG_CAPTCHA_POWCAPTCHA_DIFFICULTY_LABEL"
 					description="PLG_CAPTCHA_POWCAPTCHA_DIFFICULTY_DESC"
-					default="MODERATE"
+					default="moderate"
 					validate="options"
 					>
 					<option value="easy">PLG_CAPTCHA_POWCAPTCHA_DIFFICULTY_EASY</option>
@@ -43,6 +43,7 @@
 					min="10000"
 					max="1000000"
 					default="250000"
+					filter="integer"
 					showon="difficulty:custom"
 				/>
 
