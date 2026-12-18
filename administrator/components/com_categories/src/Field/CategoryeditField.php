@@ -349,6 +349,25 @@ class CategoryeditField extends ListField
     }
 
     /**
+     * Method to get the data to be passed to the layout for rendering.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getLayoutData()
+    {
+        $data = parent::getLayoutData();
+
+        // Changing the category reloads the form, so the label has to say that beforehand.
+        if ($this->element['refresh-enabled']) {
+            $data['label'] = Text::sprintf('JGLOBAL_CATEGORY_RELOAD_LABEL', $data['label']);
+        }
+
+        return $data;
+    }
+
+    /**
      * Method to get the field input markup for a generic list.
      * Use the multiple attribute to enable multiselect.
      *
