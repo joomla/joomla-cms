@@ -169,6 +169,15 @@ class FieldTable extends Table implements CurrentUserInterface
             $this->fieldparams = '{}';
         }
 
+        // These columns have no default value, so a field saved without them could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
+        }
+
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
         $date = Factory::getDate()->toSql();
         $user = $this->getCurrentUser();
 

@@ -134,6 +134,11 @@ class GroupTable extends Table implements CurrentUserInterface
             $this->params = '{}';
         }
 
+        // The column has no default value, so a group saved without a description could not be stored
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
         return true;
     }
 
