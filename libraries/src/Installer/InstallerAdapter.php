@@ -233,7 +233,7 @@ abstract class InstallerAdapter implements ContainerAwareInterface, DatabaseAwar
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_ROLLBACK',
-                    Text::_('JLIB_INSTALLER_' . $this->route),
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                     $e->getMessage()
                 ),
                 $e->getCode(),
@@ -274,7 +274,7 @@ abstract class InstallerAdapter implements ContainerAwareInterface, DatabaseAwar
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_DIRECTORY',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->type,
                         $this->parent->getPath('extension_root')
                     )
@@ -311,7 +311,7 @@ abstract class InstallerAdapter implements ContainerAwareInterface, DatabaseAwar
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_CREATE_DIRECTORY',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->parent->getPath('extension_root')
                     )
                 );
@@ -1077,7 +1077,7 @@ abstract class InstallerAdapter implements ContainerAwareInterface, DatabaseAwar
                             throw new \RuntimeException(
                                 Text::sprintf(
                                     'JLIB_INSTALLER_ABORT_INSTALL_CUSTOM_INSTALL_FAILURE',
-                                    Text::_('JLIB_INSTALLER_' . $this->route)
+                                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                                 )
                             );
                         }
@@ -1097,7 +1097,7 @@ abstract class InstallerAdapter implements ContainerAwareInterface, DatabaseAwar
                             throw new \RuntimeException(
                                 Text::sprintf(
                                     'JLIB_INSTALLER_ABORT_INSTALL_CUSTOM_INSTALL_FAILURE',
-                                    Text::_('JLIB_INSTALLER_' . $this->route)
+                                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                                 )
                             );
                         }

@@ -61,7 +61,7 @@ class TemplateAdapter extends InstallerAdapter
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_ROLLBACK',
-                    Text::_('JLIB_INSTALLER_' . $this->route),
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                     $e->getMessage()
                 ),
                 $e->getCode(),
