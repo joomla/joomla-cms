@@ -187,8 +187,6 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     /**
      * Saves form field data in the database
      *
-     * @param   Model\AfterSaveEvent $event
-     *
      * @return  void
      *
      * @since   5.0.0

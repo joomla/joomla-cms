@@ -194,8 +194,6 @@ final class Server
     /**
      * Set the authentication extension output checker
      *
-     * @param ExtensionOutputCheckerHandler $extensionOutputCheckerHandler
-     *
      * @return void
      * @since 5.0.0
      */

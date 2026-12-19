@@ -88,7 +88,6 @@ final class Compat6 extends CMSPlugin implements SubscriberInterface
     /**
      * We run as early as possible, this should be the first event
      *
-     * @param  AfterInitialiseDocumentEvent $event
      * @return void
      *
      * @since  5.4.0

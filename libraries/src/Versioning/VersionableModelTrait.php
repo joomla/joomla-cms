@@ -260,8 +260,6 @@ trait VersionableModelTrait
     /**
      * Setter for the value
      *
-     * @param   array  $ignoreChanges
-     *
      * @return  void
      *
      * @since   6.0.0
@@ -273,8 +271,6 @@ trait VersionableModelTrait
 
     /**
      * Setter for the value
-     *
-     * @param   array  $convertToInt
      *
      * @return  void
      *

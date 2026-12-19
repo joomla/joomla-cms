@@ -44,8 +44,6 @@ interface EditorsRegistryInterface
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   EditorProviderInterface $instance
-     *
      * @return  EditorsRegistryInterface
      * @since    5.0.0
      */
