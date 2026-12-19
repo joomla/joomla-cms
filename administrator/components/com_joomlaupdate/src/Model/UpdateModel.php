@@ -529,8 +529,6 @@ class UpdateModel extends BaseDatabaseModel
     /**
      * Download file and request password/filesize information
      *
-     * @param string $targetVersion
-     *
      * @return array
      *
      * @since 5.4.0

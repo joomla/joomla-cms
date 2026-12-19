@@ -99,8 +99,6 @@ class TufAdapterTest extends UnitTestCase
     /**
      * Target override data
      *
-     * @param array $overrides
-     *
      * @return array
      *
      * @since  5.1.0

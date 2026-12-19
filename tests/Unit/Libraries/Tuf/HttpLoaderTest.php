@@ -87,10 +87,6 @@ class HttpLoaderTest extends UnitTestCase
     }
 
     /**
-     * @param int     $responseCode
-     * @param Stream  $responseBody
-     * @param string  $expectedFile
-     *
      * @since   5.1.0
      *
      * @return \PHPUnit\Framework\MockObject\MockObject&\Joomla\Http\Http

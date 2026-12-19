@@ -59,8 +59,6 @@ final class TinyMCE extends CMSPlugin implements SubscriberInterface, Dispatcher
     /**
      * Register Editor instance
      *
-     * @param EditorSetupEvent $event
-     *
      * @return void
      *
      * @since   5.0.0

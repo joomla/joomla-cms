@@ -40,7 +40,6 @@ final class Image extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param  EditorButtonsSetupEvent $event
      * @return void
      *
      * @since   5.1.0

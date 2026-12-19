@@ -135,8 +135,6 @@ class ConstraintChecker
     /**
      * Check the targetPlatform
      *
-     * @param array $targetPlatform
-     *
      * @return  boolean
      *
      * @since   5.1.0

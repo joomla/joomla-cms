@@ -70,8 +70,6 @@ trait ProviderManagerHelperTrait
     /**
      * Returns a provider for the given id.
      *
-     * @param   string  $id
-     *
      * @return  ProviderInterface
      *
      * @throws \Exception
@@ -85,8 +83,6 @@ trait ProviderManagerHelperTrait
     /**
      * Return an adapter for the given name.
      *
-     * @param   string  $name
-     *
      * @return  AdapterInterface
      *
      * @throws \Exception
@@ -99,8 +95,6 @@ trait ProviderManagerHelperTrait
 
     /**
      * Returns an array with the adapter name as key and the path of the file.
-     *
-     * @param   string  $path
      *
      * @return  array
      *

@@ -194,8 +194,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
     /**
      * Manipulate the generic list view
      *
-     * @param   DisplayEvent  $event
-     *
      * @return  void
      *
      * @since   4.0.0
@@ -253,8 +251,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
     /**
      * Check if we can execute the transition
      *
-     * @param   WorkflowTransitionEvent  $event
-     *
      * @return boolean
      *
      * @since   4.0.0
@@ -306,8 +302,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
     /**
      * Change State of an item. Used to disable state change
      *
-     * @param   WorkflowTransitionEvent  $event
-     *
      * @return  void
      *
      * @since   4.0.0
@@ -347,8 +341,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
     /**
      * Change State of an item. Used to disable state change
      *
-     * @param   Model\BeforeChangeStateEvent  $event
-     *
      * @return boolean
      *
      * @throws \Exception
@@ -374,8 +366,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
 
     /**
      * The save event.
-     *
-     * @param   Model\BeforeSaveEvent  $event
      *
      * @return  boolean
      *
@@ -414,8 +404,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
 
     /**
      * We remove the publishing field from the versioning
-     *
-     * @param   EventInterface  $event
      *
      * @return  void
      *
@@ -536,8 +524,6 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
 
     /**
      * If plugin supports the functionality we set the used variable
-     *
-     * @param   WorkflowFunctionalityUsedEvent  $event
      *
      * @since 4.0.0
      */

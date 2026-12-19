@@ -38,7 +38,6 @@ final class ReadMore extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param  EditorButtonsSetupEvent $event
      * @return void
      *
      * @since   5.0.0

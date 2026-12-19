@@ -420,8 +420,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
     /**
      * Checks if parameter is typehinted to accept \Joomla\Event\EventInterface.
      *
-     * @param   \ReflectionParameter  $parameter
-     *
      * @return  boolean
      *
      * @since   4.0.0

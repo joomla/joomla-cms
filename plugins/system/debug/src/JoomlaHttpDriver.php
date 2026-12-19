@@ -40,8 +40,6 @@ final class JoomlaHttpDriver implements HttpDriverInterface
     /**
      * Constructor.
      *
-     * @param   CMSApplicationInterface  $app
-     *
      * @since   4.1.5
      */
     public function __construct(CMSApplicationInterface $app)
@@ -51,8 +49,6 @@ final class JoomlaHttpDriver implements HttpDriverInterface
 
     /**
      * Sets HTTP headers
-     *
-     * @param   array  $headers
      *
      * @since   4.1.5
      */

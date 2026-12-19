@@ -49,11 +49,6 @@ final class TinyMCEProvider extends AbstractEditorProvider
     /**
      * Class constructor
      *
-     * @param   Registry                 $params
-     * @param   CMSApplicationInterface  $application
-     * @param   DispatcherInterface      $dispatcher
-     * @param   DatabaseInterface        $database
-     *
      * @since  5.0.0
      */
     public function __construct(

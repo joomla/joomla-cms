@@ -38,8 +38,6 @@ trait SchemaorgPluginTrait
     /**
      * Add a new option to schemaType list field in schema form
      *
-     * @param   PrepareFormEvent  $event
-     *
      * @return  void
      *
      * @since   5.0.0

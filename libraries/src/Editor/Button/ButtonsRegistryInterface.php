@@ -20,8 +20,6 @@ interface ButtonsRegistryInterface
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   ButtonInterface $instance
-     *
      * @return  static
      * @since    5.0.0
      */

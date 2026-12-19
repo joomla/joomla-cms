@@ -253,7 +253,6 @@ function run_and_check(string $command): void
 /**
  * Executes a command, returns output, and exits the script if the command fails.
  *
- * @param string $command
  * @return string Output from the command
  */
 function capture_or_fail(string $command): string

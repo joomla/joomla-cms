@@ -217,7 +217,6 @@ class Updater implements DatabaseAwareInterface
      * Returns available updates
      *
      * @param integer $eid
-     * @param string $minimumStability
      * @param boolean $includeCurrent
      *
      * @return array

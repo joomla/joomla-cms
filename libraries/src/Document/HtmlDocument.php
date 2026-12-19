@@ -794,7 +794,6 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
     /**
      * Returns a toolbar object or null
      *
-     * @param   string   $toolbar
      * @param   boolean  $create
      *
      * @return  ?Toolbar
@@ -828,9 +827,6 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
 
     /**
      * Adds a new or replace an existing toolbar object
-     *
-     * @param   string   $name
-     * @param   Toolbar  $toolbar
      *
      * @return  $this
      *

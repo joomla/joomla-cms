@@ -43,8 +43,6 @@ final class Codemirror extends CMSPlugin implements SubscriberInterface, Dispatc
     /**
      * Register Editor instance
      *
-     * @param EditorSetupEvent $event
-     *
      * @return void
      *
      * @since   5.0.0

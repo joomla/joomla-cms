@@ -139,8 +139,6 @@ class DatabaseStorageTest extends UnitTestCase
     }
 
     /**
-     * @param array $mockData
-     *
      * @since   5.1.0
      *
      * @return Tuf|(Tuf&\PHPUnit\Framework\MockObject\MockObject)|\PHPUnit\Framework\MockObject\MockObject

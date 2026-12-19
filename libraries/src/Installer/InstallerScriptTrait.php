@@ -217,8 +217,6 @@ trait InstallerScriptTrait
     /**
      * Returns the manifest file if it exists or null
      *
-     * @param InstallerAdapter $adapter
-     *
      * @return SimpleXMLElement|null
      *
      * @since   6.0.0

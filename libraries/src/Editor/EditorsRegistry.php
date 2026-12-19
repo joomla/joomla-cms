@@ -85,8 +85,6 @@ final class EditorsRegistry implements EditorsRegistryInterface, DispatcherAware
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   EditorProviderInterface $instance
-     *
      * @return  EditorsRegistryInterface
      * @since    5.0.0
      */
