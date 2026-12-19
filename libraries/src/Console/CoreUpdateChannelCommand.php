@@ -10,7 +10,7 @@
 namespace Joomla\CMS\Console;
 
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Table\Table;
+use Joomla\CMS\Table\Extension;
 use Joomla\Component\Joomlaupdate\Administrator\Model\UpdateModel;
 use Joomla\Console\Command\AbstractCommand;
 use Joomla\Database\DatabaseInterface;
@@ -21,9 +21,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Console command for managing the update channel for Joomla
@@ -134,7 +132,7 @@ class CoreUpdateChannelCommand extends AbstractCommand
         }
 
         // Storing the parameters in the DB
-        $table = Table::getInstance('extension');
+        $table = new Extension($this->db);
         $table->load(['type' => 'component', 'element' => 'com_joomlaupdate']);
         $table->params = $params->toString();
         $table->store();

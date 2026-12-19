@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Tags\Administrator\Model\TagsModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tags view class for the Tags package.
@@ -112,6 +110,11 @@ class HtmlView extends BaseHtmlView
         foreach ($this->items as &$item) {
             $this->ordering[$item->parent_id][] = $item->id;
         }
+
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         // We don't need toolbar in the modal window.
         if ($this->getLayout() !== 'modal') {

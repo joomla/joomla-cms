@@ -17,9 +17,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Users\Administrator\Model\MailModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Users mail view.
@@ -56,6 +54,10 @@ class HtmlView extends BaseHtmlView
 
         // Get data from the model
         $this->form = $model->getForm();
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         $this->addToolbar();
         parent::display($tpl);

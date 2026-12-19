@@ -10,8 +10,6 @@
  * @link       http://www.phpunit.de/manual/current/en/installation.html
  */
 
-// phpcs:disable PSR1.Files.SideEffects
-
 \define('_JEXEC', 1);
 
 // Maximise error reporting.
@@ -33,13 +31,6 @@ if (!\defined('JPATH_BASE')) {
 
 if (!\defined('JPATH_ROOT')) {
     \define('JPATH_ROOT', JPATH_BASE);
-}
-
-/**
- * @deprecated 4.4.0 will be removed in 6.0
- **/
-if (!\defined('JPATH_PLATFORM')) {
-    \define('JPATH_PLATFORM', JPATH_BASE . DIRECTORY_SEPARATOR . 'libraries');
 }
 
 if (!\defined('JPATH_LIBRARIES')) {

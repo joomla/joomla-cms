@@ -16,9 +16,7 @@ use Joomla\Component\Content\Site\Helper\QueryHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Archive Model
@@ -157,7 +155,7 @@ class ArchiveModel extends ArticlesModel
     {
         $db        = $this->getDatabase();
         $nowDate   = Factory::getDate()->toSql();
-        $query     = $db->getQuery(true);
+        $query     = $db->createQuery();
         $queryDate = QueryHelper::getQueryDate($this->state->get('params')->get('order_date'), $db);
         $years     = $query->year($queryDate);
         $yearSort  = $this->state->get('params')->get('year_sort_order', 'ASC');
