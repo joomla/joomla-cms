@@ -67,9 +67,18 @@ class MenuHelper
             $lastitem       = 0;
 
             if ($items) {
-                $inputVars = $app->getInput()->getArray();
+                $inputVars     = $app->getInput()->getArray();
+                $validBranches = [];
 
                 foreach ($items as $i => $item) {
+                    // Exclude items whose parent is missing from the menu.
+                    if ($item->level > 1 && !isset($validBranches[$item->parent_id])) {
+                        unset($items[$i]);
+                        continue;
+                    }
+
+                    $validBranches[$item->id] = true;
+
                     $item->parent = false;
                     $itemParams   = $item->getParams();
 
