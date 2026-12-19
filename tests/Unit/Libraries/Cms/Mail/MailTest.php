@@ -375,7 +375,7 @@ class MailTest extends UnitTestCase
     {
         // Build a partial mock object.
         $mailMock = $this->getMockBuilder(Mail::class)
-            ->onlyMethods(['SetLanguage', 'IsSMTP', 'IsMail'])
+            ->onlyMethods(['IsSMTP', 'IsMail'])
             ->getMock();
 
         $mailMock
