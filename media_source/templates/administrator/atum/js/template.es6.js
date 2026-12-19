@@ -129,6 +129,8 @@ function headerItemsInDropdown() {
         headerCondensedItems[index].classList.remove('d-none');
       }
     });
+    // Hide the ellipsis button when there is nothing in the dropdown
+    headerCondensedItemContainer.classList.toggle('d-none', headerCondensedItems.every((el) => el.classList.contains('d-none')));
   }
 }
 
@@ -260,8 +262,20 @@ function darkModeWatch() {
   check();
 }
 
+/**
+ * Remove the toolbar toggle when the toolbar is empty
+ *
+ * @since   __DEPLOY_VERSION__
+ */
+function removeEmptyToolbarToggle() {
+  if (subhead && !subhead.textContent.trim() && !subhead.querySelector('a, button, input, select')) {
+    document.querySelector('.toggler-toolbar')?.remove();
+  }
+}
+
 // Initialize
 darkModeWatch();
+removeEmptyToolbarToggle();
 headerItemsInDropdown();
 reactToResize();
 subheadScrolling();

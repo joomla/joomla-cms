@@ -179,7 +179,7 @@ $statusModules = LayoutHelper::render('status', ['modules' => 'status']);
 <?php // Wrapper ?>
 <div id="wrapper" class="d-flex wrapper<?php echo $hiddenMenu ? '0' : ''; ?> <?php echo $sidebarState; ?>">
     <?php // Sidebar ?>
-    <?php if (!$hiddenMenu) : ?>
+    <?php if (!$hiddenMenu && $this->countModules('menu', true)) : ?>
         <?php HTMLHelper::_('bootstrap.collapse', '.toggler-burger'); ?>
         <button class="navbar-toggler toggler-burger collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-wrapper" aria-controls="sidebar-wrapper" aria-expanded="false" aria-label="<?php echo Text::_('JTOGGLE_SIDEBAR_MENU'); ?>">
             <span class="navbar-toggler-icon"></span>
