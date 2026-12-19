@@ -22,9 +22,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Routing class from com_tags
@@ -248,6 +246,18 @@ class Router extends RouterBase
                 }
 
                 unset($query['id']);
+            }
+
+            // Strip 'types' from the URL if they match the menu item's own configured types
+            if (isset($query['types'], $menuItem->query['types'])) {
+                $queryTypes = ArrayHelper::toInteger((array) $query['types']);
+                $menuTypes  = ArrayHelper::toInteger((array) $menuItem->query['types']);
+                sort($queryTypes);
+                sort($menuTypes);
+
+                if ($queryTypes === $menuTypes) {
+                    unset($query['types']);
+                }
             }
 
             unset($query['view']);

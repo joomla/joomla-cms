@@ -24,14 +24,12 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
- * An example custom terms and conditions plugin.
+ * Token authentication for the API application
  *
- * @since  3.9.0
+ * @since  4.0.0
  */
 final class Token extends CMSPlugin implements SubscriberInterface
 {
