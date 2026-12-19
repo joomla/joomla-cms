@@ -364,6 +364,78 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
+     * File contents and whether canUpload() accepts them as a JPEG.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function uploadContentProvider(): array
+    {
+        return [
+            'clean image'                => ['', true],
+            'PHP tag after the image'    => ['<?php echo 1;', false],
+            'phar stub after the image'  => ['__HALT_COMPILER(); ?>', false],
+            'XMP packet after the image' => ['<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>', true],
+        ];
+    }
+
+    /**
+     * @param   string   $appended  The bytes appended to a valid JPEG
+     * @param   boolean  $expected  Whether the upload is accepted
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('uploadContentProvider')]
+    #[TestDox('scans the content of an upload for PHP code and phar stubs')]
+    public function testCanUploadScansTheContent(string $appended, bool $expected)
+    {
+        $image = imagecreatetruecolor(4, 4);
+
+        ob_start();
+        imagejpeg($image);
+        $bytes = ob_get_clean();
+
+        $tmpName = tempnam(sys_get_temp_dir(), 'jmedia');
+        file_put_contents($tmpName, $bytes . $appended);
+
+        $messages = [];
+        $app      = $this->createStub(CMSApplication::class);
+        $app->method('enqueueMessage')->willReturnCallback(
+            function ($message) use (&$messages) {
+                $messages[] = $message;
+            }
+        );
+
+        $language = $this->createStub(Language::class);
+        $language->method('_')->willReturnArgument(0);
+
+        $languageProperty     = new \ReflectionProperty(Factory::class, 'language');
+        $previousLanguage     = $languageProperty->getValue();
+        $previousApplication  = Factory::$application;
+        Factory::$application = $app;
+        $languageProperty->setValue(null, $language);
+
+        $this->setMediaParams(new Registry());
+
+        try {
+            $result = (new MediaHelper())->canUpload(
+                ['name' => 'image.jpg', 'size' => filesize($tmpName), 'tmp_name' => $tmpName]
+            );
+        } finally {
+            unlink($tmpName);
+
+            Factory::$application = $previousApplication;
+            $languageProperty->setValue(null, $previousLanguage);
+        }
+
+        $this->assertSame($expected, $result);
+        $this->assertSame($expected ? [] : ['JLIB_MEDIA_ERROR_WARNIEXSS'], $messages);
+    }
+
+    /**
      * Seeds the com_media parameters so ComponentHelper never queries the database.
      *
      * @param   ?Registry  $params  The parameters, null resets the component cache
