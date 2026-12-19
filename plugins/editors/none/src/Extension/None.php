@@ -45,8 +45,6 @@ final class None extends CMSPlugin implements SubscriberInterface, DispatcherAwa
     /**
      * Register Editor instance
      *
-     * @param EditorSetupEvent $event
-     *
      * @return void
      *
      * @since   5.2.0

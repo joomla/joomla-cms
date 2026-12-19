@@ -39,7 +39,6 @@ final class Menu extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param  EditorButtonsSetupEvent $event
      * @return void
      *
      * @since   5.2.0

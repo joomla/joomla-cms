@@ -85,8 +85,6 @@ final class CaptchaRegistry implements DispatcherAwareInterface
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   CaptchaProviderInterface $instance
-     *
      * @return  static
      * @since    5.0.0
      */
