@@ -54,8 +54,6 @@ abstract class Dispatcher implements DispatcherInterface
     /**
      * The application the dispatcher is working with.
      *
-     * @return  CMSApplicationInterface
-     *
      * @since   4.0.0
      */
     protected function getApplication(): CMSApplicationInterface

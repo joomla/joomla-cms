@@ -761,7 +761,6 @@ class MicrodataTest extends UnitTestCase
     }
 
     /**
-     * @return array
      * @since 4.0.0
      */
     public static function displayTypes(): array
@@ -808,7 +807,6 @@ class MicrodataTest extends UnitTestCase
     }
 
     /**
-     * @return array
      * @since 4.0.0
      */
     public static function displayTypesWithContent(): array

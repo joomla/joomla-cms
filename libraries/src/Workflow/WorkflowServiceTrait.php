@@ -29,8 +29,6 @@ trait WorkflowServiceTrait
     /**
      * Get a MVC factory
      *
-     * @return  MVCFactoryInterface
-     *
      * @since   4.0.0
      */
     abstract public function getMVCFactory(): MVCFactoryInterface;
@@ -49,8 +47,6 @@ trait WorkflowServiceTrait
      *
      * @param   string  $functionality  The functionality
      * @param   string  $context        The context of the functionality
-     *
-     * @return boolean
      */
     public function supportFunctionality($functionality, $context): bool
     {
@@ -71,7 +67,6 @@ trait WorkflowServiceTrait
      * @param   string  $functionality  The functionality
      * @param   string  $extension      The extension
      *
-     * @return boolean
      * @throws \Exception
      *
      * @since   4.0.0
@@ -138,8 +133,6 @@ trait WorkflowServiceTrait
      *
      * @param   string  $extension  The component and section separated by ".".
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public static function getConditions(string $extension): array
@@ -151,8 +144,6 @@ trait WorkflowServiceTrait
      * Check if the workflow is active
      *
      * @param   string  $context  The context of the workflow
-     *
-     * @return boolean
      */
     public function isWorkflowActive($context): bool
     {

@@ -23,7 +23,6 @@ use Joomla\Registry\Registry;
  *
  * Returns true it is disabled.
  *
- * @return  bool
  * @since   6.0.0
  */
 function com_joomlaupdate_postinstall_autoupdate_condition(): bool
@@ -36,7 +35,6 @@ function com_joomlaupdate_postinstall_autoupdate_condition(): bool
  *
  * Enables the Automated Update.
  *
- * @return  void
  * @since   6.0.0
  */
 function com_joomlaupdate_postinstall_autoupdate_action(): void

@@ -30,8 +30,6 @@ class GroupModelTest extends UnitTestCase
      *
      * The user manages com_content only. Groups: 1 = com_content.article, 3 = com_users.user
      *
-     * @return  array
-     *
      * @since   6.2.1
      */
     public static function canSaveContextProvider(): array
@@ -56,8 +54,6 @@ class GroupModelTest extends UnitTestCase
      * @param   string  $request   The context of the request
      * @param   bool    $expected  The expected result
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[TestDox('canSaveContext checks the stored context and core.manage on its component: $_dataName')]
@@ -72,8 +68,6 @@ class GroupModelTest extends UnitTestCase
 
     /**
      * Data provider for testCanManageRecords
-     *
-     * @return  array
      *
      * @since   6.2.1
      */
@@ -92,8 +86,6 @@ class GroupModelTest extends UnitTestCase
      * @param   array  $pks       The group IDs
      * @param   bool   $expected  The expected result
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[TestDox('canManageRecords requires core.manage on the component of every group: $_dataName')]
@@ -106,8 +98,6 @@ class GroupModelTest extends UnitTestCase
     /**
      * Tests that a batch with a group of a not managed component is rejected before any command runs
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     public function testBatchRejectsGroupOfNotManagedComponent(): void
@@ -119,8 +109,6 @@ class GroupModelTest extends UnitTestCase
 
     /**
      * Tests that state changes and deleting require core.manage on the component of the group
-     *
-     * @return  void
      *
      * @since   6.2.1
      */
@@ -137,8 +125,6 @@ class GroupModelTest extends UnitTestCase
     /**
      * Tests that a group of a managed component can still change its state and be deleted
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     public function testStateAndDeleteOfManagedComponent(): void
@@ -152,8 +138,6 @@ class GroupModelTest extends UnitTestCase
 
     /**
      * Creates a group model for a user who may do everything except managing other components than com_content
-     *
-     * @return  GroupModel
      *
      * @since   6.2.1
      */

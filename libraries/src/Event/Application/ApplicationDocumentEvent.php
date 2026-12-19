@@ -44,8 +44,6 @@ abstract class ApplicationDocumentEvent extends ApplicationEvent
      *
      * @param   Document  $value  The value to set
      *
-     * @return  Document
-     *
      * @since  5.0.0
      */
     protected function onSetDocument(Document $value): Document
@@ -55,8 +53,6 @@ abstract class ApplicationDocumentEvent extends ApplicationEvent
 
     /**
      * Get the event's document object
-     *
-     * @return  Document
      *
      * @since  5.0.0
      */

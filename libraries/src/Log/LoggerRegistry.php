@@ -40,8 +40,6 @@ final class LoggerRegistry
      *
      * @param   string  $key  The key to look up
      *
-     * @return  string
-     *
      * @since   4.0.0
      * @throws  \InvalidArgumentException
      */
@@ -58,8 +56,6 @@ final class LoggerRegistry
      * Check if the registry has a logger for the given key
      *
      * @param   string  $key  The key to look up
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */

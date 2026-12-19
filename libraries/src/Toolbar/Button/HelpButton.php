@@ -96,8 +96,6 @@ class HelpButton extends BasicButton
     /**
      * Method to configure available option accessors.
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     protected static function getAccessors(): array

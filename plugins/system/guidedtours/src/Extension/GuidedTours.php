@@ -88,8 +88,6 @@ final class GuidedTours extends CMSPlugin implements SubscriberInterface
     /**
      * function for getSubscribedEvents : new Joomla 4 feature
      *
-     * @return array
-     *
      * @since   4.3.0
      */
     public static function getSubscribedEvents(): array

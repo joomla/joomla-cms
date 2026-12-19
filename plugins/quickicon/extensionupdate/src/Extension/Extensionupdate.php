@@ -38,8 +38,6 @@ final class Extensionupdate extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.3.0
      */
     public static function getSubscribedEvents(): array
@@ -54,8 +52,6 @@ final class Extensionupdate extends CMSPlugin implements SubscriberInterface
      * via AJAX and displays a notification when such updates are found.
      *
      * @param   QuickIconsEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   2.5
      */

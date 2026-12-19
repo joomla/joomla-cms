@@ -118,8 +118,6 @@ class LoginModel extends FormModel
      *
      * @param  int  $id  The menu id
      *
-     * @return string
-     *
      * @since  4.2.0
      */
     public function getMenuLanguage(int $id): string

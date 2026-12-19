@@ -329,8 +329,6 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
     /**
      * Method to get the application input object.
      *
-     * @return  Input
-     *
      * @since   4.0.0
      */
     public function getInput(): Input
@@ -422,8 +420,6 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
      * Overrides the parent method due to conflicting use of the getName method between the console application and
      * the CMS application interface.
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getLongVersion(): string
@@ -435,8 +431,6 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
      * Set the name of the application.
      *
      * @param   string  $name  The new application name.
-     *
-     * @return  void
      *
      * @since   4.0.0
      * @throws  \RuntimeException because the application name cannot be changed
@@ -525,8 +519,6 @@ class ConsoleApplication extends Application implements CMSApplicationInterface
 
     /**
      * Builds the default input definition.
-     *
-     * @return  InputDefinition
      *
      * @since   4.2.1
      */

@@ -292,8 +292,6 @@ class Session implements ServiceProviderInterface
      * @param   string    $seedDefault  The default seed for the secret if there isn't a session name configured
      *                                  globally. This is the relevant application's classname
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     private function generateSessionName(Registry $config, string $seedDefault): string
@@ -306,8 +304,6 @@ class Session implements ServiceProviderInterface
      *
      * @param   Container                 $container       The container to register the service to.
      * @param   \SessionHandlerInterface  $sessionHandler  The session handler.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

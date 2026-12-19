@@ -87,8 +87,6 @@ class MVCFactory implements ServiceProviderInterface
     /**
      * Return component namespace
      *
-     * @return  string
-     *
      * @since   6.2.0
      */
     protected function getNamespace(): string
@@ -98,8 +96,6 @@ class MVCFactory implements ServiceProviderInterface
 
     /**
      * Create MVC Factory
-     *
-     * @return  MVCFactoryInterface
      *
      * @since   6.2.0
      */
@@ -117,8 +113,6 @@ class MVCFactory implements ServiceProviderInterface
      *
      * @param   MVCFactoryInterface  $factory    The MVC Factory
      * @param   Container            $container  The DI container
-     *
-     * @return  void
      *
      * @since   6.2.0
      */

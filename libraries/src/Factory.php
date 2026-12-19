@@ -229,8 +229,6 @@ abstract class Factory
      * replacing calls to `Factory::getDbo()` with calls to `Factory::getContainer()->get(DatabaseInterface::class)`,
      * code should be refactored to support dependency injection instead of making this change.
      *
-     * @return  Container
-     *
      * @since   4.0.0
      */
     public static function getContainer(): Container
@@ -593,8 +591,6 @@ abstract class Factory
 
     /**
      * Create a container object
-     *
-     * @return  Container
      *
      * @since   4.0.0
      */

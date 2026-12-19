@@ -58,8 +58,6 @@ class AfterPurgeEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(string $value): string
@@ -69,8 +67,6 @@ class AfterPurgeEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the group.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */

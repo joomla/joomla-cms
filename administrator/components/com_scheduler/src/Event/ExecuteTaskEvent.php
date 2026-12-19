@@ -47,8 +47,6 @@ class ExecuteTaskEvent extends AbstractEvent
      *
      * @param   array  $snapshot  The task snapshot.
      *
-     * @return  void
-     *
      * @since  4.1.0
      */
     public function setResult(array $snapshot = []): void

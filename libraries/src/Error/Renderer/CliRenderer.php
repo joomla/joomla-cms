@@ -33,8 +33,6 @@ class CliRenderer extends AbstractRenderer
      *
      * @param   \Throwable  $error  The error object to be rendered
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function render(\Throwable $error): string
@@ -52,8 +50,6 @@ class CliRenderer extends AbstractRenderer
      * Returns a trace for the given error.
      *
      * @param   \Throwable  $error  The error
-     *
-     * @return  string
      *
      * @since   4.0.0
      */

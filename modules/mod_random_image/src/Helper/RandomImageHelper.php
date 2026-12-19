@@ -29,8 +29,6 @@ class RandomImageHelper
      * @param   Registry  &$params  module parameters object
      * @param   array     $images   list of images
      *
-     * @return  mixed
-     *
      * @since   5.4.0
      */
     public function getImage(Registry &$params, array $images): mixed
@@ -78,8 +76,6 @@ class RandomImageHelper
      *
      * @param   Registry  &$params  module params
      * @param   string    $folder   folder to get the images from
-     *
-     * @return  array
      *
      * @since   5.4.0
      */
@@ -135,8 +131,6 @@ class RandomImageHelper
      * Get sanitized folder
      *
      * @param   Registry  &$params  module params objects
-     *
-     * @return  mixed
      *
      * @since   5.4.0
      */

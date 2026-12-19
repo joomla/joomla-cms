@@ -52,8 +52,6 @@ abstract class AbstractSaveEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(array $value): array
@@ -66,8 +64,6 @@ abstract class AbstractSaveEvent extends UserEvent
      *
      * @param   bool  $value  The value to set
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     protected function onSetIsNew($value): bool
@@ -78,8 +74,6 @@ abstract class AbstractSaveEvent extends UserEvent
     /**
      * Getter for the user.
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getUser(): array
@@ -89,8 +83,6 @@ abstract class AbstractSaveEvent extends UserEvent
 
     /**
      * Getter for the isNew state.
-     *
-     * @return  boolean
      *
      * @since  5.0.0
      */

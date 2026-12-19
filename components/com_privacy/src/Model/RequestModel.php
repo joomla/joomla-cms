@@ -268,8 +268,6 @@ class RequestModel extends AdminModel implements MailerFactoryAwareInterface, La
     /**
      * Method to fetch an instance of the action log model.
      *
-     * @return  ActionlogModel
-     *
      * @since   4.0.0
      */
     private function getActionlogModel(): ActionlogModel

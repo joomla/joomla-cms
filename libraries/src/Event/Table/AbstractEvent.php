@@ -64,8 +64,6 @@ abstract class AbstractEvent extends AbstractImmutableEvent
      *
      * @param   TableInterface  $value  The value to set
      *
-     * @return  TableInterface
-     *
      * @throws  \BadMethodCallException  If the argument is not of the expected type.
      *
      * @since  4.4.0

@@ -74,8 +74,6 @@ class ExtensionDiscoverInstallCommand extends AbstractCommand
      * @param   InputInterface   $input   Console Input
      * @param   OutputInterface  $output  Console Output
      *
-     * @return  void
-     *
      * @since   4.0.0
      *
      */
@@ -87,8 +85,6 @@ class ExtensionDiscoverInstallCommand extends AbstractCommand
 
     /**
      * Initialise the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

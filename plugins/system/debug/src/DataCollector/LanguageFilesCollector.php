@@ -76,8 +76,6 @@ class LanguageFilesCollector extends AbstractDataCollector implements AssetProvi
      * Returns the unique name of the collector
      *
      * @since  4.0.0
-     *
-     * @return string
      */
     public function getName(): string
     {
@@ -89,8 +87,6 @@ class LanguageFilesCollector extends AbstractDataCollector implements AssetProvi
      * an array of options as defined in {@see \DebugBar\JavascriptRenderer::addControl()}
      *
      * @since  4.0.0
-     *
-     * @return array
      */
     public function getWidgets(): array
     {

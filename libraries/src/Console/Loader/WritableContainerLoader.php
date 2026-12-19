@@ -72,8 +72,6 @@ final class WritableContainerLoader implements WritableLoaderInterface
      *
      * @param   string  $name  The command to load.
      *
-     * @return  AbstractCommand
-     *
      * @since   4.0.0
      * @throws  CommandNotFoundException
      */
@@ -102,8 +100,6 @@ final class WritableContainerLoader implements WritableLoaderInterface
      * Checks if a command exists.
      *
      * @param   string  $name  The command to check.
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */

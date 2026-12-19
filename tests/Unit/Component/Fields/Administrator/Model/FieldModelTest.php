@@ -31,8 +31,6 @@ class FieldModelTest extends UnitTestCase
      *
      * Fields: 1 = com_content.article, 2 = com_content.article, 3 = com_users.user
      *
-     * @return  array
-     *
      * @since   6.2.1
      */
     public static function batchMoveProvider(): array
@@ -81,8 +79,6 @@ class FieldModelTest extends UnitTestCase
      * @param   array        $allowed       The asset names the user may edit
      * @param   bool         $expected      The expected result of the batch
      * @param   array        $stored        The expected stored group IDs, keyed by field ID
-     *
-     * @return  void
      *
      * @since   6.2.1
      */
@@ -171,8 +167,6 @@ class FieldModelTest extends UnitTestCase
      *
      * The user manages com_content only. Fields: 1 = com_content.article, 3 = com_users.user
      *
-     * @return  array
-     *
      * @since   6.2.1
      */
     public static function canSaveContextProvider(): array
@@ -197,8 +191,6 @@ class FieldModelTest extends UnitTestCase
      * @param   string  $request   The context of the request
      * @param   bool    $expected  The expected result
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[TestDox('canSaveContext checks the stored context and core.manage on its component: $_dataName')]
@@ -213,8 +205,6 @@ class FieldModelTest extends UnitTestCase
 
     /**
      * Data provider for testCanManageRecords
-     *
-     * @return  array
      *
      * @since   6.2.1
      */
@@ -233,8 +223,6 @@ class FieldModelTest extends UnitTestCase
      * @param   array  $pks       The field IDs
      * @param   bool   $expected  The expected result
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[TestDox('canManageRecords requires core.manage on the component of every field: $_dataName')]
@@ -247,8 +235,6 @@ class FieldModelTest extends UnitTestCase
     /**
      * Tests that a batch with a field of a not managed component is rejected before any command runs
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     public function testBatchRejectsFieldOfNotManagedComponent(): void
@@ -260,8 +246,6 @@ class FieldModelTest extends UnitTestCase
 
     /**
      * Tests that state changes and deleting require core.manage on the component of the field
-     *
-     * @return  void
      *
      * @since   6.2.1
      */
@@ -277,8 +261,6 @@ class FieldModelTest extends UnitTestCase
 
     /**
      * Creates a field model for a user who may do everything except managing other components than com_content
-     *
-     * @return  FieldModel
      *
      * @since   6.2.1
      */

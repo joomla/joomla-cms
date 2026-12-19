@@ -114,8 +114,6 @@ class ChangeUserPasswordCommand extends AbstractCommand
      *
      * @param   string  $question  set the question if user enters no value to option
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     protected function getStringFromOption($option, $question): string
@@ -151,8 +149,6 @@ class ChangeUserPasswordCommand extends AbstractCommand
 
     /**
      * Configure the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

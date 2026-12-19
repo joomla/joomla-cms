@@ -112,8 +112,6 @@ final class SiteStatus extends CMSPlugin implements SubscriberInterface
     /**
      * @param   ExecuteTaskEvent  $event  The onExecuteTask event
      *
-     * @return void
-     *
      * @since 4.1.0
      * @throws \Exception
      */

@@ -117,8 +117,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
     /**
      * Returns an array of CMS events this plugin will listen to and the respective handlers.
      *
-     * @return  array
-     *
      * @since   4.2.0
      */
     public static function getSubscribedEvents(): array
@@ -140,8 +138,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
      * Returns a cached page if the current URL exists in the cache.
      *
      * @param   AfterRouteEvent  $event  The Joomla event being handled
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -214,7 +210,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
      * the application lifetime logging in a user and messages can be generated anytime within the
      * application's lifetime.
      *
-     * @return  boolean
      * @since   4.2.0
      */
     private function appStateSupportsCaching(): bool
@@ -239,7 +234,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
     /**
      * Get the cache controller
      *
-     * @return  CacheController
      * @since   4.2.0
      */
     private function getCacheController(): CacheController
@@ -264,8 +258,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
     /**
      * Get a cache key for the current page based on the url and possible other factors.
      *
-     * @return  string
-     *
      * @since   3.7
      */
     private function getCacheKey(): string
@@ -288,8 +280,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
      * After Render Event. Check whether the current page is excluded from cache.
      *
      * @param   AfterRenderEvent  $event  The CMS event we are handling.
-     *
-     * @return  void
      *
      * @since   3.9.12
      */
@@ -370,8 +360,6 @@ final class Cache extends CMSPlugin implements SubscriberInterface, DispatcherAw
      * After Respond Event. Stores page in cache.
      *
      * @param   AfterRespondEvent  $event  The application event we are handling.
-     *
-     * @return  void
      *
      * @since   1.5
      */

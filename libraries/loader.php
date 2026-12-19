@@ -699,8 +699,6 @@ if (!\function_exists('jexit')) {
      *
      * @param   mixed  $message  Exit code or string. Defaults to zero.
      *
-     * @return  never
-     *
      * @codeCoverageIgnore
      * @since   1.5.2
      */

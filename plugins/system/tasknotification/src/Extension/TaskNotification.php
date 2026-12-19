@@ -61,8 +61,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
     /**
      * @inheritDoc
      *
-     * @return array
-     *
      * @since 4.1.0
      */
     public static function getSubscribedEvents(): array
@@ -120,8 +118,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
      *
      * @param   Event  $event  The onTaskExecuteFailure event.
      *
-     * @return void
-     *
      * @since 4.1.0
      * @throws \Exception
      */
@@ -152,8 +148,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
      *
      * @param   Event  $event  The onTaskRoutineNotFound event.
      *
-     * @return void
-     *
      * @since 4.1.0
      * @throws \Exception
      */
@@ -178,8 +172,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
      * Send out email notifications on Task execution success if task configuration allows.
      *
      * @param   Event  $event  The onTaskExecuteSuccess event.
-     *
-     * @return void
      *
      * @since 4.1.0
      * @throws \Exception
@@ -209,8 +201,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
      *
      * @param   Event  $event  The onTaskRoutineWillResume event.
      *
-     * @return void
-     *
      * @since 5.3.0
      * @throws \Exception
      */
@@ -228,8 +218,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
      * keeping track of the parent PHP process which could enable keeping track of the task's status.
      *
      * @param   Event  $event  The onTaskRecoverFailure event.
-     *
-     * @return void
      *
      * @since 4.1.0
      * @throws \Exception
@@ -279,8 +267,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
      * @param   array   $data        The data to bind to the mail template.
      * @param   string  $attachment  The attachment to send with the mail (@todo multiple)
      * @param   array   $groups      The user groups to notify.
-     *
-     * @return void
      *
      * @since 4.1.0
      * @throws \Exception
@@ -364,8 +350,6 @@ final class TaskNotification extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   array  $data  The form data
-     *
-     * @return  void
      *
      * @since  5.3.0
      * @throws \Exception

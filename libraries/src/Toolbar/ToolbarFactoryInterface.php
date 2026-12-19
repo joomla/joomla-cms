@@ -24,8 +24,6 @@ interface ToolbarFactoryInterface
      * @param   Toolbar  $toolbar  The Toolbar instance to attach to the button
      * @param   string   $type     Button Type
      *
-     * @return  ToolbarButton
-     *
      * @since   4.0.0
      * @throws  \InvalidArgumentException
      */
@@ -35,8 +33,6 @@ interface ToolbarFactoryInterface
      * Creates a new Toolbar object.
      *
      * @param   string  $name  The toolbar name.
-     *
-     * @return  Toolbar
      *
      * @since   4.0.0
      */

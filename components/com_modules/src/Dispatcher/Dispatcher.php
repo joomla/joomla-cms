@@ -60,8 +60,6 @@ class Dispatcher extends ComponentDispatcher
      * @param   string  $client  Optional client (like Administrator, Site etc.)
      * @param   array   $config  Optional controller config
      *
-     * @return  \Joomla\CMS\MVC\Controller\BaseController
-     *
      * @since   4.0.0
      */
     public function getController(string $name, string $client = '', array $config = []): BaseController

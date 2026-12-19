@@ -29,8 +29,6 @@ trait MailerFactoryAwareTrait
     /**
      * Get the MailerFactoryInterface.
      *
-     * @return  MailerFactoryInterface
-     *
      * @since   4.4.0
      * @throws  \UnexpectedValueException May be thrown if the MailerFactory has not been set.
      */
@@ -47,8 +45,6 @@ trait MailerFactoryAwareTrait
      * Set the mailer factory to use.
      *
      * @param   ?MailerFactoryInterface  $mailerFactory  The mailer factory to use.
-     *
-     * @return  void
      *
      * @since   4.4.0
      */

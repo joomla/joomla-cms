@@ -38,8 +38,6 @@ class WebAssetManagerTest extends UnitTestCase
     /**
      * Sets up the fixture.
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     protected function setUp(): void
@@ -51,8 +49,6 @@ class WebAssetManagerTest extends UnitTestCase
     /**
      * Tears down the fixture.
      *
-     * @return void
-     *
      * @since   5.1.0
      */
     protected function tearDown(): void
@@ -62,8 +58,6 @@ class WebAssetManagerTest extends UnitTestCase
 
     /**
      * Test useAsset, isAssetActive
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -83,8 +77,6 @@ class WebAssetManagerTest extends UnitTestCase
     /**
      * Test useAsset with unknown asset
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     public function testUseAssetUnknownAsset(): void
@@ -97,8 +89,6 @@ class WebAssetManagerTest extends UnitTestCase
     /**
      * Test isAssetActive with unknown asset
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     public function testIsAssetActiveUnknownAsset(): void
@@ -110,8 +100,6 @@ class WebAssetManagerTest extends UnitTestCase
 
     /**
      * Test useAsset, when WA is locked
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -126,8 +114,6 @@ class WebAssetManagerTest extends UnitTestCase
 
     /**
      * Test disableAsset
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -146,8 +132,6 @@ class WebAssetManagerTest extends UnitTestCase
     /**
      * Test disableAsset with unknown asset
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     public function testDisableAssetUnknownAsset(): void
@@ -159,8 +143,6 @@ class WebAssetManagerTest extends UnitTestCase
 
     /**
      * Test disableAsset, when WA is locked
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -175,8 +157,6 @@ class WebAssetManagerTest extends UnitTestCase
 
     /**
      * Test getAssets
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -206,8 +186,6 @@ class WebAssetManagerTest extends UnitTestCase
 
     /**
      * Test getAssets with broken dependency
-     *
-     * @return  void
      *
      * @since   5.1.0
      */

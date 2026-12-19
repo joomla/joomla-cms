@@ -56,7 +56,6 @@ final class EditorNoneProvider extends AbstractEditorProvider
     /**
      * Return Editor name, CMD string.
      *
-     * @return string
      * @since   5.2.0
      */
     public function getName(): string

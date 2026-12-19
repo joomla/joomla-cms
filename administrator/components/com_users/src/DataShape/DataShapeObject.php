@@ -40,8 +40,6 @@ abstract class DataShapeObject implements \ArrayAccess
     /**
      * Get the data shape as a key-value array
      *
-     * @return array
-     *
      * @since 4.2.0
      */
     public function asArray(): array
@@ -143,7 +141,6 @@ abstract class DataShapeObject implements \ArrayAccess
      *
      * @param   string  $offset  Property name
      *
-     * @return  boolean
      * @since 4.2.0
      */
     public function offsetExists($offset): bool
@@ -156,7 +153,6 @@ abstract class DataShapeObject implements \ArrayAccess
      *
      * @param   string  $offset  Property name
      *
-     * @return  mixed
      * @since 4.2.0
      */
     public function offsetGet($offset): mixed
@@ -170,7 +166,6 @@ abstract class DataShapeObject implements \ArrayAccess
      * @param   string  $offset  Property name
      * @param   mixed   $value   Property value
      *
-     * @return void
      * @since 4.2.0
      */
     public function offsetSet($offset, $value): void
@@ -183,7 +178,6 @@ abstract class DataShapeObject implements \ArrayAccess
      *
      * @param   string  $offset  Property name
      *
-     * @return  void
      * @since 4.2.0
      */
     public function offsetUnset($offset): void

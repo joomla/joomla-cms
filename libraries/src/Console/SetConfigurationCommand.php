@@ -116,8 +116,6 @@ class SetConfigurationCommand extends AbstractCommand
      *
      * @param   array  $options  Options input by users
      *
-     * @return boolean
-     *
      * @since 4.0.0
      */
     private function retrieveOptionsFromInput(array $options): bool
@@ -143,8 +141,6 @@ class SetConfigurationCommand extends AbstractCommand
 
     /**
      * Validates the options provided
-     *
-     * @return boolean
      *
      * @since 4.0.0
      */
@@ -197,8 +193,6 @@ class SetConfigurationCommand extends AbstractCommand
     /**
      * Returns Default configuration Object
      *
-     * @return Registry
-     *
      * @since 4.0.0
      */
     public function getInitialConfigurationOptions(): Registry
@@ -211,8 +205,6 @@ class SetConfigurationCommand extends AbstractCommand
      * Save the configuration file
      *
      * @param   array  $options  Options array
-     *
-     * @return boolean
      *
      * @since 4.0.0
      */
@@ -234,8 +226,6 @@ class SetConfigurationCommand extends AbstractCommand
 
     /**
      * Initialise the command.
-     *
-     * @return void
      *
      * @since 4.0.0
      */
@@ -433,8 +423,6 @@ class SetConfigurationCommand extends AbstractCommand
      * Sanitize the options array for boolean
      *
      * @param   array  $options  Options array
-     *
-     * @return array
      *
      * @since 4.0.0
      */

@@ -153,8 +153,6 @@ class GetConfigurationCommand extends AbstractCommand
      *
      * @param   string  $group  The group to be processed
      *
-     * @return integer
-     *
      * @since 4.0.0
      */
     public function processGroupOptions($group): int
@@ -209,8 +207,6 @@ class GetConfigurationCommand extends AbstractCommand
      *
      * @param   array  $configs  Array of the configurations
      *
-     * @return array
-     *
      * @since 4.0.0
      */
     public function formatConfig(array $configs): array
@@ -233,8 +229,6 @@ class GetConfigurationCommand extends AbstractCommand
      * Handles the command when a single option is requested
      *
      * @param   string  $option  The option we want to get its value
-     *
-     * @return integer
      *
      * @since 4.0.0
      */
@@ -259,8 +253,6 @@ class GetConfigurationCommand extends AbstractCommand
      * Formats the Configuration value
      *
      * @param   mixed  $value  Value to be formatted
-     *
-     * @return string
      *
      * @since 4.0.0
      */
@@ -291,8 +283,6 @@ class GetConfigurationCommand extends AbstractCommand
 
     /**
      * Initialise the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

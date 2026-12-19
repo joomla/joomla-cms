@@ -61,8 +61,6 @@ final class Logout extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -76,8 +74,6 @@ final class Logout extends CMSPlugin implements SubscriberInterface
      * Method to handle any logout logic and report back to the subject.
      *
      * @param   LogoutEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   1.6
      */

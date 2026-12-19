@@ -71,8 +71,6 @@ class FileFieldTest extends \PHPUnit\Framework\TestCase
 
     /**
      * Helper function to create a FileField.
-     *
-     * @return  FileField
      */
     protected function createFileField(): FileField
     {

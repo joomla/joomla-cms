@@ -53,8 +53,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
      *
      * @param   ButtonsRegistryInterface  $value  The value to set
      *
-     * @return  ButtonsRegistryInterface
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(ButtonsRegistryInterface $value): ButtonsRegistryInterface
@@ -64,8 +62,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
 
     /**
      * Returns Buttons Registry instance.
-     *
-     * @return  ButtonsRegistryInterface
      *
      * @since  5.0.0
      */
@@ -79,8 +75,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetEditorType(string $value): string
@@ -90,8 +84,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the Editor Type argument.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -105,8 +97,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetDisabledButtons(array $value): array
@@ -116,8 +106,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the disabled buttons argument.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -131,8 +119,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetEditorId(string $value): string
@@ -142,8 +128,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the Editor ID argument.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -157,8 +141,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
      *
      * @param   int  $value  The value to set
      *
-     * @return  int
-     *
      * @since  5.0.0
      */
     protected function onSetAsset(int $value): int
@@ -168,8 +150,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the asset argument.
-     *
-     * @return  int
      *
      * @since  5.0.0
      */
@@ -183,8 +163,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
      *
      * @param   int  $value  The value to set
      *
-     * @return  int
-     *
      * @since  5.0.0
      */
     protected function onSetAuthor(int $value): int
@@ -194,8 +172,6 @@ final class EditorButtonsSetupEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the author argument.
-     *
-     * @return  int
      *
      * @since  5.0.0
      */

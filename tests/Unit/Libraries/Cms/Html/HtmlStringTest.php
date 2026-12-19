@@ -26,8 +26,6 @@ class HtmlStringTest extends UnitTestCase
     /**
      * Test cases for truncate.
      *
-     * @return  array
-     *
      * @since   3.1
      */
     public static function getTestAbridgeData(): array
@@ -50,8 +48,6 @@ class HtmlStringTest extends UnitTestCase
 
     /**
      * Test cases for truncate.
-     *
-     * @return  array
      *
      * @since   3.1
      */
@@ -237,8 +233,6 @@ class HtmlStringTest extends UnitTestCase
 
     /**
      * Test cases for complex truncate.
-     *
-     * @return  array
      *
      * @since   3.1
      */

@@ -61,8 +61,6 @@ class CoreUpdateChannelCommand extends AbstractCommand
     /**
      * Initialise the command.
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     protected function configure(): void

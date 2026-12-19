@@ -175,8 +175,6 @@ class ContentComponent extends MVCComponent implements
     /**
      * Returns valid contexts
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function getContexts(): array
@@ -194,8 +192,6 @@ class ContentComponent extends MVCComponent implements
     /**
      * Returns valid contexts for schemaorg
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getSchemaorgContexts(): array
@@ -211,8 +207,6 @@ class ContentComponent extends MVCComponent implements
 
     /**
      * Returns valid contexts
-     *
-     * @return  array
      *
      * @since   4.0.0
      */
@@ -231,8 +225,6 @@ class ContentComponent extends MVCComponent implements
      * Returns the workflow context based on the given category section
      *
      * @param   ?string  $section  The section
-     *
-     * @return  string|null
      *
      * @since   4.0.0
      */
@@ -262,8 +254,6 @@ class ContentComponent extends MVCComponent implements
      *
      * @param   ?string  $section  An optional section to separate different areas in the component
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getWorkflowTableBySection(?string $section = null): string
@@ -275,8 +265,6 @@ class ContentComponent extends MVCComponent implements
      * Returns the model name, based on the context
      *
      * @param   string  $context  The context of the workflow
-     *
-     * @return string
      */
     public function getModelName($context): string
     {
@@ -306,8 +294,6 @@ class ContentComponent extends MVCComponent implements
      *
      * @param   array  $transitions  The Transitions to filter
      * @param   int    $pk           Id of the state
-     *
-     * @return  array
      *
      * @since  4.0.0
      */

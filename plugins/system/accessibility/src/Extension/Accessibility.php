@@ -26,8 +26,6 @@ final class Accessibility extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -41,8 +39,6 @@ final class Accessibility extends CMSPlugin implements SubscriberInterface
      * Add the javascript for the accessibility menu
      *
      * @param  BeforeCompileHeadEvent $event  The event object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

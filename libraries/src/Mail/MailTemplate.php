@@ -263,8 +263,6 @@ class MailTemplate
      *
      * @param   bool   $plain Data used for plain-text emails.
      *
-     * @return array
-     *
      * @since   6.1.0
      */
     public function getTemplateData($plain = false): array

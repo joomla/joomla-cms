@@ -93,7 +93,6 @@ class Encrypt
     /**
      * Initialize the AES cryptography object
      *
-     * @return  void
      * @since   4.2.0
      */
     private function initialize(): void
@@ -114,8 +113,6 @@ class Encrypt
 
     /**
      * Returns the password used to encrypt information in the component
-     *
-     * @return  string
      *
      * @since   4.2.0
      */

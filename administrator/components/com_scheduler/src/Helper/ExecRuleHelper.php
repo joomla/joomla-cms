@@ -154,8 +154,6 @@ class ExecRuleHelper
      *
      * @param   \DateTime  $dateTime  A DateTime object to format
      *
-     * @return string
-     *
      * @since  4.1.0
      */
     private function dateTimeToSql(\DateTime $dateTime): string

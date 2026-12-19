@@ -676,8 +676,6 @@ class ApiController extends BaseController
      * @param array  $data An array of input data.
      * @param string  $key The name of the key for the primary key; default is id.
      *
-     * @return  boolean
-     *
      * @note    Parameters will be extended in Joomla 8.0, update definition to allowDelete($data = [], $key = 'id').
      *          Reference CategoriesController::allowDelete() and FieldsController::allowDelete() for examples.
      *
@@ -703,8 +701,6 @@ class ApiController extends BaseController
      * Method to allow extended classes to manipulate the data to be saved for an extension.
      *
      * @param   array  $data  An array of input data.
-     *
-     * @return  array
      *
      * @since   4.0.0
      */

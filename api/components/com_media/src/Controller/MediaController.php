@@ -172,8 +172,6 @@ class MediaController extends ApiController
      *
      * @param   array  $mappings  A list of mappings between query parameters and model state names.
      *
-     * @return  void
-     *
      * @since   4.1.0
      */
     private function setModelState(array $mappings): void
@@ -187,8 +185,6 @@ class MediaController extends ApiController
 
     /**
      * Method to add a new file or folder.
-     *
-     * @return  void
      *
      * @since   4.1.0
      *
@@ -233,8 +229,6 @@ class MediaController extends ApiController
      *
      * @param   array  $data  An array of input data.
      *
-     * @return  boolean
-     *
      * @since   4.1.0
      */
     protected function allowAdd($data = []): bool
@@ -256,8 +250,6 @@ class MediaController extends ApiController
 
     /**
      * Method to modify an existing file or folder.
-     *
-     * @return  void
      *
      * @since   4.1.0
      *
@@ -304,8 +296,6 @@ class MediaController extends ApiController
      *
      * @param   array  $data  An array of input data.
      *
-     * @return  boolean
-     *
      * @since   4.1.0
      */
     protected function allowEdit($data = [], $key = 'id'): bool
@@ -350,8 +340,6 @@ class MediaController extends ApiController
     /**
      * Performs various checks to see if it is allowed to save the content.
      *
-     * @return  void
-     *
      * @since   4.1.0
      *
      * @throws  \RuntimeException
@@ -375,8 +363,6 @@ class MediaController extends ApiController
 
     /**
      * Method to delete an existing file or folder.
-     *
-     * @return  void
      *
      * @since   4.1.0
      *
@@ -406,8 +392,6 @@ class MediaController extends ApiController
      *
      * @param array  $data An array of input data.
      * @param string  $key The name of the key for the primary key; default is id.
-     *
-     * @return  boolean
      *
      * @since   4.1.0
      */

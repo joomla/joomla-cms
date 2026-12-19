@@ -512,8 +512,6 @@ class FormController extends BaseController implements FormFactoryAwareInterface
      * @param   BaseDatabaseModel  $model      The data model object.
      * @param   array              $validData  The validated data.
      *
-     * @return  array
-     *
      * @since   6.1.0
      */
     protected function preSaveHook(BaseDatabaseModel $model, array $validData = []): array
@@ -867,8 +865,6 @@ class FormController extends BaseController implements FormFactoryAwareInterface
      *
      * @param   array  $errors  The array of validation errors.
      *
-     * @return  void
-     *
      * @since   6.1.0
      */
     protected function handleSaveDataValidationErrorMessages(array $errors): void
@@ -920,8 +916,6 @@ class FormController extends BaseController implements FormFactoryAwareInterface
      * Method to set the save success message.
      *
      * @param   int  $recordId  The record id.
-     *
-     * @return  void
      *
      * @since   6.1.0
      */

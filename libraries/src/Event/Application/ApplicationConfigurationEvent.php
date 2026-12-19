@@ -45,8 +45,6 @@ abstract class ApplicationConfigurationEvent extends AbstractImmutableEvent
      *
      * @param   Registry  $value  The value to set
      *
-     * @return  Registry
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(Registry $value): Registry
@@ -56,8 +54,6 @@ abstract class ApplicationConfigurationEvent extends AbstractImmutableEvent
 
     /**
      * Get the configuration object
-     *
-     * @return  Registry
      *
      * @since  5.0.0
      */

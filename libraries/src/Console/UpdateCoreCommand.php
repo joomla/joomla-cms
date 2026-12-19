@@ -246,8 +246,6 @@ class UpdateCoreCommand extends AbstractCommand
     /**
      * Initialise the command.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function configure(): void
@@ -353,8 +351,6 @@ class UpdateCoreCommand extends AbstractCommand
      * @param   array  $data  Stores the update information
      *
      * @since 4.0.0
-     *
-     * @return void
      */
     public function setUpdateInfo($data): void
     {
@@ -381,8 +377,6 @@ class UpdateCoreCommand extends AbstractCommand
 
     /**
      * Sets the Update Model
-     *
-     * @return void
      *
      * @since 4.0.0
      */
@@ -492,8 +486,6 @@ class UpdateCoreCommand extends AbstractCommand
      *
      * @param   string  $file  Full path to file
      * @param   string  $dir   Destination directory
-     *
-     * @return void
      *
      * @since 4.0.0
      */

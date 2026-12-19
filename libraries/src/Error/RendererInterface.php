@@ -23,8 +23,6 @@ interface RendererInterface
     /**
      * Retrieve the Document instance attached to this renderer
      *
-     * @return  Document
-     *
      * @since   4.0.0
      */
     public function getDocument(): Document;
@@ -33,8 +31,6 @@ interface RendererInterface
      * Render the error page for the given object
      *
      * @param   \Throwable  $error  The error object to be rendered
-     *
-     * @return  string
      *
      * @since   4.0.0
      */

@@ -200,8 +200,6 @@ class ItemsController extends ApiController
      * Like in the administrator, delete permission is checked on the menu type of the item and items of the
      * protected administrator menu "main" can not be deleted.
      *
-     * @return  boolean
-     *
      * @since   6.2.1
      */
     protected function allowDelete(): bool
@@ -220,8 +218,6 @@ class ItemsController extends ApiController
      *
      * @param   string  $action    The action to check, e.g. core.edit
      * @param   string  $menuType  The menu type
-     *
-     * @return  boolean
      *
      * @since   6.2.1
      */

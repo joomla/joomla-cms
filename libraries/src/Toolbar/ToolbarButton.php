@@ -255,8 +255,6 @@ abstract class ToolbarButton
     /**
      * Get parent toolbar instance.
      *
-     * @return  Toolbar
-     *
      * @since   4.0.0
      */
     public function getParent(): Toolbar
@@ -282,8 +280,6 @@ abstract class ToolbarButton
 
     /**
      * Get button options.
-     *
-     * @return  array
      *
      * @since  4.0.0
      */
@@ -343,8 +339,6 @@ abstract class ToolbarButton
     /**
      * Get button name.
      *
-     * @return  string
-     *
      * @since  4.0.0
      */
     public function getName(): string
@@ -370,8 +364,6 @@ abstract class ToolbarButton
 
     /**
      * Get layout path.
-     *
-     * @return  string
      *
      * @since  4.0.0
      */
@@ -400,8 +392,6 @@ abstract class ToolbarButton
      * Make sure the id is unique
      *
      * @param   string  $id  The id string.
-     *
-     * @return  string
      *
      * @since   4.0.0
      */
@@ -494,8 +484,6 @@ abstract class ToolbarButton
 
     /**
      * Method to configure available option accessors.
-     *
-     * @return  array
      *
      * @since  4.0.0
      */

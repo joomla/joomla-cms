@@ -203,8 +203,6 @@ class AddUserCommand extends AbstractCommand
      * @param   string  $option    set the option name
      * @param   string  $question  set the question if user enters no value to option
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getStringFromOption($option, $question): string
@@ -224,8 +222,6 @@ class AddUserCommand extends AbstractCommand
 
     /**
      * Method to get a value from option
-     *
-     * @return  array
      *
      * @since   4.0.0
      */
@@ -296,8 +292,6 @@ class AddUserCommand extends AbstractCommand
 
     /**
      * Configure the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

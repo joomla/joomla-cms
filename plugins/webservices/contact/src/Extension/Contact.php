@@ -28,8 +28,6 @@ final class Contact extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.1.0
      */
     public static function getSubscribedEvents(): array
@@ -43,8 +41,6 @@ final class Contact extends CMSPlugin implements SubscriberInterface
      * Registers com_contact's API's routes in the application
      *
      * @param   BeforeApiRouteEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -83,8 +79,6 @@ final class Contact extends CMSPlugin implements SubscriberInterface
      * Create fields routes
      *
      * @param   ApiRouter  &$router  The API Routing object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -131,8 +125,6 @@ final class Contact extends CMSPlugin implements SubscriberInterface
      * Create contenthistory routes
      *
      * @param   ApiRouter  &$router  The API Routing object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

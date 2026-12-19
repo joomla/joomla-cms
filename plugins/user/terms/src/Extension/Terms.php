@@ -31,8 +31,6 @@ final class Terms extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -124,8 +122,6 @@ final class Terms extends CMSPlugin implements SubscriberInterface
      * Saves user profile data
      *
      * @param   AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */

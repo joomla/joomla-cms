@@ -112,8 +112,6 @@ class ContactComponent extends MVCComponent implements
     /**
      * Returns valid contexts
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function getContexts(): array
@@ -159,8 +157,6 @@ class ContactComponent extends MVCComponent implements
 
     /**
      * Returns valid contexts for schemaorg
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

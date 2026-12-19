@@ -36,8 +36,6 @@ trait CategoryServiceTrait
      * @param   array   $options  The options
      * @param   string  $section  The section
      *
-     * @return  CategoryInterface
-     *
      * @since   4.0.0
      * @throws  SectionNotFoundException
      */

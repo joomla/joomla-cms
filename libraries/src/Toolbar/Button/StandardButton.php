@@ -87,8 +87,6 @@ class StandardButton extends BasicButton
      *
      * @param   string  $name  The button name.
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function fetchButtonClass(string $name): string

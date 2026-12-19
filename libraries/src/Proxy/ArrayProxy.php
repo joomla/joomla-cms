@@ -44,8 +44,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
      *
      * @param  mixed   $offset  The key to check
      *
-     * @return boolean
-     *
      * @since  5.0.0
      */
     public function offsetExists(mixed $offset): bool
@@ -57,8 +55,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
      * Implementation of ArrayAccess interface
      *
      * @param mixed $offset The key to get
-     *
-     * @return mixed
      *
      * @since  5.0.0
      */
@@ -73,8 +69,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
      * @param  mixed   $offset The key to set
      * @param  mixed   $value  The value to set
      *
-     * @return void
-     *
      * @since  5.0.0
      */
     public function offsetSet(mixed $offset, mixed $value): void
@@ -87,8 +81,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
      *
      * @param  mixed   $offset  The key to remove
      *
-     * @return void
-     *
      * @since  5.0.0
      */
     public function offsetUnset(mixed $offset): void
@@ -99,8 +91,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
     /**
      * Implementation of Countable interface
      *
-     * @return int
-     *
      * @since  5.0.0
      */
     public function count(): int
@@ -110,8 +100,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return mixed
      *
      * @since  5.0.0
      */
@@ -125,8 +113,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
     /**
      * Implementation of Iterator interface
      *
-     * @return mixed
-     *
      * @since  5.0.0
      */
     public function key(): mixed
@@ -136,8 +122,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return void
      *
      * @since  5.0.0
      */
@@ -149,8 +133,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
     /**
      * Implementation of Iterator interface
      *
-     * @return void
-     *
      * @since  5.0.0
      */
     public function rewind(): void
@@ -160,8 +142,6 @@ class ArrayProxy implements ProxyInterface, \Countable, \ArrayAccess, \Iterator
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return boolean
      *
      * @since  5.0.0
      */

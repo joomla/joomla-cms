@@ -70,8 +70,6 @@ class AfterCleanCacheEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetDefaultgroup(string $value): string
@@ -83,8 +81,6 @@ class AfterCleanCacheEvent extends AbstractImmutableEvent
      * Setter for the cachebase argument.
      *
      * @param   string  $value  The value to set
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -98,8 +94,6 @@ class AfterCleanCacheEvent extends AbstractImmutableEvent
      *
      * @param   bool  $value  The value to set
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     protected function onSetResult(bool $value): bool
@@ -109,8 +103,6 @@ class AfterCleanCacheEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the defaultgroup.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -122,8 +114,6 @@ class AfterCleanCacheEvent extends AbstractImmutableEvent
     /**
      * Getter for the cachebase.
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     public function getCacheBase(): string
@@ -133,8 +123,6 @@ class AfterCleanCacheEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the result.
-     *
-     * @return  bool
      *
      * @since  5.0.0
      */

@@ -28,8 +28,6 @@ final class Log extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -43,8 +41,6 @@ final class Log extends CMSPlugin implements SubscriberInterface
      * Called if user fails to be logged in.
      *
      * @param   LoginFailureEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   1.5
      */

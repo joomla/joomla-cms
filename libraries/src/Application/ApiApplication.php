@@ -445,8 +445,6 @@ final class ApiApplication extends CMSApplication
     /**
      * Returns the active route.
      *
-     * @return  Registry|null
-     *
      * @since   6.2.1
      */
     public function getActiveRoute(): ?Registry

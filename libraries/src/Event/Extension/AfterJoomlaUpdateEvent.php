@@ -33,8 +33,6 @@ class AfterJoomlaUpdateEvent extends AbstractJoomlaUpdateEvent
      *
      * @param   ?string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.2.0
      */
     protected function onSetOldVersion(?string $value): string
@@ -44,8 +42,6 @@ class AfterJoomlaUpdateEvent extends AbstractJoomlaUpdateEvent
 
     /**
      * Getter for the oldVersion.
-     *
-     * @return  string
      *
      * @since  5.2.0
      */

@@ -21,8 +21,6 @@ interface SchemaorgServiceInterface
     /**
      * Returns valid contexts.
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     public function getSchemaorgContexts(): array;

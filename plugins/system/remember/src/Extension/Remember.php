@@ -34,8 +34,6 @@ final class Remember extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -52,8 +50,6 @@ final class Remember extends CMSPlugin implements SubscriberInterface
      * Only purpose is to initialise the login authentication process if a cookie is present
      *
      * @param   AfterInitialiseEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   1.5
      *
@@ -83,8 +79,6 @@ final class Remember extends CMSPlugin implements SubscriberInterface
      * Imports the authentication plugin on user logout to make sure that the cookie is destroyed.
      *
      * @param   LogoutEvent $event  The event instance.
-     *
-     * @return  void
      */
     public function onUserLogout(LogoutEvent $event): void
     {
@@ -107,8 +101,6 @@ final class Remember extends CMSPlugin implements SubscriberInterface
      * Invalidate all existing remember-me cookies after a password change
      *
      * @param   BeforeSaveEvent $event  The event instance.
-     *
-     * @return  boolean
      *
      * @since   3.8.6
      */

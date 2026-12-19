@@ -29,8 +29,6 @@ trait LanguageAwareTrait
     /**
      * Get the Language.
      *
-     * @return  Language
-     *
      * @since   4.4.0
      * @throws  \UnexpectedValueException May be thrown if the language has not been set.
      */
@@ -47,8 +45,6 @@ trait LanguageAwareTrait
      * Set the language to use.
      *
      * @param   Language  $language  The language to use
-     *
-     * @return  void
      *
      * @since   4.4.0
      */

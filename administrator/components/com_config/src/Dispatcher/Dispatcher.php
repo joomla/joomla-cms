@@ -26,8 +26,6 @@ class Dispatcher extends ComponentDispatcher
     /**
      * Check if the user have the right access to the component config
      *
-     * @return  void
-     *
      * @since  4.2.9
      *
      * @throws  \Exception

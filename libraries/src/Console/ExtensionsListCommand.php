@@ -78,8 +78,6 @@ class ExtensionsListCommand extends AbstractCommand
      * @param   InputInterface   $input   Console Input
      * @param   OutputInterface  $output  Console Output
      *
-     * @return void
-     *
      * @since 4.0.0
      *
      */
@@ -91,8 +89,6 @@ class ExtensionsListCommand extends AbstractCommand
 
     /**
      * Initialise the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -130,8 +126,6 @@ class ExtensionsListCommand extends AbstractCommand
      *
      * @param   null  $extensions  Array of extensions
      *
-     * @return void
-     *
      * @since 4.0.0
      */
     public function setExtensions($extensions = null): void
@@ -145,8 +139,6 @@ class ExtensionsListCommand extends AbstractCommand
 
     /**
      * Retrieves extension list from DB
-     *
-     * @return array
      *
      * @since 4.0.0
      */
@@ -166,8 +158,6 @@ class ExtensionsListCommand extends AbstractCommand
      * Transforms extension arrays into required form
      *
      * @param   array  $extensions  Array of extensions
-     *
-     * @return array
      *
      * @since 4.0.0
      */
@@ -193,8 +183,6 @@ class ExtensionsListCommand extends AbstractCommand
      * Filters the extension type
      *
      * @param   string  $type  Extension type
-     *
-     * @return array
      *
      * @since 4.0.0
      */

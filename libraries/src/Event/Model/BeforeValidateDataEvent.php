@@ -49,8 +49,6 @@ class BeforeValidateDataEvent extends FormEvent
      *
      * @param   object|array  $value  The value to set
      *
-     * @return  static
-     *
      * @since  5.0.0
      */
     public function updateData(object|array $value): static
