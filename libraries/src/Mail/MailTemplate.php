@@ -114,7 +114,6 @@ class MailTemplate
     /**
      * The language factory
      *
-     * @var    LanguageFactoryInterface
      * @since  6.2.0
      */
     protected LanguageFactoryInterface $languageFactory;
