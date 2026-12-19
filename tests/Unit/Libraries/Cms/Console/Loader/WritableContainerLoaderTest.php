@@ -34,8 +34,6 @@ class WritableContainerLoaderTest extends UnitTestCase
      * Sets up the fixture, for example, opens a network connection.
      * This method is called before a test is executed.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function setUp(): void

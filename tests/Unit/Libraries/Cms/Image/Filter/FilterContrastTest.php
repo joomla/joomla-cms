@@ -20,8 +20,6 @@ class FilterContrastTest extends UnitTestCase
     /**
      * Setup for testing.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function setup(): void
@@ -36,8 +34,6 @@ class FilterContrastTest extends UnitTestCase
 
     /**
      * Overrides the parent tearDown method.
-     *
-     * @return  void
      *
      * @see     PHPUnit_Framework_TestCase::tearDown()
      * @since   4.0.0

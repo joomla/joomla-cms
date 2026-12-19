@@ -114,7 +114,6 @@ class MailTemplate
     /**
      * The language factory
      *
-     * @var    LanguageFactoryInterface
      * @since  6.2.0
      */
     protected LanguageFactoryInterface $languageFactory;
@@ -254,8 +253,6 @@ class MailTemplate
      * Get the template data.
      *
      * @param   bool   $plain Data used for plain-text emails.
-     *
-     * @return array
      *
      * @since   6.1.0
      */

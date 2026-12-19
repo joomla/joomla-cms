@@ -45,8 +45,6 @@ final class POWCaptcha extends CMSPlugin implements SubscriberInterface
     /**
      * Register Captcha instance
      *
-     * @param CaptchaSetupEvent $event
-     *
      * @return void
      */
     public function setupCaptcha(CaptchaSetupEvent $event)
@@ -56,8 +54,6 @@ final class POWCaptcha extends CMSPlugin implements SubscriberInterface
 
     /**
      * Handles the ajax request triggered by altcha to fetch the challenge code
-     *
-     * @param AjaxEvent $event
      */
     public function handleAjaxRequest(AjaxEvent $event)
     {
@@ -70,8 +66,6 @@ final class POWCaptcha extends CMSPlugin implements SubscriberInterface
 
     /**
      * Returns the actual captcha provider instance
-     *
-     * @return POWCaptchaProvider
      */
     protected function getProvider(): POWCaptchaProvider
     {

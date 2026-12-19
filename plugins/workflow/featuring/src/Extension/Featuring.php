@@ -60,8 +60,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public static function getSubscribedEvents(): array
@@ -176,8 +174,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
     /**
      * Manipulate the generic list view
      *
-     * @param   DisplayEvent  $event
-     *
      * @return  void
      *
      * @since   4.0.0
@@ -231,8 +227,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
 
     /**
      * Check if we can execute the transition
-     *
-     * @param   WorkflowTransitionEvent  $event
      *
      * @return   boolean
      *
@@ -293,10 +287,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
     /**
      * Change Feature State of an item. Used to disable feature state change
      *
-     * @param   WorkflowTransitionEvent  $event
-     *
-     * @return   void
-     *
      * @since   4.0.0
      */
     public function onWorkflowAfterTransition(WorkflowTransitionEvent $event): void
@@ -334,8 +324,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
     /**
      * Change Feature State of an item. Used to disable Feature state change
      *
-     * @param   FeatureEvent  $event
-     *
      * @return   boolean
      *
      * @throws   \Exception
@@ -363,8 +351,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
 
     /**
      * The save event.
-     *
-     * @param   Model\BeforeSaveEvent  $event
      *
      * @return  boolean
      *
@@ -406,8 +392,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
 
     /**
      * We remove the featured field from the versioning
-     *
-     * @param   EventInterface  $event
      *
      * @return  void
      *
@@ -528,8 +512,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
 
     /**
      * If plugin supports the functionality we set the used variable
-     *
-     * @param   WorkflowFunctionalityUsedEvent  $event
      *
      * @since 4.0.0
      */

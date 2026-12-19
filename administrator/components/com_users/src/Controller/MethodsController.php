@@ -59,7 +59,6 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
      * @param   array  $urlparams  An array of safe url parameters and their variable types.
      *                 @see        \Joomla\CMS\Filter\InputFilter::clean() for valid values.
      *
-     * @return  void
      * @since   4.2.0
      */
     public function disable($cachable = false, $urlparams = []): void
@@ -113,7 +112,6 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
      * @param   array  $urlparams  An array of safe url parameters and their variable types.
      *                 @see        \Joomla\CMS\Filter\InputFilter::clean() for valid values.
      *
-     * @return  void
      * @since   4.2.0
      */
     public function display($cachable = false, $urlparams = []): void
@@ -155,7 +153,6 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
      * @param   array  $urlparams  An array of safe url parameters and their variable types.
      *                 @see        \Joomla\CMS\Filter\InputFilter::clean() for valid values.
      *
-     * @return  void
      * @since   4.2.0
      */
     public function doNotShowThisAgain($cachable = false, $urlparams = []): void
@@ -196,7 +193,6 @@ class MethodsController extends BaseController implements UserFactoryAwareInterf
     /**
      * Assert that there is a user currently logged in
      *
-     * @return  void
      * @since   4.2.0
      */
     private function assertLoggedInUser(): void

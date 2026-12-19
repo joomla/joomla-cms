@@ -74,8 +74,6 @@ class LegacyComponent implements
      *
      * @param   CMSApplicationInterface  $application  The application
      *
-     * @return  DispatcherInterface
-     *
      * @since   4.0.0
      */
     public function getDispatcher(CMSApplicationInterface $application): DispatcherInterface
@@ -85,8 +83,6 @@ class LegacyComponent implements
 
     /**
      * Get the factory.
-     *
-     * @return  MVCFactoryInterface
      *
      * @since   4.0.0
      * @throws  \UnexpectedValueException May be thrown if the factory has not been set.
@@ -101,8 +97,6 @@ class LegacyComponent implements
      *
      * @param   array   $options  The options
      * @param   string  $section  The section
-     *
-     * @return  CategoryInterface
      *
      * @since   4.0.0
      * @throws  SectionNotFoundException
@@ -197,8 +191,6 @@ class LegacyComponent implements
     /**
      * Returns valid contexts.
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function getContexts(): array
@@ -217,8 +209,6 @@ class LegacyComponent implements
      *
      * @param   CMSApplicationInterface  $application  The application object
      * @param   AbstractMenu             $menu         The menu object to work with
-     *
-     * @return  RouterInterface
      *
      * @since  4.0.0
      */

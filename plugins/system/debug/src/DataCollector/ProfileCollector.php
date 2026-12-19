@@ -102,8 +102,6 @@ class ProfileCollector extends AbstractDataCollector
      *
      * @param   string  $name  Group name.
      *
-     * @return bool
-     *
      * @since  4.0.0
      */
     public function hasStartedMeasure($name): bool
@@ -187,8 +185,6 @@ class ProfileCollector extends AbstractDataCollector
     /**
      * Returns an array of all measures
      *
-     * @return array
-     *
      * @since  4.0.0
      */
     public function getMeasures(): array
@@ -198,8 +194,6 @@ class ProfileCollector extends AbstractDataCollector
 
     /**
      * Returns the request start time
-     *
-     * @return float
      *
      * @since  4.0.0
      */
@@ -211,8 +205,6 @@ class ProfileCollector extends AbstractDataCollector
     /**
      * Returns the request end time
      *
-     * @return float
-     *
      * @since  4.0.0
      */
     public function getRequestEndTime(): float
@@ -222,8 +214,6 @@ class ProfileCollector extends AbstractDataCollector
 
     /**
      * Returns the duration of a request
-     *
-     * @return float
      *
      * @since  4.0.0
      */
@@ -303,8 +293,6 @@ class ProfileCollector extends AbstractDataCollector
     /**
      * Returns the unique name of the collector
      *
-     * @return string
-     *
      * @since  4.0.0
      */
     public function getName(): string
@@ -315,8 +303,6 @@ class ProfileCollector extends AbstractDataCollector
     /**
      * Returns a hash where keys are control names and their values
      * an array of options as defined in {@see \DebugBar\JavascriptRenderer::addControl()}
-     *
-     * @return array
      *
      * @since  4.0.0
      */

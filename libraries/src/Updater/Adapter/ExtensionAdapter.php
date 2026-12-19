@@ -33,8 +33,6 @@ class ExtensionAdapter extends UpdateAdapter
     /**
      * The updates with security fixes
      *
-     * @var    array
-     *
      * @since  6.2.0
      */
     protected array $security = [];

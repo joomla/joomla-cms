@@ -43,10 +43,6 @@ final class EditorNoneProvider extends AbstractEditorProvider
     /**
      * Class constructor
      *
-     * @param   Registry                 $params
-     * @param   CMSApplicationInterface  $application
-     * @param   DispatcherInterface      $dispatcher
-     *
      * @since  5.2.0
      */
     public function __construct(Registry $params, CMSApplicationInterface $application, DispatcherInterface $dispatcher)
@@ -60,7 +56,6 @@ final class EditorNoneProvider extends AbstractEditorProvider
     /**
      * Return Editor name, CMD string.
      *
-     * @return string
      * @since   5.2.0
      */
     public function getName(): string

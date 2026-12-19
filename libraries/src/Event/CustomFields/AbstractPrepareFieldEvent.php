@@ -56,8 +56,6 @@ abstract class AbstractPrepareFieldEvent extends CustomFieldsEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetContext(string $value): string
@@ -70,8 +68,6 @@ abstract class AbstractPrepareFieldEvent extends CustomFieldsEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetItem(object $value): object
@@ -81,8 +77,6 @@ abstract class AbstractPrepareFieldEvent extends CustomFieldsEvent
 
     /**
      * Getter for the field.
-     *
-     * @return  object
      *
      * @since  5.0.0
      */
@@ -94,8 +88,6 @@ abstract class AbstractPrepareFieldEvent extends CustomFieldsEvent
     /**
      * Getter for the context.
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     public function getContext(): string
@@ -105,8 +97,6 @@ abstract class AbstractPrepareFieldEvent extends CustomFieldsEvent
 
     /**
      * Getter for the item.
-     *
-     * @return  object
      *
      * @since  5.0.0
      */

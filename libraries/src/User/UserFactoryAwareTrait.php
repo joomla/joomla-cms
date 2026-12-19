@@ -29,8 +29,6 @@ trait UserFactoryAwareTrait
     /**
      * Get the UserFactoryInterface.
      *
-     * @return  UserFactoryInterface
-     *
      * @since   4.4.0
      * @throws  \UnexpectedValueException May be thrown if the UserFactory has not been set.
      */
@@ -47,8 +45,6 @@ trait UserFactoryAwareTrait
      * Set the user factory to use.
      *
      * @param   UserFactoryInterface  $userFactory  The user factory to use.
-     *
-     * @return  void
      *
      * @since   4.4.0
      */

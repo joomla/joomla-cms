@@ -27,8 +27,6 @@ final class Compat6 extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of CMS events this plugin will listen to and the respective handlers.
      *
-     * @return  array
-     *
      * @since  5.4.0
      */
     public static function getSubscribedEvents(): array
@@ -88,7 +86,6 @@ final class Compat6 extends CMSPlugin implements SubscriberInterface
     /**
      * We run as early as possible, this should be the first event
      *
-     * @param  AfterInitialiseDocumentEvent $event
      * @return void
      *
      * @since  5.4.0

@@ -56,7 +56,6 @@ final class Button implements ButtonInterface
     /**
      * Return Button name, CMD string.
      *
-     * @return string
      * @since   5.0.0
      */
     public function getButtonName(): string
@@ -93,7 +92,6 @@ final class Button implements ButtonInterface
      * @param string $name  Property name
      * @param mixed  $value Property value
      *
-     * @return ButtonInterface
      * @since   5.0.0
      */
     public function set(string $name, $value): ButtonInterface
@@ -115,7 +113,6 @@ final class Button implements ButtonInterface
     /**
      * Return Button options.
      *
-     * @return array
      * @since   5.0.0
      */
     public function getOptions(): array
@@ -128,7 +125,6 @@ final class Button implements ButtonInterface
      *
      * @param array  $options The button options.
      *
-     * @return ButtonInterface
      * @since   5.0.0
      */
     public function setOptions(array $options): ButtonInterface

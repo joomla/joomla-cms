@@ -89,8 +89,6 @@ class InlinehelpButton extends BasicButton
     /**
      * Method to configure available option accessors.
      *
-     * @return  array
-     *
      * @since   4.1.0
      */
     protected static function getAccessors(): array

@@ -743,8 +743,6 @@ final class SiteApplication extends CMSApplication
     /**
      * Initialise the template
      *
-     * @return  void
-     *
      * @since   6.1.0
      *
      * @throws  \InvalidArgumentException

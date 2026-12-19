@@ -66,8 +66,6 @@ class PrepareDataEvent extends ModelEvent
      *
      * @param   object|array  $value  The value to set
      *
-     * @return  object|array
-     *
      * @since  5.0.0
      */
     protected function onSetData(object|array $value): object|array
@@ -77,8 +75,6 @@ class PrepareDataEvent extends ModelEvent
 
     /**
      * Getter for the data.
-     *
-     * @return  object|array
      *
      * @since  5.0.0
      */
@@ -91,8 +87,6 @@ class PrepareDataEvent extends ModelEvent
      * Update the data.
      *
      * @param   object|array  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

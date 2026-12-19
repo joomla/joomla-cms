@@ -47,8 +47,6 @@ trait TaggableTableTrait
      *
      * @param   TagsHelper   $tagsHelper  The tags helper to be set
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function setTagsHelper(TagsHelper $tagsHelper): void
@@ -58,8 +56,6 @@ trait TaggableTableTrait
 
     /**
      * Clears the tags helper
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

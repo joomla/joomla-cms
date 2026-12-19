@@ -29,7 +29,6 @@ trait AjaxHandlerDelete
      *
      * @param   AjaxDelete  $event  The event we are handling
      *
-     * @return  void
      * @since   4.0.0
      */
     public function onAjaxWebauthnDelete(AjaxDelete $event): void

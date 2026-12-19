@@ -354,8 +354,6 @@ class FeedParserTest extends UnitTestCase
      * @param   mixed   $xml     XML
      * @param   mixed   $moveTo  Moveto
      *
-     * @return \XMLReader
-     *
      * @since 4.0.0
      */
     protected function getXmlReader($xml, $moveTo): \XMLReader
@@ -413,8 +411,6 @@ class FeedParserStub extends FeedParser
     /**
      * Getter for the initialize called counter
      *
-     * @return  integer
-     *
      * @since   4.0.0
      */
     public function getInitializeCalledCounter(): int
@@ -424,8 +420,6 @@ class FeedParserStub extends FeedParser
 
     /**
      * Getter for the handle custom called with flag
-     *
-     * @return  array
      *
      * @since   4.0.0
      */
@@ -437,8 +431,6 @@ class FeedParserStub extends FeedParser
     /**
      * Getter for the namespaces
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function getNamespaces(): array
@@ -448,8 +440,6 @@ class FeedParserStub extends FeedParser
 
     /**
      * Getter for the handle custom called with flag
-     *
-     * @return  array
      *
      * @since   4.0.0
      */

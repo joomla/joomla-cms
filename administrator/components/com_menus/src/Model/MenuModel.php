@@ -400,8 +400,6 @@ class MenuModel extends AdminModel
      *
      * @param  array  $itemIds  The item ids
      *
-     * @return array
-     *
      * @since  4.2.0
      */
     public function getExtensionElementsForMenuItems(array $itemIds): array

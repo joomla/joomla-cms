@@ -24,8 +24,6 @@ use PHPUnit\Framework\Attributes\TestDox;
 class InputFilterTest extends UnitTestCase
 {
     /**
-     * @return  array
-     *
      * @since   6.2.0
      */
     public static function emailToPunycodeProvider(): array

@@ -56,7 +56,6 @@ final class CaptchaRegistry implements DispatcherAwareInterface
      *
      * @param   string  $name  Element name
      *
-     * @return  bool
      * @since    5.0.0
      */
     public function has(string $name): bool
@@ -69,7 +68,6 @@ final class CaptchaRegistry implements DispatcherAwareInterface
      *
      * @param   string  $name  Element name
      *
-     * @return  CaptchaProviderInterface
      * @throws  CaptchaNotFoundException
      * @since    5.0.0
      */
@@ -84,8 +82,6 @@ final class CaptchaRegistry implements DispatcherAwareInterface
 
     /**
      * Register element in registry, add new or override existing.
-     *
-     * @param   CaptchaProviderInterface $instance
      *
      * @return  static
      * @since    5.0.0

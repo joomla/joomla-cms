@@ -58,8 +58,6 @@ class Totp extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.2.0
      */
     public static function getSubscribedEvents(): array
@@ -78,7 +76,6 @@ class Totp extends CMSPlugin implements SubscriberInterface
      *
      * @param   GetMethod  $event  The event we are handling
      *
-     * @return  void
      * @since   4.2.0
      */
     public function onUserMultifactorGetMethod(GetMethod $event): void
@@ -101,7 +98,6 @@ class Totp extends CMSPlugin implements SubscriberInterface
      *
      * @param   Captive  $event  The event we are handling
      *
-     * @return  void
      * @since   4.2.0
      */
     public function onUserMultifactorCaptive(Captive $event): void
@@ -149,7 +145,6 @@ class Totp extends CMSPlugin implements SubscriberInterface
      *
      * @param   GetSetup  $event  The event we are handling
      *
-     * @return  void
      * @since   4.2.0
      */
     public function onUserMultifactorGetSetup(GetSetup $event): void
@@ -305,7 +300,6 @@ class Totp extends CMSPlugin implements SubscriberInterface
      *
      * @param   Validate  $event  The event we are handling
      *
-     * @return  void
      * @since   4.2.0
      */
     public function onUserMultifactorValidate(Validate $event): void
@@ -353,7 +347,6 @@ class Totp extends CMSPlugin implements SubscriberInterface
      *
      * @param   MfaTable  $record  The record to decode options for
      *
-     * @return  array
      * @since   4.2.0
      */
     private function decodeRecordOptions(MfaTable $record): array

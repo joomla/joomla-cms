@@ -47,8 +47,6 @@ namespace {
          * @param   string  $siteRoot     The root to the Joomla! site
          * @param   string  $restorePath  The base path to extract.php
          *
-         * @return  void
-         *
          * @since   3.5.1
          */
         function finalizeUpdate(string $siteRoot, string $restorePath): void
@@ -100,8 +98,6 @@ namespace Joomla\Filesystem
              *
              * @param   string  $fileName  The path to the file to be checked
              *
-             * @return  boolean
-             *
              * @since   3.5.1
              */
             public static function exists(string $fileName): bool
@@ -113,8 +109,6 @@ namespace Joomla\Filesystem
              * Delete a file and invalidate the PHP OPcache
              *
              * @param   string  $fileName  The path to the file to be deleted
-             *
-             * @return  boolean
              *
              * @since   3.5.1
              */
@@ -181,8 +175,6 @@ namespace Joomla\Filesystem
              *
              * @param   string  $folderName  The path to the folder to be checked
              *
-             * @return  boolean
-             *
              * @since   3.5.1
              */
             public static function exists(string $folderName): bool
@@ -194,8 +186,6 @@ namespace Joomla\Filesystem
              * Delete a folder recursively and invalidate the PHP OPcache
              *
              * @param   string  $folderName  The path to the folder to be deleted
-             *
-             * @return  boolean
              *
              * @since   3.5.1
              */
@@ -261,8 +251,6 @@ namespace Joomla\CMS\Language
              * No need for translations in a non-interactive script, so always return an empty string here
              *
              * @param   string  $text  A language constant
-             *
-             * @return  string
              *
              * @since   3.5.1
              */

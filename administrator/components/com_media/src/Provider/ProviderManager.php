@@ -66,8 +66,6 @@ class ProviderManager
      *
      * @param   ?ProviderInterface  $provider  The provider to be unregistered
      *
-     * @return  void
-     *
      * @since   4.0.6
      */
     public function unregisterProvider(?ProviderInterface $provider = null): void

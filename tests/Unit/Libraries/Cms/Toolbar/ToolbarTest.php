@@ -293,8 +293,6 @@ class ToolbarTest extends \PHPUnit\Framework\TestCase
      *
      * @param   string   $name  Name
      *
-     * @return Toolbar
-     *
      * @since   4.0.0
      */
     protected function createToolbar($name = 'my-toolbar'): Toolbar

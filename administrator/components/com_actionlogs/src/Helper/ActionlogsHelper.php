@@ -41,8 +41,6 @@ class ActionlogsHelper
      *
      * @param   array|\Traversable  $data  The logs data objects to be exported
      *
-     * @return  \Generator
-     *
      * @since   3.9.0
      *
      * @throws  \InvalidArgumentException

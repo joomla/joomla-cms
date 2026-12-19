@@ -23,7 +23,6 @@ interface CaptchaProviderInterface
     /**
      * Return Captcha name, CMD string.
      *
-     * @return string
      * @since   5.0.0
      */
     public function getName(): string;
@@ -61,8 +60,6 @@ interface CaptchaProviderInterface
      *
      * @param   FormField          $field    Captcha field instance
      * @param   \SimpleXMLElement  $element  XML form definition
-     *
-     * @return void
      *
      * @since  5.0.0
      *

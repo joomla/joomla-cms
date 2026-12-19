@@ -136,8 +136,6 @@ final class Debug extends CMSPlugin implements SubscriberInterface
     protected $timeInOnAfterDisconnect = 0;
 
     /**
-     * @return  array
-     *
      * @since   4.1.3
      */
     public static function getSubscribedEvents(): array
@@ -230,8 +228,6 @@ final class Debug extends CMSPlugin implements SubscriberInterface
      *
      * @param  BeforeCompileHeadEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onBeforeCompileHead(BeforeCompileHeadEvent $event): void
@@ -266,8 +262,6 @@ final class Debug extends CMSPlugin implements SubscriberInterface
      * Show the debug info.
      *
      * @param   AfterRespondEvent|ApplicationEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   1.6
      */
@@ -440,8 +434,6 @@ final class Debug extends CMSPlugin implements SubscriberInterface
      * Disconnect handler for database to collect profiling and explain information.
      *
      * @param   ConnectionEvent  $event  Event object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -667,8 +659,6 @@ final class Debug extends CMSPlugin implements SubscriberInterface
      * Add server timing headers when profile is activated.
      *
      * @param   BeforeRespondEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   4.1.0
      */

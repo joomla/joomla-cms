@@ -85,8 +85,6 @@ class ImageTest extends UnitTestCase
     /**
      * Setup for testing.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function setUp(): void
@@ -121,8 +119,6 @@ class ImageTest extends UnitTestCase
 
     /**
      * This method is called after a test is executed.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

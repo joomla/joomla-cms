@@ -84,8 +84,6 @@ class AfterRenderModulesEvent extends ModuleEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetAttributes(array $value): array
@@ -110,8 +108,6 @@ class AfterRenderModulesEvent extends ModuleEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  static
-     *
      * @since  5.0.0
      */
     public function updateContent(string $value): static
@@ -123,8 +119,6 @@ class AfterRenderModulesEvent extends ModuleEvent
 
     /**
      * Getter for the attributes argument.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

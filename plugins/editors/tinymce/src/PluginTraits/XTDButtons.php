@@ -29,8 +29,6 @@ trait XTDButtons
      * @param   mixed  $buttons  the buttons that should be hidden
      * @param   array  $options  Associative array with additional parameters
      *
-     * @return array
-     *
      * @since 4.1.0
      */
     private function tinyButtons($buttons, array $options = []): array

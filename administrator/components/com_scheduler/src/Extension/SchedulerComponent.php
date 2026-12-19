@@ -36,8 +36,6 @@ class SchedulerComponent extends MVCComponent implements BootableExtensionInterf
      *
      * @param   ContainerInterface  $container  The container
      *
-     * @return void
-     *
      * @since  4.1.0
      */
     public function boot(ContainerInterface $container): void

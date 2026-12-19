@@ -41,7 +41,6 @@ class BeforeDisplayMethods extends AbstractImmutableEvent
      *
      * @param   User  $value  The value to validate
      *
-     * @return  User
      * @since   4.2.0
      *
      * @deprecated 4.4.0 will be removed in 7.0
@@ -61,7 +60,6 @@ class BeforeDisplayMethods extends AbstractImmutableEvent
      *
      * @param   User  $value  The value to validate
      *
-     * @return  User
      * @since   4.4.0
      */
     protected function onSetUser(User $value): User

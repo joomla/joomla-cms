@@ -92,8 +92,6 @@ final class Categories extends Adapter implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -123,8 +121,6 @@ final class Categories extends Adapter implements SubscriberInterface
      *
      * @param   FinderEvent\AfterDeleteEvent   $event  The event instance.
      *
-     * @return  void.
-     *
      * @since   2.5
      * @throws  \Exception on database error.
      */
@@ -151,8 +147,6 @@ final class Categories extends Adapter implements SubscriberInterface
      * It also makes adjustments if the access level of the category has changed.
      *
      * @param   FinderEvent\AfterSaveEvent   $event  The event instance.
-     *
-     * @return  void
      *
      * @since   2.5
      * @throws  \Exception on database error.
@@ -187,8 +181,6 @@ final class Categories extends Adapter implements SubscriberInterface
      *
      * @param   FinderEvent\BeforeSaveEvent   $event  The event instance.
      *
-     * @return  void
-     *
      * @since   2.5
      * @throws  \Exception on database error.
      */
@@ -214,8 +206,6 @@ final class Categories extends Adapter implements SubscriberInterface
      * unpublished, archived, or unarchived from the list view.
      *
      * @param   FinderEvent\AfterChangeStateEvent   $event  The event instance.
-     *
-     * @return  void
      *
      * @since   2.5
      */

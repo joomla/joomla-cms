@@ -49,8 +49,6 @@ class AjaxEvent extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   AbstractApplication  $value  The value to set
      *
-     * @return  AbstractApplication
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(AbstractApplication $value): AbstractApplication
@@ -60,8 +58,6 @@ class AjaxEvent extends AbstractImmutableEvent implements ResultAwareInterface
 
     /**
      * Get the event's application object
-     *
-     * @return  AbstractApplication
      *
      * @since  5.0.0
      */
@@ -75,7 +71,6 @@ class AjaxEvent extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   mixed  $data  What to add to the result.
      *
-     * @return  void
      * @since   5.0.0
      */
     public function addResult($data): void
@@ -96,7 +91,6 @@ class AjaxEvent extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   mixed  $data  What to add to the result.
      *
-     * @return  static
      * @since   5.0.0
      */
     public function updateEventResult($data): static
@@ -109,7 +103,6 @@ class AjaxEvent extends AbstractImmutableEvent implements ResultAwareInterface
     /**
      * Get the event result.
      *
-     * @return  mixed
      * @since   5.0.0
      */
     public function getEventResult(): mixed

@@ -466,8 +466,6 @@ class GraphController extends AdminController
      *
      * @param   integer  $workflowId  The workflow id
      *
-     * @return  array
-     *
      * @since   6.1.0
      */
     protected function getWorkflowTransitions($workflowId): array
@@ -486,8 +484,6 @@ class GraphController extends AdminController
      * Check if the user has permission to at least one transition in the workflow.
      *
      * @param   integer  $workflowId  The workflow id
-     *
-     * @return  boolean
      *
      * @since   6.1.0
      */

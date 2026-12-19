@@ -20,8 +20,6 @@ interface ButtonsRegistryInterface
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   ButtonInterface $instance
-     *
      * @return  static
      * @since    5.0.0
      */
@@ -40,7 +38,6 @@ interface ButtonsRegistryInterface
      *
      * @param array $options  Extra data with editor information.
      *
-     * @return  ButtonsRegistryInterface
      * @since   5.0.0
      */
     public function initRegistry(array $options = []): ButtonsRegistryInterface;

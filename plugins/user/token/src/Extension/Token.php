@@ -66,8 +66,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -87,7 +85,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      *
      * @param   PrepareDataEvent $event  The event instance.
      *
-     * @return  void
      * @since   4.0.0
      */
     public function onContentPrepareData(PrepareDataEvent $event): void
@@ -191,8 +188,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      *
      * @param   PrepareFormEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @throws  \Exception  When $form is not a valid form object
      * @since   4.0.0
      */
@@ -272,7 +267,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterSaveEvent $event  The event instance.
      *
-     * @return  void
      * @since   4.0.0
      */
     public function onUserAfterSave(AfterSaveEvent $event): void
@@ -394,8 +388,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterDeleteEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @throws  \Exception
      * @since   4.0.0
      */
@@ -437,7 +429,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      * This is used when saving the form data of a user (new or existing) without a token already
      * set.
      *
-     * @return  array
      * @since   4.0.0
      */
     private function getDefaultProfileFieldValues(): array
@@ -537,7 +528,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      * @param   string   $tokenSeed  The token seed data stored in the database
      * @param   string   $algorithm  The hashing algorithm to use for the token (default: sha256)
      *
-     * @return  string
      * @since   4.0.0
      */
     private function getTokenForDisplay(

@@ -160,8 +160,6 @@ class ApiRouter extends Router
      *
      * @param   string  $path  The path
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     private function removeIndexPhpFromPath(string $path): string

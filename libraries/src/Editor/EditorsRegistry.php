@@ -56,7 +56,6 @@ final class EditorsRegistry implements EditorsRegistryInterface, DispatcherAware
      *
      * @param   string  $name  Element name
      *
-     * @return  bool
      * @since    5.0.0
      */
     public function has(string $name): bool
@@ -69,7 +68,6 @@ final class EditorsRegistry implements EditorsRegistryInterface, DispatcherAware
      *
      * @param   string  $name  Element name
      *
-     * @return  EditorProviderInterface
      * @throws  EditorNotFoundException
      * @since    5.0.0
      */
@@ -85,9 +83,6 @@ final class EditorsRegistry implements EditorsRegistryInterface, DispatcherAware
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   EditorProviderInterface $instance
-     *
-     * @return  EditorsRegistryInterface
      * @since    5.0.0
      */
     public function add(EditorProviderInterface $instance): EditorsRegistryInterface
@@ -100,7 +95,6 @@ final class EditorsRegistry implements EditorsRegistryInterface, DispatcherAware
     /**
      * Trigger event to allow register the element through plugins.
      *
-     * @return  EditorsRegistryInterface
      * @since   5.0.0
      */
     public function initRegistry(): EditorsRegistryInterface

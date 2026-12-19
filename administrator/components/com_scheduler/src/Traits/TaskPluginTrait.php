@@ -50,8 +50,6 @@ trait TaskPluginTrait
      *
      * @param   ExecuteTaskEvent  $event  The onExecuteTask event.
      *
-     * @return void
-     *
      * @since  4.1.0
      */
     protected function startRoutine(ExecuteTaskEvent $event): void
@@ -72,8 +70,6 @@ trait TaskPluginTrait
      *
      * @param   ExecuteTaskEvent  $event     The event
      * @param   ?int              $exitCode  The task exit code
-     *
-     * @return void
      *
      * @since  4.1.0
      * @throws \Exception
@@ -159,8 +155,6 @@ trait TaskPluginTrait
      *
      * @param   EventInterface  $event  onTaskOptionsList Event
      *
-     * @return void
-     *
      * @since  4.1.0
      */
     public function advertiseRoutines(EventInterface $event): void
@@ -188,8 +182,6 @@ trait TaskPluginTrait
      * @param   Form   $form  The form
      * @param   mixed  $data  The data
      *
-     * @return  string
-     *
      * @since  4.1.0
      * @throws  \Exception
      */
@@ -216,8 +208,6 @@ trait TaskPluginTrait
      *
      * @param   string  $message   The log message
      * @param   string  $priority  The log message priority
-     *
-     * @return void
      *
      * @since  4.1.0
      * @throws \Exception
@@ -256,8 +246,6 @@ trait TaskPluginTrait
      * **Compatible routine method signature:**&nbsp;&nbsp; ({@see ExecuteTaskEvent::class}, ...): int
      *
      * @param   ExecuteTaskEvent  $event  The `onExecuteTask` event.
-     *
-     * @return void
      *
      * @since 4.1.0
      * @throws \Exception

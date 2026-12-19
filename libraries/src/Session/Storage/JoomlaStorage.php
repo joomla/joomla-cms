@@ -97,8 +97,6 @@ class JoomlaStorage extends NativeStorage
     /**
      * Retrieves all variables from the session store
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function all(): array
@@ -108,8 +106,6 @@ class JoomlaStorage extends NativeStorage
 
     /**
      * Clears all variables from the session store
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -132,8 +128,6 @@ class JoomlaStorage extends NativeStorage
 
     /**
      * Writes session data and ends session
-     *
-     * @return  void
      *
      * @see     session_write_close()
      * @since   4.0.0
@@ -231,8 +225,6 @@ class JoomlaStorage extends NativeStorage
     /**
      * Set session cookie parameters
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function setCookieParams(): void
@@ -287,8 +279,6 @@ class JoomlaStorage extends NativeStorage
 
     /**
      * Start a session
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

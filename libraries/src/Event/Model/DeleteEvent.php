@@ -33,8 +33,6 @@ abstract class DeleteEvent extends ModelEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -44,8 +42,6 @@ abstract class DeleteEvent extends ModelEvent
 
     /**
      * Getter for the item.
-     *
-     * @return  object
      *
      * @since  5.0.0
      */

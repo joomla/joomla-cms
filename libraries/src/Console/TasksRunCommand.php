@@ -133,8 +133,6 @@ class TasksRunCommand extends AbstractCommand
     /**
      * Configure the command.
      *
-     * @return  void
-     *
      * @since   4.1.0
      */
     protected function configure(): void

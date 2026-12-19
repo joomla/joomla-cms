@@ -150,8 +150,6 @@ class FileStorage extends \DebugBar\Storage\FileStorage
      *
      * @param   array  $data  The data item to process
      *
-     * @return boolean
-     *
      * @since 4.2.4
      */
     private function isSecureToReturnData($data): bool

@@ -76,8 +76,6 @@ class AfterGetMenuTypeOptionsEvent extends AbstractImmutableEvent
      *
      * @param   BaseModel  $value  The value to set
      *
-     * @return  BaseModel
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(BaseModel $value): BaseModel
@@ -90,8 +88,6 @@ class AfterGetMenuTypeOptionsEvent extends AbstractImmutableEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetItems(array $value): array
@@ -102,8 +98,6 @@ class AfterGetMenuTypeOptionsEvent extends AbstractImmutableEvent
     /**
      * Getter for the model.
      *
-     * @return  BaseModel
-     *
      * @since  5.0.0
      */
     public function getModel(): BaseModel
@@ -113,8 +107,6 @@ class AfterGetMenuTypeOptionsEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the items.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -127,8 +119,6 @@ class AfterGetMenuTypeOptionsEvent extends AbstractImmutableEvent
      * Update the items.
      *
      * @param   array  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

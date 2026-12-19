@@ -26,8 +26,6 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 class ResultTest extends UnitTestCase
 {
     /**
-     * @return void
-     *
      * @throws \ReflectionException
      *
      * @since   4.1.3

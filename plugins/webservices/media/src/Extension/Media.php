@@ -28,8 +28,6 @@ final class Media extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.1.0
      */
     public static function getSubscribedEvents(): array
@@ -43,8 +41,6 @@ final class Media extends CMSPlugin implements SubscriberInterface
      * Registers com_media's API's routes in the application.
      *
      * @param   BeforeApiRouteEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   4.1.0
      */
@@ -75,8 +71,6 @@ final class Media extends CMSPlugin implements SubscriberInterface
      * @param   array      $defaults    An array of default values that are used when the URL is matched.
      * @param   bool       $publicGets  Allow the public to make GET requests.
      *
-     * @return  void
-     *
      * @since   4.1.0
      */
     private function createAdapterReadRoutes(&$router, $baseName, $controller, $defaults = [], $publicGets = false): void
@@ -99,8 +93,6 @@ final class Media extends CMSPlugin implements SubscriberInterface
      * @param   string     $controller  The name of the controller that contains CRUD functions.
      * @param   array      $defaults    An array of default values that are used when the URL is matched.
      * @param   bool       $publicGets  Allow the public to make GET requests.
-     *
-     * @return  void
      *
      * @since   4.1.0
      */

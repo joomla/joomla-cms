@@ -59,7 +59,6 @@ final class Server
     /**
      * Default WebAuthn timeout in milliseconds
      *
-     * @var int
      * @since 5.0.0
      */
     public int $timeout = 60000;
@@ -67,7 +66,6 @@ final class Server
     /**
      * Random challenge size in bytes
      *
-     * @var int
      * @since 5.0.0
      */
     public int $challengeSize = 32;
@@ -75,7 +73,6 @@ final class Server
     /**
      * The relaying party entity
      *
-     * @var PublicKeyCredentialRpEntity
      * @since 5.0.0
      */
     private PublicKeyCredentialRpEntity $rpEntity;
@@ -83,7 +80,6 @@ final class Server
     /**
      * COSE algorithm manager factory instance
      *
-     * @var ManagerFactory
      * @since 5.0.0
      */
     private ManagerFactory $coseAlgorithmManagerFactory;
@@ -91,7 +87,6 @@ final class Server
     /**
      * Public Key credential source respoitory instance
      *
-     * @var PublicKeyCredentialSourceRepository
      * @since 5.0.0
      */
     private PublicKeyCredentialSourceRepository $publicKeyCredentialSourceRepository;
@@ -99,7 +94,6 @@ final class Server
     /**
      * Token binding handler
      *
-     * @var ?TokenBindingHandler
      * @since 5.0.0
      * @deprecated 6.0 Will be removed when we upgrade to WebAuthn library 7.0 or later
      */
@@ -108,7 +102,6 @@ final class Server
     /**
      * Authentication extension output checker
      *
-     * @var ExtensionOutputCheckerHandler
      * @since 5.0.0
      */
     private ExtensionOutputCheckerHandler $extensionOutputCheckerHandler;
@@ -124,7 +117,6 @@ final class Server
     /**
      * Metadata statement repository service
      *
-     * @var MetadataStatementRepository|null
      * @since 5.0.0
      */
     private ?MetadataStatementRepository $metadataStatementRepository;
@@ -167,7 +159,6 @@ final class Server
      *
      * @param string[] $selectedAlgorithms
      *
-     * @return void
      * @since 5.0.0
      */
     public function setSelectedAlgorithms(array $selectedAlgorithms): void
@@ -181,7 +172,6 @@ final class Server
      * @param string $alias Alias for the algorithm, e.g. RS256
      * @param Algorithm $algorithm The algorithm object instance
      *
-     * @return void
      * @since 5.0.0
      */
     public function addAlgorithm(string $alias, Algorithm $algorithm): void
@@ -194,9 +184,6 @@ final class Server
     /**
      * Set the authentication extension output checker
      *
-     * @param ExtensionOutputCheckerHandler $extensionOutputCheckerHandler
-     *
-     * @return void
      * @since 5.0.0
      */
     public function setExtensionOutputCheckerHandler(ExtensionOutputCheckerHandler $extensionOutputCheckerHandler): void
@@ -215,7 +202,6 @@ final class Server
      * @param AuthenticatorSelectionCriteria|null $criteria Criteria for selecting an authenticator
      * @param AuthenticationExtensionsClientInputs|null $extensions Allowed client inputs
      *
-     * @return PublicKeyCredentialCreationOptions
      * @since 5.0.0
      *
      * @throws InvalidDataException
@@ -258,7 +244,6 @@ final class Server
      * @param array $allowedPublicKeyDescriptors PKs of already registered keys the user is allowed to use.
      * @param AuthenticationExtensionsClientInputs|null $extensions Allowed client inputs.
      *
-     * @return PublicKeyCredentialRequestOptions
      * @since 5.0.0
      *
      * @throws InvalidDataException
@@ -280,7 +265,6 @@ final class Server
      * @param PublicKeyCredentialCreationOptions $publicKeyCredentialCreationOptions The PK creation options used to request attestation.
      * @param ServerRequestInterface|string $serverRequest Abstraction of the request data
      *
-     * @return PublicKeyCredentialSource
      * @since 5.0.0
      *
      * @throws \JsonException
@@ -339,7 +323,6 @@ final class Server
      * @param PublicKeyCredentialUserEntity|null $userEntity The user we are checking against
      * @param ServerRequestInterface|string $serverRequest Abstraction of the request data
      *
-     * @return PublicKeyCredentialSource
      * @since 5.0.0
      *
      * @throws \JsonException
@@ -402,7 +385,6 @@ final class Server
     /**
      * Get the attestation statement support manager object.
      *
-     * @return AttestationStatementSupportManager
      * @since 5.0.0
      */
     private function getAttestationStatementSupportManager(): AttestationStatementSupportManager

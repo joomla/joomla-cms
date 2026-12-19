@@ -30,8 +30,6 @@ final class EmailCloak extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array
@@ -141,8 +139,6 @@ final class EmailCloak extends CMSPlugin implements SubscriberInterface
      * @param   string    $pattern   The regular expression.
      * @param   string    $text      The text to search in.
      * @param   callable  $callback  Receives the groups of a match and returns its replacement.
-     *
-     * @return  string
      *
      * @since   6.2.1
      */

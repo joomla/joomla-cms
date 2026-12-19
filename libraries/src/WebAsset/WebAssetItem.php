@@ -119,8 +119,6 @@ class WebAssetItem implements WebAssetItemInterface
     /**
      * Return Asset name
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getName(): string
@@ -131,8 +129,6 @@ class WebAssetItem implements WebAssetItemInterface
     /**
      * Return Asset version
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getVersion(): string
@@ -142,8 +138,6 @@ class WebAssetItem implements WebAssetItemInterface
 
     /**
      * Return dependencies list
-     *
-     * @return  array
      *
      * @since   4.0.0
      */
@@ -227,8 +221,6 @@ class WebAssetItem implements WebAssetItemInterface
     /**
      * Get all options
      *
-     * @return array
-     *
      * @since   4.0.0
      */
     public function getOptions(): array
@@ -275,8 +267,6 @@ class WebAssetItem implements WebAssetItemInterface
     /**
      * Get all attributes
      *
-     * @return array
-     *
      * @since   4.0.0
      */
     public function getAttributes(): array
@@ -289,8 +279,6 @@ class WebAssetItem implements WebAssetItemInterface
      *
      * @param   string  $path  The path to resolve
      * @param   string  $type  The resolver method
-     *
-     * @return string
      *
      * @since  4.0.0
      */
@@ -325,8 +313,6 @@ class WebAssetItem implements WebAssetItemInterface
      *
      * @param   string  $path  Path to test
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     protected function isPathExternal(string $path): bool
@@ -338,8 +324,6 @@ class WebAssetItem implements WebAssetItemInterface
      * Check if the Path is relative to /media folder or absolute
      *
      * @param   string  $path  Path to test
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */

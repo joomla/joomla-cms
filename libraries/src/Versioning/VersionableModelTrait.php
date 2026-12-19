@@ -260,10 +260,6 @@ trait VersionableModelTrait
     /**
      * Setter for the value
      *
-     * @param   array  $ignoreChanges
-     *
-     * @return  void
-     *
      * @since   6.0.0
      */
     public function setIgnoreChanges(array $ignoreChanges): void
@@ -273,10 +269,6 @@ trait VersionableModelTrait
 
     /**
      * Setter for the value
-     *
-     * @param   array  $convertToInt
-     *
-     * @return  void
      *
      * @since   6.0.0
      */
@@ -448,8 +440,6 @@ trait VersionableModelTrait
      *
      * @param   integer  $versionId  The version id to mark as current
      * @param   string   $itemId     The item id of the content item
-     *
-     * @return  void
      *
      * @since   6.0.0
      */

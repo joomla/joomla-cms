@@ -119,8 +119,6 @@ trait LegacyErrorHandlingTrait
     /**
      * If true then subclasses should throw exceptions rather than use getError and setError.
      *
-     * @return  boolean
-     *
      * @since        5.4.0
      * @deprecated   7.0
      */
@@ -133,8 +131,6 @@ trait LegacyErrorHandlingTrait
      * If true then subclasses should throw exceptions rather than use getError and setError.
      *
      * @param   boolean   $value  The value to set for the field.
-     *
-     * @return  void
      *
      * @since        5.4.0
      * @deprecated   7.0

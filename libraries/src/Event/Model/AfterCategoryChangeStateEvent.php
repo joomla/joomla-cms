@@ -23,8 +23,6 @@ class AfterCategoryChangeStateEvent extends ChangeStateEvent
     /**
      * Getter for the extension.
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     public function getExtension(): string

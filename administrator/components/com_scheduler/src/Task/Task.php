@@ -162,8 +162,6 @@ class Task implements LoggerAwareInterface
      * Get the task as a data object that can be stored back in the database.
      * ! This method should be removed or changed as part of a better API implementation for the driver.
      *
-     * @return object
-     *
      * @since 4.1.0
      */
     public function getRecord(): object
@@ -286,8 +284,6 @@ class Task implements LoggerAwareInterface
      * Get the task execution snapshot.
      * ! Access locations will need updates once a more robust Snapshot container is implemented.
      *
-     * @return array
-     *
      * @since 4.1.0
      */
     public function getContent(): array
@@ -300,8 +296,6 @@ class Task implements LoggerAwareInterface
      * ! At the moment, this method is not used anywhere as task locks are already
      *   acquired when they're fetched. As such this method is not functional and should
      *   not be reviewed until it is updated.
-     *
-     * @return boolean
      *
      * @since 4.1.0
      * @throws \Exception
@@ -356,8 +350,6 @@ class Task implements LoggerAwareInterface
      * Remove the pseudo-lock and optionally update the task record.
      *
      * @param   bool  $update  If true, the record is updated with the snapshot
-     *
-     * @return boolean
      *
      * @since 4.1.0
      * @throws \Exception
@@ -416,8 +408,6 @@ class Task implements LoggerAwareInterface
      * @param   string  $message   Log message
      * @param   string  $priority  Log level, defaults to 'info'
      *
-     * @return  void
-     *
      * @since 4.1.0
      * @throws InvalidArgumentException
      */
@@ -428,8 +418,6 @@ class Task implements LoggerAwareInterface
 
     /**
      * Advance the task entry's next calculated execution, effectively skipping the current execution.
-     *
-     * @return void
      *
      * @since 4.1.0
      * @throws \Exception
@@ -458,8 +446,6 @@ class Task implements LoggerAwareInterface
 
     /**
      * Handles task exit (dispatch event).
-     *
-     * @return void
      *
      * @since 4.1.0
      *
@@ -527,8 +513,6 @@ class Task implements LoggerAwareInterface
      *
      * @param   string  $state  The task state (enumerated, as a string).
      *
-     * @return boolean
-     *
      * @since 4.1.0
      */
     public static function isValidState(string $state): bool
@@ -548,8 +532,6 @@ class Task implements LoggerAwareInterface
      * validate ids against the database, but only verifies that an id may exist.
      *
      * @param   string  $id  The task id (as a string).
-     *
-     * @return boolean
      *
      * @since 4.1.0
      */

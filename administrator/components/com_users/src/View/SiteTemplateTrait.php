@@ -25,7 +25,6 @@ trait SiteTemplateTrait
     /**
      * Set a specific site template style in the frontend application
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */

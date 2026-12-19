@@ -51,8 +51,6 @@ class BeforeCompileHeadEvent extends AbstractImmutableEvent
      *
      * @param   Registry  $value  The value to set
      *
-     * @return  Registry
-     *
      * @since   5.0.0
      */
     protected function onSetSubject(Registry $value): Registry
@@ -65,8 +63,6 @@ class BeforeCompileHeadEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since   5.0.0
      */
     protected function onSetContext(string $value): string
@@ -77,8 +73,6 @@ class BeforeCompileHeadEvent extends AbstractImmutableEvent
     /**
      * Getter for the schema argument.
      *
-     * @return  Registry
-     *
      * @since   5.0.0
      */
     public function getSchema(): Registry
@@ -88,8 +82,6 @@ class BeforeCompileHeadEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the context argument.
-     *
-     * @return  string
      *
      * @since   5.0.0
      */

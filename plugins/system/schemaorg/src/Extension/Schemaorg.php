@@ -54,8 +54,6 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array
@@ -187,8 +185,6 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     /**
      * Saves form field data in the database
      *
-     * @param   Model\AfterSaveEvent $event
-     *
      * @return  void
      *
      * @since   5.0.0
@@ -264,8 +260,6 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
     /**
      * This event is triggered before the framework creates the Head section of the Document
-     *
-     * @return  void
      *
      * @since   5.0.0
      */
@@ -557,8 +551,6 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
     /**
      * Returns the HTTP status code set on the application response
-     *
-     * @return  integer
      *
      * @since   6.2.1
      */

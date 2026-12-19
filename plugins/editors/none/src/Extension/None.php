@@ -31,8 +31,6 @@ final class None extends CMSPlugin implements SubscriberInterface, DispatcherAwa
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -44,10 +42,6 @@ final class None extends CMSPlugin implements SubscriberInterface, DispatcherAwa
 
     /**
      * Register Editor instance
-     *
-     * @param EditorSetupEvent $event
-     *
-     * @return void
      *
      * @since   5.2.0
      */

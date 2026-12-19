@@ -92,8 +92,6 @@ final class Tags extends Adapter implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -110,8 +108,6 @@ final class Tags extends Adapter implements SubscriberInterface
      * Method to remove the link information for items that have been deleted.
      *
      * @param   FinderEvent\AfterDeleteEvent   $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.1
      * @throws  \Exception on database error.
@@ -137,8 +133,6 @@ final class Tags extends Adapter implements SubscriberInterface
      * Method to determine if the access level of an item changed.
      *
      * @param   FinderEvent\AfterSaveEvent   $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.1
      * @throws  \Exception on database error.
@@ -169,8 +163,6 @@ final class Tags extends Adapter implements SubscriberInterface
      *
      * @param   FinderEvent\BeforeSaveEvent   $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.1
      * @throws  \Exception on database error.
      */
@@ -195,8 +187,6 @@ final class Tags extends Adapter implements SubscriberInterface
      * unpublished, archived, or unarchived from the list view.
      *
      * @param   FinderEvent\AfterChangeStateEvent   $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.1
      */

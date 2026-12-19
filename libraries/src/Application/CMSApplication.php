@@ -1303,8 +1303,6 @@ abstract class CMSApplication extends WebApplication implements ContainerAwareIn
     /**
      * No longer used
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      *
      * @throws \Exception
@@ -1320,8 +1318,6 @@ abstract class CMSApplication extends WebApplication implements ContainerAwareIn
     /**
      * No longer used
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      *
      * @throws \Exception
@@ -1336,8 +1332,6 @@ abstract class CMSApplication extends WebApplication implements ContainerAwareIn
 
     /**
      * Setup logging functionality.
-     *
-     * @return void
      *
      * @since   4.0.0
      */
@@ -1395,8 +1389,6 @@ abstract class CMSApplication extends WebApplication implements ContainerAwareIn
      *
      * @param  MenuFactoryInterface  $menuFactory  The menu factory
      *
-     * @return void
-     *
      * @since  4.2.0
      */
     public function setMenuFactory(MenuFactoryInterface $menuFactory): void
@@ -1406,8 +1398,6 @@ abstract class CMSApplication extends WebApplication implements ContainerAwareIn
 
     /**
      * Initialise the template
-     *
-     * @return  void
      *
      * @since   6.1.0
      */

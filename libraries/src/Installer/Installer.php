@@ -238,8 +238,6 @@ class Installer implements DatabaseAwareInterface
      *
      * @param   string|null  $sql  Input SQL string with which to split into individual queries.
      *
-     * @return  array
-     *
      * @since   4.2.0
      */
     public static function splitSql(?string $sql): array
@@ -1369,8 +1367,6 @@ class Installer implements DatabaseAwareInterface
      * @param   int     $eid      Extension ID.
      * @param   string  $version  Latest schema version ID.
      * @param   boolean $update   Should I run an update against an existing record or insert a new one?
-     *
-     * @return  void
      *
      * @since   4.2.0
      */

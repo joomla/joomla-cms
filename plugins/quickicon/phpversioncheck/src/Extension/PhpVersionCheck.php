@@ -60,8 +60,6 @@ final class PhpVersionCheck extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.3.0
      */
     public static function getSubscribedEvents(): array
@@ -75,8 +73,6 @@ final class PhpVersionCheck extends CMSPlugin implements SubscriberInterface
      * Check the PHP version after the admin component has been dispatched.
      *
      * @param   QuickIconsEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   3.7.0
      */

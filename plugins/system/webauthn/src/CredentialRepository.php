@@ -52,8 +52,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      *
      * @param   string  $publicKeyCredentialId  The identified of the public key credential we're searching for
      *
-     * @return  PublicKeyCredentialSource|null
-     *
      * @since   4.0.0
      */
     public function findOneByCredentialId(string $publicKeyCredentialId): ?PublicKeyCredentialSource
@@ -166,8 +164,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      * @param   PublicKeyCredentialSource  $publicKeyCredentialSource  The public key credential
      *                                                                 source to store
      *
-     * @return  void
-     *
      * @throws \Exception
      * @since   4.0.0
      */
@@ -249,8 +245,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      *
      * @param   int  $userId  The user ID
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function getAll(int $userId): array
@@ -317,8 +311,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      *
      * @param   string  $credentialId  The ID of the credential to check for existence
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public function has(string $credentialId): bool
@@ -347,8 +339,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      * @param   string  $credentialId  The credential ID
      * @param   string  $label         The human readable label to set
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function setLabel(string $credentialId, string $label): void
@@ -368,8 +358,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      * Remove stored credentials
      *
      * @param   string  $credentialId  The credentials ID to remove
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -398,8 +386,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      * information in Joomla is the user ID so that's what we will be using.
      *
      * @param   string  $credentialId  The credential ID to get the user handle for
-     *
-     * @return  string
      *
      * @since   4.0.0
      */
@@ -451,7 +437,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      *
      * @param   string|null  $userHandle  The user handle which will be converted to a user ID.
      *
-     * @return  integer|null
      * @since   4.2.0
      */
     public function getUserIdFromHandle(?string $userHandle): ?int
@@ -573,8 +558,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
     /**
      * Get the site's secret, used as an encryption key
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     private function getEncryptionKey(): string
@@ -604,7 +587,6 @@ final class CredentialRepository implements PublicKeyCredentialSourceRepository,
      *                                      H:i:s")
      * @param   bool|int          $tzAware  Should the format be timezone aware? See notes above.
      *
-     * @return  string
      * @since   4.2.0
      */
     private function formatDate($date, ?string $format = null, bool|int $tzAware = true): string

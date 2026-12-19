@@ -334,8 +334,6 @@ class MediaHelper
      *
      * @param   string  $value  The value to transliterate
      *
-     * @return  string
-     *
      * @since   __DEPLOY_VERSION__
      */
     private static function transliterateFileName(string $value): string
@@ -639,8 +637,6 @@ class MediaHelper
      *
      * @param  string  $file
      * @param  bool    $shouldLogErrors
-     *
-     * @return  boolean
      *
      * @since   4.3.0
      */

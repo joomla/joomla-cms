@@ -99,8 +99,6 @@ abstract class ModuleListEvent extends ModuleEvent
      *
      * @param   object[]  $value  The value to set
      *
-     * @return  static
-     *
      * @since  5.0.0
      */
     public function updateModules(array $value): static

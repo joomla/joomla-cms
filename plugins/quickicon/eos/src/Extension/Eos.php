@@ -66,8 +66,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since 4.4.0
      */
     public static function getSubscribedEvents(): array
@@ -85,8 +83,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
      * of icons.
      *
      * @param   QuickIconsEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since 4.4.0
      *
@@ -129,8 +125,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
     /**
      * Save the plugin parameters.
      *
-     * @return  bool
-     *
      * @since 4.4.0
      */
     private function saveParams(): bool
@@ -150,8 +144,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
 
     /**
      * Determines if the message and quickicon should be displayed.
-     *
-     * @return  bool
      *
      * @since 4.4.0
      *
@@ -242,8 +234,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
     /**
      * Check if current user is allowed to send the data.
      *
-     * @return  bool
-     *
      * @since 4.4.0
      *
      * @throws \Exception
@@ -255,8 +245,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
 
     /**
      * User hit the snooze button.
-     *
-     * @return  string
      *
      * @since 4.4.0
      *
@@ -286,8 +274,6 @@ final class Eos extends CMSPlugin implements SubscriberInterface
 
     /**
      * Calculates how many days and selects correct message.
-     *
-     * @return array
      *
      * @since  4.4.0
      */

@@ -198,8 +198,6 @@ class ActionButton
     /**
      * Render to string.
      *
-     * @return  string
-     *
      * @since  4.0.0
      */
     public function __toString(): string
@@ -213,8 +211,6 @@ class ActionButton
 
     /**
      * Method to get property layout.
-     *
-     * @return  string
      *
      * @since  4.0.0
      */
@@ -241,8 +237,6 @@ class ActionButton
 
     /**
      * Method to get property options.
-     *
-     * @return  array
      *
      * @since  4.0.0
      */

@@ -55,7 +55,6 @@ abstract class AbstractDataCollector extends DataCollector implements Renderable
      * Get a data formatter.
      *
      * @since  4.0.0
-     * @return DataFormatter
      */
     public function getDataFormatter(): DataFormatter
     {
@@ -70,7 +69,6 @@ abstract class AbstractDataCollector extends DataCollector implements Renderable
      * Returns the default data formatter
      *
      * @since  4.0.0
-     * @return DataFormatter
      */
     public static function getDefaultDataFormatter(): DataFormatter
     {
@@ -86,8 +84,6 @@ abstract class AbstractDataCollector extends DataCollector implements Renderable
      *
      * @param   string  $path  The path.
      *
-     * @return string
-     *
      * @since  4.0.0
      */
     public function formatPath($path): string
@@ -99,8 +95,6 @@ abstract class AbstractDataCollector extends DataCollector implements Renderable
      * Format a string from back trace.
      *
      * @param   array  $call  The array to format
-     *
-     * @return string
      *
      * @since  4.0.0
      */

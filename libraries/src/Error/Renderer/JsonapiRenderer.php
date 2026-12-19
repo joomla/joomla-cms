@@ -46,8 +46,6 @@ class JsonapiRenderer extends JsonRenderer
      *
      * @param   \Throwable  $error  The error object to be rendered
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function render(\Throwable $error): string

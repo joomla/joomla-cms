@@ -45,8 +45,6 @@ trait AjaxHandler
      *
      * @param   AjaxEvent  $event  The event we are handling
      *
-     * @return  void
-     *
      * @throws  \Exception
      * @since   4.0.0
      */

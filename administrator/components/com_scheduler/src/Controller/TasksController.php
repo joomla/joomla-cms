@@ -33,8 +33,6 @@ class TasksController extends AdminController
      * @param   string  $prefix  The prefix for the PHP class name.
      * @param   array   $config  Array of configuration parameters.
      *
-     * @return  BaseDatabaseModel
-     *
      * @since   4.1.0
      */
     public function getModel($name = 'Task', $prefix = 'Administrator', $config = ['ignore_request' => true]): BaseDatabaseModel
@@ -45,8 +43,6 @@ class TasksController extends AdminController
     /**
      * Unlock a locked task, i.e., a task that is presumably still running but might have crashed and got stuck in the
      * "locked" state.
-     *
-     * @return  void
      *
      * @since   4.1.0
      */

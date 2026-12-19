@@ -27,8 +27,6 @@ trait SiteRouterAwareTrait
     /**
      * Get the site router.
      *
-     * @return  SiteRouter
-     *
      * @since   4.2.0
      *
      * @throws  \UnexpectedValueException May be thrown if the router has not been set.
@@ -46,8 +44,6 @@ trait SiteRouterAwareTrait
      * Set the router to use.
      *
      * @param   SiteRouter  $router  The router to use.
-     *
-     * @return  void
      *
      * @since   4.2.0
      */

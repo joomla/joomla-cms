@@ -56,8 +56,6 @@ class BeforeUpdateEvent extends AbstractExtensionEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetType(string $value): string
@@ -70,8 +68,6 @@ class BeforeUpdateEvent extends AbstractExtensionEvent
      *
      * @param   ?\SimpleXMLElement  $value  The value to set
      *
-     * @return  ?\SimpleXMLElement
-     *
      * @since  5.0.0
      */
     protected function onSetManifest(?\SimpleXMLElement $value): ?\SimpleXMLElement
@@ -82,8 +78,6 @@ class BeforeUpdateEvent extends AbstractExtensionEvent
     /**
      * Getter for the type.
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     public function getType(): string
@@ -93,8 +87,6 @@ class BeforeUpdateEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the manifest.
-     *
-     * @return  ?\SimpleXMLElement
      *
      * @since  5.0.0
      */

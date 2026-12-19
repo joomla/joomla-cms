@@ -46,8 +46,6 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
 
     /**
      * Return Captcha name, CMD string.
-     *
-     * @return string
      */
     public function getName(): string
     {
@@ -178,8 +176,6 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
 
     /**
      * Method to generate the actual altcha challenge
-     *
-     * @return Challenge
      */
     public function getChallenge(): Challenge
     {
@@ -220,8 +216,6 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
      *
      * @param   FormField         $field    Captcha field instance
      * @param   \SimpleXMLElement  $element  XML form definition
-     *
-     * @return void
      *
      * @throws  \RuntimeException
      */

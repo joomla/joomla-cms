@@ -41,8 +41,6 @@ class UriTest extends UnitTestCase
      * Sets up the fixture, for example, opens a network connection.
      * This method is called before a test is executed.
      *
-     * @return  void
-     *
      * @since   1.7.0
      */
     protected function setUp(): void
@@ -62,8 +60,6 @@ class UriTest extends UnitTestCase
      * Tears down the fixture, for example, closes a network connection.
      * This method is called after a test is executed.
      *
-     * @return void
-     *
      * @see     \PHPUnit\Framework\TestCase::tearDown()
      * @since   3.6
      */
@@ -75,8 +71,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test the getInstance method.
-     *
-     * @return  void
      *
      * @since   1.7.0
      */
@@ -95,8 +89,6 @@ class UriTest extends UnitTestCase
     /**
      * Test the root method.
      *
-     * @return  void
-     *
      * @since   1.7.0
      */
     public function testRoot(): void
@@ -109,8 +101,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test the current method.
-     *
-     * @return  void
      *
      * @since   1.7.0
      */
@@ -125,8 +115,6 @@ class UriTest extends UnitTestCase
     /**
      * Test the parse method.
      *
-     * @return  void
-     *
      * @since   1.7.0
      */
     public function testParse(): void
@@ -136,8 +124,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test the buildQuery method.
-     *
-     * @return  void
      *
      * @since   1.7.0
      */
@@ -161,8 +147,6 @@ class UriTest extends UnitTestCase
     /**
      * Test the setPath method.
      *
-     * @return  void
-     *
      * @since   1.7.0
      */
     public function testSetPath(): void
@@ -178,8 +162,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testParseWhenNoSchemeGiven(): void
     {
@@ -189,8 +171,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithSefUrl(): void
     {
@@ -200,8 +180,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithNoSchemeAndNotInternal(): void
     {
@@ -213,8 +191,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithNoSchemeAndNoHostnameAndNotInternal(): void
     {
@@ -226,8 +202,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithSchemeAndNotInternal(): void
     {
@@ -239,8 +213,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWhenInternalWithNoDomainOrScheme(): void
     {
@@ -252,8 +224,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWhenInternalWithDomainAndSchemeAndPort(): void
     {
@@ -265,8 +235,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWhenInternalWithDomainAndSchemeAndPortNoSubFolder(): void
     {
@@ -287,8 +255,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWhenNOTInternalWithDomainAndSchemeAndPortAndIndex(): void
     {
@@ -300,8 +266,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWhenNOTInternalWithDomainAndNoSchemeAndPortAndIndex(): void
     {
@@ -313,8 +277,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternal3rdPartyDevs(): void
     {
@@ -326,8 +288,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalAppendingOfBaseToTheEndOfTheUrl(): void
     {
@@ -339,8 +299,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalAppendingOfBaseToTheEndOfTheUrl2(): void
     {
@@ -352,8 +310,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalSchemeEmptyButHostAndPortMatch(): void
     {
@@ -365,8 +321,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithSchemeAndHostAndPortMatch(): void
     {
@@ -378,8 +332,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithSchemeNotMatch(): void
     {
@@ -391,8 +343,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalPregMatch(): void
     {
@@ -404,8 +354,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithUser(): void
     {
@@ -417,8 +365,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithBackslashInUser(): void
     {
@@ -430,8 +376,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      */
     public function testIsInternalWithUrlInPath(): void
     {
@@ -443,8 +387,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      *
      * @covers Uri::isInternal
      */
@@ -458,8 +400,6 @@ class UriTest extends UnitTestCase
 
     /**
      * Test hardening of Uri::isInternal against non internal links
-     *
-     * @return void
      *
      * @covers Uri::isInternal
      */

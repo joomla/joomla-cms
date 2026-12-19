@@ -67,8 +67,6 @@ abstract class MailTemplateEvent extends AbstractImmutableEvent
      *
      * @param   MailTemplate  $value  The value to set
      *
-     * @return  MailTemplate
-     *
      * @since  5.2.0
      */
     protected function onSetSubject(MailTemplate $value): MailTemplate
@@ -80,8 +78,6 @@ abstract class MailTemplateEvent extends AbstractImmutableEvent
      * Pre-getter for the subject argument.
      *
      * @param   MailTemplate  $value  The value to set
-     *
-     * @return  MailTemplate
      *
      * @since  5.2.0
      */
@@ -95,8 +91,6 @@ abstract class MailTemplateEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.2.0
      */
     protected function onSetTemplateId(string $value): string
@@ -109,8 +103,6 @@ abstract class MailTemplateEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.2.0
      */
     protected function onGetTemplateId(string $value): string
@@ -121,8 +113,6 @@ abstract class MailTemplateEvent extends AbstractImmutableEvent
     /**
      * Getter for the subject argument.
      *
-     * @return  MailTemplate
-     *
      * @since  5.2.0
      */
     public function getTemplate(): MailTemplate
@@ -132,8 +122,6 @@ abstract class MailTemplateEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the templateId argument.
-     *
-     * @return  string
      *
      * @since  5.2.0
      */

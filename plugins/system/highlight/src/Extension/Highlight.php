@@ -30,8 +30,6 @@ final class Highlight extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -50,8 +48,6 @@ final class Highlight extends CMSPlugin implements SubscriberInterface
      * need to check a few parameters and the JHtml behavior will do the rest.
      *
      * @param  AfterDispatchEvent $event  The event object
-     *
-     * @return  void
      *
      * @since   2.5
      */
@@ -119,8 +115,6 @@ final class Highlight extends CMSPlugin implements SubscriberInterface
      * Method to catch the onFinderResult event.
      *
      * @param  ResultEvent $event  The event object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

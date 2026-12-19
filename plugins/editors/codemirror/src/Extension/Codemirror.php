@@ -31,8 +31,6 @@ final class Codemirror extends CMSPlugin implements SubscriberInterface, Dispatc
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array
@@ -42,8 +40,6 @@ final class Codemirror extends CMSPlugin implements SubscriberInterface, Dispatc
 
     /**
      * Register Editor instance
-     *
-     * @param EditorSetupEvent $event
      *
      * @return void
      *

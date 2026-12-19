@@ -42,8 +42,6 @@ class MailTest extends UnitTestCase
     /**
      * This method is called before a test is executed.
      *
-     * @return void
-     *
      * @since   4.0.0
      */
     protected function setUp(): void
@@ -56,8 +54,6 @@ class MailTest extends UnitTestCase
     /**
      * This method is called after a test is executed.
      *
-     * @return void
-     *
      * @since   4.0.0
      */
     protected function tearDown(): void
@@ -69,8 +65,6 @@ class MailTest extends UnitTestCase
 
     /**
      * Provides test data for request format detection.
-     *
-     * @return array
      *
      * @since   4.0.0
      */
@@ -162,8 +156,6 @@ class MailTest extends UnitTestCase
 
     /**
      * Provides test data for request format detection.
-     *
-     * @return array
      *
      * @since   4.0.0
      */
@@ -266,8 +258,6 @@ class MailTest extends UnitTestCase
 
     /**
      * Test data for testUseSMTP method
-     *
-     * @return  array
      *
      * @since   3.0.0
      */

@@ -26,8 +26,6 @@ abstract class UnitTestCase extends \PHPUnit\Framework\TestCase
      *
      * @param   DatabaseInterface  $db  The database
      *
-     * @return  QueryInterface
-     *
      * @since   4.2.0
      */
     protected function getQueryStub(DatabaseInterface $db): QueryInterface

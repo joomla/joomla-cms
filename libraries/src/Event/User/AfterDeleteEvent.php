@@ -54,8 +54,6 @@ class AfterDeleteEvent extends AbstractDeleteEvent
      *
      * @param   bool  $value  The value to set
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     protected function onSetDeletingResult(bool $value): bool
@@ -68,8 +66,6 @@ class AfterDeleteEvent extends AbstractDeleteEvent
      *
      * @param   ?string  $value  The value to set
      *
-     * @return  ?string
-     *
      * @since  5.0.0
      */
     protected function onSetErrorMessage(?string $value): ?string
@@ -80,8 +76,6 @@ class AfterDeleteEvent extends AbstractDeleteEvent
     /**
      * Getter for the deleting result.
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     public function getDeletingResult(): bool
@@ -91,8 +85,6 @@ class AfterDeleteEvent extends AbstractDeleteEvent
 
     /**
      * Getter for the error message.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
