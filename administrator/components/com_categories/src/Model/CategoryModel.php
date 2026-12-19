@@ -320,7 +320,7 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  object  The data for the form.
      *
      * @since   1.6
      */
@@ -328,7 +328,7 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
     {
         // Check the session for previously entered form data.
         $app  = Factory::getApplication();
-        $data = $app->getUserState('com_categories.edit.' . $this->getName() . '.data', []);
+        $data = $app->getUserState('com_categories.edit.' . $this->getName() . '.data');
 
         if (empty($data)) {
             $data = $this->getItem();
@@ -346,6 +346,9 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
                 $data->language = $app->getInput()->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
                 $data->access   = $app->getInput()->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_categories.category', $data);
