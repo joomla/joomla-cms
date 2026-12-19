@@ -26,6 +26,14 @@ $layoutAttr = [
     'alt'      => empty($images->image_fulltext_alt) && empty($images->image_fulltext_alt_empty) ? false : $images->image_fulltext_alt,
     'class'    => $imageClass,
 ];
+
+$lazyLoad = $images->image_fulltext_lazyload ?? null;
+
+if ($lazyLoad === 0 || $lazyLoad === '0') {
+    $layoutAttr['loading'] = 'eager';
+} elseif ($lazyLoad === 1 || $lazyLoad === '1') {
+    $layoutAttr['loading'] = 'lazy';
+}
 ?>
 <figure class="<?php echo $this->escape($figureClass); ?> item-image">
     <?php echo LayoutHelper::render('joomla.html.image', $layoutAttr); ?>
