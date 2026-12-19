@@ -138,15 +138,15 @@ const display = (form, name, values) => {
  * Added and removed words are also named for screen readers, not shown by colour alone.
  *
  * @param {Document} document  The document.
- * @param {string}   current   The current text.
- * @param {string}   draft     The draft text.
+ * @param {string}   before    The text on the left.
+ * @param {string}   after     The text on the right.
  *
  * @returns {DocumentFragment}
  */
-const difference = (document, current, draft) => {
+const difference = (document, before, after) => {
   const fragment = document.createDocumentFragment();
 
-  globalThis.Diff.diffWords(current, draft).forEach((part) => {
+  globalThis.Diff.diffWords(before, after).forEach((part) => {
     let element = document.createElement('span');
 
     if (part.added || part.removed) {
@@ -171,8 +171,8 @@ const difference = (document, current, draft) => {
  * Build a table like the tables of the Versions dialog.
  *
  * @param {Document}            document  The document.
- * @param {string}              caption   The language key of the caption.
- * @param {Array<string>}       columns   The language keys of the column headings.
+ * @param {string}              caption   The caption.
+ * @param {Array<string>}       columns   The column headings.
  * @param {Array<HTMLElement>}  rows      The table rows.
  *
  * @returns {HTMLTableElement}
@@ -186,8 +186,8 @@ const table = (document, caption, columns, rows) => {
 
   element.className = 'table';
   title.className = 'visually-hidden';
-  title.textContent = Joomla.Text._(caption);
-  columns.forEach((key, index) => {
+  title.textContent = caption;
+  columns.forEach((heading, index) => {
     const cell = document.createElement('th');
 
     cell.scope = 'col';
@@ -195,7 +195,7 @@ const table = (document, caption, columns, rows) => {
     if (index === 0) {
       cell.className = 'w-25';
     }
-    cell.textContent = Joomla.Text._(key);
+    cell.textContent = heading;
     headings.append(cell);
   });
   head.append(headings);
@@ -235,54 +235,59 @@ const row = (document, heading, cells) => {
  * Show a message instead of an empty table.
  *
  * @param {Document} document  The document.
- * @param {string}   key       The language key of the message.
+ * @param {string}   text      The message.
  *
  * @returns {HTMLParagraphElement}
  */
-const message = (document, key) => {
+const message = (document, text) => {
   const element = document.createElement('p');
 
-  element.textContent = Joomla.Text._(key);
+  element.textContent = text;
 
   return element;
 };
 
 /**
- * Show where the changed fields of a draft differ from the current form, as the Versions comparison does. A restore
- * puts only these fields into the form, so the other fields are not shown.
+ * Show where two sets of form values differ in some fields, as the Versions comparison shows two versions: the form
+ * and the form as a restore of a draft shows it, or the form as each of two drafts would restore it. A restore puts
+ * only the changed fields of a draft into the form, so the other fields are the same on both sides and not shown.
  *
- * @param {HTMLFormElement}      form     The edit form.
- * @param {Array<Array<string>>} current  The current form values.
- * @param {Array<Array<string>>} draft    The values of the changed fields of the draft.
- * @param {string[]}             fields   The names of the changed fields of the draft.
+ * @param {HTMLFormElement}      form          The edit form.
+ * @param {Array<Array<string>>} before        The values on the left, e.g. of the form.
+ * @param {Array<Array<string>>} after         The values on the right.
+ * @param {string[]}             fields        The names of the fields to compare, e.g. the changed fields of a draft.
+ * @param {Object}               texts
+ * @param {string}               texts.caption  The caption of the table.
+ * @param {string[]}             texts.columns  The headings of the two value columns.
+ * @param {string}               texts.none     The message when the fields do not differ.
  *
  * @returns {HTMLElement}
  */
-export function compareDraft(form, current, draft, fields) {
+export function compareValues(form, before, after, fields, { caption, columns, none }) {
   const document = form.ownerDocument;
   const changed = matchesFields(fields);
-  const currentValues = group(current.filter(([name]) => changed(name)));
-  const draftValues = group(draft);
-  const names = [...new Set([...draftValues.keys(), ...currentValues.keys()])];
+  const beforeValues = group(before.filter(([name]) => changed(name)));
+  const afterValues = group(after.filter(([name]) => changed(name)));
+  const names = [...new Set([...afterValues.keys(), ...beforeValues.keys()])];
   const rows = [];
   const shown = [];
 
   names.forEach((name) => {
-    const currentValue = currentValues.get(name) || [];
-    const draftValue = draftValues.get(name) || [];
+    const beforeValue = beforeValues.get(name) || [];
+    const afterValue = afterValues.get(name) || [];
 
     // The submitted values decide whether a field changed; the form shows them as it does, e.g. option text. Two
     // values that show the same, e.g. two options with the same text, are shown as they are submitted.
-    if (JSON.stringify(currentValue) === JSON.stringify(draftValue)) {
+    if (JSON.stringify(beforeValue) === JSON.stringify(afterValue)) {
       return;
     }
 
-    let left = display(form, name, currentValue);
-    let right = display(form, name, draftValue);
+    let left = display(form, name, beforeValue);
+    let right = display(form, name, afterValue);
 
     if (left === right) {
-      left = currentValue.join(', ');
-      right = draftValue.join(', ');
+      left = beforeValue.join(', ');
+      right = afterValue.join(', ');
     }
 
     shown.push(name);
@@ -296,8 +301,8 @@ export function compareDraft(form, current, draft, fields) {
     const matches = matchesFields([field]);
     const ordered = (pairs) => pairs.filter(([name, value]) => matches(name) && !(name === field && value === ''))
       .map(([, value]) => value).join(', ');
-    const left = ordered(current);
-    const right = ordered(draft);
+    const left = ordered(before);
+    const right = ordered(after);
 
     if (left !== right && !shown.some((name) => matches(name))) {
       rows.push(row(document, fieldLabel(form, field), [left, right, difference(document, left, right)]));
@@ -305,14 +310,13 @@ export function compareDraft(form, current, draft, fields) {
   });
 
   if (!rows.length) {
-    return message(document, 'PLG_SYSTEM_AUTOSAVE_COMPARE_NONE');
+    return message(document, none);
   }
 
-  return table(document, 'PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE', [
-    'PLG_SYSTEM_AUTOSAVE_COMPARE_FIELD',
-    'PLG_SYSTEM_AUTOSAVE_COMPARE_CURRENT',
-    'PLG_SYSTEM_AUTOSAVE_COMPARE_DRAFT',
-    'PLG_SYSTEM_AUTOSAVE_COMPARE_CHANGES',
+  return table(document, caption, [
+    Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_FIELD'),
+    ...columns,
+    Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_CHANGES'),
   ], rows);
 }
 

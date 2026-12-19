@@ -65,10 +65,14 @@ final class DraftView
         'PLG_SYSTEM_AUTOSAVE_COMPARE_CURRENT',
         'PLG_SYSTEM_AUTOSAVE_COMPARE_DRAFT',
         'PLG_SYSTEM_AUTOSAVE_COMPARE_FIELD',
+        'PLG_SYSTEM_AUTOSAVE_COMPARE_FROM',
         'PLG_SYSTEM_AUTOSAVE_COMPARE_NONE',
+        'PLG_SYSTEM_AUTOSAVE_COMPARE_NONE_DRAFTS',
         'PLG_SYSTEM_AUTOSAVE_COMPARE_REMOVED',
         'PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE',
+        'PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE_DRAFTS',
         'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_ONE',
+        'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_ONE_OR_TWO',
         'PLG_SYSTEM_AUTOSAVE_DIALOG_TITLE',
         'PLG_SYSTEM_AUTOSAVE_DIALOG_UNAVAILABLE',
         'PLG_SYSTEM_AUTOSAVE_DISCARD_CONFIRM_ALL',
@@ -147,7 +151,7 @@ final class DraftView
         $configuration = [
             'available'  => false,
             'formId'     => self::FORM_NAME,
-            'statusId'   => self::CONTROLS_ID,
+            'controlsId' => self::CONTROLS_ID,
             'saveTasks'  => array_map(static fn (string $task): string => $controller . '.' . $task, DraftStore::SAVE_TASKS),
             'reloadTask' => $controller . '.reload',
             'cancelTask' => $controller . '.cancel',
@@ -181,7 +185,7 @@ final class DraftView
         } catch (AutosaveException $exception) {
             $configuration['errorCode'] = $exception->getErrorCode();
         } catch (\Throwable $exception) {
-            // The form stays usable, and the status tells that autosave is unavailable.
+            // The form stays usable, and a message tells that autosave is unavailable.
             $configuration['errorCode'] = 'service_unavailable';
             $application->getLogger()->warning('Optional draft form setup failed.', ['exception_class' => $exception::class]);
         }

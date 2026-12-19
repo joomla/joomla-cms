@@ -8,7 +8,7 @@ import DraftRuntime from './src/drafts.es6.js';
 import {
   capture, changedFields, editorContents, fieldOf, formEditors, inEditor, matchesFields, replaceFields, watch,
 } from './src/form-state.es6.js';
-import { compareDraft, fieldLabels, restoreForm } from './src/draft-compare.es6.js';
+import { compareValues, fieldLabels, restoreForm } from './src/draft-compare.es6.js';
 import {
   errorMessage, fromTemplate, messageArea, openDrafts,
 } from './src/draft-dialog.es6.js';
@@ -80,12 +80,8 @@ const takeOver = (configuration) => {
  */
 const mountDraftForm = (form, configuration) => {
   const editors = JoomlaEditor;
-  const ui = form.ownerDocument.getElementById(configuration.statusId);
+  const ui = form.ownerDocument.getElementById(configuration.controlsId);
   if (!ui?.matches('[data-draft-ui]')) return;
-  // The status is in the page toolbar, or with the controls on a page without the toolbar.
-  const bar = form.ownerDocument.getElementById(`${configuration.statusId}-status`);
-  const nodes = (selector) => Array.from(new Set([...ui.querySelectorAll(selector), ...(bar ? bar.querySelectorAll(selector) : [])]));
-  const node = (selector) => nodes(selector)[0];
   const disposers = [];
   let destroyed = false;
   let problem = null;
@@ -96,8 +92,9 @@ const mountDraftForm = (form, configuration) => {
 
   /**
    * Report a state that needs attention once, as Joomla reports a problem: a warning in the system message area,
-   * which is announced. Routine autosaves are silent. A problem that is over, e.g. once the server can be reached
-   * again, is no longer reported.
+   * which is an alert that screen readers announce. Autosave shows nothing while it works, so that it does not
+   * distract from the form, and so that nobody takes an autosave for a Save. A problem that is over, e.g. once the
+   * server can be reached again, is no longer reported.
    */
   const report = (state, code) => {
     // An autosave or a detection that runs does not end a problem; its result does.
@@ -116,13 +113,6 @@ const mountDraftForm = (form, configuration) => {
   };
 
   const render = ({ state, code }) => {
-    // From the first change until it is autosaved, the status shows "Autosaving...": changes wait for a pause in
-    // typing and are then autosaved. Both show the same element, so its spinner turns without interruption.
-    const shown = state === 'dirty' ? 'preserving' : state;
-    nodes('[data-draft-state]').forEach((element) => {
-      element.hidden = element.dataset.draftState !== shown;
-    });
-    node('[data-draft-status]').setAttribute('aria-busy', String(['detecting', 'preserving'].includes(shown)));
     report(state, code);
     // A server that cannot be reached is tried again after the interval, and no more often.
     clearTimeout(recovery);
@@ -188,6 +178,7 @@ const mountDraftForm = (form, configuration) => {
    */
   const changes = (values) => {
     settleEditors();
+    settleFields(values);
     const names = new Set([...inherited, ...changedFields(initial, values, field)]);
     const order = [...values, ...initial].map(([name]) => field(name));
     const changed = [...new Set([...order, ...inherited])].filter((name) => names.has(name));
@@ -234,19 +225,18 @@ const mountDraftForm = (form, configuration) => {
     detail?.row?.querySelectorAll('[name]').forEach((element) => touched.add(element.name));
   }, true);
   /**
-   * Whether the values only add fields that the user did not change to the values the form opened with, which keep
-   * their values. A script can add a field after the page loaded, e.g. the ordering of a module, which is loaded from
-   * the server. A field that the user adds a value to, e.g. a checkbox that is checked, is an edit.
+   * Add the fields that a script added after the page loaded to the values the form opened with, e.g. the ordering of a
+   * module, which is loaded from the server. A field that the user adds a value to, e.g. a checkbox, is an edit.
    *
    * @param {Array<Array<string>>} values  The values of the form.
-   *
-   * @returns {boolean}
    */
-  const addsFields = (values) => {
+  const settleFields = (values) => {
+    // Once the form has changed, an added field can be the result of that change.
+    if (continued || runtime.revision > 0) return;
     const known = new Set(initial.map(([name]) => name));
-    const kept = values.filter(([name]) => known.has(name));
-    return kept.length < values.length && JSON.stringify(kept) === JSON.stringify(initial)
-      && values.every(([name]) => known.has(name) || !touched.has(name));
+    const edited = changedFields(initial, values.filter(([name]) => known.has(name) || touched.has(name)), field);
+    const added = changedFields(initial, values, field).filter((name) => !edited.includes(name));
+    if (added.length) initial = replaceFields(initial, values, added);
   };
   /**
    * Check the form for changes.
@@ -262,13 +252,9 @@ const mountDraftForm = (form, configuration) => {
     const key = JSON.stringify(values);
     if (key === last) return;
     last = key;
-    // A field that a script adds before anything was autosaved belongs to the form as it opened.
-    if (!continued && runtime.revision === 0 && addsFields(values)) {
-      initial = values;
-      return;
-    }
+    settleFields(values);
     // Values that are back to how the form opened, before anything was kept, need no autosave.
-    if (!continued && !runtime.mayHaveDraft && !runtime.pending && key === JSON.stringify(initial)) return;
+    if (!continued && !runtime.mayHaveDraft && !runtime.pending && !changedFields(initial, values, field).length) return;
     runtime.changed();
   };
   // An event of a form control is checked at once; it reads the editors when it comes from one, e.g. typing in
@@ -357,7 +343,7 @@ const mountDraftForm = (form, configuration) => {
       if (event.defaultPrevented && submitted === task) submitted = null;
     }, 0);
     if (event.defaultPrevented || !configuration.saveTasks.includes(task)) return;
-    // The save names the draft of this form, which it closes, and the drafts that this form restored, which it
+    // The save names the draft of this form, which it deletes, and the drafts that this form restored, which it
     // discards as they were read.
     const metadata = (name, value) => {
       const hidden = form.ownerDocument.createElement('input');
@@ -442,9 +428,48 @@ const mountDraftForm = (form, configuration) => {
     Joomla.submitform(configuration.reloadTask, target);
   };
 
+  // A comparison shows the form as a restore would show it: the form with the changed fields of the draft.
   const compare = async (sourceId, revision) => {
     const result = await readDraft(sourceId, revision);
-    return result ? compareDraft(form, read(), result.payload, result.changed) : null;
+    if (!result) return null;
+    const values = read();
+    return compareValues(form, values, replaceFields(values, result.payload, result.changed), result.changed, {
+      caption: Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE'),
+      columns: [Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_CURRENT'), Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_DRAFT')],
+      none: Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_NONE'),
+    });
+  };
+
+  /**
+   * Compare two drafts as the Versions comparison compares two versions, the older on the left. Each side is the form
+   * as a restore of that draft would show it, so a field that only one draft changed shows its value in the form on
+   * the other side.
+   *
+   * @param {Object} older  The older draft, as listed: draft_id, client_revision and modified_label.
+   * @param {Object} newer  The newer draft, as listed.
+   *
+   * @returns {Promise<HTMLElement|null>}
+   */
+  const compareDrafts = async (older, newer) => {
+    // A failed read names its draft, e.g. one that expired, so the dialog can remove it from the list.
+    const readListed = (draft) => readDraft(draft.draft_id, draft.client_revision)
+      .catch((error) => { throw Object.assign(error, { draftId: draft.draft_id }); });
+    const first = await readListed(older);
+    const second = first && await readListed(newer);
+    if (!second) return null;
+    const values = read();
+    const heading = (draft) => Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_FROM').replace('%s', draft.modified_label);
+    return compareValues(
+      form,
+      replaceFields(values, first.payload, first.changed),
+      replaceFields(values, second.payload, second.changed),
+      [...new Set([...first.changed, ...second.changed])],
+      {
+        caption: Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE_DRAFTS'),
+        columns: [heading(older), heading(newer)],
+        none: Joomla.Text._('PLG_SYSTEM_AUTOSAVE_COMPARE_NONE_DRAFTS'),
+      },
+    );
   };
 
   /**
@@ -520,7 +545,8 @@ const mountDraftForm = (form, configuration) => {
     if (dialog || !candidates.length) return;
     // The dialog shows the drafts as they are listed now, also when a later detection lists them again. Its actions
     // compare, restore and discard each draft as the dialog shows it.
-    const shown = new Map(candidates.map((candidate) => [candidate.draft_id, candidate.client_revision]));
+    const listed = new Map(candidates.map((candidate) => [candidate.draft_id, candidate]));
+    const revision = (id) => listed.get(id).client_revision;
     dialog = openDrafts({
       ui,
       entries: candidates.map((candidate) => ({
@@ -531,10 +557,11 @@ const mountDraftForm = (form, configuration) => {
         expiresLabel: candidate.expires_label,
       })),
       actions: {
-        compare: (id) => compare(id, shown.get(id)),
-        restore: (id) => restore(id, shown.get(id)),
-        discard: (id) => runtime.discard(id, shown.get(id)),
-        // A draft that changed since it was listed is offered as it is now. Detection shows its own status.
+        compare: (id) => compare(id, revision(id)),
+        compareDrafts: (older, newer) => compareDrafts(listed.get(older), listed.get(newer)),
+        restore: (id) => restore(id, revision(id)),
+        discard: (id) => runtime.discard(id, revision(id)),
+        // A draft that changed since it was listed is offered as it is now. Detection reports its own problems.
         refresh: () => refresh().catch(() => {}),
       },
       onChange: (remaining) => {
@@ -581,7 +608,7 @@ const mountDraftForm = (form, configuration) => {
       runtime.retry();
     } else if (undetected || (runtime.pruned && candidates.length)) {
       refresh().catch(() => {
-        // Detection shows its own status.
+        // Detection reports its own problems.
       });
     }
   };
@@ -607,15 +634,15 @@ const mountDraftForm = (form, configuration) => {
         return previous && previous !== configuration.draftId ? runtime.close(previous) : null;
       })
       .catch(() => {
-        // The status shows a failed preservation; the restored draft stays available, as does a draft that changed.
+        // A failed preservation is reported; the restored draft stays available, as does a draft that changed.
       })
       .then(() => (destroyed ? null : refresh()))
       .catch(() => {
-        // Detection owns its status.
+        // Detection reports its own problems.
       });
   } else {
     refresh().catch(() => {
-      // Detection owns its status.
+      // Detection reports its own problems.
     });
   }
 
@@ -624,7 +651,6 @@ const mountDraftForm = (form, configuration) => {
     // Also stops a recovery that is waiting.
     render({ state: 'unavailable', code: 'disposed_form' });
     removeMetadata();
-    nodes('[data-draft-action]').forEach((button) => { button.disabled = true; });
     destroyed = true;
     if (dialog) dialog.close();
     removeAlert();

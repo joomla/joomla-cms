@@ -907,7 +907,6 @@ CREATE TABLE IF NOT EXISTS `#__autosave_drafts` (
   `excluded_fields` text NOT NULL,
   `baseline_revision` varchar(64) DEFAULT NULL,
   `client_revision` bigint unsigned NOT NULL DEFAULT 0,
-  `saved` tinyint NOT NULL DEFAULT 0,
   `payload` mediumtext DEFAULT NULL,
   `changed_fields` text DEFAULT NULL,
   `payload_digest` char(64) DEFAULT NULL,

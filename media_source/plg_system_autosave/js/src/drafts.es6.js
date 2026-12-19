@@ -364,8 +364,8 @@ export default class DraftRuntime {
   }
 
   /**
-   * Close the draft of the page that this form continues, as a save closes it, so that an autosave of that page
-   * that arrives later cannot store it again. The server closes it only when it belongs to the item of this form.
+   * Close the draft of the page that this form continues: the server deletes it, as a save does, so that an autosave
+   * of that page that arrives later cannot store it again. It does so only when it belongs to the item of this form.
    *
    * @param {string} id  The draft of the previous page.
    */

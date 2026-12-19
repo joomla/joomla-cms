@@ -40,7 +40,7 @@ describe('Test that the autosave system plugin', () => {
     cy.task('queryDB', "DELETE FROM #__content WHERE title IN ('Autosave fixture', 'Recovered autosave title')");
   });
 
-  it('restores the changed fields of an article, and Save closes the draft', () => {
+  it('restores the changed fields of an article, and Save deletes the drafts', () => {
     cy.db_createArticle({ title: 'Autosave fixture', introtext: '<p>Saved body</p>' }).then((article) => {
       const edit = `/administrator/index.php?option=com_content&task=article.edit&id=${article.id}`;
       // The article is created without a version. A new installation keeps versions of articles.
@@ -49,7 +49,6 @@ describe('Test that the autosave system plugin', () => {
       cy.visit(edit);
       rememberDraft();
       cy.wait('@detectDraft');
-      cy.get('[data-draft-state="clean"]').should('not.have.attr', 'hidden');
       // The meta description is on the Publishing tab, which is not shown. A draft keeps only the changed field.
       cy.get('#jform_metadesc').clear({ force: true }).type('Unsaved meta description', { force: true });
       cy.wait('@preserveDraft').then(({ request, response }) => {
@@ -62,7 +61,6 @@ describe('Test that the autosave system plugin', () => {
       cy.get('#jform_articletext_ifr').its('0.contentDocument.body').should('contain.text', 'Saved body')
         .then((body) => cy.wrap(body).clear().type('Unsaved editor body'));
       cy.wait('@preserveDraft').its('request.body.changed').should('include', 'jform[articletext]');
-      cy.get('[data-draft-state="preserved"]').should('be.visible');
       cy.reload();
       rememberDraft();
       cy.wait('@detectDraft').its('response.body.data.candidates').should('have.length', 1);
@@ -70,7 +68,7 @@ describe('Test that the autosave system plugin', () => {
       cy.get('#system-message-container [data-draft-alert]').should('be.visible');
       cy.get('#jform_metadesc').should('have.value', '');
       cy.get('[data-draft-alert] [data-draft-action="review"]').click();
-      // Compare shows only the changed fields.
+      // The newest draft is selected, and Compare compares a single draft with the form: only the changed fields.
       cy.get('joomla-dialog [data-draft-list-toolbar] [data-draft-action="compare"]').click();
       cy.get('joomla-dialog [data-draft-detail] table').should('contain.text', 'Unsaved meta description')
         .and('not.contain.text', 'Autosave fixture');
@@ -92,19 +90,24 @@ describe('Test that the autosave system plugin', () => {
       cy.checkForSystemMessage('Article saved.');
       versions().should('equal', 1);
       cy.task('queryDB', `SELECT metadesc FROM #__content WHERE id = ${article.id}`).its('0.metadesc').should('equal', 'Unsaved meta description');
-      // Save closes the draft of the saved form and discards the restored draft, so no draft of the article keeps values.
-      cy.then(() => cy.task('queryDB', `SELECT COUNT(*) AS total FROM #__autosave_drafts WHERE target_id = '${article.id}' AND saved = 0 AND payload IS NOT NULL`))
+      // Save deletes the draft of the saved form and the draft that it restored, so no draft of the article keeps values.
+      cy.then(() => cy.task('queryDB', `SELECT COUNT(*) AS total FROM #__autosave_drafts WHERE draft_id IN ('${draftIds[0]}', '${draftIds[2]}')`))
         .then((rows) => expect(Number(rows[0].total)).to.equal(0));
-      // A late autosave of the saved form, e.g. sent as its page was left, cannot store the closed draft again.
+      cy.then(() => cy.task('queryDB', `SELECT COUNT(*) AS total FROM #__autosave_drafts WHERE target_id = '${article.id}' AND payload IS NOT NULL`))
+        .then((rows) => expect(Number(rows[0].total)).to.equal(0));
+      // A late autosave of the saved form, e.g. sent as its page was left, cannot store the deleted draft again.
       cy.window().then((win) => win.fetch('index.php?option=com_ajax&plugin=autosave&group=system&format=json&task=draft.preserve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': win.Joomla.getOptions('csrf.token') },
         body: JSON.stringify({
           draft_id: draftIds[2], client_revision: 99, payload: [['jform[metadesc]', 'Late autosave']], changed: ['jform[metadesc]'],
         }),
-      }).then((response) => response.json())).its('success').should('equal', false);
-      cy.then(() => cy.task('queryDB', `SELECT saved, payload FROM #__autosave_drafts WHERE draft_id = '${draftIds[2]}'`))
-        .then((rows) => expect(rows.map((row) => [Number(row.saved), row.payload])).to.deep.equal([[1, null]]));
+      }).then((response) => response.json())).should((body) => {
+        expect(body.success).to.equal(false);
+        expect(body.data.code).to.equal('draft_not_found');
+      });
+      cy.then(() => cy.task('queryDB', `SELECT COUNT(*) AS total FROM #__autosave_drafts WHERE draft_id = '${draftIds[2]}'`))
+        .then((rows) => expect(Number(rows[0].total)).to.equal(0));
       cy.visit(edit);
       rememberDraft();
       cy.wait('@detectDraft').its('response.body.data.candidates').should('have.length', 0);
@@ -225,10 +228,9 @@ describe('Test that the autosave system plugin', () => {
       cy.visit(`/administrator/index.php?option=com_content&task=article.edit&id=${article.id}`);
       rememberDraft();
       cy.wait('@detectDraft');
-      cy.get('[data-draft-state="clean"]').should('not.have.attr', 'hidden');
-      // Ten timed checks: the editor rewriting its content as it starts is no change of the user.
+      // Ten timed checks: the editor rewriting its content as it starts is no change of the user, so the first
+      // autosave holds only the field that the user changes. A change detected by mistake would be in it too.
       cy.tick(10000);
-      cy.get('[data-draft-state="clean"]').should('not.have.attr', 'hidden');
       // An unchecked checkbox submits no value, so checking it adds a value: that field is the only change.
       cy.get('#jform_images_image_intro_alt_empty').check({ force: true });
       cy.wait('@preserveDraft').then(({ request, response }) => {
@@ -243,7 +245,6 @@ describe('Test that the autosave system plugin', () => {
         expect(request.body.payload).to.equal(null);
         expect(request.body.changed).to.equal(null);
       });
-      cy.get('[data-draft-state="clean"]').should('not.have.attr', 'hidden');
     });
     cy.db_createModule({ title: 'Autosave fixture', module: 'mod_custom' }).then((id) => {
       restoreQueries.push(`DELETE FROM #__modules WHERE id = ${id}`, `DELETE FROM #__modules_menu WHERE moduleid = ${id}`);
@@ -251,9 +252,14 @@ describe('Test that the autosave system plugin', () => {
       rememberDraft();
       cy.wait('@detectDraft');
       // The ordering of a module is loaded from the server after the page loaded, which adds its field to the form.
+      // That is no change of the user, so the first autosave holds only the title that the user changes.
       cy.get('joomla-field-module-order select option').should('exist');
       cy.tick(10000);
-      cy.get('[data-draft-state="clean"]').should('not.have.attr', 'hidden');
+      cy.get('#jform_title').type(' changed');
+      cy.wait('@preserveDraft').then(({ request, response }) => {
+        expect(response.body.success).to.equal(true);
+        expect(request.body.changed).to.deep.equal(['jform[title]']);
+      });
     });
   });
 
@@ -334,7 +340,9 @@ describe('Test that the autosave system plugin', () => {
     });
     cy.get('#jform_title').clear().type('Autosave fixture');
     cy.wait('@unavailableDraft');
-    cy.get('[data-draft-state="offline"]').should('be.visible');
+    // Autosave shows nothing while it works. A failure is a warning in the message area, which screen readers announce.
+    cy.get('#system-message-container joomla-alert[type="warning"]').should('be.visible')
+      .and('have.attr', 'role', 'alert').and('contain.text', 'Autosave cannot reach the server');
     cy.clickToolbarButton('Save & Close');
     cy.checkForSystemMessage('Article saved.');
     cy.task('queryDB', "SELECT COUNT(*) AS total FROM #__content WHERE title = 'Autosave fixture'")

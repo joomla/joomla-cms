@@ -23,6 +23,10 @@ use Joomla\Plugin\System\Autosave\Exception\AutosaveException;
 /**
  * Store private drafts for individual edit forms.
  *
+ * A draft exists while its form is open, or while it holds unsaved changes that can be offered. A draft whose work
+ * ends is deleted at once: when its form is left without changes, saved, continued by the next page or discarded.
+ * A draft is never stored again once it is gone, so a late autosave of such a form is refused.
+ *
  * Every write is one conditional statement, so concurrent requests of the same form cannot overwrite newer values.
  *
  * @since  __DEPLOY_VERSION__
@@ -63,8 +67,10 @@ final class DraftStore
     public const IDLE_TTL = 604800;
 
     /**
-     * How long a draft without values is kept after its last change, in seconds, e.g. the draft of a form that is open
-     * but unchanged, or whose values were discarded. Such a draft holds no work, only the form that may still use it.
+     * How long a draft without values is kept after its last change, in seconds: the draft of a form that is open but
+     * unchanged, or whose edits were undone. Such a draft holds no work, only the form that may still use it. Its form
+     * deletes it when the page is left; a page that ends without telling, e.g. when the browser stops, leaves it until
+     * it expires.
      *
      * @var    integer
      * @since  __DEPLOY_VERSION__
@@ -78,14 +84,6 @@ final class DraftStore
      * @since  __DEPLOY_VERSION__
      */
     public const ABSOLUTE_TTL = 2592000;
-
-    /**
-     * How long the draft of a saved form is remembered, so that a late autosave of that form cannot store it again.
-     *
-     * @var    integer
-     * @since  __DEPLOY_VERSION__
-     */
-    public const SAVED_TTL = 86400;
 
     /**
      * Constructor.
@@ -138,7 +136,6 @@ final class DraftStore
             'scope'           => json_encode($draft['scope'], JSON_THROW_ON_ERROR),
             'excluded_fields' => json_encode($draft['excluded_fields'], JSON_THROW_ON_ERROR),
             'client_revision' => 0,
-            'saved'           => 0,
             'modified'        => $draft['created'],
             'expires'         => $this->deadline($now, self::EMPTY_TTL),
         ] + $draft);
@@ -225,7 +222,6 @@ final class DraftStore
             ->select($this->db->quoteName(['draft_id', 'client_revision', 'changed_fields', 'payload_digest', 'baseline_revision', 'modified', 'expires']))
             ->from($this->db->quoteName('#__autosave_drafts'))
             ->where($this->db->quoteName('expires') . ' > :now')
-            ->where($this->db->quoteName('saved') . ' = 0')
             ->where($this->db->quoteName('payload') . ' IS NOT NULL')
             ->where($this->db->quoteName('draft_id') . ' <> :draft')
             ->order($this->db->quoteName('modified') . ' DESC, ' . $this->db->quoteName('draft_id'))
@@ -301,14 +297,13 @@ final class DraftStore
 
         $instant = $now->toSql();
         $query   = $this->update($draft, $values)
-            ->where($this->db->quoteName('saved') . ' = 0')
             ->where($this->db->quoteName('client_revision') . ' < :revision')
             ->where($this->db->quoteName('expires') . ' > :now')
             ->bind(':revision', $revision, ParameterType::INTEGER)
             ->bind(':now', $instant);
 
         if ($this->db->setQuery($query)->execute() && $this->db->getAffectedRows() === 1) {
-            return ['payload' => $payload, 'changed_fields' => $changed, 'saved' => 0] + $values + $draft;
+            return ['payload' => $payload, 'changed_fields' => $changed] + $values + $draft;
         }
 
         // The draft did not take the values: tell why.
@@ -316,10 +311,6 @@ final class DraftStore
 
         if ($row === null) {
             throw new AutosaveException('draft_not_found', 'The draft was not found.');
-        }
-
-        if ($row['saved']) {
-            throw new AutosaveException('draft_retired', 'The form of this draft has been saved.');
         }
 
         if ($row['expires'] <= $instant) {
@@ -336,46 +327,19 @@ final class DraftStore
     }
 
     /**
-     * Close the draft of a form that was saved or that another form continues, so that no late autosave of that
-     * form stores it again.
+     * Delete a draft of its owner, as it was read or listed, and the owner's other drafts of the same item with the
+     * same values, which the list showed as this draft.
      *
-     * @param   array  $draft  The draft, as read() returns it.
-     * @param   Date   $now    The current time.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    public function close(array $draft, Date $now): void
-    {
-        $values = [
-            'saved'          => 1,
-            'payload'        => null,
-            'changed_fields' => null,
-            'payload_digest' => null,
-            'modified'       => $now->toSql(),
-            'expires'        => $this->deadline($now, self::SAVED_TTL),
-        ];
-
-        $this->db->setQuery($this->update($draft, $values))->execute();
-    }
-
-    /**
-     * Discard the values of a draft of its owner, as it was read or listed, and of the owner's other unsaved drafts of
-     * the same item with the same values, which the list showed as this draft.
-     *
-     * The drafts are kept without values, as the draft of a form that is open but unchanged: each can be the draft of
-     * a form that is still open, e.g. in another tab, which continues to autosave in it. A draft without values is
-     * offered no more, and is deleted when the page of its form is left or when it expires. A draft that changed since
-     * it was read or listed holds newer work, so it keeps its values.
+     * A draft that changed since it was read or listed holds newer work, so it is kept. A form that still autosaves in
+     * a deleted draft, e.g. in another tab, is told that its draft is gone, as for any deleted draft; the form keeps
+     * its values, which can still be saved.
      *
      * A form discards only drafts of its own item, as it lists only those. A draft of another item is treated as
      * missing.
      *
-     * @param   array    $draft     The draft of the form that asks, which keeps its values.
+     * @param   array    $draft     The draft of the form that asks, which is kept.
      * @param   string   $id        The draft ID.
      * @param   integer  $revision  The revision of the draft that was read or listed.
-     * @param   Date     $now       The current time.
      *
      * @return  void
      *
@@ -383,7 +347,7 @@ final class DraftStore
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function discard(array $draft, string $id, int $revision, Date $now): void
+    public function discard(array $draft, string $id, int $revision): void
     {
         $owner = (int) $draft['owner_id'];
         $row   = $this->load($owner, $id);
@@ -392,12 +356,14 @@ final class DraftStore
             throw new AutosaveException('draft_not_found', 'The draft was not found.');
         }
 
-        $expires = $this->deadline($now, self::EMPTY_TTL);
-        $values  = ['payload' => null, 'changed_fields' => null, 'payload_digest' => null, 'expires' => $expires];
-        $query   = $this->update($row, $values)
-            ->where($this->db->quoteName('saved') . ' = 0')
+        $query = $this->db->createQuery()
+            ->delete($this->db->quoteName('#__autosave_drafts'))
+            ->where($this->db->quoteName('owner_id') . ' = :owner')
+            ->where($this->db->quoteName('draft_id') . ' = :draft')
             ->where($this->db->quoteName('client_revision') . ' = :revision')
             ->where($this->db->quoteName('payload_digest') . ' IS NOT NULL')
+            ->bind(':owner', $owner, ParameterType::INTEGER)
+            ->bind(':draft', $id)
             ->bind(':revision', $revision, ParameterType::INTEGER);
         $this->db->setQuery($query)->execute();
 
@@ -413,15 +379,9 @@ final class DraftStore
 
         // The draft was read with the revision it had, so these are its values.
         $query = $this->sameItem($row)
-            ->update($this->db->quoteName('#__autosave_drafts'))
-            ->set($this->db->quoteName('payload') . ' = NULL')
-            ->set($this->db->quoteName('changed_fields') . ' = NULL')
-            ->set($this->db->quoteName('payload_digest') . ' = NULL')
-            ->set($this->db->quoteName('expires') . ' = :expires')
-            ->where($this->db->quoteName('saved') . ' = 0')
+            ->delete($this->db->quoteName('#__autosave_drafts'))
             ->where($this->db->quoteName('payload_digest') . ' = :digest')
             ->where($this->db->quoteName('draft_id') . ' <> :keep')
-            ->bind(':expires', $expires)
             ->bind(':digest', $row['payload_digest'])
             ->bind(':keep', $draft['draft_id']);
         $this->db->setQuery($query)->execute();
@@ -489,12 +449,13 @@ final class DraftStore
     }
 
     /**
-     * Delete the draft of a form whose page is left, when the next page does not continue it.
+     * Delete a draft of its owner whose work has ended.
      *
-     * A form deletes its draft when it keeps no values in it, or when the form of a new item is cancelled, as
-     * FormController::cancel() throws its unsaved values away. Close on the form of a saved item keeps the draft: it is
-     * also how the item is checked in. Later autosaves of a deleted draft are refused, as a draft is never stored again
-     * once it is gone.
+     * A form deletes its draft when its page is left without values in it, or when the form of a new item is cancelled,
+     * as FormController::cancel() throws its unsaved values away. Close on the form of a saved item keeps a draft with
+     * values: it is also how the item is checked in. The draft of a form is also deleted when the form is saved, and
+     * when the next page continues it, e.g. after the reload task. Later autosaves of a deleted draft are refused, as a
+     * draft is never stored again once it is gone.
      *
      * @param   integer  $owner  The user ID of the owner.
      * @param   string   $id     The draft ID.
@@ -635,7 +596,7 @@ final class DraftStore
             return null;
         }
 
-        foreach (['owner_id', 'client_revision', 'saved'] as $key) {
+        foreach (['owner_id', 'client_revision'] as $key) {
             $row[$key] = (int) $row[$key];
         }
 

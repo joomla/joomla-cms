@@ -26,15 +26,14 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Table\Table;
-use Joomla\CMS\Toolbar\ToolbarButton;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Plugin\System\Autosave\DraftService;
 use Joomla\Plugin\System\Autosave\DraftStore;
 use Joomla\Plugin\System\Autosave\DraftView;
 use Joomla\Plugin\System\Autosave\Exception\AutosaveException;
-use Joomla\Plugin\System\Autosave\Response\JsonResponse;
 use Joomla\Utilities\ArrayHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -80,7 +79,6 @@ final class Autosave extends CMSPlugin implements SubscriberInterface
         'base_revision_conflict'  => 409,
         'checkout_conflict'       => 409,
         'draft_changed'           => 409,
-        'draft_retired'           => 409,
         'revision_conflict'       => 409,
         'scope_conflict'          => 409,
         'draft_expired'           => 410,
@@ -104,7 +102,7 @@ final class Autosave extends CMSPlugin implements SubscriberInterface
     private ?array $edit = null;
 
     /**
-     * The submitted form whose item the model saved in this request, closed once the save succeeded.
+     * The submitted form whose item the model saved in this request. Its draft is deleted once the save succeeded.
      *
      * @var    array{context: string, target: string|null, state: string}|null
      * @since  __DEPLOY_VERSION__
@@ -212,28 +210,7 @@ final class Autosave extends CMSPlugin implements SubscriberInterface
             (new DraftView($this->drafts()))
                 ->configure($app, $document, $app->getIdentity(), $context, $form, $data, (int) $this->params->get('interval', 30));
 
-            // The status goes to the page toolbar, which stays in sight and is rendered after dispatch.
-            // A page without the toolbar module, e.g. a modal edit layout, shows the status with the controls.
-            $toolbar      = $app->getInput()->getCmd('tmpl') === 'component' ? null : $document->getToolbar('toolbar', false);
-            $controls     = $this->render('default', $toolbar === null);
-
-            if ($toolbar !== null) {
-                $status = $toolbar->customButton('autosave-status')->html($this->render('status'));
-                $items  = array_values(array_filter($toolbar->getItems(), static fn ($item): bool => $item !== $status));
-                $help   = null;
-
-                // The toolbar script aligns Inline Help, Help or Options to the right. The status ends the
-                // action buttons before them, next to the Save buttons it reports on.
-                foreach ($items as $index => $item) {
-                    if ($item instanceof ToolbarButton && \in_array($item->getName(), ['inlinehelp', 'help', 'options'], true)) {
-                        $help = $index;
-                        break;
-                    }
-                }
-
-                array_splice($items, $help ?? \count($items), 0, [$status]);
-                $toolbar->setItems($items);
-            }
+            $controls = $this->render();
         } catch (\Throwable $exception) {
             $app->getLogger()->warning('Optional draft controls could not be prepared.', ['exception_class' => $exception::class]);
 
@@ -430,21 +407,31 @@ final class Autosave extends CMSPlugin implements SubscriberInterface
             // or left meanwhile.
             $app->getSession()->abort();
 
-            $result = $this->drafts()->execute($operation, $request, $user, new Date('now', 'UTC'));
-            $event->updateEventResult(new JsonResponse($this->formatResult($result), null, false, true));
+            $result   = $this->drafts()->execute($operation, $request, $user, new Date('now', 'UTC'));
+            $response = new JsonResponse($this->formatResult($result), null, false, true);
         } catch (\InvalidArgumentException | \JsonException) {
-            $this->failure($event, 'invalid_request', 'The Autosave request is invalid.', 400);
+            $response = $this->failure('invalid_request', 'The Autosave request is invalid.', 400);
         } catch (AutosaveException $exception) {
-            $this->failure($event, $exception->getErrorCode(), $exception->getMessage(), self::STATUS[$exception->getErrorCode()] ?? 422);
+            $response = $this->failure($exception->getErrorCode(), $exception->getMessage(), self::STATUS[$exception->getErrorCode()] ?? 422);
         } catch (\Throwable $exception) {
             // No payload, request, stack trace or exception text belongs in the response or in normal logs.
             $app->getLogger()->error('An unexpected Autosave request failure occurred.', ['exception_class' => $exception::class]);
-            $this->failure($event, 'internal_error', 'The Autosave request could not be completed.', 500);
+            $response = $this->failure('internal_error', 'The Autosave request could not be completed.', 500);
         }
+
+        // The request ends with its answer, as the update check of com_installer ends after it released the session:
+        // releasing a session that is stored in the database also disconnects the database. Nothing can then follow the
+        // JSON and make it unreadable, e.g. an error of the debug plugin, which works after the response.
+        $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+        $app->sendHeaders();
+
+        echo $response;
+
+        $app->close();
     }
 
     /**
-     * Remember the draft of the form that the model saved, which is closed once the save succeeded. A failure never
+     * Remember the draft of the form that the model saved, which is deleted once the save succeeded. A failure never
      * changes the save.
      *
      * The user's other drafts of the item stay, e.g. of another tab: they are offered as made before the last save.
@@ -550,22 +537,19 @@ final class Autosave extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Render a layout of the plugin.
-     *
-     * @param   string   $layout        The layout, default for the draft controls or status for the autosave status.
-     * @param   boolean  $statusInline  Whether the draft controls show the status, on a page without the toolbar.
+     * Render the draft controls.
      *
      * @return  string
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function render(string $layout, bool $statusInline = false): string
+    private function render(): string
     {
         ob_start();
 
         // A layout that fails must not leave its output buffer open on the page.
         try {
-            include PluginHelper::getLayoutPath('system', 'autosave', $layout);
+            include PluginHelper::getLayoutPath('system', 'autosave');
         } finally {
             $html = ob_get_clean();
         }
@@ -574,21 +558,21 @@ final class Autosave extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Answer the endpoint request with an error.
+     * Get the answer of the endpoint to a request that failed, and set its HTTP status.
      *
-     * @param   AjaxEvent  $event    The event instance.
-     * @param   string     $code     The error code, e.g. draft_not_found.
-     * @param   string     $message  The error message.
-     * @param   integer    $status   The HTTP status.
+     * @param   string   $code     The error code, e.g. draft_not_found.
+     * @param   string   $message  The error message.
+     * @param   integer  $status   The HTTP status.
      *
-     * @return  void
+     * @return  JsonResponse
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function failure(AjaxEvent $event, string $code, string $message, int $status): void
+    private function failure(string $code, string $message, int $status): JsonResponse
     {
         $this->getApplication()->setHeader('status', $status, true);
-        $event->updateEventResult(new JsonResponse(['code' => $code], $message, true, true));
+
+        return new JsonResponse(['code' => $code], $message, true, true);
     }
 
     /**

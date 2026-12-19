@@ -13,17 +13,10 @@
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 use Joomla\Plugin\System\Autosave\DraftView;
 
 $alertId = DraftView::CONTROLS_ID . '-alert-message';
-
-/**
- * Layout variables
- * -----------------
- * @var   bool  $statusInline  Whether the status is shown here, on a page without the toolbar, e.g. a modal edit layout.
- */
 
 $escape = static fn (string $key): string => htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
 
@@ -52,7 +45,7 @@ $listToolbar->basicButton('draft-discard', 'PLG_SYSTEM_AUTOSAVE_ACTION_DISCARD')
     ->listCheck(true)
     ->form($listId);
 
-// A comparison replaces the list, with Back and Restore for the compared entry.
+// A comparison replaces the list, with Back, and Restore for a draft that is compared with the form.
 $detailToolbar = $toolbars->createToolbar(DraftView::CONTROLS_ID . '-detail-toolbar');
 $detailToolbar->basicButton('draft-back', 'JTOOLBAR_BACK')
     ->attributes(['data-draft-action' => 'back'])
@@ -64,12 +57,7 @@ $detailToolbar->basicButton('draft-restore-shown', 'PLG_SYSTEM_AUTOSAVE_ACTION_R
     ->buttonClass('btn btn-success')
     ->form($listId);
 ?>
-<div id="<?php echo DraftView::CONTROLS_ID; ?>" class="mb-2" data-draft-ui>
-    <?php if ($statusInline) : ?>
-        <div class="d-flex justify-content-end mb-2">
-            <?php include PluginHelper::getLayoutPath('system', 'autosave', 'status'); ?>
-        </div>
-    <?php endif; ?>
+<div id="<?php echo DraftView::CONTROLS_ID; ?>" data-draft-ui>
     <?php /* The alerts are shown in the system message area like its messages: the type icon, the message, and the buttons below it. */ ?>
     <template data-draft-alert-template>
         <joomla-alert type="info" dismiss close-text="<?php echo $escape('JCLOSE'); ?>" data-draft-alert>
@@ -129,7 +117,8 @@ $detailToolbar->basicButton('draft-restore-shown', 'PLG_SYSTEM_AUTOSAVE_ACTION_R
                 </form>
                 <div data-draft-detail hidden>
                     <h2 class="mb-3" tabindex="-1" data-draft-detail-heading>
-                        <?php echo Text::sprintf('PLG_SYSTEM_AUTOSAVE_COMPARE_HEADING', '<time data-draft-detail-time></time>'); ?>
+                        <span data-draft-detail-title="form"><?php echo Text::sprintf('PLG_SYSTEM_AUTOSAVE_COMPARE_HEADING', '<time></time>'); ?></span>
+                        <span data-draft-detail-title="drafts" hidden><?php echo Text::sprintf('PLG_SYSTEM_AUTOSAVE_COMPARE_HEADING_DRAFTS', '<time></time>', '<time></time>'); ?></span>
                     </h2>
                     <div data-draft-detail-body></div>
                 </div>

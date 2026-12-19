@@ -142,14 +142,15 @@ final class DraftService
         $draft = $this->store->read($owner, $request['draft_id'], $now);
 
         if ($operation === 'discard') {
-            $this->store->discard($draft, $request['source_id'], $request['client_revision'], $now);
+            $this->store->discard($draft, $request['source_id'], $request['client_revision']);
 
             return [];
         }
 
-        // A form that continues the draft of its previous page, e.g. after the reload task, closes that draft as a
-        // save does. An autosave that the page sent before it was left and that arrives later is then refused. The
-        // previous page edited the same item, so a draft of another item, e.g. named by an outdated handover, stays.
+        // A form that continues the draft of its previous page, e.g. after the reload task, deletes that draft as a
+        // save does. An autosave that the page sent before it was left and that arrives later is then refused, as a
+        // draft is never stored again once it is gone. The previous page edited the same item, so a draft of another
+        // item, e.g. named by an outdated handover, stays.
         if ($operation === 'close') {
             $previous = $this->store->read($owner, $request['source_id'], $now);
 
@@ -157,7 +158,7 @@ final class DraftService
                 throw new AutosaveException('scope_conflict', 'The draft does not belong to this form.');
             }
 
-            $this->store->close($previous, $now);
+            $this->store->release($owner, $previous['draft_id']);
 
             return [];
         }
@@ -235,7 +236,7 @@ final class DraftService
     }
 
     /**
-     * Close the submitted form's draft after the save of its item succeeded, so that no late autosave stores it again,
+     * Delete the submitted form's draft after the save of its item succeeded, so that no late autosave stores it again,
      * and discard the drafts that the form restored, whose changes the save kept.
      *
      * A restored draft is kept until the form that restored it is saved, so that the form can still be cancelled: its
@@ -270,16 +271,16 @@ final class DraftService
         try {
             $draft = $this->store->read($owner, $id, $now);
         } catch (AutosaveException) {
-            // A draft that is gone or expired needs no closing.
+            // A draft that is gone or expired needs no deleting.
             return;
         }
 
-        // The draft of another form, e.g. of another item that the request names, stays open.
+        // The draft of another form, e.g. of another item that the request names, stays.
         if ($draft['context'] !== $context || $draft['target_id'] !== $target) {
             return;
         }
 
-        $this->store->close($draft, $now);
+        $this->store->release($owner, $draft['draft_id']);
 
         // The restored drafts are named by their ID, with the revision that the form read.
         foreach ((array) ($submitted['restored'] ?? []) as $source => $revision) {
@@ -289,7 +290,7 @@ final class DraftService
 
             try {
                 // A restore reads drafts of the same item, and of the same place for a new item, which discard() checks.
-                $this->store->discard($draft, $source, (int) $revision, $now);
+                $this->store->discard($draft, $source, (int) $revision);
             } catch (AutosaveException) {
                 // A draft that is gone, expired or changed since it was read keeps what it holds.
             }
