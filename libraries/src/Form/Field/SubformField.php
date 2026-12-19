@@ -216,51 +216,12 @@ class SubformField extends FormField
             $this->formsource = $element->form->saveXML();
         }
 
-        return true;
-    }
-
-    /**
-     * Method to get the field label markup.
-     *
-     * @return  string  The field label markup.
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    protected function getLabel()
-    {
-        return $this->hasLegend() ? '' : parent::getLabel();
-    }
-
-    /**
-     * Method to get a control group with label and input.
-     *
-     * @param   array  $options  Options to be passed into the rendering of the field
-     *
-     * @return  string  A string containing the html for the control group
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    public function renderField($options = [])
-    {
-        if ($this->hasLegend()) {
-            // The legend replaces the label, so the label column is not needed
-            $this->hiddenLabel      = !empty($options['hiddenLabel']) || $this->getAttribute('hiddenLabel') === 'true';
-            $options['hiddenLabel'] = true;
+        // A group of fields which is not repeatable is a fieldset, the label is its legend
+        if (!$this->multiple) {
+            $this->renderLayout = 'joomla.form.renderfieldset';
         }
 
-        return parent::renderField($options);
-    }
-
-    /**
-     * Check whether the layout renders the label as the legend of a fieldset.
-     *
-     * @return  boolean
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    private function hasLegend(): bool
-    {
-        return !$this->multiple && $this->layout === 'joomla.form.field.subform.default';
+        return true;
     }
 
     /**
@@ -293,7 +254,6 @@ class SubformField extends FormField
         $data['fieldname']       = $this->fieldname;
         $data['fieldId']         = $this->id;
         $data['groupByFieldset'] = $this->groupByFieldset;
-        $data['hiddenLabel']     = $this->hiddenLabel;
 
         /**
          * For each rendering process of a subform element, we want to have a

@@ -30,23 +30,12 @@ extract($displayData);
  * @var   string  $description      The field description
  * @var   array   $buttons          Array of the buttons that will be rendered
  * @var   bool    $groupByFieldset  Whether group the subform fields by it`s fieldset
- * @var   bool    $hiddenLabel      Whether the legend is visually hidden
- * @var   bool    $required         Is this field required?
  */
 $form = $forms[0];
 ?>
 
-<?php if (!empty($label)) : ?>
-<fieldset class="mb-0<?php echo $hiddenLabel ? '' : ' options-form'; ?>">
-    <legend<?php echo $hiddenLabel ? ' class="visually-hidden"' : ''; ?>>
-        <?php echo $label; ?><?php echo $required ? '<span class="star" aria-hidden="true">&#160;*</span>' : ''; ?>
-    </legend>
-<?php endif; ?>
 <div class="subform-wrapper">
 <?php foreach ($form->getGroup('') as $field) : ?>
     <?php echo $field->renderField(); ?>
 <?php endforeach; ?>
 </div>
-<?php if (!empty($label)) : ?>
-</fieldset>
-<?php endif; ?>
