@@ -177,7 +177,7 @@ class MenuModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -187,10 +187,10 @@ class MenuModel extends AdminModel
         $data = Factory::getApplication()->getUserState('com_menus.edit.menu.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
-            if (empty($data->id)) {
-                $data->client_id = $this->state->get('client_id', 0);
+            if (empty($data['id'])) {
+                $data['client_id'] = $this->state->get('client_id', 0);
             }
         } else {
             unset($data['preset']);

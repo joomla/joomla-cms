@@ -16,6 +16,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Table\Table;
 use Joomla\Component\Guidedtours\Administrator\Helper\GuidedtoursHelper;
+use Joomla\Utilities\ArrayHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -205,7 +206,7 @@ class StepModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return mixed  The data for the form.
+     * @return array  The data for the form.
      *
      * @since  4.3.0
      */
@@ -218,7 +219,7 @@ class StepModel extends AdminModel
         );
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         return $data;
