@@ -172,8 +172,15 @@ class LanguageHelper
                 $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
                     ->createCacheController('output', ['defaultgroup' => 'com_languages']);
 
-                if ($cache->contains('languages')) {
-                    $languages = $cache->get('languages');
+                $cached = $cache->contains('languages') ? $cache->get('languages') : false;
+
+                if (
+                    \is_array($cached)
+                    && \is_array($cached['default'] ?? null)
+                    && \is_array($cached['sef'] ?? null)
+                    && \is_array($cached['lang_code'] ?? null)
+                ) {
+                    $languages = $cached;
                 } else {
                     $db    = Factory::getDbo();
                     $query = $db->createQuery()
@@ -183,9 +190,11 @@ class LanguageHelper
                         ->order($db->quoteName('ordering') . ' ASC');
                     $db->setQuery($query);
 
-                    $languages['default']   = $db->loadObjectList();
-                    $languages['sef']       = [];
-                    $languages['lang_code'] = [];
+                    $languages = [
+                        'default'   => $db->loadObjectList(),
+                        'sef'       => [],
+                        'lang_code' => [],
+                    ];
 
                     if (isset($languages['default'][0])) {
                         foreach ($languages['default'] as $lang) {
@@ -233,8 +242,10 @@ class LanguageHelper
             $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
                 ->createCacheController('output', ['defaultgroup' => 'com_languages']);
 
-            if ($cache->contains('installedlanguages')) {
-                $installedLanguages = $cache->get('installedlanguages');
+            $cached = $cache->contains('installedlanguages') ? $cache->get('installedlanguages') : false;
+
+            if (\is_array($cached)) {
+                $installedLanguages = $cached;
             } else {
                 $db ??= Factory::getContainer()->get(DatabaseInterface::class);
 
@@ -382,8 +393,10 @@ class LanguageHelper
             $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
                 ->createCacheController('output', ['defaultgroup' => 'com_languages']);
 
-            if ($cache->contains('contentlanguages')) {
-                $contentLanguages = $cache->get('contentlanguages');
+            $cached = $cache->contains('contentlanguages') ? $cache->get('contentlanguages') : false;
+
+            if (\is_array($cached)) {
+                $contentLanguages = $cached;
             } else {
                 $db = Factory::getDbo();
 
