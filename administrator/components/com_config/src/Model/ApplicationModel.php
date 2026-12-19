@@ -124,7 +124,7 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         $data['filters'] = ArrayHelper::fromObject($params->get('filters'));
 
         // If no filter data found, get from com_content (update of 1.6/1.7 site)
-        if (empty($data['filters'])) {
+        if ($params->get('filters') === null) {
             $contentParams   = ComponentHelper::getParams('com_content');
             $data['filters'] = ArrayHelper::fromObject($contentParams->get('filters'));
         }
@@ -470,6 +470,13 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
 
         // Save the text filters
         if (isset($data['filters'])) {
+            // Skip groups without an explicit filter.
+            foreach ($data['filters'] as $groupId => $filter) {
+                if (($filter['filter_type'] ?? null) === '') {
+                    unset($data['filters'][$groupId]);
+                }
+            }
+
             $registry = new Registry(['filters' => $data['filters']]);
 
             $extension = new Extension($this->getDatabase());
