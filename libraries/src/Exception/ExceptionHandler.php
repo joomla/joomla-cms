@@ -35,8 +35,6 @@ class ExceptionHandler
      * @param   string   $errorFile     The file the error was triggered from.
      * @param   integer  $errorLine     The line number the error was triggered from.
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public static function handleUserDeprecatedErrors(int $errorNumber, string $errorMessage, string $errorFile, int $errorLine): bool

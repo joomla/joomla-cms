@@ -69,8 +69,6 @@ class GetStatsDataEvent extends AbstractImmutableEvent implements ResultAwareInt
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.3.0
      */
     protected function onSetContext(string $value): string
@@ -80,8 +78,6 @@ class GetStatsDataEvent extends AbstractImmutableEvent implements ResultAwareInt
 
     /**
      * Getter for the context argument.
-     *
-     * @return  string
      *
      * @since  5.3.0
      */

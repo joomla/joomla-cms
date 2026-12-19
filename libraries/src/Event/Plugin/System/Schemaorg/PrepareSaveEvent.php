@@ -63,8 +63,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since   5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -76,8 +74,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
      * Setter for the context argument.
      *
      * @param   string  $value  The value to set
-     *
-     * @return  string
      *
      * @since   5.0.0
      */
@@ -91,8 +87,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
      *
      * @param   TableInterface  $value  The value to set
      *
-     * @return  TableInterface
-     *
      * @since   5.0.0
      */
     protected function onSetItem(TableInterface $value): TableInterface
@@ -104,8 +98,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
      * Setter for the isNew argument.
      *
      * @param   boolean  $value  The value to set
-     *
-     * @return  boolean
      *
      * @since   5.0.0
      */
@@ -119,8 +111,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     protected function onSetSchema(array $value): array
@@ -130,8 +120,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the data argument.
-     *
-     * @return  object
      *
      * @since   5.0.0
      */
@@ -143,8 +131,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
     /**
      * Getter for the context argument.
      *
-     * @return  string
-     *
      * @since   5.0.0
      */
     public function getContext(): string
@@ -154,8 +140,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the item argument.
-     *
-     * @return  TableInterface
      *
      * @since   5.0.0
      */
@@ -167,8 +151,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
     /**
      * Getter for the isNew argument.
      *
-     * @return  boolean
-     *
      * @since   5.0.0
      */
     public function getIsNew(): bool
@@ -178,8 +160,6 @@ class PrepareSaveEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the schema argument.
-     *
-     * @return  array
      *
      * @since   5.0.0
      */

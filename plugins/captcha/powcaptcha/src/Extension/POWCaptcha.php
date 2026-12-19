@@ -66,8 +66,6 @@ final class POWCaptcha extends CMSPlugin implements SubscriberInterface
 
     /**
      * Returns the actual captcha provider instance
-     *
-     * @return POWCaptchaProvider
      */
     protected function getProvider(): POWCaptchaProvider
     {

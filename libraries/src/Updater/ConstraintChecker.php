@@ -123,8 +123,6 @@ class ConstraintChecker
     /**
      * Gets the failed constraints for further processing
      *
-     * @return  \stdClass
-     *
      * @since   5.1.0
      */
     public function getFailedEnvironmentConstraints(): \stdClass

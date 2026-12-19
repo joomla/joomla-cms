@@ -23,8 +23,6 @@ trait SchemaorgServiceTrait
     /**
      * Get a MVC factory
      *
-     * @return  MVCFactoryInterface
-     *
      * @since   5.0.0
      */
     abstract public function getMVCFactory(): MVCFactoryInterface;

@@ -360,8 +360,6 @@ class Document
      *
      * @param   FactoryInterface  $factory  The factory instance
      *
-     * @return  Document
-     *
      * @since   4.0.0
      */
     public function setFactory(FactoryInterface $factory): self
@@ -812,8 +810,6 @@ class Document
     /**
      * Return the preload manager
      *
-     * @return  PreloadManagerInterface
-     *
      * @since   4.0.0
      */
     public function getPreloadManager(): PreloadManagerInterface
@@ -826,8 +822,6 @@ class Document
      *
      * @param   WebAssetManager  $webAsset  The WebAsset instance
      *
-     * @return  Document
-     *
      * @since   4.0.0
      */
     public function setWebAssetManager(WebAssetManager $webAsset): self
@@ -839,8 +833,6 @@ class Document
 
     /**
      * Return WebAsset manager
-     *
-     * @return  WebAssetManager
      *
      * @since   4.0.0
      */

@@ -24,8 +24,6 @@ interface WorkflowServiceInterface
      * @param   string  $functionality  The functionality
      * @param   string  $context        The context of the functionality
      *
-     * @return boolean
-     *
      * @since  4.0.0
      */
     public function supportFunctionality($functionality, $context): bool;
@@ -43,8 +41,6 @@ interface WorkflowServiceInterface
      * Check if the workflow is active
      *
      * @param   string  $context  The context of the workflow
-     *
-     * @return boolean
      */
     public function isWorkflowActive($context): bool;
 
@@ -53,8 +49,6 @@ interface WorkflowServiceInterface
      *
      * @param   integer[]  $transitions  Array of transitions to filter for
      * @param   integer    $pk           Id of the state on which the transitions are performed
-     *
-     * @return  array
      *
      * @since  4.0.0
      */
@@ -65,8 +59,6 @@ interface WorkflowServiceInterface
      *
      * @param   string  $extension  Full extension string
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public static function getConditions(string $extension): array;
@@ -76,16 +68,12 @@ interface WorkflowServiceInterface
      *
      * @param   ?string  $section  An optional section to differ different areas in the component
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getWorkflowTableBySection(?string $section = null): string;
 
     /**
      * Returns valid contexts.
-     *
-     * @return  array
      *
      * @since   4.0.0
      */
@@ -95,8 +83,6 @@ interface WorkflowServiceInterface
      * Returns the workflow context based on the given category section
      *
      * @param   ?string  $section  The section
-     *
-     * @return  string|null
      *
      * @since   4.0.0
      */

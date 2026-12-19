@@ -58,7 +58,6 @@ trait UserProfileFields
      * @param   mixed  $value  Ignored. The WebAuthn profile field is virtual, it doesn't have a
      *                         stored value. We only use it as a proxy to render a sub-form.
      *
-     * @return  string
      * @since   4.0.0
      */
     public static function renderWebauthnProfileField($value): string
@@ -150,8 +149,6 @@ trait UserProfileFields
     /**
      * @param   Event  $event  The event we are handling
      *
-     * @return  void
-     *
      * @throws  \Exception
      * @since   4.0.0
      */
@@ -217,8 +214,6 @@ trait UserProfileFields
      * To do so I must either be editing my own account OR I have to be a Super User.
      *
      * @param   ?User   $user   The user you want to know if we're allowed to edit
-     *
-     * @return  boolean
      *
      * @since   4.2.0
      */

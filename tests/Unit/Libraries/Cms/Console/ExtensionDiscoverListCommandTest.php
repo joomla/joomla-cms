@@ -78,8 +78,6 @@ class ExtensionDiscoverListCommandTest extends \PHPUnit\Framework\TestCase
     /**
      * Helper function to create a ExtensionDiscoverCommand
      *
-     * @return  ExtensionDiscoverListCommand
-     *
      * @since   4.0.0
      */
     protected function createExtensionDiscoverListCommand(): ExtensionDiscoverListCommand

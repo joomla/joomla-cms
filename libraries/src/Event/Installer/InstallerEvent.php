@@ -77,8 +77,6 @@ abstract class InstallerEvent extends AbstractImmutableEvent
      *
      * @param   BaseModel  $value  The value to set
      *
-     * @return  BaseModel
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(BaseModel $value): BaseModel
@@ -91,8 +89,6 @@ abstract class InstallerEvent extends AbstractImmutableEvent
      *
      * @param   ?array  $value  The value to set
      *
-     * @return  ?array
-     *
      * @since  5.0.0
      */
     protected function onSetPackage(?array $value): ?array
@@ -103,8 +99,6 @@ abstract class InstallerEvent extends AbstractImmutableEvent
     /**
      * Getter for the model.
      *
-     * @return  BaseModel
-     *
      * @since  5.0.0
      */
     public function getModel(): BaseModel
@@ -114,8 +108,6 @@ abstract class InstallerEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the package.
-     *
-     * @return  ?array
      *
      * @since  5.0.0
      */
@@ -128,8 +120,6 @@ abstract class InstallerEvent extends AbstractImmutableEvent
      * Update the package.
      *
      * @param   ?array  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

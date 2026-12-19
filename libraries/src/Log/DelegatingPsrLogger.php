@@ -67,8 +67,6 @@ final class DelegatingPsrLogger extends AbstractLogger
      * @param   string  $message  The log message.
      * @param   array   $context  Additional message context.
      *
-     * @return  void
-     *
      * @since   3.8.0
      * @throws  InvalidArgumentException
      */

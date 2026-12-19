@@ -205,7 +205,6 @@ trait MultiFactorAuthenticationHandler
     /**
      * Does the current user need to complete MFA authentication before being allowed to access the site?
      *
-     * @return  boolean
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -255,7 +254,6 @@ trait MultiFactorAuthenticationHandler
     /**
      * Check whether we'll need to do a redirection to the Multi-factor Authentication captive page.
      *
-     * @return  boolean
      * @since 4.2.0
      */
     private function needsMultiFactorAuthenticationRedirection(): bool
@@ -329,7 +327,6 @@ trait MultiFactorAuthenticationHandler
      *
      * @param   bool  $onlyCaptive  Should I only check for the MFA captive page?
      *
-     * @return  boolean
      * @since   4.2.0
      */
     public function isMultiFactorAuthenticationPage(bool $onlyCaptive = false): bool
@@ -368,7 +365,6 @@ trait MultiFactorAuthenticationHandler
     /**
      * Does the user have a "don't show this again" flag?
      *
-     * @return  boolean
      * @since   4.2.0
      */
     private function hasRejectedMultiFactorAuthenticationSetup(): bool
@@ -397,7 +393,6 @@ trait MultiFactorAuthenticationHandler
     /**
      * Automatically migrates a user's legacy MFA records into the new Captive MFA format.
      *
-     * @return  void
      * @since 4.2.0
      */
     private function migrateFromLegacyMFA(): void

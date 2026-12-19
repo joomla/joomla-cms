@@ -78,8 +78,6 @@ class BeforePackageDownloadEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetUrl(string $value): string
@@ -92,8 +90,6 @@ class BeforePackageDownloadEvent extends AbstractImmutableEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetHeaders(array $value): array
@@ -104,8 +100,6 @@ class BeforePackageDownloadEvent extends AbstractImmutableEvent
     /**
      * Getter for the url.
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     public function getUrl(): string
@@ -115,8 +109,6 @@ class BeforePackageDownloadEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the headers.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -129,8 +121,6 @@ class BeforePackageDownloadEvent extends AbstractImmutableEvent
      * Update the url.
      *
      * @param   string  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */
@@ -145,8 +135,6 @@ class BeforePackageDownloadEvent extends AbstractImmutableEvent
      * Update the headers.
      *
      * @param   array  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

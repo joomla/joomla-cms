@@ -80,8 +80,6 @@ class AuthenticationEvent extends UserEvent
      *
      * @param   AuthenticationResponse  $value  The value to set
      *
-     * @return  AuthenticationResponse
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(AuthenticationResponse $value): AuthenticationResponse
@@ -93,8 +91,6 @@ class AuthenticationEvent extends UserEvent
      * Setter for the credentials argument.
      *
      * @param   array  $value  The value to set
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -108,8 +104,6 @@ class AuthenticationEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetOptions(array $value): array
@@ -119,8 +113,6 @@ class AuthenticationEvent extends UserEvent
 
     /**
      * Getter for the response.
-     *
-     * @return  AuthenticationResponse
      *
      * @since  5.0.0
      */
@@ -132,8 +124,6 @@ class AuthenticationEvent extends UserEvent
     /**
      * Getter for the credentials.
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getCredentials(): array
@@ -143,8 +133,6 @@ class AuthenticationEvent extends UserEvent
 
     /**
      * Getter for the options.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

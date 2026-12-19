@@ -43,8 +43,6 @@ final class Joomlaupdate extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -101,8 +99,6 @@ final class Joomlaupdate extends CMSPlugin implements SubscriberInterface
      * After update of an extension
      *
      * @param   AfterSaveEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since 5.4.0
      */

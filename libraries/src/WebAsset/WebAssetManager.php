@@ -152,8 +152,6 @@ class WebAssetManager implements WebAssetManagerInterface
     /**
      * Get associated registry instance
      *
-     * @return   WebAssetRegistry
-     *
      * @since  4.0.0
      */
     public function getRegistry(): WebAssetRegistry
@@ -440,8 +438,6 @@ class WebAssetManager implements WebAssetManagerInterface
      * @param   string  $type  The asset type, script or style
      * @param   string  $name  The asset name
      *
-     * @return  integer
-     *
      * @throws  UnknownAssetException  When Asset cannot be found
      *
      * @since  4.0.0
@@ -469,8 +465,6 @@ class WebAssetManager implements WebAssetManagerInterface
      * @param   string  $type  The asset type, script or style
      * @param   string  $name  The asset name
      *
-     * @return  boolean
-     *
      * @throws  UnknownAssetException  When Asset cannot be found
      *
      * @since  4.0.0
@@ -485,8 +479,6 @@ class WebAssetManager implements WebAssetManagerInterface
      *
      * @param   string  $type  Asset type, script or style
      * @param   string  $name  Asset name
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */
@@ -540,8 +532,6 @@ class WebAssetManager implements WebAssetManagerInterface
      *
      * @param   string  $type  Asset type, script or style
      * @param   string  $name  Asset name
-     *
-     * @return  WebAssetItemInterface
      *
      * @throws  UnknownAssetException  When Asset cannot be found
      *
@@ -611,8 +601,6 @@ class WebAssetManager implements WebAssetManagerInterface
      *
      * @param   WebAssetItem[]  $assets  The assets list
      *
-     * @return  array
-     *
      * @since  4.0.0
      */
     public function getInlineRelation(array $assets): array
@@ -678,8 +666,6 @@ class WebAssetManager implements WebAssetManagerInterface
      * @param   array                $attributes    Attributes for the asset
      * @param   array                $dependencies  Asset dependencies
      *
-     * @return  self
-     *
      * @since  4.0.0
      *
      * @throws \InvalidArgumentException
@@ -722,8 +708,6 @@ class WebAssetManager implements WebAssetManagerInterface
     /**
      * Lock the manager to prevent further modifications
      *
-     * @return self
-     *
      * @since  4.0.0
      */
     public function lock(): self
@@ -735,8 +719,6 @@ class WebAssetManager implements WebAssetManagerInterface
 
     /**
      * Get the manager state. A collection of registry files and active asset names (per type).
-     *
-     * @return array
      *
      * @since  4.0.0
      */
@@ -753,8 +735,6 @@ class WebAssetManager implements WebAssetManagerInterface
      *
      * @param   ?string        $type   The asset type, script or style
      * @param   ?WebAssetItem  $asset  The asset instance to which need to enable dependencies
-     *
-     * @return  self
      *
      * @since  4.0.0
      */
@@ -933,8 +913,6 @@ class WebAssetManager implements WebAssetManagerInterface
      *
      * @param   WebAssetItem[]  $assets  Asset instances
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     protected function getConnectionsGraph(array $assets): array
@@ -974,8 +952,6 @@ class WebAssetManager implements WebAssetManagerInterface
      * @param   boolean        $recursively    Whether to search for dependency recursively
      * @param   ?string        $recursionType  The type of initial item to prevent loop
      * @param   ?WebAssetItem  $recursionRoot  Initial item to prevent loop
-     *
-     * @return  array
      *
      * @throws  UnsatisfiedDependencyException When Dependency cannot be found
      *

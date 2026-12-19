@@ -33,8 +33,6 @@ trait ExtensionManagerTrait
      *
      * @param   string  $component  The component to boot.
      *
-     * @return  ComponentInterface
-     *
      * @since   4.0.0
      */
     public function bootComponent($component): ComponentInterface
@@ -54,8 +52,6 @@ trait ExtensionManagerTrait
      *
      * @param   string  $module           The module to boot
      * @param   string  $applicationName  The application name
-     *
-     * @return  ModuleInterface
      *
      * @since   4.0.0
      */
@@ -80,8 +76,6 @@ trait ExtensionManagerTrait
      *
      * @param   string  $plugin  The plugin name
      * @param   string  $type    The type of the plugin
-     *
-     * @return  PluginInterface
      *
      * @since   4.0.0
      */

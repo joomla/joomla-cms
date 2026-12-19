@@ -57,8 +57,6 @@ final class Blog extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since 5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -76,8 +74,6 @@ final class Blog extends CMSPlugin implements SubscriberInterface
      * Get an overview of the proposed sampledata.
      *
      * @param   GetOverviewEvent $event  Event instance
-     *
-     * @return  void
      *
      * @since  3.8.0
      */
@@ -101,8 +97,6 @@ final class Blog extends CMSPlugin implements SubscriberInterface
      * First step to enter the sampledata. Content.
      *
      * @param   AjaxEvent $event  Event instance
-     *
-     * @return  void
      *
      * @since  3.8.0
      */
@@ -810,8 +804,6 @@ final class Blog extends CMSPlugin implements SubscriberInterface
      *
      * @param   AjaxEvent $event  Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onAjaxSampledataApplyStep2(AjaxEvent $event): void
@@ -1368,8 +1360,6 @@ final class Blog extends CMSPlugin implements SubscriberInterface
      *
      * @param   AjaxEvent $event  Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onAjaxSampledataApplyStep3(AjaxEvent $event): void
@@ -1915,8 +1905,6 @@ final class Blog extends CMSPlugin implements SubscriberInterface
      * Final step to show completion of sampledata.
      *
      * @param   AjaxEvent $event  Event instance
-     *
-     * @return  void
      *
      * @since  4.0.0
      */

@@ -48,8 +48,6 @@ class Component implements ComponentInterface
      *
      * @param   CMSApplicationInterface  $application  The application
      *
-     * @return  DispatcherInterface
-     *
      * @since   4.0.0
      */
     public function getDispatcher(CMSApplicationInterface $application): DispatcherInterface

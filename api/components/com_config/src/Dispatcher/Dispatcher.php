@@ -26,8 +26,6 @@ class Dispatcher extends ApiDispatcher
     /**
      * Check if the user have the right access to the component config
      *
-     * @return  void
-     *
      * @since  6.2.1
      *
      * @throws  \Exception

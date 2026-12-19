@@ -45,8 +45,6 @@ abstract class ApplicationEvent extends AbstractImmutableEvent
      *
      * @param   AbstractApplication  $value  The value to set
      *
-     * @return  AbstractApplication
-     *
      * @since  5.0.0
      */
     final protected function onSetSubject(AbstractApplication $value): AbstractApplication
@@ -56,8 +54,6 @@ abstract class ApplicationEvent extends AbstractImmutableEvent
 
     /**
      * Get the event's application object
-     *
-     * @return  AbstractApplication
      *
      * @since  5.0.0
      */

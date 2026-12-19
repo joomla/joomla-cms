@@ -60,8 +60,6 @@ abstract class AbstractLogoutEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(array $value): array
@@ -74,8 +72,6 @@ abstract class AbstractLogoutEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetOptions(array $value): array
@@ -86,8 +82,6 @@ abstract class AbstractLogoutEvent extends UserEvent
     /**
      * Getter for the parameters.
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getParameters(): array
@@ -97,8 +91,6 @@ abstract class AbstractLogoutEvent extends UserEvent
 
     /**
      * Getter for the options.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

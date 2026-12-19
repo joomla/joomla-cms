@@ -268,8 +268,6 @@ abstract class HTMLHelper
     /**
      * Retrieves the service registry.
      *
-     * @return  Registry
-     *
      * @since   4.0.0
      */
     public static function getServiceRegistry(): Registry
@@ -362,7 +360,6 @@ abstract class HTMLHelper
      *                             detectDebug: Flag if debug mode is enabled to include uncompressed files (for css, js)
      *                               (boolean) - will enable debugging depends on site configuration, (1) - force debug On, (-1) - force debug Off;
      *
-     * @return string
      * @since  5.3.0
      */
     final public static function mediaPath(string $folder, string $file, array $options = []): string

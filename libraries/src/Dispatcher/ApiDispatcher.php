@@ -41,8 +41,6 @@ class ApiDispatcher extends ComponentDispatcher
     /**
      * Method to check component access permission
      *
-     * @return  void
-     *
      * @since   6.2.1
      *
      * @throws  NotAllowed

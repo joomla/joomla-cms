@@ -34,8 +34,6 @@ abstract class Bootstrap
      *
      * @param   string  $selector  Common class for the alerts
      *
-     * @return  void
-     *
      * @throws \Exception
      *
      * @since   3.0
@@ -73,8 +71,6 @@ abstract class Bootstrap
      * Add javascript support for Bootstrap buttons
      *
      * @param   string  $selector  Common class for the buttons
-     *
-     * @return  void
      *
      * @throws \Exception
      *
@@ -114,8 +110,6 @@ abstract class Bootstrap
      *
      * @param   string  $selector  Common class for the carousels.
      * @param   array   $params    An array of options for the carousel.
-     *
-     * @return  void
      *
      * @throws \Exception
      *
@@ -197,8 +191,6 @@ abstract class Bootstrap
      * @param   string    $selector  Common class for the collapse
      * @param   string[]  $params    Additional parameters - see below
      *
-     * @return  void
-     *
      * @throws \Exception
      *
      * @since   4.0.0
@@ -238,8 +230,6 @@ abstract class Bootstrap
      *
      * @param   string  $selector  Common class for the dropdowns
      * @param   array   $params    The options for the dropdowns
-     *
-     * @return  void
      *
      * @since   4.0.0
      *
@@ -283,8 +273,6 @@ abstract class Bootstrap
      * @param   string  $selector  The ID selector for the modal.
      * @param   array   $options   An array of options for the modal.
      *
-     * @return  void
-     *
      * @since   4.0.0
      *
      * Options for the modal can be:
@@ -325,8 +313,6 @@ abstract class Bootstrap
      *
      * @param   string  $selector  The ID selector for the offcanvas.
      * @param   array   $options   An array of options for the offcanvas.
-     *
-     * @return  void
      *
      * @since   4.0.0
      *
@@ -369,8 +355,6 @@ abstract class Bootstrap
      *
      * @param   string  $selector  Selector for the popover
      * @param   array   $options   The options for the popover
-     *
-     * @return  void
      *
      * @since   3.0
      *
@@ -438,8 +422,6 @@ abstract class Bootstrap
      * @param   string  $selector  The ID selector for the ScrollSpy element.
      * @param   array   $options   An array of options for the ScrollSpy.
      *
-     * @return  void
-     *
      * @since   3.0
      *
      * Options for the Scrollspy can be:
@@ -480,8 +462,6 @@ abstract class Bootstrap
      * @param   string  $selector  Common class for the tabs
      * @param   array   $options   Options for the tabs
      *
-     * @return  void
-     *
      * @throws \Exception
      *
      * @since   4.0.0
@@ -514,8 +494,6 @@ abstract class Bootstrap
      *
      * @param   string  $selector  The ID selector for the tooltip.
      * @param   array   $options   An array of options for the tooltip.
-     *
-     * @return  void
      *
      * @since   3.0
      *
@@ -581,8 +559,6 @@ abstract class Bootstrap
      * @param   string  $selector  Common class for the toasts
      * @param   array   $options   Options for the toasts
      *
-     * @return  void
-     *
      * @throws \Exception
      *
      * @since   4.0.0
@@ -621,8 +597,6 @@ abstract class Bootstrap
      *
      * @param   mixed  $debug  Is debugging mode on? [optional]
      *
-     * @return  void
-     *
      * @since   3.0
      *
      * @deprecated  4.0 will be removed in 7.0
@@ -649,8 +623,6 @@ abstract class Bootstrap
      * @param   boolean  $includeMainCss  If true, main bootstrap.css files are loaded
      * @param   string   $direction       rtl or ltr direction. If empty, ltr is assumed
      * @param   array    $attribs         Optional array of attributes to be passed to HTMLHelper::_('stylesheet')
-     *
-     * @return  void
      *
      * @since   3.0
      */
@@ -822,8 +794,6 @@ HTMLSTR;
      *
      * @param   string  $selector  The pane identifier. Expects a valid ID without the #!
      * @param   array   $params    The parameters for the pane
-     *
-     * @return  string
      *
      * @since   3.1
      */

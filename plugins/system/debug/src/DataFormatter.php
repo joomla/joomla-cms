@@ -27,8 +27,6 @@ class DataFormatter extends DebugBarDataFormatter
      * @param   string  $path         The path.
      * @param   string  $replacement  The replacement
      *
-     * @return string
-     *
      * @since 4.0.0
      */
     public function formatPath($path, $replacement = ''): string
@@ -40,8 +38,6 @@ class DataFormatter extends DebugBarDataFormatter
      * Format a string from back trace.
      *
      * @param   array  $call  The array to format
-     *
-     * @return string
      *
      * @since 4.0.0
      */

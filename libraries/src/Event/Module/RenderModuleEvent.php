@@ -61,8 +61,6 @@ abstract class RenderModuleEvent extends ModuleEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -75,8 +73,6 @@ abstract class RenderModuleEvent extends ModuleEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetAttributes(array $value): array
@@ -87,8 +83,6 @@ abstract class RenderModuleEvent extends ModuleEvent
     /**
      * Getter for the subject argument.
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     public function getModule(): object
@@ -98,8 +92,6 @@ abstract class RenderModuleEvent extends ModuleEvent
 
     /**
      * Getter for the attributes argument.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -112,8 +104,6 @@ abstract class RenderModuleEvent extends ModuleEvent
      * Update the attributes.
      *
      * @param   array  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

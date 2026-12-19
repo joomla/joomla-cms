@@ -38,8 +38,6 @@ trait AjaxHandlerLogin
      *
      * @param   AjaxLogin  $event  The event we are handling
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onAjaxWebauthnLogin(AjaxLogin $event): void
@@ -135,7 +133,6 @@ trait AjaxHandlerLogin
      *
      * @param   int   $userId   The user ID to log in
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -252,8 +249,6 @@ trait AjaxHandlerLogin
     /**
      * Returns a (blank) Joomla! authentication response
      *
-     * @return  AuthenticationResponse
-     *
      * @since   4.2.0
      */
     private function getAuthenticationResponseObject(): AuthenticationResponse
@@ -268,8 +263,6 @@ trait AjaxHandlerLogin
      * Have Joomla! process a login failure
      *
      * @param   AuthenticationResponse   $response   The Joomla! auth response object
-     *
-     * @return  boolean
      *
      * @since   4.2.0
      */

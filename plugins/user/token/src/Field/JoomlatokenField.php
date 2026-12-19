@@ -89,7 +89,6 @@ class JoomlatokenField extends TextField
      *
      * @param   string  $tokenSeed  The token seed data stored in the database
      *
-     * @return  string
      * @since   4.0.0
      */
     private function getTokenForDisplay(string $tokenSeed): string

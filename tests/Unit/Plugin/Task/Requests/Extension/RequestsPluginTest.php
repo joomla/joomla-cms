@@ -49,8 +49,6 @@ class RequestsPluginTest extends UnitTestCase
     /**
      * Setup
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     public function setUp(): void
@@ -66,8 +64,6 @@ class RequestsPluginTest extends UnitTestCase
     /**
      * Cleanup
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     public function tearDown(): void
@@ -81,8 +77,6 @@ class RequestsPluginTest extends UnitTestCase
      * Asserts that the response was saved exactly once, as a .txt file with a random part in the name
      *
      * @param   string  $expected  The expected content of the file
-     *
-     * @return  void
      *
      * @since   6.2.1
      */

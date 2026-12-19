@@ -34,8 +34,6 @@ final class Fields extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -104,8 +102,6 @@ final class Fields extends CMSPlugin implements SubscriberInterface
      * The save event.
      *
      * @param   Model\AfterSaveEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   3.7.0
      */
@@ -181,8 +177,6 @@ final class Fields extends CMSPlugin implements SubscriberInterface
      *
      * @param   User\AfterSaveEvent  $event  The event object
      *
-     * @return  void
-     *
      * @since   3.7.0
      */
     public function onUserAfterSave(User\AfterSaveEvent $event): void
@@ -220,8 +214,6 @@ final class Fields extends CMSPlugin implements SubscriberInterface
      *
      * @param   Model\AfterDeleteEvent  $event  The event object
      *
-     * @return  void
-     *
      * @since   3.7.0
      */
     public function onContentAfterDelete(Model\AfterDeleteEvent $event): void
@@ -252,8 +244,6 @@ final class Fields extends CMSPlugin implements SubscriberInterface
      * The user delete event.
      *
      * @param   User\AfterDeleteEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   3.7.0
      */

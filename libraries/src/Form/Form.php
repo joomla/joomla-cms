@@ -1884,8 +1884,6 @@ class Form implements CurrentUserInterface
      * @param string    $value       The value of the input
      * @param string[]  $attributes  Optional attributes of the input, in format [name => value]
      *
-     * @return static
-     *
      * @since  5.3.0
      */
     public function addControlField(string $name, string $value = '', array $attributes = []): static
@@ -1903,8 +1901,6 @@ class Form implements CurrentUserInterface
      *
      * @param string $name  The name of the input
      *
-     * @return static
-     *
      * @since  5.3.0
      */
     public function removeControlField(string $name): static
@@ -1917,8 +1913,6 @@ class Form implements CurrentUserInterface
     /**
      * Return array of control fields
      *
-     * @return array
-     *
      * @since  5.3.0
      */
     public function getControlFields(): array
@@ -1928,8 +1922,6 @@ class Form implements CurrentUserInterface
 
     /**
      * Render control fields
-     *
-     * @return string
      *
      * @since  5.3.0
      */

@@ -271,7 +271,6 @@ class MfaTable extends Table implements CurrentUserInterface, UserFactoryAwareIn
     /**
      * Decrypt the possibly encrypted options
      *
-     * @return void
      * @since 4.2.0
      */
     private function decryptOptions(): void
@@ -298,7 +297,6 @@ class MfaTable extends Table implements CurrentUserInterface, UserFactoryAwareIn
     /**
      * If this record is set to be the default, unset the default flag from the other records for the same user.
      *
-     * @return void
      * @since 4.2.0
      */
     private function switchDefaultRecord(): void
@@ -325,7 +323,6 @@ class MfaTable extends Table implements CurrentUserInterface, UserFactoryAwareIn
     /**
      * Regenerate backup code is the flag is set.
      *
-     * @return void
      * @throws \Exception
      * @since 4.2.0
      */
@@ -345,7 +342,6 @@ class MfaTable extends Table implements CurrentUserInterface, UserFactoryAwareIn
      *
      * @param   int|array  $pk  The promary key of the deleted record
      *
-     * @return void
      * @since 4.2.0
      */
     private function afterDelete($pk): void
@@ -405,8 +401,6 @@ class MfaTable extends Table implements CurrentUserInterface, UserFactoryAwareIn
      * Get the number of MFA records for a give user ID
      *
      * @param   int  $userId  The user ID to check
-     *
-     * @return  integer
      *
      * @since 4.2.0
      */

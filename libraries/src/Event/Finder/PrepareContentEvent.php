@@ -37,8 +37,6 @@ class PrepareContentEvent extends AbstractFinderEvent
      *
      * @param   Result  $value  The value to set
      *
-     * @return  Result
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(Result $value): Result
@@ -48,8 +46,6 @@ class PrepareContentEvent extends AbstractFinderEvent
 
     /**
      * Getter for the item.
-     *
-     * @return  Result
      *
      * @since  5.0.0
      */

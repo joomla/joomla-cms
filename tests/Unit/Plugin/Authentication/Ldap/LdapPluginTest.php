@@ -311,8 +311,6 @@ class LdapPluginTest extends UnitTestCase
     /**
      * Creates a dummy Ldap factory.
      *
-     * @return  LdapFactoryInterface
-     *
      * @since   4.3.0
      */
     private function createFactory(bool $failBind = false, bool $failQuery = false, bool $hasEntry = true): LdapFactoryInterface

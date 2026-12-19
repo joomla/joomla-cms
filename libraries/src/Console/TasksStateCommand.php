@@ -162,8 +162,6 @@ class TasksStateCommand extends AbstractCommand
      * @param   InputInterface   $input   The input to inject into the command.
      * @param   OutputInterface  $output  The output to inject into the command.
      *
-     * @return  void
-     *
      * @since  4.1.0
      */
     private function configureIO(InputInterface $input, OutputInterface $output): void
@@ -173,8 +171,6 @@ class TasksStateCommand extends AbstractCommand
 
     /**
      * Configure the command.
-     *
-     * @return  void
      *
      * @since   4.1.0
      */

@@ -74,8 +74,6 @@ class StylesController extends ApiController
      *
      * @param   array  $data  An array of input data.
      *
-     * @return  array
-     *
      * @since   4.0.0
      * @throws  InvalidParameterException
      */

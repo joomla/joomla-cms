@@ -28,8 +28,6 @@ trait MVCFactoryServiceTrait
     /**
      * Get the factory.
      *
-     * @return  MVCFactoryInterface
-     *
      * @since   4.0.0
      * @throws  \UnexpectedValueException May be thrown if the factory has not been set.
      */

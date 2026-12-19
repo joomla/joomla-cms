@@ -33,8 +33,6 @@ final class Basic extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -46,8 +44,6 @@ final class Basic extends CMSPlugin implements SubscriberInterface
      * This method should handle any authentication and report back to the subject
      *
      * @param   AuthenticationEvent  $event    Authentication event
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

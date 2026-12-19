@@ -84,8 +84,6 @@ class ExtensionInstallCommand extends AbstractCommand
      * @param   InputInterface   $input   Console Input
      * @param   OutputInterface  $output  Console Output
      *
-     * @return void
-     *
      * @since 4.0.0
      *
      */
@@ -97,8 +95,6 @@ class ExtensionInstallCommand extends AbstractCommand
 
     /**
      * Initialise the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -123,8 +119,6 @@ class ExtensionInstallCommand extends AbstractCommand
      * Used for installing extension from a path
      *
      * @param   string  $path  Path to the extension zip file
-     *
-     * @return boolean
      *
      * @since 4.0.0
      *
@@ -159,8 +153,6 @@ class ExtensionInstallCommand extends AbstractCommand
      * Used for installing extension from a URL
      *
      * @param   string  $url  URL to the extension zip file
-     *
-     * @return boolean
      *
      * @since 4.0.0
      *

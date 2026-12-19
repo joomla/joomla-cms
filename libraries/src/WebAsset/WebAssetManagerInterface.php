@@ -28,8 +28,6 @@ interface WebAssetManagerInterface
      * @param   string  $type  Asset type, script or style etc
      * @param   string  $name  The asset name
      *
-     * @return self
-     *
      * @throws  UnknownAssetException  When Asset cannot be found
      * @throws  InvalidActionException When the Manager already attached to a Document
      *
@@ -43,8 +41,6 @@ interface WebAssetManagerInterface
      * @param   string  $type  Asset type, script or style etc
      * @param   string  $name  The asset name
      *
-     * @return self
-     *
      * @throws  UnknownAssetException  When Asset cannot be found
      * @throws  InvalidActionException When the Manager already attached to a Document
      *
@@ -57,8 +53,6 @@ interface WebAssetManagerInterface
      *
      * @param   string  $type  Asset type, script or style etc
      * @param   string  $name  The asset name
-     *
-     * @return  boolean
      *
      * @throws  UnknownAssetException  When Asset cannot be found
      *

@@ -102,8 +102,6 @@ class TasksModel extends ListModel
     /**
      * Method to create a query for a list of items.
      *
-     * @return  QueryInterface
-     *
      * @since  4.1.0
      * @throws \Exception
      */
@@ -401,8 +399,6 @@ class TasksModel extends ListModel
      *
      * @param   array  $items  Array of items, passed by reference
      *
-     * @return void
-     *
      * @since  4.1.0
      * @throws \Exception
      */
@@ -423,7 +419,6 @@ class TasksModel extends ListModel
      * @param   string  $ordering   Field to order/sort list by
      * @param   string  $direction  Direction in which to sort list
      *
-     * @return void
      * @since  4.1.0
      */
     protected function populateState($ordering = 'a.next_execution', $direction = 'ASC'): void
@@ -475,7 +470,6 @@ class TasksModel extends ListModel
      *
      * @param   Date  $time  The next execution time to check against
      *
-     * @return boolean
      * @since  4.4.0
      */
     public function hasDueTasks(Date $time): bool

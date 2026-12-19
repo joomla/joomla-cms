@@ -58,8 +58,6 @@ class PrepareDomEvent extends CustomFieldsEvent
      *
      * @param   \DOMElement  $value  The value to set
      *
-     * @return  \DOMElement
-     *
      * @since  5.0.0
      */
     protected function onSetFieldset(\DOMElement $value): \DOMElement
@@ -72,8 +70,6 @@ class PrepareDomEvent extends CustomFieldsEvent
      *
      * @param   Form  $value  The value to set
      *
-     * @return  Form
-     *
      * @since  5.0.0
      */
     protected function onSetForm(Form $value): Form
@@ -83,8 +79,6 @@ class PrepareDomEvent extends CustomFieldsEvent
 
     /**
      * Getter for the field.
-     *
-     * @return  object
      *
      * @since  5.0.0
      */
@@ -96,8 +90,6 @@ class PrepareDomEvent extends CustomFieldsEvent
     /**
      * Getter for the fieldset.
      *
-     * @return  \DOMElement
-     *
      * @since  5.0.0
      */
     public function getFieldset(): \DOMElement
@@ -107,8 +99,6 @@ class PrepareDomEvent extends CustomFieldsEvent
 
     /**
      * Getter for the form.
-     *
-     * @return  Form
      *
      * @since  5.0.0
      */

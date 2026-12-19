@@ -29,8 +29,6 @@ trait MVCFactoryAwareTrait
     /**
      * Returns the MVC factory.
      *
-     * @return  MVCFactoryInterface
-     *
      * @since   4.0.0
      * @throws  \UnexpectedValueException
      */

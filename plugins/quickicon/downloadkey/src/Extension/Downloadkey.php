@@ -36,8 +36,6 @@ final class Downloadkey extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.3.0
      */
     public static function getSubscribedEvents(): array
@@ -52,8 +50,6 @@ final class Downloadkey extends CMSPlugin implements SubscriberInterface
      * via AJAX and displays a notification when such updates are found.
      *
      * @param   QuickIconsEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -119,7 +115,6 @@ final class Downloadkey extends CMSPlugin implements SubscriberInterface
      *
      * If 'supported' is non-zero and 'missing' is also non-zero you need to enter one or more download keys.
      *
-     * @return  array
      * @since   4.0.0
      */
     private function getMissingDownloadKeyInfo(): array

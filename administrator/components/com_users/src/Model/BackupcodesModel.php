@@ -71,7 +71,6 @@ class BackupcodesModel extends BaseDatabaseModel
      *
      * @param   ?User  $user  Which user to generate codes for?
      *
-     * @return void
      * @throws \Exception
      * @since 4.2.0
      */
@@ -100,7 +99,6 @@ class BackupcodesModel extends BaseDatabaseModel
      * @param   array  $codes   An array of exactly 10 elements
      * @param   ?User  $user    The user for which to save the backup codes
      *
-     * @return  boolean
      * @throws  \Exception
      * @since 4.2.0
      */
@@ -202,7 +200,6 @@ class BackupcodesModel extends BaseDatabaseModel
      * @param   string  $code   The code to check
      * @param   ?User   $user   The user to check against
      *
-     * @return  boolean
      * @throws  \Exception
      * @since 4.2.0
      */

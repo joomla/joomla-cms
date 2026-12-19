@@ -45,8 +45,6 @@ class CaptchaSetupEvent extends AbstractImmutableEvent
      *
      * @param   CaptchaRegistry  $value  The value to set
      *
-     * @return  CaptchaRegistry
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(CaptchaRegistry $value): CaptchaRegistry
@@ -56,8 +54,6 @@ class CaptchaSetupEvent extends AbstractImmutableEvent
 
     /**
      * Returns Captcha Registry instance.
-     *
-     * @return  CaptchaRegistry
      *
      * @since  5.0.0
      */

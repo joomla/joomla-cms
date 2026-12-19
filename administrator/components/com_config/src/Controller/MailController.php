@@ -31,8 +31,6 @@ class MailController extends BaseController
     /**
      * Redirects an authorized administrator to the provider authorization endpoint.
      *
-     * @return  void
-     *
      * @since   6.2.0
      */
     public function oauth2auth(): void
@@ -79,8 +77,6 @@ class MailController extends BaseController
 
     /**
      * Processes the OAuth2 callback and stores the received refresh token.
-     *
-     * @return  void
      *
      * @since   6.2.0
      */
@@ -231,8 +227,6 @@ class MailController extends BaseController
     /**
      * Checks whether the configured OAuth2 refresh token can be exchanged successfully.
      *
-     * @return  void
-     *
      * @since   6.2.0
      */
     public function oauth2checktoken(): void
@@ -309,8 +303,6 @@ class MailController extends BaseController
      *
      * @param array<string, string>  $providerConfig OAuth2 provider configuration.
      * @param string                 $state          OAuth2 state value.
-     *
-     * @return  Client
      *
      * @since   6.2.0
      */

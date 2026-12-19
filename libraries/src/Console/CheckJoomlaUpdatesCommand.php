@@ -63,8 +63,6 @@ class CheckJoomlaUpdatesCommand extends AbstractCommand
     /**
      * Initialise the command.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function configure(): void
@@ -113,8 +111,6 @@ class CheckJoomlaUpdatesCommand extends AbstractCommand
      * Sets the Update Information
      *
      * @param   null  $info  stores update Information
-     *
-     * @return void
      *
      * @since 4.0.0
      */

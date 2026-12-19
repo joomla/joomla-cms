@@ -33,8 +33,6 @@ abstract class ChangeStateEvent extends ModelEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(array $value): array
@@ -47,8 +45,6 @@ abstract class ChangeStateEvent extends ModelEvent
      *
      * @param   int  $value  The value to set
      *
-     * @return  int
-     *
      * @since  5.0.0
      */
     protected function onSetValue($value): int
@@ -59,8 +55,6 @@ abstract class ChangeStateEvent extends ModelEvent
     /**
      * Getter for the list of primary keys.
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getPks(): array
@@ -70,8 +64,6 @@ abstract class ChangeStateEvent extends ModelEvent
 
     /**
      * Getter for the value state.
-     *
-     * @return  integer
      *
      * @since  5.0.0
      */

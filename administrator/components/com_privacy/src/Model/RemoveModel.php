@@ -213,8 +213,6 @@ class RemoveModel extends BaseDatabaseModel implements UserFactoryAwareInterface
     /**
      * Method to fetch an instance of the action log model.
      *
-     * @return  ActionlogModel
-     *
      * @since   4.0.0
      */
     private function getActionlogModel(): ActionlogModel

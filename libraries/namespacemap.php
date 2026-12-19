@@ -176,8 +176,6 @@ class JNamespacePsr4Map
      *
      * @param   string  $type  The extension type
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     private function getNamespaces(string $type): array
@@ -255,8 +253,6 @@ class JNamespacePsr4Map
      * Returns an array of extensions with their respective paths as keys and manifest paths as values.
      *
      * @param   string  $type  The extension type
-     *
-     * @return  array
      *
      * @since   4.3.0
      */

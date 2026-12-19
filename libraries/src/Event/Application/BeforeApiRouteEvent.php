@@ -44,8 +44,6 @@ class BeforeApiRouteEvent extends ApplicationEvent
      *
      * @param   ApiRouter  $value  The value to set
      *
-     * @return  ApiRouter
-     *
      * @since  5.0.0
      */
     protected function onSetRouter(ApiRouter $value): ApiRouter
@@ -55,8 +53,6 @@ class BeforeApiRouteEvent extends ApplicationEvent
 
     /**
      * Get the event's document object
-     *
-     * @return  ApiRouter
      *
      * @since  5.0.0
      */

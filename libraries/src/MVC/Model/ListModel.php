@@ -153,8 +153,6 @@ class ListModel extends BaseDatabaseModel implements FormFactoryAwareInterface, 
     /**
      * Is this an empty state, I.e: no items of this type regardless of the searched for states.
      *
-     * @return boolean
-     *
      * @throws \Exception
      *
      * @since 4.0.0
@@ -213,8 +211,6 @@ class ListModel extends BaseDatabaseModel implements FormFactoryAwareInterface, 
 
     /**
      * Validates a column name against the list of valid columns defined in the model
-     *
-     * @return bool
      *
      * @since   5.4.4
      */

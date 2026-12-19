@@ -47,8 +47,6 @@ class PrepareFormEvent extends AbstractImmutableEvent
      *
      * @param   Form  $value  The value to set
      *
-     * @return  Form
-     *
      * @since   5.0.0
      */
     protected function onSetSubject(Form $value): Form
@@ -58,8 +56,6 @@ class PrepareFormEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the form argument.
-     *
-     * @return  Form
      *
      * @since   5.0.0
      */

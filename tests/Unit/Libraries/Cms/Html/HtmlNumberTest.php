@@ -26,8 +26,6 @@ class HtmlNumberTest extends UnitTestCase
     /**
      * Test...
      *
-     * @return  array
-     *
      * @since   3.1
      */
     public static function dataTestBytes(): array

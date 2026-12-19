@@ -186,7 +186,6 @@ abstract class Mfa
      *
      * @param   User|null  $user  The user you want to know if we're allowed to edit
      *
-     * @return  boolean
      * @throws  \Exception
      * @since 4.2.0
      */
@@ -225,7 +224,6 @@ abstract class Mfa
      *
      * @param   User|null  $user  The user being queried.
      *
-     * @return  boolean
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -328,7 +326,6 @@ abstract class Mfa
      *
      * @param   User  $user  The user to check
      *
-     * @return  boolean
      * @throws  \Exception
      *
      * @since   6.1.4
@@ -356,7 +353,6 @@ abstract class Mfa
      *
      * @param   User|null  $user  The user to be configured
      *
-     * @return  boolean
      * @throws  \Exception
      * @since 4.2.0
      */

@@ -21,8 +21,6 @@ interface StringableInterface
     /**
      * To String magick.
      *
-     * @return string
-     *
      * @since  5.3.0
      */
     public function __toString(): string;

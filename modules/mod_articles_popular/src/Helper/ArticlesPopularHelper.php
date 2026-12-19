@@ -144,8 +144,6 @@ class ArticlesPopularHelper
      * @param   object     $item   The article to prepare
      * @param   \stdClass  $params  The model item
      *
-     * @return  object
-     *
      * @since   4.3.0
      */
     private function prepareItem($item, $params): object

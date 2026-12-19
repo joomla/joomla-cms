@@ -27,8 +27,6 @@ class Dispatcher extends ApiDispatcher
     /**
      * Categories have to check for extension permission
      *
-     * @return  void
-     *
      * @throws  NotAllowed
      */
     protected function checkAccess(): void

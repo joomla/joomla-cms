@@ -132,8 +132,6 @@ class Workflow
      *
      * @param   integer  $value  The condition ID
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getConditionName(int $value): string
@@ -343,8 +341,6 @@ class Workflow
      *
      * @param   integer[]  $pks           The item IDs, which should use the transition
      * @param   integer    $transitionId  The transition which should be executed
-     *
-     * @return  boolean
      */
     public function executeTransition(array $pks, int $transitionId): bool
     {
@@ -426,8 +422,6 @@ class Workflow
      * @param   integer  $pk     ID of the item
      * @param   integer  $state  ID of state
      *
-     * @return  boolean
-     *
      * @since  4.0.0
      */
     public function createAssociation(int $pk, int $state): bool
@@ -462,8 +456,6 @@ class Workflow
      * @param   array    $pks    An Array of item IDs which should be changed
      * @param   integer  $state  The new state ID
      *
-     * @return  boolean
-     *
      * @since  4.0.0
      */
     public function updateAssociations(array $pks, int $state): bool
@@ -493,8 +485,6 @@ class Workflow
      *
      * @param   integer[]  $pks  ID of content
      *
-     * @return  boolean
-     *
      * @since  4.0.0
      */
     public function deleteAssociation(array $pks): bool
@@ -522,8 +512,6 @@ class Workflow
      * Loads an existing association item with state and item ID
      *
      * @param   integer  $itemId  The item ID to load
-     *
-     * @return  \stdClass|null
      *
      * @since  4.0.0
      */

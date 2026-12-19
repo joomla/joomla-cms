@@ -26,8 +26,6 @@ final class Skipto extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -41,8 +39,6 @@ final class Skipto extends CMSPlugin implements SubscriberInterface
      * Add the skipto navigation menu.
      *
      * @param   AfterDispatchEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

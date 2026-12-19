@@ -51,8 +51,6 @@ abstract class FieldsPlugin extends CMSPlugin
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array

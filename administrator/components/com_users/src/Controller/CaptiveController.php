@@ -64,7 +64,6 @@ class CaptiveController extends BaseController implements UserFactoryAwareInterf
      * @param   boolean        $cachable   Ignored. This page is never cached.
      * @param   boolean|array  $urlparams  Ignored. This page is never cached.
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */

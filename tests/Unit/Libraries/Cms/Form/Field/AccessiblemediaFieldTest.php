@@ -238,8 +238,6 @@ class AccessiblemediaFieldTest extends \PHPUnit\Framework\TestCase
     /**
      * Data provider for testSetupEscapesFormSource
      *
-     * @return  array
-     *
      * @since   6.2.1
      */
     public static function formSourceProvider(): array
@@ -276,8 +274,6 @@ class AccessiblemediaFieldTest extends \PHPUnit\Framework\TestCase
      * @param   string  $attribute   The attribute of the generated subform field to check
      * @param   string  $expected    The expected attribute value
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[TestDox('setup escapes the parameters in the form source: $_dataName')]
@@ -305,8 +301,6 @@ class AccessiblemediaFieldTest extends \PHPUnit\Framework\TestCase
 
     /**
      * Helper function to create a AccessiblemediaField
-     *
-     * @return  AccessiblemediaField
      *
      * @since   4.0.0
      */

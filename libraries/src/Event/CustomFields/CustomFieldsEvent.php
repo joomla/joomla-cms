@@ -62,8 +62,6 @@ abstract class CustomFieldsEvent extends AbstractImmutableEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object

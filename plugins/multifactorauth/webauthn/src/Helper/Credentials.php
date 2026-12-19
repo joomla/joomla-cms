@@ -44,7 +44,6 @@ abstract class Credentials
      *
      * @param   User   $user   The Joomla user to create the public key for
      *
-     * @return  string
      * @throws  \Exception  On error
      * @since   4.2.0
      */
@@ -81,7 +80,6 @@ abstract class Credentials
      *
      * @param   string   $data   The JSON-encoded data returned by the browser during the authentication flow
      *
-     * @return  ?PublicKeyCredentialSource
      * @throws  \Exception  When something does not check out
      * @since   4.2.0
      */
@@ -128,7 +126,6 @@ abstract class Credentials
      *
      * @param   int  $userId  The user ID to create a WebAuthn PK for
      *
-     * @return  string
      * @throws  \Exception  On error
      * @since   4.2.0
      */
@@ -158,7 +155,6 @@ abstract class Credentials
      *
      * @param   string   $response   Base64-encoded response
      *
-     * @return  void
      * @throws  \Exception  When something does not check out.
      * @since   4.2.0
      */
@@ -240,7 +236,6 @@ abstract class Credentials
      *
      * @param   User   $user  The user to get an entity for
      *
-     * @return  PublicKeyCredentialUserEntity
      * @since   4.2.0
      */
     private static function getUserEntity(User $user): PublicKeyCredentialUserEntity
@@ -258,7 +253,6 @@ abstract class Credentials
      *
      * @param   int|null  $userId  The user ID holding the list of valid authenticators
      *
-     * @return  Server
      * @since   4.2.0
      */
     private static function getWebauthnServer(?int $userId): Server

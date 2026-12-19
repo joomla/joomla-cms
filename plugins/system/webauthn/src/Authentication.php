@@ -131,8 +131,6 @@ final class Authentication
     /**
      * Returns the Public Key credential source repository object
      *
-     * @return  PublicKeyCredentialSourceRepository|null
-     *
      * @since   4.2.0
      */
     public function getCredentialsRepository(): ?PublicKeyCredentialSourceRepository
@@ -142,8 +140,6 @@ final class Authentication
 
     /**
      * Returns the authenticator metadata repository object
-     *
-     * @return  MetadataStatementRepository|null
      *
      * @since   4.2.0
      */
@@ -160,8 +156,6 @@ final class Authentication
      * The PK creation options and the user ID are stored in the session.
      *
      * @param   User  $user  The Joomla user to create the public key for
-     *
-     * @return  PublicKeyCredentialCreationOptions
      *
      * @throws  \Exception
      * @since   4.2.0
@@ -205,8 +199,6 @@ final class Authentication
      *
      * @param   User  $user  The Joomla user to get the PK request options for
      *
-     * @return  ?PublicKeyCredentialRequestOptions
-     *
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -232,8 +224,6 @@ final class Authentication
      *
      * @param   string  $data  The data
      * @param   User    $user  The user we are trying to log in
-     *
-     * @return  PublicKeyCredentialSource
      *
      * @throws \Exception
      * @since   4.2.0
@@ -281,8 +271,6 @@ final class Authentication
      * returned data from the browser.
      *
      * @param   string  $data  The data
-     *
-     * @return  PublicKeyCredentialSource
      *
      * @throws  \Exception
      * @since   4.2.0
@@ -333,7 +321,6 @@ final class Authentication
     /**
      * Get the authentiactor attestation support.
      *
-     * @return  boolean
      * @since   4.2.0
      */
     public function hasAttestationSupport(): bool
@@ -348,7 +335,6 @@ final class Authentication
      *
      * @param   bool  $attestationSupport  The desired setting
      *
-     * @return  void
      * @since   4.2.0
      */
     public function setAttestationSupport(bool $attestationSupport): void
@@ -359,8 +345,6 @@ final class Authentication
     /**
      * Try to find the site's favicon in the site's root, images, media, templates or current
      * template directory.
-     *
-     * @return  string|null
      *
      * @since   4.2.0
      */
@@ -413,8 +397,6 @@ final class Authentication
      * Returns a User Entity object given a Joomla user
      *
      * @param   User  $user  The Joomla user to get the user entity for
-     *
-     * @return  PublicKeyCredentialUserEntity
      *
      * @since   4.2.0
      */
@@ -478,8 +460,6 @@ final class Authentication
      * If they do not exist or are corrupt it is a hacking attempt and we politely tell the
      * attacker to go away.
      *
-     * @return  PublicKeyCredentialRequestOptions
-     *
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -511,7 +491,6 @@ final class Authentication
     /**
      * Get the WebAuthn library's Server object which facilitates WebAuthn operations
      *
-     * @return  Server
      * @throws  \Exception
      * @since    4.2.0
      */

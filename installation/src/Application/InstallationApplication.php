@@ -317,8 +317,6 @@ final class InstallationApplication extends CMSApplication
      * complete and to run the follow-up actions (installing languages, removing the installation folder).
      * Development builds are exempt so that the installation can be repeated.
      *
-     * @return  boolean
-     *
      * @since   6.2.1
      */
     private function isInstallerAllowed(): bool
@@ -579,8 +577,6 @@ final class InstallationApplication extends CMSApplication
 
     /**
      * Initialise the template.
-     *
-     * @return  void
      *
      * @since   6.1.0
      */

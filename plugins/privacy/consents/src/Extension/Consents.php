@@ -27,8 +27,6 @@ final class Consents extends PrivacyPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -44,8 +42,6 @@ final class Consents extends PrivacyPlugin implements SubscriberInterface
      * This event will collect data for the core `#__privacy_consents` table
      *
      * @param   ExportRequestEvent  $event  The request event
-     *
-     * @return  void
      *
      * @since   3.9.0
      */

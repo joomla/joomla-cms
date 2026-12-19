@@ -848,8 +848,6 @@ class TagsHelper extends CMSHelper
      *                                    This flag takes precedence before $remove.
      * @param   boolean         $remove   Flag indicating if the tags in $newTags should be removed.
      *
-     * @return  boolean
-     *
      * @since   6.0.0
      */
     public function postStore(TableInterface $table, array $newTags = [], bool $replace = true, bool $remove = false): bool

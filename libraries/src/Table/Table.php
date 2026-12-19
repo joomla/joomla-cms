@@ -572,8 +572,6 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
     /**
      * Get the database.
      *
-     * @return  DatabaseInterface
-     *
      * @since   5.4.0
      * @throws  DatabaseNotFoundException May be thrown if the database has not been set.
      *
@@ -588,8 +586,6 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
      * Set the database.
      *
      * @param   DatabaseInterface  $db  The database.
-     *
-     * @return  void
      *
      * @since   5.4.0
      *

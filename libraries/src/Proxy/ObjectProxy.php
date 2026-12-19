@@ -53,8 +53,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
      *
      * @param mixed $key  The key name to read
      *
-     * @return mixed
-     *
      * @since  5.0.0
      */
     public function __get($key): mixed
@@ -68,8 +66,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
      * @param mixed $key    The key name to write
      * @param mixed $value  The value to write
      *
-     * @return void
-     *
      * @since  5.0.0
      */
     public function __set($key, $value): void
@@ -79,8 +75,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return mixed
      *
      * @since  5.0.0
      */
@@ -92,8 +86,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
     /**
      * Implementation of Iterator interface
      *
-     * @return mixed
-     *
      * @since  5.0.0
      */
     public function key(): mixed
@@ -103,8 +95,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return void
      *
      * @since  5.0.0
      */
@@ -116,8 +106,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
     /**
      * Implementation of Iterator interface
      *
-     * @return void
-     *
      * @since  5.0.0
      */
     public function rewind(): void
@@ -127,8 +115,6 @@ class ObjectProxy implements ProxyInterface, \Iterator
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return boolean
      *
      * @since  5.0.0
      */

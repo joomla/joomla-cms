@@ -91,8 +91,6 @@ class WebAssetRegistryAssetChanged extends AbstractEvent
     /**
      * Return modified asset
      *
-     * @return  WebAssetItemInterface
-     *
      * @since  4.0.0
      */
     public function getAsset(): WebAssetItemInterface
@@ -103,8 +101,6 @@ class WebAssetRegistryAssetChanged extends AbstractEvent
     /**
      * Return a type of modified asset
      *
-     * @return  string
-     *
      * @since  4.0.0
      */
     public function getAssetType(): string
@@ -114,8 +110,6 @@ class WebAssetRegistryAssetChanged extends AbstractEvent
 
     /**
      * Return a type of changes: new, remove, override
-     *
-     * @return  string
      *
      * @since  4.0.0
      */

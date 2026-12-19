@@ -46,8 +46,6 @@ class LogModel extends AdminModel
      * @param   string  $prefix   The class prefix. Optional.
      * @param   array   $options  Configuration array for model. Optional.
      *
-     * @return Table
-     *
      * @since  5.3.0
      * @throws \Exception
      */

@@ -32,8 +32,6 @@ trait CacheControllerFactoryAwareTrait
     /**
      * Get the CacheControllerFactoryInterface.
      *
-     * @return  CacheControllerFactoryInterface
-     *
      * @since   4.2.0
      */
     protected function getCacheControllerFactory(): CacheControllerFactoryInterface
@@ -54,8 +52,6 @@ trait CacheControllerFactoryAwareTrait
      * Set the cache controller factory to use.
      *
      * @param   ?CacheControllerFactoryInterface  $cacheControllerFactory  The cache controller factory to use.
-     *
-     * @return  void
      *
      * @since   4.2.0
      */

@@ -69,8 +69,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since 5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -92,8 +90,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * Get an overview of the proposed sampledata.
      *
      * @param  GetOverviewEvent $event Event instance
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -117,8 +113,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * First step to enable the Language filter plugin.
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -174,8 +168,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onAjaxSampledataApplyStep2(AjaxEvent $event): void
@@ -218,8 +210,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * Third step to make sure all content languages are published
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -267,8 +257,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * Fourth step to create Menus and list all categories menu items
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -332,8 +320,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onAjaxSampledataApplyStep5(AjaxEvent $event): void
@@ -375,8 +361,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * Sixth step to add workflow, categories, articles and blog menu items
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -464,8 +448,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onAjaxSampledataApplyStep7(AjaxEvent $event): void
@@ -512,8 +494,6 @@ final class MultiLanguage extends CMSPlugin implements SubscriberInterface
      * Final step to show completion of sampledata.
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since  4.0.0
      */

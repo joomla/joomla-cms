@@ -43,8 +43,6 @@ final class SessionManager
      *
      * @param   string  $sessionId  The session ID to destroy.
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public function destroySession(string $sessionId): bool
@@ -56,8 +54,6 @@ final class SessionManager
      * Destroys the given session IDs.
      *
      * @param   string[]  $sessionIds  The session IDs to destroy.
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */

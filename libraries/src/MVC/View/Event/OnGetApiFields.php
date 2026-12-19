@@ -140,8 +140,6 @@ final class OnGetApiFields extends AbstractImmutableEvent
      * however and should not be guaranteed)
      *
      * @param   string[]  $fields  The array of additional fields to add to the data of the attribute
-     *
-     * @return  void
      */
     public function addFields(array $fields): void
     {
@@ -155,8 +153,6 @@ final class OnGetApiFields extends AbstractImmutableEvent
      * however and should not be guaranteed)
      *
      * @param   string[]  $fields  The array of additional fields to add as relations
-     *
-     * @return  void
      */
     public function addRelations(array $fields): void
     {
@@ -165,8 +161,6 @@ final class OnGetApiFields extends AbstractImmutableEvent
 
     /**
      * Get properties to render.
-     *
-     * @return  array
      */
     public function getAllPropertiesToRender(): array
     {
@@ -175,8 +169,6 @@ final class OnGetApiFields extends AbstractImmutableEvent
 
     /**
      * Get properties to render.
-     *
-     * @return  array
      */
     public function getAllRelationsToRender(): array
     {

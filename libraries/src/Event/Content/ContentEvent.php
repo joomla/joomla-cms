@@ -66,8 +66,6 @@ abstract class ContentEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetContext(string $value): string
@@ -77,8 +75,6 @@ abstract class ContentEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the context argument.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */

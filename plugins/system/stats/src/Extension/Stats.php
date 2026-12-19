@@ -80,8 +80,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -100,8 +98,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
      * Listener for the `onAfterInitialise` event
      *
      * @param   AfterInitialiseEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.5
      */
@@ -131,8 +127,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
      * Listener for the `onAfterDispatch` event
      *
      * @param   AfterDispatchEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -167,8 +161,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
      *
      * @param   AjaxEvent  $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.5
      *
      * @throws  \Exception         If user is not allowed.
@@ -193,8 +185,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
      * User selected to never send data.
      *
      * @param   AjaxEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.5
      *
@@ -225,8 +215,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
      * On first load | on demand mode it will show a message asking users to select mode.
      *
      * @param   AjaxEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.5
      *
@@ -262,8 +250,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
      * Get the data through events
      *
      * @param   GetStatsDataEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.5
      */
@@ -647,7 +633,6 @@ final class Stats extends CMSPlugin implements SubscriberInterface
     /**
      * Are we in a Multi-factor Authentication page?
      *
-     * @return  bool
      * @since   4.2.1
      */
     private function isCaptiveMFA(): bool

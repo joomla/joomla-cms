@@ -92,8 +92,6 @@ class HtmlView extends BaseHtmlView
     /**
      * Add the page toolbar.
      *
-     * @return  Toolbar
-     *
      * @since  4.0.0
      */
     protected function addToolbar(): Toolbar

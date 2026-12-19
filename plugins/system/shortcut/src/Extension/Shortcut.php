@@ -45,8 +45,6 @@ final class Shortcut extends CMSPlugin implements SubscriberInterface, Dispatche
      *  * array('eventName' => 'methodName')
      *  * array('eventName' => array('methodName', $priority))
      *
-     * @return  array
-     *
      * @since   4.2.0
      */
     public static function getSubscribedEvents(): array
@@ -61,8 +59,6 @@ final class Shortcut extends CMSPlugin implements SubscriberInterface, Dispatche
      * Add the javascript for the shortcuts
      *
      * @param   BeforeCompileHeadEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   4.2.0
      */
@@ -122,8 +118,6 @@ final class Shortcut extends CMSPlugin implements SubscriberInterface, Dispatche
      * Add default shortcuts to the document
      *
      * @param   Event  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   4.2.0
      */

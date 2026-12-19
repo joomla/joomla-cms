@@ -36,8 +36,6 @@ class MediaActionPlugin extends CMSPlugin
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -52,8 +50,6 @@ class MediaActionPlugin extends CMSPlugin
      * Only when the type of the form is of interest.
      *
      * @param   PrepareFormEvent  $event  Event instance.
-     *
-     * @return  void
      *
      * @since   5.2.0
      */

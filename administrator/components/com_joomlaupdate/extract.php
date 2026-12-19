@@ -485,7 +485,6 @@ class ZIPExtraction
      * - Reopen the archive file, if one is defined.
      * - Seek to the correct offset of the file.
      *
-     * @return  void
      * @since   4.0.4
      * @internal
      */
@@ -582,7 +581,6 @@ class ZIPExtraction
      *
      * @param   string  $addPath  The path where the archive will be extracted.
      *
-     * @return  void
      * @since   4.0.4
      */
     public function setAddPath(string $addPath): void
@@ -601,7 +599,6 @@ class ZIPExtraction
      *
      * @param   array  $skipFiles  A list of files to skip when extracting the ZIP archive
      *
-     * @return  void
      * @since   4.0.4
      */
     public function setSkipFiles(array $skipFiles): void
@@ -614,7 +611,6 @@ class ZIPExtraction
      *
      * @param   array  $ignoreDirectories  The list of directories to ignore.
      *
-     * @return  void
      * @since   4.0.4
      */
     public function setIgnoreDirectories(array $ignoreDirectories): void
@@ -625,7 +621,6 @@ class ZIPExtraction
     /**
      * Prepares for the archive extraction
      *
-     * @return  void
      * @since   4.0.4
      */
     public function initialize(): void
@@ -760,7 +755,6 @@ class ZIPExtraction
     /**
      * Gets the number of seconds left, before we hit the "must break" threshold
      *
-     * @return  float
      * @since   4.0.4
      */
     private function getTimeLeft(): float
@@ -772,7 +766,6 @@ class ZIPExtraction
      * Gets the time elapsed since object creation/unserialization, effectively how
      * long Akeeba Engine has been processing data
      *
-     * @return  float
      * @since   4.0.4
      */
     private function getRunningTime(): float
@@ -785,7 +778,6 @@ class ZIPExtraction
      *
      * This invalidates OPcache for .php files. Also applies the correct permissions and timestamp.
      *
-     * @return  void
      * @since   4.0.4
      */
     private function processLastExtractedFile(): void
@@ -810,7 +802,6 @@ class ZIPExtraction
      *
      * @param   string|null  $lastExtractedFilename  The last extracted filename
      *
-     * @return  void
      * @since   4.0.4
      */
     private function setLastExtractedFilename(?string $lastExtractedFilename): void
@@ -823,7 +814,6 @@ class ZIPExtraction
      *
      * @param   int  $lastExtractedFileTimestamp  The timestamp
      *
-     * @return  void
      * @since   4.0.4
      */
     private function setLastExtractedFileTimestamp(int $lastExtractedFileTimestamp): void
@@ -834,7 +824,6 @@ class ZIPExtraction
     /**
      * Sleep function, called whenever the class is serialized
      *
-     * @return  void
      * @since   4.0.4
      * @internal
      */
@@ -858,7 +847,6 @@ class ZIPExtraction
      *
      * @param   string|null  $string  The binary data to get the length for
      *
-     * @return  integer
      * @since   4.0.4
      */
     private function binStringLength(?string $string): int
@@ -879,7 +867,6 @@ class ZIPExtraction
      *
      * @param   string  $error  Error message
      *
-     * @return  void
      * @since   4.0.4
      */
     private function setError(string $error): void
@@ -913,7 +900,6 @@ class ZIPExtraction
     /**
      * Read the header of the archive, making sure it's a valid ZIP file.
      *
-     * @return  void
      * @since   4.0.4
      */
     private function readArchiveHeader(): void
@@ -1158,7 +1144,6 @@ class ZIPExtraction
     /**
      * Creates the directory this file points to
      *
-     * @return  void
      * @since   4.0.4
      */
     private function createDirectory(): void
@@ -1231,7 +1216,6 @@ class ZIPExtraction
     /**
      * Opens the next part file for reading
      *
-     * @return  void
      * @since   4.0.4
      */
     private function openArchiveFile(): void
@@ -1282,7 +1266,6 @@ class ZIPExtraction
      *
      * @param   string  $path  A path to a file
      *
-     * @return  void
      * @since   4.0.4
      */
     private function setCorrectPermissions(string $path): void
@@ -1324,7 +1307,6 @@ class ZIPExtraction
     /**
      * Process the file data of a directory entry
      *
-     * @return  boolean
      * @since   4.0.4
      */
     private function processTypeDir(): bool
@@ -1338,7 +1320,6 @@ class ZIPExtraction
     /**
      * Process the file data of a link entry
      *
-     * @return  boolean
      * @since   4.0.4
      */
     private function processTypeLink(): bool
@@ -1391,7 +1372,6 @@ class ZIPExtraction
     /**
      * Processes an uncompressed (stored) file
      *
-     * @return  boolean
      * @since   4.0.4
      */
     private function processTypeFileUncompressed(): bool
@@ -1486,7 +1466,6 @@ class ZIPExtraction
     /**
      * Processes a compressed file
      *
-     * @return  boolean
      * @since   4.0.4
      */
     private function processTypeFileCompressed(): bool
@@ -1585,7 +1564,6 @@ class ZIPExtraction
     /**
      * Set up the maximum execution time
      *
-     * @return  void
      * @since   4.0.4
      */
     private function setupMaxExecTime(): void
@@ -1600,7 +1578,6 @@ class ZIPExtraction
      *
      * If it's not defined or it's zero (infinite) we use a fake value of 10 seconds.
      *
-     * @return  integer
      * @since   4.0.4
      */
     private function getPhpMaxExecTime(): int
@@ -1621,7 +1598,6 @@ class ZIPExtraction
      * @param   string  $message   The message to log
      * @param   int     $priority  The message's log priority
      *
-     * @return  void
      * @since   4.0.4
      */
     private function debugMsg(string $message, int $priority = self::LOG_INFO): void
@@ -1664,7 +1640,6 @@ class ZIPExtraction
      *
      * @param   string  $logPath  The path where the log file will be written to
      *
-     * @return  void
      * @since   4.0.4
      */
     private function initializeLog(string $logPath): void
@@ -1692,7 +1667,6 @@ if (\defined('_JOOMLA_UPDATE_TESTING')) {
  *
  * @param   string  $file  The filepath to clear from OPcache
  *
- * @return  boolean
  * @since   4.0.4
  */
 function clearFileInOPCache(string $file): bool

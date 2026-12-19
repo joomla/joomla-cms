@@ -40,7 +40,6 @@ class DBTestHelper
     /**
      * @param   mixed   IntegrationTestCase   $test  Test
      *
-     * @return void
      * @since   4.0.0
      */
     public static function setupTest(IntegrationTestCase $test): void

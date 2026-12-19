@@ -112,8 +112,6 @@ class ExtensionDisableCommand extends AbstractCommand
      * @param   InputInterface   $input   Console Input
      * @param   OutputInterface  $output  Console Output
      *
-     * @return void
-     *
      * @since 6.1.0
      *
      */
@@ -125,8 +123,6 @@ class ExtensionDisableCommand extends AbstractCommand
 
     /**
      * Initialise the command.
-     *
-     * @return  void
      *
      * @since   6.1.0
      */

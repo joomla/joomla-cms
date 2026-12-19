@@ -205,8 +205,6 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
      * @param   string  $type  Asset type, script or style
      * @param   string  $name  Asset name
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public function exists(string $type, string $name): bool
@@ -225,8 +223,6 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
      * @param   array    $options       Additional options for the asset
      * @param   array    $attributes    Attributes for the asset
      * @param   array    $dependencies  Asset dependencies
-     *
-     * @return  WebAssetItem
      *
      * @since   4.0.0
      */
@@ -254,8 +250,6 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
      *
      * @param   string  $path  Relative path
      *
-     * @return  self
-     *
      * @since  4.0.0
      */
     public function addRegistryFile(string $path): self
@@ -276,8 +270,6 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
     /**
      * Get a list of the registry files
      *
-     * @return  array
-     *
      * @since  4.0.0
      */
     public function getRegistryFiles(): array
@@ -290,8 +282,6 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
      *
      * @param   string   $template  The template name
      * @param   integer  $client    The application client id
-     *
-     * @return  self
      *
      * @since  4.0.0
      */
@@ -316,8 +306,6 @@ class WebAssetRegistry implements WebAssetRegistryInterface, DispatcherAwareInte
      * Helper method to register new file with Extension Asset(s) info
      *
      * @param   string  $name  A full extension name, actually a name in the /media folder, eg: com_example, plg_system_example etc.
-     *
-     * @return  self
      *
      * @since  4.0.0
      */

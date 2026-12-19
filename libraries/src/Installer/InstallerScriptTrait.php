@@ -235,8 +235,6 @@ trait InstallerScriptTrait
     /**
      * Remove the files and folders in the given array from
      *
-     * @return  void
-     *
      * @since   6.0.0
      */
     protected function removeFiles(): void
@@ -261,8 +259,6 @@ trait InstallerScriptTrait
     /**
      * Returns the internal application or null when not set.
      *
-     * @return  CMSApplicationInterface|null
-     *
      * @since   6.0.0
      */
     protected function getApplication(): ?CMSApplicationInterface
@@ -274,8 +270,6 @@ trait InstallerScriptTrait
      * Sets the application to use.
      *
      * @param   CMSApplicationInterface  $application  The application
-     *
-     * @return  void
      *
      * @since   6.0.0
      */

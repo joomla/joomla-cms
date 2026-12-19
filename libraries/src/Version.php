@@ -133,8 +133,6 @@ final class Version
     /**
      * Check if we are in development mode
      *
-     * @return  boolean
-     *
      * @since   3.4.3
      */
     public function isInDevelopmentState(): bool
@@ -230,8 +228,6 @@ final class Version
      * Generate a media version string for assets
      * Public to allow third party developers to use it
      *
-     * @return  string
-     *
      * @since   3.2
      */
     public function generateMediaVersion(): string
@@ -297,8 +293,6 @@ final class Version
 
     /**
      * Get cache instance for MediaVersion caching.
-     *
-     * @return CacheController
      *
      * @since   4.2.0
      */

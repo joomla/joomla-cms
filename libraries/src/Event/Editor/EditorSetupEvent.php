@@ -45,8 +45,6 @@ final class EditorSetupEvent extends AbstractImmutableEvent
      *
      * @param   EditorsRegistryInterface  $value  The value to set
      *
-     * @return  EditorsRegistryInterface
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(EditorsRegistryInterface $value): EditorsRegistryInterface
@@ -56,8 +54,6 @@ final class EditorSetupEvent extends AbstractImmutableEvent
 
     /**
      * Returns Editors Registry instance.
-     *
-     * @return  EditorsRegistryInterface
      *
      * @since  5.0.0
      */

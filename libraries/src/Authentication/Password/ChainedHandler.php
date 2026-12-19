@@ -47,8 +47,6 @@ class ChainedHandler implements HandlerInterface, CheckIfRehashNeededHandlerInte
      *
      * @param   string  $hash  The password hash to check
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public function checkIfRehashNeeded(string $hash): bool

@@ -86,8 +86,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since 5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -114,8 +112,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @param   GetOverviewEvent $event  Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onSampledataGetOverview(GetOverviewEvent $event): void
@@ -134,8 +130,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      * First step to enter the sampledata. Tags
      *
      * @param   AjaxEvent $event  Event instance
-     *
-     * @return  void
      *
      * @since  3.8.0
      */
@@ -271,8 +265,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      * Second step to enter the sampledata. Banners
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since  3.8.0
      */
@@ -626,8 +618,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onAjaxSampledataApplyStep5(AjaxEvent $event): void
@@ -888,8 +878,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      * Sixth step to enter the sampledata. Articles
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since  4.0.0
      */
@@ -1412,8 +1400,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onAjaxSampledataApplyStep7(AjaxEvent $event): void
@@ -1766,8 +1752,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onAjaxSampledataApplyStep8(AjaxEvent $event): void
@@ -1914,8 +1898,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      * Ninth step to enter the sampledata. Menus
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since  3.8.0
      */
@@ -3792,8 +3774,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      *
      * @param AjaxEvent $event Event instance
      *
-     * @return  void
-     *
      * @since  3.8.0
      */
     public function onAjaxSampledataApplyStep10(AjaxEvent $event): void
@@ -5251,8 +5231,6 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      * Final step to show completion of sampledata.
      *
      * @param AjaxEvent $event Event instance
-     *
-     * @return  void
      *
      * @since  4.0.0
      */

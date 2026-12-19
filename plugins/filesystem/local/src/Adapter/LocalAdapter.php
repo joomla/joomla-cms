@@ -122,8 +122,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  The path to the file or folder
      *
-     * @return  \stdClass
-     *
      * @since   4.0.0
      * @throws  \Exception
      */
@@ -219,8 +217,6 @@ class LocalAdapter implements AdapterInterface
      * @param   string  $name  The name
      * @param   string  $path  The folder
      *
-     * @return  string
-     *
      * @since   4.0.0
      * @throws  \Exception
      */
@@ -244,8 +240,6 @@ class LocalAdapter implements AdapterInterface
      * @param   string  $name  The name
      * @param   string  $path  The folder
      * @param   string  $data  The data
-     *
-     * @return  string
      *
      * @since   4.0.0
      * @throws  \Exception
@@ -379,8 +373,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  The folder
      *
-     * @return  \stdClass
-     *
      * @since   4.0.0
      */
     private function getPathInformation(string $path): \stdClass
@@ -437,8 +429,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $date  The date to create a Date from
      *
-     * @return  Date
-     *
      * @since   4.0.0
      */
     private function getDate($date = null): Date
@@ -472,8 +462,6 @@ class LocalAdapter implements AdapterInterface
      * @param   string  $sourcePath       The source path
      * @param   string  $destinationPath  The destination path
      * @param   bool    $force            Force to overwrite
-     *
-     * @return  string
      *
      * @since   4.0.0
      * @throws  \Exception
@@ -584,8 +572,6 @@ class LocalAdapter implements AdapterInterface
      * @param   string  $sourcePath       The source path
      * @param   string  $destinationPath  The destination path
      * @param   bool    $force            Force to overwrite
-     *
-     * @return  string
      *
      * @since   4.0.0
      * @throws  \Exception
@@ -717,8 +703,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  Path of the file relative to adapter
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getUrl(string $path): string
@@ -728,8 +712,6 @@ class LocalAdapter implements AdapterInterface
 
     /**
      * Returns the name of this adapter.
-     *
-     * @return  string
      *
      * @since   4.0.0
      */
@@ -784,8 +766,6 @@ class LocalAdapter implements AdapterInterface
      * @param   string  $pattern  The glob pattern for the file names
      * @param   int     $flags    Flags for search
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     private function rglob(string $path, string $pattern, int $flags = 0): array
@@ -804,8 +784,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $value  The string to escape
      *
-     * @return  string
-     *
      * @since   6.2.1
      */
     private function escapeGlob(string $value): string
@@ -823,8 +801,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  The Path to be encoded
      *
-     * @return  string
-     *
      * @since   4.0.0
      * @throws  FileNotFoundException
      */
@@ -837,8 +813,6 @@ class LocalAdapter implements AdapterInterface
      * Creates a safe file name for the given name.
      *
      * @param   string  $name  The filename
-     *
-     * @return  string
      *
      * @since   4.0.0
      * @throws  \Exception
@@ -871,8 +845,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $name   The file or folder name
      * @param   bool    $isDir  True when the name is a folder name
-     *
-     * @return  string
      *
      * @since   6.3.0
      * @throws  \Exception
@@ -950,8 +922,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  The path
      *
-     * @return  string
-     *
      * @since   4.0.0
      * @throws  \Exception
      */
@@ -973,8 +943,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  The path
      *
-     * @return  string
-     *
      * @since   4.0.0
      * @throws  InvalidPathException
      */
@@ -993,8 +961,6 @@ class LocalAdapter implements AdapterInterface
      * Throws an InvalidPathException if the path is invalid.
      *
      * @param   string  $path  The path
-     *
-     * @return  array
      *
      * @since   4.3.0
      * @throws  InvalidPathException
@@ -1026,8 +992,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path  The path of the image
      *
-     * @return  string
-     *
      * @since   4.3.0
      */
     private function getThumbnail(string $path): string
@@ -1057,8 +1021,6 @@ class LocalAdapter implements AdapterInterface
      *
      * @param   string  $path       The path of the image
      * @param   string  $thumbnailPath  The path of the thumbnail
-     *
-     * @return  boolean
      *
      * @since   4.3.0
      */

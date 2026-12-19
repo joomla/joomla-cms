@@ -164,8 +164,6 @@ class UserController extends FormController
      * Get the XHR request to activate a user
      * js: media/com_users/js/activate-user-send-email
      *
-     * @return void
-     *
      * @since  6.0.0
      */
     public function active(): void

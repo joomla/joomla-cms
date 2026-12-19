@@ -38,8 +38,6 @@ class ResultEvent extends AbstractFinderEvent
      *
      * @param   Result  $value  The value to set
      *
-     * @return  Result
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(Result $value): Result
@@ -52,8 +50,6 @@ class ResultEvent extends AbstractFinderEvent
      *
      * @param   Query  $value  The value to set
      *
-     * @return  Query
-     *
      * @since  5.0.0
      */
     protected function onSetQuery(Query $value): Query
@@ -64,8 +60,6 @@ class ResultEvent extends AbstractFinderEvent
     /**
      * Getter for the item.
      *
-     * @return  Result
-     *
      * @since  5.0.0
      */
     public function getItem(): Result
@@ -75,8 +69,6 @@ class ResultEvent extends AbstractFinderEvent
 
     /**
      * Getter for the query.
-     *
-     * @return  Query
      *
      * @since  5.0.0
      */

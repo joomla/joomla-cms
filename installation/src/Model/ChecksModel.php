@@ -251,8 +251,6 @@ class ChecksModel extends BaseInstallationModel
     /**
      * Check if auto updates are disabled
      *
-     * @return  boolean
-     *
      * @since   5.4.1
      */
     public function getAutoUpdatesDisabled(): bool

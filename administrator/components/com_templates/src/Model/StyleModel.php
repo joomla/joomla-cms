@@ -677,8 +677,6 @@ class StyleModel extends AdminModel
      *
      * @param   int  $styleId  The style id
      *
-     * @return  \stdClass
-     *
      * @since   4.2.0
      */
     public function getAdminTemplate(int $styleId): \stdClass
@@ -721,8 +719,6 @@ class StyleModel extends AdminModel
 
     /**
      * Returns the front end templates.
-     *
-     * @return  array
      *
      * @since   4.2.0
      */

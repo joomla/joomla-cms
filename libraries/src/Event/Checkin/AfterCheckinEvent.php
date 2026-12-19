@@ -58,8 +58,6 @@ class AfterCheckinEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(string $value): string
@@ -69,8 +67,6 @@ class AfterCheckinEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the table name.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */

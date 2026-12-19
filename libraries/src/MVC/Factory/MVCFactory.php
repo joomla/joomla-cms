@@ -355,8 +355,6 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
      *
      * @param   object  $object  The object
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     private function setRouterOnObject($object): void
@@ -376,8 +374,6 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
      * Sets the internal cache controller on the given object.
      *
      * @param   object  $object  The object
-     *
-     * @return  void
      *
      * @since   4.2.0
      */
@@ -399,8 +395,6 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
      *
      * @param   object  $object  The object
      *
-     * @return  void
-     *
      * @since   4.4.0
      */
     private function setUserFactoryOnObject($object): void
@@ -421,8 +415,6 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
      *
      * @param   object  $object  The object
      *
-     * @return  void
-     *
      * @since   4.4.0
      */
     private function setMailerFactoryOnObject($object): void
@@ -442,8 +434,6 @@ class MVCFactory implements MVCFactoryInterface, FormFactoryAwareInterface, Site
      * Sets the internal mailer factory on the given object.
      *
      * @param   object  $object  The object
-     *
-     * @return  void
      *
      * @since   6.2.0
      */

@@ -23,8 +23,6 @@ interface CacheControllerFactoryAwareInterface
      *
      * @param   CacheControllerFactoryInterface  $factory  The cache controller factory to use.
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     public function setCacheControllerFactory(CacheControllerFactoryInterface $factory): void;

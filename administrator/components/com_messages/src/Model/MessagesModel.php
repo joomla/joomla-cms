@@ -170,8 +170,6 @@ class MessagesModel extends ListModel
      *
      * @param   int  $userId  The user id
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     public function purge(int $userId): void

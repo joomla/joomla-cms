@@ -256,8 +256,6 @@ class FormattedtextLogger extends Logger
      *
      * @param   string  $data  The formatted log lines to append.
      *
-     * @return  void
-     *
      * @since   6.2.1
      * @throws  FilesystemException  If the folder of the log file can not be created
      */

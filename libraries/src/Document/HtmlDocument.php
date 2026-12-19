@@ -796,8 +796,6 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
      *
      * @param   boolean  $create
      *
-     * @return  ?Toolbar
-     *
      * @since   5.0.0
      */
     public function getToolbar(string $toolbar = 'toolbar', bool $create = true): ?Toolbar
@@ -815,8 +813,6 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
 
     /**
      * Returns the toolbar array
-     *
-     * @return  array
      *
      * @since   5.0.0
      */

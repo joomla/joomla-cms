@@ -58,7 +58,6 @@ final class CodeMirrorProvider extends AbstractEditorProvider
     /**
      * Return Editor name, CMD string.
      *
-     * @return string
      * @since   5.0.0
      */
     public function getName(): string

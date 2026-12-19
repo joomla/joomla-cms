@@ -27,8 +27,6 @@ final class Compat6 extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of CMS events this plugin will listen to and the respective handlers.
      *
-     * @return  array
-     *
      * @since  5.4.0
      */
     public static function getSubscribedEvents(): array

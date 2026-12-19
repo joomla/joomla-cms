@@ -35,8 +35,6 @@ final class Finder extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -52,8 +50,6 @@ final class Finder extends CMSPlugin implements SubscriberInterface
      * Add common words to finder after language got installed
      *
      * @param   AfterInstallEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -89,8 +85,6 @@ final class Finder extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterUpdateEvent $event  Event instance.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onExtensionAfterUpdate(AfterUpdateEvent $event): void
@@ -102,8 +96,6 @@ final class Finder extends CMSPlugin implements SubscriberInterface
      * Remove common words to finder after language got uninstalled
      *
      * @param   AfterUninstallEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

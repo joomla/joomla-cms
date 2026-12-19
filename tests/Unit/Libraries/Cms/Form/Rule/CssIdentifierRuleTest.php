@@ -24,8 +24,6 @@ class CssIdentifierRuleTest extends UnitTestCase
     /**
      * Test data for the testRule method
      *
-     * @return  array
-     *
      * @since   5.4.3
      */
     public static function dataTest(): array
@@ -61,8 +59,6 @@ class CssIdentifierRuleTest extends UnitTestCase
      * @param   bool               $expected  The expected test result
      * @param   \SimpleXMLElement  $element   The SimpleXMLElement object representing the `<field>` tag for the form field object.
      * @param   string             $value     The form field value to validate.
-     *
-     * @return  void
      *
      * @since   5.4.3
      */

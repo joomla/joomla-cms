@@ -83,8 +83,6 @@ final class Registry
      *
      * @param   string  $key  The service key to look up
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public function hasService(string $key): bool

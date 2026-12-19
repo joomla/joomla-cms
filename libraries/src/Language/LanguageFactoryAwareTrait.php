@@ -31,8 +31,6 @@ trait LanguageFactoryAwareTrait
     /**
      * Get the LanguageFactoryInterface.
      *
-     * @return  LanguageFactoryInterface
-     *
      * @since   6.2.0
      * @throws  \UnexpectedValueException May be thrown if the LanguageFactory has not been set.
      */
@@ -54,8 +52,6 @@ trait LanguageFactoryAwareTrait
      * Set the language factory to use.
      *
      * @param   ?LanguageFactoryInterface  $languageFactory  The language factory to use.
-     *
-     * @return  void
      *
      * @since   6.2.0
      */

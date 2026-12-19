@@ -77,7 +77,6 @@ final class OnGetApiRelation extends AbstractImmutableEvent
      *
      * @param   Relationship  $relationship  The relationship object that should be rendered.
      *
-     * @return  void
      * @since   4.0.0
      */
     public function setRelationship(Relationship $relationship): void

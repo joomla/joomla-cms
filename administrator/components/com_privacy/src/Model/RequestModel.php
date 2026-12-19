@@ -444,8 +444,6 @@ class RequestModel extends AdminModel implements UserFactoryAwareInterface, Mail
     /**
      * Method to fetch an instance of the action log model.
      *
-     * @return  ActionlogModel
-     *
      * @since   4.0.0
      */
     private function getActionlogModel(): ActionlogModel

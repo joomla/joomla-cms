@@ -63,8 +63,6 @@ class HtmlView extends InstallerViewDefault
      *
      * @param   string  $tpl  Template
      *
-     * @return  void
-     *
      * @since   3.4
      *
      * @throws  \Exception on errors
@@ -91,8 +89,6 @@ class HtmlView extends InstallerViewDefault
 
     /**
      * Add the page title and toolbar.
-     *
-     * @return  void
      *
      * @since   3.4
      */

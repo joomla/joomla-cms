@@ -74,8 +74,6 @@ class ExtensionDiscoverCommandTest extends \PHPUnit\Framework\TestCase
     /**
      * Helper function to create a ExtensionDiscoverCommand
      *
-     * @return  ExtensionDiscoverCommand
-     *
      * @since   4.0.0
      */
     protected function createExtensionDiscoverCommand(): ExtensionDiscoverCommand

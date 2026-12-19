@@ -33,8 +33,6 @@ class SessionFactory implements ContainerAwareInterface
      *
      * @param   array  $options  The options used to instantiate the SessionInterface instance.
      *
-     * @return  HandlerInterface
-     *
      * @since   4.0.0
      */
     public function createSessionHandler(array $options): HandlerInterface

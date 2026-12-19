@@ -55,8 +55,6 @@ class AbstractImmutableEvent extends AbstractEvent
      * @param   string  $name   The argument name.
      * @param   mixed   $value  The argument value.
      *
-     * @return  void
-     *
      * @since   4.0.0
      * @throws  \BadMethodCallException
      */
@@ -87,8 +85,6 @@ class AbstractImmutableEvent extends AbstractEvent
      * Remove an event argument.
      *
      * @param   string  $name  The argument name.
-     *
-     * @return  void
      *
      * @since   4.0.0
      * @throws  \BadMethodCallException

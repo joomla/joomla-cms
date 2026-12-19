@@ -24,8 +24,6 @@ class ObjectReadOnlyProxy extends ObjectProxy implements ReadOnlyProxyInterface
      *
      * @param mixed $key  The key name to read
      *
-     * @return mixed
-     *
      * @since  5.0.0
      */
     public function __get($key): mixed
@@ -54,8 +52,6 @@ class ObjectReadOnlyProxy extends ObjectProxy implements ReadOnlyProxyInterface
      * @param mixed $key    The key name to write
      * @param mixed $value  The value to write
      *
-     * @return void
-     *
      * @throws \RuntimeException
      *
      * @since  5.0.0
@@ -67,8 +63,6 @@ class ObjectReadOnlyProxy extends ObjectProxy implements ReadOnlyProxyInterface
 
     /**
      * Implementation of Iterator interface
-     *
-     * @return mixed
      *
      * @since  5.0.0
      */

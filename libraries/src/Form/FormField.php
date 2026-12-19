@@ -1369,8 +1369,6 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
      * Method to get the data to be passed to the layout for rendering.
      * The data is cached in memory.
      *
-     * @return  array
-     *
      * @since 5.1.0
      */
     protected function collectLayoutData(): array

@@ -89,8 +89,6 @@ class LanguageAdapter extends InstallerAdapter
     /**
      * Method to finalise the uninstallation processing
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      * @throws  \RuntimeException
      */
@@ -750,8 +748,6 @@ class LanguageAdapter extends InstallerAdapter
     /**
      * Resets user language to default language
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     private function resetUserLanguage(): void
@@ -901,8 +897,6 @@ class LanguageAdapter extends InstallerAdapter
 
     /**
      * Cleans the languages cache
-     *
-     * @return  void
      *
      * @since   6.2.0
      */

@@ -26,8 +26,6 @@ class EqualsRuleTest extends UnitTestCase
     /**
      * Test data for the testRule method
      *
-     * @return  array
-     *
      * @since   5.4.3
      */
     public static function dataTest(): array
@@ -81,8 +79,6 @@ class EqualsRuleTest extends UnitTestCase
      * @param   ?string            $group     Group name
      * @param   ?Registry          $input     Input registry
      * @param   ?string            $form      Class name of form object
-     *
-     * @return  void
      *
      * @since   5.4.3
      */

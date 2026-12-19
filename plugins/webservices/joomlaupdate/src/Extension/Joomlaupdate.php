@@ -27,8 +27,6 @@ final class Joomlaupdate extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.4.0
      */
     public static function getSubscribedEvents(): array
@@ -42,8 +40,6 @@ final class Joomlaupdate extends CMSPlugin implements SubscriberInterface
      * Registers com_joomlaupdate's API's routes in the application
      *
      * @param   BeforeApiRouteEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   5.4.0
      */

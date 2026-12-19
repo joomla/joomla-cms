@@ -210,8 +210,6 @@ class TaskModel extends AdminModel
     /**
      * Populate the model state, we use these instead of toying with input or the global state
      *
-     * @return  void
-     *
      * @since  4.1.0
      * @throws \Exception
      */
@@ -242,8 +240,6 @@ class TaskModel extends AdminModel
      * @param   string  $name     Name of the table
      * @param   string  $prefix   Class prefix
      * @param   array   $options  Model config array
-     *
-     * @return Table
      *
      * @since  4.1.0
      * @throws \Exception
@@ -585,8 +581,6 @@ class TaskModel extends AdminModel
      *
      * @param   OptionsResolver  $resolver  The {@see OptionsResolver} instance to set up.
      *
-     * @return OptionsResolver
-     *
      * @since 4.1.0
      * @throws AccessException
      */
@@ -697,8 +691,6 @@ class TaskModel extends AdminModel
      * This expression is used internally to determine execution times/conditions.
      *
      * @param   array  $executionRules  Execution rules from the Task form, post-processing.
-     *
-     * @return array
      *
      * @since  4.1.0
      * @throws \Exception
@@ -874,8 +866,6 @@ class TaskModel extends AdminModel
      * @param   Form    $form   A Form object.
      * @param   mixed   $data   The data expected for the form.
      * @param   string  $group  The name of the plugin group to import (defaults to "content").
-     *
-     * @return  void
      *
      * @since   4.1.0
      * @throws  \Exception if there is an error in the form event.

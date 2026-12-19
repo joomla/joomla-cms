@@ -32,8 +32,6 @@ class ContentHelper extends \Joomla\CMS\Helper\ContentHelper
      *
      * @param   int  $id  Id of state to delete
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      */
     public static function canDeleteState(int $id): bool
@@ -57,8 +55,6 @@ class ContentHelper extends \Joomla\CMS\Helper\ContentHelper
      * @param   array  $transitions  Array of transitions
      * @param   int    $pk           Id of state
      * @param   int    $workflowId   Id of the workflow
-     *
-     * @return  array
      *
      * @since   4.0.0
      */

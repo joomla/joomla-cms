@@ -28,8 +28,6 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
     /**
      * Returns the layout data.
      *
-     * @return  array
-     *
      * @since   4.4.0
      */
     protected function getLayoutData(): array

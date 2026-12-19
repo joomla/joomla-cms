@@ -263,8 +263,6 @@ abstract class AbstractView implements ViewInterface, DispatcherAwareInterface, 
     /**
      * Get the Document.
      *
-     * @return  Document
-     *
      * @since   4.4.0
      * @throws  \UnexpectedValueException May be thrown if the document has not been set.
      */
@@ -281,8 +279,6 @@ abstract class AbstractView implements ViewInterface, DispatcherAwareInterface, 
      * Set the document to use.
      *
      * @param   Document  $document  The document to use
-     *
-     * @return  void
      *
      * @since   4.4.0
      */
