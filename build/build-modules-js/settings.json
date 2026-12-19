@@ -4,11 +4,12 @@
       "altcha": {
         "name": "altcha",
         "js": {
-          "dist_external/altcha.js": "js/altcha.js",
-          "dist_external/worker.js": "js/worker.js"
+          "dist/external/altcha.js": "js/altcha.js",
+          "dist/external/altcha.min.js": "js/altcha.min.js",
+          "dist/workers/sha.js": "js/workers/sha.js"
         },
         "css": {
-          "dist_external/altcha.css": "css/altcha.css"
+          "dist/external/altcha.css": "css/altcha.css"
         },
         "provideAssets": [
           {
@@ -17,7 +18,6 @@
             "uri": "altcha.js",
             "attributes": {
               "defer": true,
-              "async": true,
               "type": "module"
             }
           },
