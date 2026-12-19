@@ -959,11 +959,11 @@ class LocalAdapter implements AdapterInterface
          */
         $safeName = File::makeSafe('x' . $name);
 
-        $can = $helper->canUpload(['name' => $safeName, 'size' => \strlen($mediaContent), 'tmp_name' => $tmpFile], 'com_media');
+        $can = $helper->canUpload(['name' => $safeName, 'size' => $file['size'], 'tmp_name' => $file['tmp_name']], 'com_media');
 
         if ($tmpFile) {
             try {
-                File::delete($tmpFile);
+                File::delete($file['tmp_name']);
             } catch (FilesystemException) {
             }
         }
