@@ -27,12 +27,14 @@ $layoutAttr = [
     'class'    => $imageClass,
 ];
 
-$lazyLoad = $images->image_fulltext_lazyload ?? null;
+$loading = match ($images->image_fulltext_lazyload ?? null) {
+    0, '0' => 'eager',
+    1, '1' => 'lazy',
+    default => \in_array($params->get('image_fulltext_lazyload', 1), [0, '0'], true) ? 'eager' : null,
+};
 
-if ($lazyLoad === 0 || $lazyLoad === '0') {
-    $layoutAttr['loading'] = 'eager';
-} elseif ($lazyLoad === 1 || $lazyLoad === '1') {
-    $layoutAttr['loading'] = 'lazy';
+if ($loading !== null) {
+    $layoutAttr['loading'] = $loading;
 }
 ?>
 <figure class="<?php echo $this->escape($figureClass); ?> item-image">
