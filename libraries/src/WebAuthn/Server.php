@@ -59,7 +59,6 @@ final class Server
     /**
      * Default WebAuthn timeout in milliseconds
      *
-     * @var int
      * @since 5.0.0
      */
     public int $timeout = 60000;
@@ -67,7 +66,6 @@ final class Server
     /**
      * Random challenge size in bytes
      *
-     * @var int
      * @since 5.0.0
      */
     public int $challengeSize = 32;
@@ -75,7 +73,6 @@ final class Server
     /**
      * The relaying party entity
      *
-     * @var PublicKeyCredentialRpEntity
      * @since 5.0.0
      */
     private PublicKeyCredentialRpEntity $rpEntity;
@@ -83,7 +80,6 @@ final class Server
     /**
      * COSE algorithm manager factory instance
      *
-     * @var ManagerFactory
      * @since 5.0.0
      */
     private ManagerFactory $coseAlgorithmManagerFactory;
@@ -91,7 +87,6 @@ final class Server
     /**
      * Public Key credential source respoitory instance
      *
-     * @var PublicKeyCredentialSourceRepository
      * @since 5.0.0
      */
     private PublicKeyCredentialSourceRepository $publicKeyCredentialSourceRepository;
@@ -99,7 +94,6 @@ final class Server
     /**
      * Token binding handler
      *
-     * @var ?TokenBindingHandler
      * @since 5.0.0
      * @deprecated 6.0 Will be removed when we upgrade to WebAuthn library 7.0 or later
      */
@@ -108,7 +102,6 @@ final class Server
     /**
      * Authentication extension output checker
      *
-     * @var ExtensionOutputCheckerHandler
      * @since 5.0.0
      */
     private ExtensionOutputCheckerHandler $extensionOutputCheckerHandler;
@@ -124,7 +117,6 @@ final class Server
     /**
      * Metadata statement repository service
      *
-     * @var MetadataStatementRepository|null
      * @since 5.0.0
      */
     private ?MetadataStatementRepository $metadataStatementRepository;
