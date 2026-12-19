@@ -20,6 +20,7 @@ use Joomla\CMS\Versioning\VersionableModelInterface;
 use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Joomla\Database\ParameterType;
+use Joomla\Utilities\ArrayHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -244,7 +245,7 @@ class BannerModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -255,14 +256,14 @@ class BannerModel extends AdminModel implements VersionableModelInterface
         $data = $app->getUserState('com_banners.edit.banner.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // Prime some default values.
             if ($this->getState('banner.id') == 0) {
                 $filters     = (array) $app->getUserState('com_banners.banners.filter');
                 $filterCatId = $filters['category_id'] ?? null;
 
-                $data->catid = $app->getInput()->getInt('catid', $filterCatId);
+                $data['catid'] = $app->getInput()->getInt('catid', $filterCatId);
             }
         }
 

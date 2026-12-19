@@ -25,6 +25,7 @@ use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
+use Joomla\Utilities\ArrayHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -211,7 +212,7 @@ class TagModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   3.1
      */
@@ -221,7 +222,7 @@ class TagModel extends AdminModel implements VersionableModelInterface
         $data = Factory::getApplication()->getUserState('com_tags.edit.tag.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_tags.tag', $data);
