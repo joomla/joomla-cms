@@ -166,6 +166,13 @@ class MailTest extends UnitTestCase
      * @return array
      *
      * @since   4.0.0
+     *
+     * @todo    When the deprecated getReplyToAddresses method override will be
+     *          removed from the Joomla\CMS\Mail\Mail class, the expected results
+     *          here need to be adjusted to PHPMailer versions < 7 by removing the
+     *          array keys. See also deprecated methods seedGetReplyToAddressesNoBc
+     *          and seedGetReplyToAddressesNoBc below, which have to be removed at
+     *          the same time.
      */
     public static function seedTestAddReplyTo(): array
     {
@@ -212,6 +219,65 @@ class MailTest extends UnitTestCase
         $this->mail->addReplyTo($recipient, $name);
 
         $this->assertSame($expected, $this->mail->getReplyToAddresses());
+    }
+
+
+    /**
+     * Provides test data for request format detection.
+     *
+     * @return array
+     *
+     * @since  __DEPLOY_VERSION__
+     *
+     * @deprecated __DEPLOY_VERSION__ will be removed in 8.0 without replacement
+     */
+    public static function seedGetReplyToAddressesNoBc(): array
+    {
+        // Recipient, name, $expected
+        return [
+            // Single emails and name
+            ['test@example.com', 'test_name',
+                [['test@example.com', 'test_name']],
+            ],
+            // Multiple emails with same name
+            [
+                ['test_1@example.com', 'test_2@example.com'], 'test_name',
+                [
+                    ['test_1@example.com', 'test_name'],
+                    ['test_2@example.com', 'test_name'],
+                ],
+            ],
+            // Multiple emails with individual names
+            [
+                ['test_1@example.com', 'test_2@example.com'],
+                ['test_name1', 'test_name2'],
+                [
+                    ['test_1@example.com', 'test_name1'],
+                    ['test_2@example.com', 'test_name2'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Tests the getReplyToAddresses method without compatibility mode for PHPMailer versions < 7.
+     *
+     * @param   string  $recipient  Recipient
+     * @param   string  $name       Name
+     * @param   string  $expected   Expected
+     *
+     * @return void
+     * @since  __DEPLOY_VERSION__
+     * @throws \PHPMailer\PHPMailer\Exception
+     *
+     * @deprecated __DEPLOY_VERSION__ will be removed in 8.0 without replacement
+     */
+    #[DataProvider('seedGetReplyToAddressesNoBc')]
+    public function testGetReplyToAddressesNoBc($recipient, $name, $expected)
+    {
+        $this->mail->addReplyTo($recipient, $name);
+
+        $this->assertSame($expected, $this->mail->getReplyToAddresses(false, false));
     }
 
     /**
