@@ -77,6 +77,56 @@ class CacheController
     }
 
     /**
+     * An entry with only the file guard has no payload. Even an empty string has a non-empty serialized form.
+     *
+     * @param   string       $id     The cache data ID
+     * @param   string|null  $group  The cache data group
+     *
+     * @return  string|false  Serialized data or false on a miss.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function readCacheEntry($id, $group = null)
+    {
+        $data = $this->cache->get($id, $group);
+
+        return $data === '' ? false : $data;
+    }
+
+    /**
+     * A writer can finish between the failed read and the lock, even if we acquire it immediately.
+     *
+     * @param   string       $id              The cache data ID
+     * @param   string|null  $group           The cache data group
+     * @param   boolean      $keepLockOnMiss  Keep the lock while the caller generates the value for store().
+     *
+     * @return  array  The raw cache value and the lock result.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getAfterCacheMiss($id, $group = null, bool $keepLockOnMiss = true): array
+    {
+        $lock = $this->cache->lock($id, $group);
+
+        if ($lock->locked !== true) {
+            return [false, $lock];
+        }
+
+        $releaseLock = true;
+
+        try {
+            $data        = $this->readCacheEntry($id, $group);
+            $releaseLock = !$keepLockOnMiss || $data !== false;
+
+            return [$data, $lock];
+        } finally {
+            if ($releaseLock) {
+                $this->cache->unlock($id, $group);
+            }
+        }
+    }
+
+    /**
      * Returns a reference to a cache adapter object, always creating it
      *
      * @param   string  $type     The cache object type to instantiate; default is output.

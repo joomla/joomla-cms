@@ -201,8 +201,10 @@ class FileStorage extends CacheStorage
         if (isset($this->_locked_files[$path])) {
             $_fileopen = $this->_locked_files[$path];
 
-            // Because lock method uses flag c+b we have to truncate it manually
-            @ftruncate($_fileopen, 0);
+            // A read under this lock may have advanced the file pointer. Truncating does not reset it.
+            if (!@rewind($_fileopen) || !@ftruncate($_fileopen, 0)) {
+                return false;
+            }
         } else {
             $_fileopen = @fopen($path, 'wb');
 

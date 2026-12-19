@@ -50,22 +50,12 @@ class OutputController extends CacheController
      */
     public function get($id, $group = null)
     {
-        $data = $this->cache->get($id, $group);
+        $data = $this->readCacheEntry($id, $group);
 
         if ($data === false) {
-            $locktest = $this->cache->lock($id, $group);
-
-            // If locklooped is true try to get the cached data again; it could exist now.
-            if ($locktest->locked === true && $locktest->locklooped === true) {
-                $data = $this->cache->get($id, $group);
-            }
-
-            if ($locktest->locked === true) {
-                $this->cache->unlock($id, $group);
-            }
+            [$data] = $this->getAfterCacheMiss($id, $group, false);
         }
 
-        // Check again because we might get it from second attempt
         if ($data !== false) {
             // Trim to fix unserialize errors
             $data = unserialize(trim($data));
