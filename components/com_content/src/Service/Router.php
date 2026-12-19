@@ -92,6 +92,22 @@ class Router extends RouterView
     }
 
     /**
+     * Method to get the segment(s) for a category
+     *
+     * @param   string  $id     ID of the category to retrieve the segments for
+     * @param   array   $query  The request that is built right now
+     *
+     * @return  array|string  The segments of this item
+     *
+     * @deprecated  __DEPLOY_VERSION__ will be removed in 8.0
+     *              Use getCategorySegment() instead
+     */
+    public function getCategoriesSegment($id, $query)
+    {
+        return $this->getCategorySegment($id, $query);
+    }
+
+    /**
      * Method to get the segment(s) for an article
      *
      * @param   string  $id     ID of the article to retrieve the segments for
@@ -108,6 +124,40 @@ class Router extends RouterView
         }
 
         return [(int) $id => $id];
+    }
+
+    /**
+     * Method to get the segment(s) for a form
+     *
+     * @param   string  $id     ID of the article form to retrieve the segments for
+     * @param   array   $query  The request that is built right now
+     *
+     * @return  array|string  The segments of this item
+     *
+     * @since   3.7.3
+     *
+     * @deprecated  __DEPLOY_VERSION__ will be removed in 8.0
+     *              Use getArticleSegment() instead
+     */
+    public function getFormSegment($id, $query)
+    {
+        return $this->getArticleSegment($id, $query);
+    }
+
+    /**
+     * Method to get the id for a category
+     *
+     * @param   string  $segment  Segment to retrieve the ID for
+     * @param   array   $query    The request that is parsed right now
+     *
+     * @return  mixed   The id of this item or false
+     *
+     * @deprecated  __DEPLOY_VERSION__ will be removed in 8.0
+     *              Use getCategoryId() instead
+     */
+    public function getCategoriesId($segment, $query)
+    {
+        return $this->getCategoryId($segment, $query);
     }
 
     /**

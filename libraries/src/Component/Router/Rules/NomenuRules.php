@@ -97,6 +97,11 @@ class NomenuRules implements RulesInterface
 
                                 $vars[$view->key] = preg_replace('/-/', ':', $result, 1);
                             }
+                        } else {
+                            $segment = array_shift($segments);
+                            $result  = \call_user_func_array($view->parseCallback, [$segment, $vars]);
+
+                            $vars[$view->key] = preg_replace('/-/', ':', $result, 1);
                         }
                     } elseif (\is_callable([$this->router, 'get' . ucfirst($view->name) . 'Id'])) {
                         $input = $this->router->app->getInput();
