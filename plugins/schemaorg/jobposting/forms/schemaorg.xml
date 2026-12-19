@@ -8,6 +8,8 @@
 			<field
 				name="JobPosting"
 				type="subform"
+				label="PLG_SCHEMAORG_JOBPOSTING"
+				hiddenLabel="true"
 				showon="schemaType:JobPosting"
 			>
 				<form>

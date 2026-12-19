@@ -8,6 +8,8 @@
 			<field
 				name="Organization"
 				type="subform"
+				label="PLG_SCHEMAORG_ORGANIZATION"
+				hiddenLabel="true"
 				showon="schemaType:Organization"
 			>
 				<form>

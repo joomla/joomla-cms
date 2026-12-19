@@ -8,6 +8,8 @@
 			<field
 				name="Recipe"
 				type="subform"
+				label="PLG_SCHEMAORG_RECIPE"
+				hiddenLabel="true"
 				showon="schemaType:Recipe"
 			>
 				<form>
@@ -143,6 +145,7 @@
 							<field
 								name="ingredient"
 								type="text"
+								label="PLG_SCHEMAORG_RECIPE_FIELD_INGREDIENT_LABEL"
 								hiddenLabel="true"
 							/>
 						</form>

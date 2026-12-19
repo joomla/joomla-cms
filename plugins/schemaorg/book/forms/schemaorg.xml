@@ -8,6 +8,8 @@
 			<field
 				name="Book"
 				type="subform"
+				label="PLG_SCHEMAORG_BOOK"
+				hiddenLabel="true"
 				showon="schemaType:Book"
 			>
 				<form>

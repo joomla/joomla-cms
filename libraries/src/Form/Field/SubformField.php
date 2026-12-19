@@ -216,6 +216,11 @@ class SubformField extends FormField
             $this->formsource = $element->form->saveXML();
         }
 
+        // A group of fields which is not repeatable is a fieldset, the label is its legend
+        if (!$this->multiple) {
+            $this->renderLayout = 'joomla.form.renderfieldset';
+        }
+
         return true;
     }
 

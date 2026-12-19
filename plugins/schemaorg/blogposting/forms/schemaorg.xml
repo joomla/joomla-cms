@@ -8,6 +8,8 @@
 			<field
 				name="BlogPosting"
 				type="subform"
+				label="PLG_SCHEMAORG_BLOGPOSTING"
+				hiddenLabel="true"
 				showon="schemaType:BlogPosting"
 			>
 				<form>
