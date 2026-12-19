@@ -63,8 +63,6 @@ class CheckPrivacyPolicyPublishedEvent extends PrivacyEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(array $value): array
@@ -79,8 +77,6 @@ class CheckPrivacyPolicyPublishedEvent extends PrivacyEvent
     /**
      * Getter for the policy check.
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getPolicyInfo(): array
@@ -92,8 +88,6 @@ class CheckPrivacyPolicyPublishedEvent extends PrivacyEvent
      * Update the PolicyInfo.
      *
      * @param   object[]  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

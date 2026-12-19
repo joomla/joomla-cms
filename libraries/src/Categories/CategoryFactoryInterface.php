@@ -24,8 +24,6 @@ interface CategoryFactoryInterface
      * @param   array   $options  The options
      * @param   string  $section  The section
      *
-     * @return  CategoryInterface
-     *
      * @since   3.10.0
      *
      * @throws  SectionNotFoundException

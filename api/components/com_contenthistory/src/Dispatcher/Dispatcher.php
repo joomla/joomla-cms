@@ -29,8 +29,6 @@ class Dispatcher extends ApiDispatcher
      * Method to check component access permission
      *
      * @since   6.2.1
-     *
-     * @return  void
      */
     protected function checkAccess(): void
     {

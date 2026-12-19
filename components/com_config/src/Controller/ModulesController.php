@@ -157,8 +157,6 @@ class ModulesController extends BaseController
     /**
      * Method to get redirect URL after saving or cancel editing a module from frontend
      *
-     * @return  string
-     *
      * @since   5.1.0
      */
     private function getReturnUrl(): string

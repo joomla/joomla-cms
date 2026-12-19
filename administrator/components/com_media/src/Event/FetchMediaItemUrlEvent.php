@@ -62,8 +62,6 @@ final class FetchMediaItemUrlEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return string
-     *
      * @since   4.1.0
      */
     protected function setUrl(string $value): string

@@ -64,8 +64,6 @@ final class FetchMediaItemEvent extends AbstractMediaItemValidationEvent
      *
      * @param   \stdClass  $item  The item to set
      *
-     * @return \stdClass
-     *
      * @since   4.1.0
      *
      * @throws \BadMethodCallException

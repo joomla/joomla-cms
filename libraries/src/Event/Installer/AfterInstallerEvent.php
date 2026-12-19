@@ -73,8 +73,6 @@ class AfterInstallerEvent extends InstallerEvent
      *
      * @param   ExtensionInstaller  $value  The value to set
      *
-     * @return  ExtensionInstaller
-     *
      * @since  5.0.0
      */
     protected function onSetInstaller(ExtensionInstaller $value): ExtensionInstaller
@@ -86,8 +84,6 @@ class AfterInstallerEvent extends InstallerEvent
      * Setter for the installerResult argument.
      *
      * @param   bool  $value  The value to set
-     *
-     * @return  bool
      *
      * @since  5.0.0
      */
@@ -101,8 +97,6 @@ class AfterInstallerEvent extends InstallerEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetMessage(string $value): string
@@ -112,8 +106,6 @@ class AfterInstallerEvent extends InstallerEvent
 
     /**
      * Getter for the installer.
-     *
-     * @return  ExtensionInstaller
      *
      * @since  5.0.0
      */
@@ -125,8 +117,6 @@ class AfterInstallerEvent extends InstallerEvent
     /**
      * Getter for the installer result.
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     public function getInstallerResult(): bool
@@ -136,8 +126,6 @@ class AfterInstallerEvent extends InstallerEvent
 
     /**
      * Getter for the message.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -150,8 +138,6 @@ class AfterInstallerEvent extends InstallerEvent
      * Update the installerResult.
      *
      * @param   bool  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */
@@ -166,8 +152,6 @@ class AfterInstallerEvent extends InstallerEvent
      * Update the message.
      *
      * @param   string  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

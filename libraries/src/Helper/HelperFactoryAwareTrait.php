@@ -30,8 +30,6 @@ trait HelperFactoryAwareTrait
     /**
      * Get the HelperFactory.
      *
-     * @return  HelperFactory
-     *
      * @since   4.2.0
      *
      * @throws  \UnexpectedValueException May be thrown if the HelperFactory has not been set.

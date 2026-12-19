@@ -23,8 +23,6 @@ class BeforeExecuteEvent extends ApplicationEvent
     /**
      * Get the event's container object
      *
-     * @return  ?Container
-     *
      * @since  5.0.0
      */
     public function getContainer(): ?Container

@@ -35,8 +35,6 @@ class MediaHelperTest extends UnitTestCase
     /**
      * Resets the component parameters seeded by a test.
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     protected function tearDown(): void
@@ -48,8 +46,6 @@ class MediaHelperTest extends UnitTestCase
 
     /**
      * File names that pass with the default com_media parameters.
-     *
-     * @return  array
      *
      * @since   6.2.1
      */
@@ -65,8 +61,6 @@ class MediaHelperTest extends UnitTestCase
 
     /**
      * File names that are refused with the default com_media parameters.
-     *
-     * @return  array
      *
      * @since   6.2.1
      */
@@ -150,8 +144,6 @@ class MediaHelperTest extends UnitTestCase
 
     /**
      * File names and their sanitized form for each combination of the File Name Format and Unicode File Names options.
-     *
-     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -329,8 +321,6 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
-     * @return  array
-     *
      * @since   __DEPLOY_VERSION__
      */
     public static function installationSqlProvider(): array
@@ -367,8 +357,6 @@ class MediaHelperTest extends UnitTestCase
      * Seeds the com_media parameters so ComponentHelper never queries the database.
      *
      * @param   ?Registry  $params  The parameters, null resets the component cache
-     *
-     * @return  void
      *
      * @since   6.2.1
      */

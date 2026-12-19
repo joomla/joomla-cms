@@ -73,7 +73,6 @@ class CredentialRepository implements PublicKeyCredentialSourceRepository
      *
      * @param   string  $publicKeyCredentialId  The public credential ID to look for
      *
-     * @return  PublicKeyCredentialSource|null
      * @since   4.2.0
      */
     public function findOneByCredentialId(string $publicKeyCredentialId): ?PublicKeyCredentialSource
@@ -163,7 +162,6 @@ class CredentialRepository implements PublicKeyCredentialSourceRepository
      * @param   AttestedCredentialData  $record  Legacy attested credential data object
      * @param   int                     $userId  User ID we are getting the credential source for
      *
-     * @return  PublicKeyCredentialSource
      * @since   4.2.0
      */
     private function attestedCredentialToPublicKeyCredentialSource(AttestedCredentialData $record, int $userId): PublicKeyCredentialSource
@@ -191,7 +189,6 @@ class CredentialRepository implements PublicKeyCredentialSourceRepository
      *
      * @param   PublicKeyCredentialSource  $publicKeyCredentialSource  The record to save
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */

@@ -38,7 +38,6 @@ interface ButtonsRegistryInterface
      *
      * @param array $options  Extra data with editor information.
      *
-     * @return  ButtonsRegistryInterface
      * @since   5.0.0
      */
     public function initRegistry(array $options = []): ButtonsRegistryInterface;

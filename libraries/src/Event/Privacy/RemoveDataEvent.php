@@ -61,8 +61,6 @@ class RemoveDataEvent extends PrivacyEvent
      *
      * @param   RequestTable  $value  The value to set
      *
-     * @return  RequestTable
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(RequestTable $value): RequestTable
@@ -75,8 +73,6 @@ class RemoveDataEvent extends PrivacyEvent
      *
      * @param   ?User  $value  The value to set
      *
-     * @return  ?User
-     *
      * @since  5.0.0
      */
     protected function onSetUser(?User $value): ?User
@@ -87,8 +83,6 @@ class RemoveDataEvent extends PrivacyEvent
     /**
      * Getter for the request.
      *
-     * @return  RequestTable
-     *
      * @since  5.0.0
      */
     public function getRequest(): RequestTable
@@ -98,8 +92,6 @@ class RemoveDataEvent extends PrivacyEvent
 
     /**
      * Getter for the user.
-     *
-     * @return  ?User
      *
      * @since  5.0.0
      */

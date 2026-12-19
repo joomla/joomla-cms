@@ -53,7 +53,6 @@ class CaptiveModel extends BaseDatabaseModel
      *
      * @param   ?CMSApplication  $app  The CMS application to manipulate
      *
-     * @return  void
      * @throws  \Exception
      *
      * @since 4.2.0
@@ -73,7 +72,6 @@ class CaptiveModel extends BaseDatabaseModel
      * @param   ?User  $user                The user for which to fetch records. Skip to use the current user.
      * @param   bool   $includeBackupCodes  Should I include the backup codes record?
      *
-     * @return  array
      * @throws  \Exception
      *
      * @since 4.2.0
@@ -158,7 +156,6 @@ class CaptiveModel extends BaseDatabaseModel
      *
      * @param   User|null  $user  The user for which to fetch records. Skip to use the current user.
      *
-     * @return  MfaTable|null
      * @throws  \Exception
      *
      * @since 4.2.0
@@ -247,7 +244,6 @@ class CaptiveModel extends BaseDatabaseModel
     /**
      * Returns the title to display in the Captive login page, or an empty string if no title is to be displayed.
      *
-     * @return  string
      * @since 4.2.0
      */
     public function getPageTitle(): string
@@ -268,7 +264,6 @@ class CaptiveModel extends BaseDatabaseModel
      *
      * @param   string  $name  The internal MFA Method name
      *
-     * @return  string
      * @since 4.2.0
      */
     public function translateMethodName(string $name): string
@@ -298,7 +293,6 @@ class CaptiveModel extends BaseDatabaseModel
      *
      * @param   string  $name  The internal MFA Method name
      *
-     * @return  string
      * @since 4.2.0
      */
     public function getMethodImage(string $name): string
@@ -334,7 +328,6 @@ class CaptiveModel extends BaseDatabaseModel
      *
      * @param   Module\AfterModuleListEvent  $event  The Joomla! event object
      *
-     * @return  void
      * @throws  \Exception
      *
      * @since 4.2.0
@@ -385,7 +378,6 @@ class CaptiveModel extends BaseDatabaseModel
     /**
      * Get a list of module positions we are allowed to display
      *
-     * @return  array
      * @throws  \Exception
      *
      * @since 4.2.0

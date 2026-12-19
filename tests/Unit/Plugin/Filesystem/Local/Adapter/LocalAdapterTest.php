@@ -47,8 +47,6 @@ class LocalAdapterTest extends UnitTestCase
      * MediaHelper::canUpload() reaches for (the application and the com_media
      * component parameters), so the adapter can run as a pure unit test.
      *
-     * @return  void
-     *
      * @since   6.2.0
      */
     protected function setUp(): void
@@ -76,8 +74,6 @@ class LocalAdapterTest extends UnitTestCase
 
     /**
      * Removes the temporary media root and resets the global state touched in setUp().
-     *
-     * @return  void
      *
      * @since   6.2.0
      */
@@ -110,8 +106,6 @@ class LocalAdapterTest extends UnitTestCase
      * MIME/type checks in canUpload() see a real image.
      *
      * @param   array  $rgb  The fill colour as [red, green, blue].
-     *
-     * @return  string
      *
      * @since   6.2.0
      */
@@ -207,8 +201,6 @@ class LocalAdapterTest extends UnitTestCase
     /**
      * Destination names that must be refused, because a blocked executable
      * extension is buried in a non-terminal segment.
-     *
-     * @return  array
      *
      * @since   6.2.1
      */
@@ -337,8 +329,6 @@ class LocalAdapterTest extends UnitTestCase
 
     /**
      * The options of an updated site and of a new installation.
-     *
-     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -470,8 +460,6 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @param   array  $options  The com_media options
      *
-     * @return  void
-     *
      * @since   __DEPLOY_VERSION__
      */
     private function setMediaOptions(array $options): void
@@ -483,8 +471,6 @@ class LocalAdapterTest extends UnitTestCase
 
     /**
      * Creates a media root below the work directory, with one file inside and one file next to it.
-     *
-     * @return  LocalAdapter
      *
      * @since   6.2.1
      */

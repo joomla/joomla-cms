@@ -25,8 +25,6 @@ interface LdapFactoryInterface
      *
      * @param   array  $config  The configuration array for the ldap client
      *
-     * @return  LdapInterface
-     *
      * @since   4.3.0
      * @throws  \Exception
      */

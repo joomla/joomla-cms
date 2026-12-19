@@ -190,8 +190,6 @@ abstract class CliApplication extends AbstractApplication implements CMSApplicat
     /**
      * Method to get the application input object.
      *
-     * @return  Input
-     *
      * @since   4.0.0
      */
     public function getInput(): Input

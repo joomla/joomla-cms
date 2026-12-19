@@ -50,8 +50,6 @@ final class Article extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.1.0
      */
     public static function getSubscribedEvents(): array
@@ -66,8 +64,6 @@ final class Article extends CMSPlugin implements SubscriberInterface
      * Cleanup all Article types
      *
      * @param   BeforeCompileHeadEvent  $event  The given event
-     *
-     * @return  void
      *
      * @since   5.1.0
      */

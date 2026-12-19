@@ -42,8 +42,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -63,8 +61,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterInitialiseEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   5.3.0
      */
     public function onAfterInitialise(AfterInitialiseEvent $event): void
@@ -77,8 +73,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
      * Adds additional fields to the user editing form for logs e-mail notifications
      *
      * @param   Model\PrepareFormEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      *
@@ -147,8 +141,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
      *
      * @param   Model\PrepareDataEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onContentPrepareData(Model\PrepareDataEvent $event): void
@@ -208,8 +200,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
      * Utility method to act on a user after it has been saved.
      *
      * @param   User\AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -302,8 +292,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
      *
      * @param   User\AfterDeleteEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onUserAfterDelete(User\AfterDeleteEvent $event): void
@@ -372,8 +360,6 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
      * Method is called when an extension is being saved
      *
      * @param   Model\AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   5.1.0
      */

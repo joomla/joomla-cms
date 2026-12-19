@@ -24,8 +24,6 @@ class AfterExtensionBootEvent extends AbstractImmutableEvent
      * Get the event's extension type. Can be:
      * - component
      *
-     * @return  string
-     *
      * @since  4.0.0
      */
     public function getExtensionType(): string
@@ -36,8 +34,6 @@ class AfterExtensionBootEvent extends AbstractImmutableEvent
     /**
      * Get the event's extension name.
      *
-     * @return  string
-     *
      * @since  4.0.0
      */
     public function getExtensionName(): string
@@ -47,8 +43,6 @@ class AfterExtensionBootEvent extends AbstractImmutableEvent
 
     /**
      * Get the event's container object
-     *
-     * @return  Container
      *
      * @since  4.0.0
      */

@@ -121,8 +121,6 @@ class QueryCollector extends AbstractDataCollector implements AssetProvider
      * Returns the unique name of the collector
      *
      * @since  4.0.0
-     *
-     * @return string
      */
     public function getName(): string
     {
@@ -134,8 +132,6 @@ class QueryCollector extends AbstractDataCollector implements AssetProvider
      * an array of options as defined in {@see \DebugBar\JavascriptRenderer::addControl()}
      *
      * @since  4.0.0
-     *
-     * @return array
      */
     public function getWidgets(): array
     {
@@ -157,8 +153,6 @@ class QueryCollector extends AbstractDataCollector implements AssetProvider
      * Assets for the collector.
      *
      * @since  4.0.0
-     *
-     * @return array
      */
     public function getAssets(): array
     {
@@ -172,8 +166,6 @@ class QueryCollector extends AbstractDataCollector implements AssetProvider
      * Prepare the executed statements data.
      *
      * @since  4.0.0
-     *
-     * @return array
      */
     private function getStatements(): array
     {

@@ -479,8 +479,6 @@ class Result implements \Serializable
      *
      * @param   string  $serialized  Serialised data to unserialise
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function unserialize($serialized): void

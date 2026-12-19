@@ -66,8 +66,6 @@ class ExportRequestEvent extends PrivacyEvent implements ResultAwareInterface
      *
      * @param   RequestTable  $value  The value to set
      *
-     * @return  RequestTable
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(RequestTable $value): RequestTable
@@ -80,8 +78,6 @@ class ExportRequestEvent extends PrivacyEvent implements ResultAwareInterface
      *
      * @param   ?User  $value  The value to set
      *
-     * @return  ?User
-     *
      * @since  5.0.0
      */
     protected function onSetUser(?User $value): ?User
@@ -92,8 +88,6 @@ class ExportRequestEvent extends PrivacyEvent implements ResultAwareInterface
     /**
      * Getter for the request.
      *
-     * @return  RequestTable
-     *
      * @since  5.0.0
      */
     public function getRequest(): RequestTable
@@ -103,8 +97,6 @@ class ExportRequestEvent extends PrivacyEvent implements ResultAwareInterface
 
     /**
      * Getter for the user.
-     *
-     * @return  ?User
      *
      * @since  5.0.0
      */
@@ -118,7 +110,6 @@ class ExportRequestEvent extends PrivacyEvent implements ResultAwareInterface
      *
      * @param   mixed  $data  The data to type check
      *
-     * @return  void
      * @throws  \InvalidArgumentException
      *
      * @internal

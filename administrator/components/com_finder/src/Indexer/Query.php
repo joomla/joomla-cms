@@ -1265,8 +1265,6 @@ class Query
      *
      * @param   Token  $token  A Token object.
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     private function addIncluded($token): void

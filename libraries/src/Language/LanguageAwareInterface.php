@@ -23,8 +23,6 @@ interface LanguageAwareInterface
      *
      * @param   Language  $language  The language to use
      *
-     * @return  void
-     *
      * @since   4.4.0
      */
     public function setLanguage(Language $language): void;

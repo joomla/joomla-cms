@@ -47,8 +47,6 @@ final class NotificationModel extends BaseDatabaseModel implements MailerFactory
      * @param  string  $oldVersion  The old version from before the update
      * @param  string  $newVersion  The new version from after the update
      *
-     * @return  void
-     *
      * @since   5.4.0
      */
     public function sendNotification($type, $oldVersion, $newVersion): void

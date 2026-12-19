@@ -42,8 +42,6 @@ class DaemonReceiveSignalEvent extends ApplicationEvent
      *
      * @param   integer  $value  The value to set
      *
-     * @return  integer
-     *
      * @since  5.0.0
      */
     protected function onSetSignal(int $value): int
@@ -53,8 +51,6 @@ class DaemonReceiveSignalEvent extends ApplicationEvent
 
     /**
      * Get the event's signal object
-     *
-     * @return  integer
      *
      * @since  5.0.0
      */

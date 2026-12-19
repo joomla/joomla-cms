@@ -52,8 +52,6 @@ class BeforeUninstallEvent extends AbstractExtensionEvent
      *
      * @param   integer  $value  The value to set
      *
-     * @return  integer
-     *
      * @since  5.0.0
      */
     protected function onSetEid(int $value): int
@@ -63,8 +61,6 @@ class BeforeUninstallEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the eid.
-     *
-     * @return  integer
      *
      * @since  5.0.0
      */

@@ -48,8 +48,6 @@ final class Sef extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of CMS events this plugin will listen to and the respective handlers.
      *
-     * @return  array
-     *
      * @since  5.1.0
      */
     public static function getSubscribedEvents(): array

@@ -31,7 +31,6 @@ interface ResultAwareInterface
      *
      * @param   mixed  $data  What to add to the result array.
      *
-     * @return  void
      * @since   4.2.0
      */
     public function addResult($data): void;
@@ -41,7 +40,6 @@ interface ResultAwareInterface
      *
      * @param   mixed  $data  The data to type check
      *
-     * @return  void
      * @throws  \InvalidArgumentException
      *
      * @internal

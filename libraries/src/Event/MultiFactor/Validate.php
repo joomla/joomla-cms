@@ -54,7 +54,6 @@ class Validate extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   MfaTable  $value  The value to validate
      *
-     * @return  MfaTable
      * @since   4.2.0
      *
      * @deprecated 4.4.0 will be removed in 7.0
@@ -74,7 +73,6 @@ class Validate extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   User  $value  The value to validate
      *
-     * @return  User
      * @since   4.2.0
      *
      * @deprecated 4.4.0 will be removed in 7.0
@@ -94,7 +92,6 @@ class Validate extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   string|null  $value  The value to validate
      *
-     * @return  string|null
      * @since   4.2.0
      *
      * @deprecated 4.4.0 will be removed in 7.0
@@ -111,7 +108,6 @@ class Validate extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   MfaTable  $value  The value to validate
      *
-     * @return  MfaTable
      * @since   4.4.0
      */
     protected function onSetRecord(MfaTable $value): MfaTable
@@ -124,7 +120,6 @@ class Validate extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   User  $value  The value to validate
      *
-     * @return  User
      * @since   4.4.0
      */
     protected function onSetUser(User $value): User
@@ -137,7 +132,6 @@ class Validate extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   string|null  $value  The value to validate
      *
-     * @return  string|null
      * @since   4.4.0
      */
     protected function onSetCode(?string $value): ?string

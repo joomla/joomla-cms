@@ -41,8 +41,6 @@ abstract class RememberMe
      * @param   Registry           $params  Cookie plugin parameters (cookie_lifetime, key_length)
      * @param   string|null        $series  Existing series for update, null to create a new cookie
      *
-     * @return  void
-     *
      * @since   6.1.4
      */
     public static function createOrUpdateCookie(

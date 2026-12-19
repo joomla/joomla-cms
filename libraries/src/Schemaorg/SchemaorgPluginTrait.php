@@ -24,8 +24,6 @@ trait SchemaorgPluginTrait
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array
@@ -37,8 +35,6 @@ trait SchemaorgPluginTrait
 
     /**
      * Add a new option to schemaType list field in schema form
-     *
-     * @return  void
      *
      * @since   5.0.0
      */
@@ -62,8 +58,6 @@ trait SchemaorgPluginTrait
      * Add a new option to the schema type in the item editing page
      *
      * @param   PrepareFormEvent  $event  The form to be altered.
-     *
-     * @return  void
      *
      * @since   5.0.0
      */

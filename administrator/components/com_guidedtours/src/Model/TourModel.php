@@ -492,8 +492,6 @@ class TourModel extends AdminModel
      * @param   int     $id        Id of a tour
      * @param   string  $language  The language to apply to the steps belong the tour
      *
-     * @return  boolean
-     *
      * @since  4.3.0
      */
     protected function setStepsLanguage(int $id, string $language = '*'): bool
@@ -542,8 +540,6 @@ class TourModel extends AdminModel
      *
      * @param   string  $pk  the id or uid of a tour
      *
-     * @return  boolean
-     *
      * @since  5.1.0
      */
     public function isAutostart($pk): bool
@@ -582,8 +578,6 @@ class TourModel extends AdminModel
      *
      * @param   int      $id       The id of the tour
      * @param   string   $state    The label of the state to be saved (completed, delayed or skipped)
-     *
-     * @return  boolean
      *
      * @since  5.2.0
      */

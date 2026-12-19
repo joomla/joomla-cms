@@ -36,8 +36,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $text  The text of button.
      *
-     * @return  SeparatorButton
-     *
      * @since  4.0.0
      */
     public function divider(string $text = ''): SeparatorButton
@@ -111,8 +109,6 @@ trait CoreButtonsTrait
      * @param   string  $url           Use this URL instead of any other.
      * @param   string  $component     Name of component to get Help (null for current component)
      *
-     * @return  HelpButton
-     *
      * @since   4.0.0
      */
     public function help($ref, $useComponent = false, $url = null, $component = null): HelpButton
@@ -129,8 +125,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $class   The class used by the inline help items.
      *
-     * @return  InlinehelpButton
-     *
      * @since   4.3.0
      */
     public function inlinehelp(string $class = 'hide-aware-inline-help'): InlinehelpButton
@@ -146,8 +140,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $text  The text of button.
      *
-     * @return  LinkButton
-     *
      * @since   4.0.0
      */
     public function back(string $text = 'JTOOLBAR_BACK'): LinkButton
@@ -160,8 +152,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $text  Button text.
      * @param   string  $url   The link url.
-     *
-     * @return  LinkButton
      *
      * @since   4.0.0
      */
@@ -176,8 +166,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $directory  The subdirectory to upload the media to.
      * @param   string  $text       An override for the alt text.
-     *
-     * @return  PopupButton
      *
      * @since   4.0.0
      */
@@ -195,8 +183,6 @@ trait CoreButtonsTrait
      * @param   string  $task  An override for the task.
      * @param   string  $text  An override for the alt text.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function makeDefault(string $task, string $text = 'JTOOLBAR_DEFAULT'): StandardButton
@@ -209,8 +195,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -225,8 +209,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function addNew(string $task, string $text = 'JTOOLBAR_NEW'): StandardButton
@@ -239,8 +221,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -255,8 +235,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function unpublish(string $task, string $text = 'JTOOLBAR_UNPUBLISH'): StandardButton
@@ -269,8 +247,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -285,8 +261,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function unarchive(string $task, string $text = 'JTOOLBAR_UNARCHIVE'): StandardButton
@@ -299,8 +273,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -315,8 +287,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function editHtml(string $task, string $text = 'JTOOLBAR_EDIT_HTML'): StandardButton
@@ -329,8 +299,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -345,8 +313,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  ConfirmButton
-     *
      * @since   4.0.0
      */
     public function delete(string $task, string $text = 'JTOOLBAR_DELETE'): ConfirmButton
@@ -359,8 +325,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -375,8 +339,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -393,8 +355,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function save(string $task, string $text = 'JTOOLBAR_SAVE'): StandardButton
@@ -409,8 +369,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -428,8 +386,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function save2copy(string $task, string $text = 'JTOOLBAR_SAVE_AS_COPY'): StandardButton
@@ -443,8 +399,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
-     *
-     * @return  StandardButton
      *
      * @since   4.0.0
      */
@@ -460,8 +414,6 @@ trait CoreButtonsTrait
      * @param   string  $task  The task name of this button.
      * @param   string  $text  The text of this button.
      *
-     * @return  StandardButton
-     *
      * @since   4.0.0
      */
     public function cancel(string $task, string $text = 'JTOOLBAR_CLOSE'): StandardButton
@@ -475,8 +427,6 @@ trait CoreButtonsTrait
      * @param   string  $component  The name of the component, eg, com_content.
      * @param   string  $text       The text of this button.
      * @param   string  $path       An alternative path for the configuration xml relative to JPATH_SITE.
-     *
-     * @return  LinkButton
      *
      * @since   4.0.0
      */
@@ -500,8 +450,6 @@ trait CoreButtonsTrait
      * @param   integer  $height     The height of the popup.
      * @param   integer  $width      The width of the popup.
      * @param   string   $text       The name of the button.
-     *
-     * @return  CustomButton
      *
      * @since   4.0.0
      */
@@ -532,8 +480,6 @@ trait CoreButtonsTrait
      *
      * @param   string  $html  The HTML string to write.
      * @param   string  $name  The button name.
-     *
-     * @return  CustomButton
      *
      * @since   4.0.0
      */

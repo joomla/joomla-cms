@@ -56,8 +56,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetMethod(string $value): string
@@ -69,8 +67,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
      * Setter for the type argument.
      *
      * @param   string  $value  The value to set
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -84,8 +80,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
      *
      * @param   ?\SimpleXMLElement  $value  The value to set
      *
-     * @return  ?\SimpleXMLElement
-     *
      * @since  5.0.0
      */
     protected function onSetManifest(?\SimpleXMLElement $value): ?\SimpleXMLElement
@@ -98,8 +92,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
      *
      * @param   integer  $value  The value to set
      *
-     * @return  integer
-     *
      * @since  5.0.0
      */
     protected function onSetExtension(int $value): int
@@ -109,8 +101,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the method.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -122,8 +112,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
     /**
      * Getter for the type.
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     public function getType(): string
@@ -134,8 +122,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
     /**
      * Getter for the manifest.
      *
-     * @return  ?\SimpleXMLElement
-     *
      * @since  5.0.0
      */
     public function getManifest(): ?\SimpleXMLElement
@@ -145,8 +131,6 @@ class BeforeInstallEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the extension.
-     *
-     * @return  integer
      *
      * @since  5.0.0
      */

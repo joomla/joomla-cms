@@ -62,8 +62,6 @@ final class MailDisabledException extends \RuntimeException
     /**
      * Method to return the reason why mail is disabled.
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getReason(): string

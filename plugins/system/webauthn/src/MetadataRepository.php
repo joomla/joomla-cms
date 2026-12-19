@@ -103,7 +103,6 @@ final class MetadataRepository implements MetadataStatementRepository
     /**
      * Load the authenticator metadata cache
      *
-     * @return  void
      * @since   4.2.0
      */
     private function load(): void

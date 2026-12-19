@@ -42,8 +42,6 @@ class BeforeSaveEvent extends AbstractSaveEvent implements ResultAwareInterface
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetData(array $value): array
@@ -53,8 +51,6 @@ class BeforeSaveEvent extends AbstractSaveEvent implements ResultAwareInterface
 
     /**
      * Getter for the data.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

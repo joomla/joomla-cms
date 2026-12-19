@@ -33,8 +33,6 @@ abstract class SaveEvent extends ModelEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -47,8 +45,6 @@ abstract class SaveEvent extends ModelEvent
      *
      * @param   bool  $value  The value to set
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     protected function onSetIsNew($value): bool
@@ -59,8 +55,6 @@ abstract class SaveEvent extends ModelEvent
     /**
      * Getter for the item.
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     public function getItem(): object
@@ -70,8 +64,6 @@ abstract class SaveEvent extends ModelEvent
 
     /**
      * Getter for the isNew state.
-     *
-     * @return  boolean
      *
      * @since  5.0.0
      */

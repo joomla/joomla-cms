@@ -500,8 +500,6 @@ class TracksModel extends ListModel
      *
      * @param   string  $value  csv field value
      *
-     * @return  string
-     *
      * @since   6.2.0
      */
     private function escapeCsvFormula(string $value): string

@@ -63,8 +63,6 @@ class BeforeRenderMenuItemsViewEvent extends AbstractImmutableEvent
      *
      * @param   HtmlView  $value  The value to set
      *
-     * @return  HtmlView
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(HtmlView $value): HtmlView
@@ -74,8 +72,6 @@ class BeforeRenderMenuItemsViewEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the view.
-     *
-     * @return  HtmlView
      *
      * @since  5.0.0
      */

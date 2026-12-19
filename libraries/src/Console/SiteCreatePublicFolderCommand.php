@@ -103,8 +103,6 @@ class SiteCreatePublicFolderCommand extends AbstractCommand
      * @param   string  $question  set the question if user enters no value to option
      * @param   bool    $required  is it required
      *
-     * @return  string
-     *
      * @since   5.0.0
      */
     public function getStringFromOption($option, $question, $required = true): string
@@ -140,8 +138,6 @@ class SiteCreatePublicFolderCommand extends AbstractCommand
 
     /**
      * Configure the command.
-     *
-     * @return  void
      *
      * @since   5.0.0
      */

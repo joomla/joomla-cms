@@ -143,8 +143,6 @@ class FinderIndexCommand extends AbstractCommand implements LanguageAwareInterfa
     /**
      * Initialise the command.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function configure(): void
@@ -236,8 +234,6 @@ EOF;
      * @param   InputInterface   $input   Console Input
      * @param   OutputInterface  $output  Console Output
      *
-     * @return void
-     *
      * @since 4.0.0
      *
      */
@@ -266,8 +262,6 @@ EOF;
      * the static filters need to be updated with the new taxonomy ids.
      * The static filter information is saved prior to the purge/index
      * so that it can later be used to update the filters with new ids.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

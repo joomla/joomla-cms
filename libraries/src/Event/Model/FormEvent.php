@@ -67,8 +67,6 @@ abstract class FormEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetContext(string $value): string
@@ -78,8 +76,6 @@ abstract class FormEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the context argument.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -93,8 +89,6 @@ abstract class FormEvent extends AbstractImmutableEvent
      *
      * @param   Form  $value  The value to set
      *
-     * @return  Form
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(Form $value): Form
@@ -107,8 +101,6 @@ abstract class FormEvent extends AbstractImmutableEvent
      *
      * @param   object|array  $value  The value to set
      *
-     * @return  object|array
-     *
      * @since  5.0.0
      */
     protected function onSetData(object|array $value): object|array
@@ -119,8 +111,6 @@ abstract class FormEvent extends AbstractImmutableEvent
     /**
      * Getter for the form.
      *
-     * @return  Form
-     *
      * @since  5.0.0
      */
     public function getForm(): Form
@@ -130,8 +120,6 @@ abstract class FormEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the data.
-     *
-     * @return  object|array
      *
      * @since  5.0.0
      */

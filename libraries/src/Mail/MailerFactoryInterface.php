@@ -26,8 +26,6 @@ interface MailerFactoryInterface
      *
      * @param   ?Registry  $settings  The configuration
      *
-     * @return  MailerInterface
-     *
      * @since   4.4.0
      */
     public function createMailer(?Registry $settings = null): MailerInterface;

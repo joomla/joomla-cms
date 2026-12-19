@@ -23,8 +23,6 @@ interface UserFactoryAwareInterface
      *
      * @param   UserFactoryInterface  $factory  The user factory to use.
      *
-     * @return  void
-     *
      * @since   4.4.0
      */
     public function setUserFactory(UserFactoryInterface $factory): void;

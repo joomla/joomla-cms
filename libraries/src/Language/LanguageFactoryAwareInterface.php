@@ -23,8 +23,6 @@ interface LanguageFactoryAwareInterface
      *
      * @param   ?LanguageFactoryInterface  $languageFactory  The language factory to use.
      *
-     * @return  void
-     *
      * @since   6.2.0
      */
     public function setLanguageFactory(?LanguageFactoryInterface $languageFactory = null): void;

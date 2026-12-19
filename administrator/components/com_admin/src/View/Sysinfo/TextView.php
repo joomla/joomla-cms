@@ -34,8 +34,6 @@ class TextView extends AbstractView implements CurrentUserInterface
      *
      * @param   string  $tpl  The name of the template file to parse; automatically searches through the template paths.
      *
-     * @return  void
-     *
      * @since   3.5
      *
      * @throws  \Exception
@@ -73,8 +71,6 @@ class TextView extends AbstractView implements CurrentUserInterface
 
     /**
      * Get the data for the view
-     *
-     * @return  array
      *
      * @since   3.5
      */
@@ -117,8 +113,6 @@ class TextView extends AbstractView implements CurrentUserInterface
      * @param   string   $sectionName  Name of the section to render
      * @param   array    $sectionData  Data of the section to render
      * @param   integer  $level        Depth level for indentation
-     *
-     * @return  string
      *
      * @since   3.5
      */
@@ -164,8 +158,6 @@ class TextView extends AbstractView implements CurrentUserInterface
      * @param   string   $sectionName  Name of the section
      * @param   array    $sectionData  Directories information
      * @param   integer  $level        Starting level
-     *
-     * @return  string
      *
      * @since   3.5
      */

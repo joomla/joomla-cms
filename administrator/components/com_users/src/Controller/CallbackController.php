@@ -51,7 +51,6 @@ class CallbackController extends BaseController
      * @param   array|bool   $urlparams  An array of safe url parameters and their variable types.
      *                       @see        \Joomla\CMS\Filter\InputFilter::clean() for valid values.
      *
-     * @return  void
      * @since 4.2.0
      */
     public function callback($cachable = false, $urlparams = false): void

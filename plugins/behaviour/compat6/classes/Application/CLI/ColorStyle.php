@@ -212,8 +212,6 @@ final class ColorStyle
     /**
      * Get the translated color code.
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getStyle(): string

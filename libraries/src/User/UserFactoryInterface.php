@@ -23,8 +23,6 @@ interface UserFactoryInterface
      *
      * @param   int  $id  The id
      *
-     * @return  User
-     *
      * @since   4.0.0
      */
     public function loadUserById(int $id): User;
@@ -33,8 +31,6 @@ interface UserFactoryInterface
      * Method to get an instance of a user for the given username.
      *
      * @param   string  $username  The username
-     *
-     * @return  User
      *
      * @since   4.0.0
      */

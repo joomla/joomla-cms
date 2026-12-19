@@ -27,8 +27,6 @@ class LanguageHelperTest extends UnitTestCase
      * @param   mixed    $tag       The tag
      * @param   boolean  $expected  Expected result
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[DataProvider('tagProvider')]
@@ -38,8 +36,6 @@ class LanguageHelperTest extends UnitTestCase
     }
 
     /**
-     * @return  array
-     *
      * @since   6.2.1
      */
     public static function tagProvider(): array
@@ -66,8 +62,6 @@ class LanguageHelperTest extends UnitTestCase
     }
 
     /**
-     * @return  void
-     *
      * @since   6.2.1
      */
     public function testExistsRejectsTraversal(): void

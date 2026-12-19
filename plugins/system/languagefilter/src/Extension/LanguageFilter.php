@@ -171,8 +171,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of CMS events this plugin will listen to and the respective handlers.
      *
-     * @return  array
-     *
      * @since  5.1.0
      */
     public static function getSubscribedEvents(): array
@@ -199,8 +197,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
      *
      * @param   BeforeExecuteEvent  $event  The Event object
      *
-     * @return  void
-     *
      * @since   6.0.0
      */
     public function onBeforeExecute(BeforeExecuteEvent $event): void
@@ -218,8 +214,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
 
     /**
      * After initialise.
-     *
-     * @return  void
      *
      * @since   1.6
      */
@@ -244,8 +238,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
 
     /**
      * After route.
-     *
-     * @return  void
      *
      * @since   3.4
      */
@@ -526,8 +518,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
     /**
      * Reports the privacy related capabilities for this plugin to site administrators.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onPrivacyCollectAdminCapabilities(CollectCapabilitiesEvent $event): void
@@ -554,8 +544,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
      * @param   boolean  $isnew  True if a new user is stored.
      * @param   array    $new    Holds the new user data.
      *
-     * @return  void
-     *
      * @since   1.6
      */
     public function onUserBeforeSave(BeforeSaveEvent $event): void
@@ -581,8 +569,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
      * @param   boolean  $isnew    True if a new user is stored.
      * @param   boolean  $success  True if user was successfully stored in the database.
      * @param   string   $msg      Message.
-     *
-     * @return  void
      *
      * @since   1.6
      */
@@ -622,8 +608,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
      *
      * @param   array  $user     Holds the user data.
      * @param   array  $options  Array holding options (remember, autoregister, group).
-     *
-     * @return  void
      *
      * @since   1.5
      */
@@ -744,8 +728,6 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
 
     /**
      * Method to add alternative meta tags for associated menu items.
-     *
-     * @return  void
      *
      * @since   1.7
      */

@@ -40,8 +40,6 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -60,8 +58,6 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
      * Adds additional fields to the user editing form
      *
      * @param   Model\PrepareFormEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -108,8 +104,6 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
      *
      * @param   User\BeforeSaveEvent  $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      * @throws  \InvalidArgumentException on missing required data.
      */
@@ -149,8 +143,6 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
      * Saves user privacy confirmation
      *
      * @param   User\AfterSaveEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -227,8 +219,6 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
      *
      * @param   User\AfterDeleteEvent  $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onUserAfterDelete(User\AfterDeleteEvent $event): void
@@ -256,8 +246,6 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
      * privacy consent before allowing access to any other pages
      *
      * @param   AfterRouteEvent  $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */

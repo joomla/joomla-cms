@@ -34,8 +34,6 @@ interface FieldsServiceInterface
     /**
      * Returns valid contexts.
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public function getContexts(): array;

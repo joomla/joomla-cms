@@ -165,8 +165,6 @@ class TaskTable extends Table implements CurrentUserInterface
     /**
      * Method to return the title to use for the asset table.
      *
-     * @return  string
-     *
      * @since   5.2.3
      */
     protected function _getAssetTitle(): string
@@ -183,8 +181,6 @@ class TaskTable extends Table implements CurrentUserInterface
      *
      * @param   Table|null  $table  A Table object for the asset parent.
      * @param   null        $id     Id to look up
-     *
-     * @return  integer
      *
      * @since   5.2.3
      */
@@ -207,8 +203,6 @@ class TaskTable extends Table implements CurrentUserInterface
      *
      * @param   array|object  $src     An associative array or object to bind to the Table instance.
      * @param   array|string  $ignore  An optional array or space separated list of properties to ignore while binding.
-     *
-     * @return  boolean
      *
      * @since   4.1.0
      */

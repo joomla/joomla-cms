@@ -75,8 +75,6 @@ class SessionGcCommand extends AbstractCommand implements ContainerAwareInterfac
     /**
      * Configure the command.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function configure(): void
@@ -96,8 +94,6 @@ class SessionGcCommand extends AbstractCommand implements ContainerAwareInterfac
      * Get the session service for the requested application.
      *
      * @param   string  $application  The application session service to retrieve
-     *
-     * @return  SessionInterface
      *
      * @since   4.0.0
      */

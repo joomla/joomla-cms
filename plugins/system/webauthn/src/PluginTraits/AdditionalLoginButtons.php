@@ -50,8 +50,6 @@ trait AdditionalLoginButtons
      *
      * @param   LoginButtonsEvent  $event  The event we are handling
      *
-     * @return  void
-     *
      * @see     AuthenticationHelper::getLoginButtons()
      *
      * @since   4.0.0
@@ -98,8 +96,6 @@ trait AdditionalLoginButtons
 
     /**
      * Should I allow this plugin to add a WebAuthn login button?
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */
@@ -160,8 +156,6 @@ trait AdditionalLoginButtons
 
     /**
      * Injects the WebAuthn CSS and Javascript for frontend logins, but only once per page load.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

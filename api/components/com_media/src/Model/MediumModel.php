@@ -237,8 +237,6 @@ class MediumModel extends BaseModel
     /**
      * Method to delete an existing file or folder.
      *
-     * @return  void
-     *
      * @since   4.1.0
      * @throws  Save
      */

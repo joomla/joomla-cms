@@ -60,8 +60,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public static function getSubscribedEvents(): array
@@ -288,8 +286,6 @@ final class Featuring extends CMSPlugin implements SubscriberInterface
 
     /**
      * Change Feature State of an item. Used to disable feature state change
-     *
-     * @return   void
      *
      * @since   4.0.0
      */

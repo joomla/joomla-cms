@@ -58,8 +58,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array
@@ -86,8 +84,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      * This method should handle any authentication and report back to the subject
      *
      * @param   AuthenticationEvent  $event    Authentication event
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -299,7 +295,6 @@ final class Token extends CMSPlugin implements SubscriberInterface
      *
      * @param   int  $userId  The User ID to check whether the token is enabled on their account.
      *
-     * @return  boolean
      * @since   4.0.0
      */
     private function isTokenEnabledForUser(int $userId): bool

@@ -237,8 +237,6 @@ class UpdatesitesModel extends InstallerModel
     /**
      * Rebuild update sites tables.
      *
-     * @return  void
-     *
      * @throws  \Exception on ACL error
      * @since   3.6
      *

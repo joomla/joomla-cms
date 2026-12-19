@@ -167,7 +167,6 @@ final class Server
      *
      * @param string[] $selectedAlgorithms
      *
-     * @return void
      * @since 5.0.0
      */
     public function setSelectedAlgorithms(array $selectedAlgorithms): void
@@ -181,7 +180,6 @@ final class Server
      * @param string $alias Alias for the algorithm, e.g. RS256
      * @param Algorithm $algorithm The algorithm object instance
      *
-     * @return void
      * @since 5.0.0
      */
     public function addAlgorithm(string $alias, Algorithm $algorithm): void
@@ -194,7 +192,6 @@ final class Server
     /**
      * Set the authentication extension output checker
      *
-     * @return void
      * @since 5.0.0
      */
     public function setExtensionOutputCheckerHandler(ExtensionOutputCheckerHandler $extensionOutputCheckerHandler): void
@@ -213,7 +210,6 @@ final class Server
      * @param AuthenticatorSelectionCriteria|null $criteria Criteria for selecting an authenticator
      * @param AuthenticationExtensionsClientInputs|null $extensions Allowed client inputs
      *
-     * @return PublicKeyCredentialCreationOptions
      * @since 5.0.0
      *
      * @throws InvalidDataException
@@ -256,7 +252,6 @@ final class Server
      * @param array $allowedPublicKeyDescriptors PKs of already registered keys the user is allowed to use.
      * @param AuthenticationExtensionsClientInputs|null $extensions Allowed client inputs.
      *
-     * @return PublicKeyCredentialRequestOptions
      * @since 5.0.0
      *
      * @throws InvalidDataException
@@ -278,7 +273,6 @@ final class Server
      * @param PublicKeyCredentialCreationOptions $publicKeyCredentialCreationOptions The PK creation options used to request attestation.
      * @param ServerRequestInterface|string $serverRequest Abstraction of the request data
      *
-     * @return PublicKeyCredentialSource
      * @since 5.0.0
      *
      * @throws \JsonException
@@ -337,7 +331,6 @@ final class Server
      * @param PublicKeyCredentialUserEntity|null $userEntity The user we are checking against
      * @param ServerRequestInterface|string $serverRequest Abstraction of the request data
      *
-     * @return PublicKeyCredentialSource
      * @since 5.0.0
      *
      * @throws \JsonException
@@ -400,7 +393,6 @@ final class Server
     /**
      * Get the attestation statement support manager object.
      *
-     * @return AttestationStatementSupportManager
      * @since 5.0.0
      */
     private function getAttestationStatementSupportManager(): AttestationStatementSupportManager

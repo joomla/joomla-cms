@@ -738,8 +738,6 @@ class MessagesModel extends BaseDatabaseModel
     /**
      * Get cache controller instance for postinstall messages caching.
      *
-     * @return  CacheController
-     *
      * @since   6.2.0
      */
     private function getPostinstallMessagesCache(): CacheController

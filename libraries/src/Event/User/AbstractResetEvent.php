@@ -33,8 +33,6 @@ abstract class AbstractResetEvent extends UserEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.2.0
      */
     protected function onSetSubject(object $value): object
@@ -44,8 +42,6 @@ abstract class AbstractResetEvent extends UserEvent
 
     /**
      * Getter for the user.
-     *
-     * @return  object
      *
      * @since  5.2.0
      */

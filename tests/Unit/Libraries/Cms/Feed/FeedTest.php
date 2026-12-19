@@ -34,8 +34,6 @@ class FeedTest extends UnitTestCase
     /**
      * Setup the tests.
      *
-     * @return  void
-     *
      * @since   3.1.4
      */
     protected function setUp(): void
@@ -47,8 +45,6 @@ class FeedTest extends UnitTestCase
 
     /**
      * Method to tear down whatever was set up before the test.
-     *
-     * @return  void
      *
      * @since   3.1.4
      */

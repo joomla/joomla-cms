@@ -175,8 +175,6 @@ final class CliInstallationApplication extends Application implements CMSApplica
     /**
      * Method to get the application input object.
      *
-     * @return  \Joomla\Input\Input
-     *
      * @since   4.0.0
      */
     public function getInput(): Input

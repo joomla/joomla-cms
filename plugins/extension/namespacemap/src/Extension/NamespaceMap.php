@@ -52,8 +52,6 @@ final class NamespaceMap extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -69,8 +67,6 @@ final class NamespaceMap extends CMSPlugin implements SubscriberInterface
      * Update / Create map on extension install
      *
      * @param   AfterInstallEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -88,8 +84,6 @@ final class NamespaceMap extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterUninstallEvent $event  Event instance.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onExtensionAfterUninstall(AfterUninstallEvent $event): void
@@ -105,8 +99,6 @@ final class NamespaceMap extends CMSPlugin implements SubscriberInterface
      * Update map on extension update
      *
      * @param   AfterUpdateEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

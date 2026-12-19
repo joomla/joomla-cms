@@ -33,8 +33,6 @@ class MenuHelper
      * @param   Registry                  &$params  The module options.
      * @param   CMSApplicationInterface   $app      The application
      *
-     * @return  array
-     *
      * @since   5.4.0
      */
     public function getItems(Registry &$params, CMSApplicationInterface $app): array
@@ -186,8 +184,6 @@ class MenuHelper
      * @param   Registry                   &$params  The module options.
      * @param   CMSApplicationInterface    $app      The application
      *
-     * @return  object
-     *
      * @since    5.4.0
      */
     public function getBaseItem(Registry &$params, CMSApplicationInterface $app): object
@@ -212,8 +208,6 @@ class MenuHelper
      *
      * @param   CMSApplicationInterface  $app  The application
      *
-     * @return  object
-     *
      * @since    5.4.0
      */
     public function getActiveItem(CMSApplicationInterface $app): object
@@ -227,8 +221,6 @@ class MenuHelper
      * Get default menu item (home page) for current language.
      *
      * @param   CMSApplicationInterface  $app  The application
-     *
-     * @return  object
      *
      * @since   5.4.0
      */

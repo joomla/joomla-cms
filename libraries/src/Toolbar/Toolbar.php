@@ -434,8 +434,6 @@ class Toolbar
     /**
      * Get the lookup paths for button objects
      *
-     * @return  array
-     *
      * @since   4.0.0
      * @deprecated  4.0 will be removed in 7.0
      *              ToolbarButton buttons should be autoloaded via namespaces

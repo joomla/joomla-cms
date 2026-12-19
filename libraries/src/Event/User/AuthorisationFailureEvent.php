@@ -35,8 +35,6 @@ class AuthorisationFailureEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(array $value): array
@@ -49,8 +47,6 @@ class AuthorisationFailureEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetOptions(array $value): array
@@ -61,8 +57,6 @@ class AuthorisationFailureEvent extends UserEvent
     /**
      * Getter for the response.
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     public function getAuthenticationResponse(): array
@@ -72,8 +66,6 @@ class AuthorisationFailureEvent extends UserEvent
 
     /**
      * Getter for the options.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

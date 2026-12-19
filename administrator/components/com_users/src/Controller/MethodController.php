@@ -84,7 +84,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      * @param   boolean        $cachable   Ignored. This page is never cached.
      * @param   boolean|array  $urlparams  Ignored. This page is never cached.
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -135,7 +134,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      * @param   boolean        $cachable   Ignored. This page is never cached.
      * @param   boolean|array  $urlparams  Ignored. This page is never cached.
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -190,7 +188,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      * @param   boolean        $cachable   Ignored. This page is never cached.
      * @param   boolean|array  $urlparams  Ignored. This page is never cached.
      *
-     * @return  void
      * @throws \Exception
      * @since   4.2.0
      */
@@ -231,7 +228,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      * @param   boolean        $cachable   Ignored. This page is never cached.
      * @param   boolean|array  $urlparams  Ignored. This page is never cached.
      *
-     * @return  void
      * @since   4.2.0
      */
     public function delete($cachable = false, $urlparams = []): void
@@ -283,7 +279,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      * @param   boolean        $cachable   Ignored. This page is never cached.
      * @param   boolean|array  $urlparams  Ignored. This page is never cached.
      *
-     * @return  void
      * @since   4.2.0
      */
     public function save($cachable = false, $urlparams = []): void
@@ -438,7 +433,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      *
      * @param   User|null  $user  User record. Null to use current user.
      *
-     * @return  void
      * @throws  \RuntimeException|\Exception
      * @since   4.2.0
      */
@@ -454,7 +448,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      *
      * @param   User|null  $user  User record. Null to use current user.
      *
-     * @return  void
      * @throws  \RuntimeException|\Exception
      * @since   4.2.0
      */
@@ -470,7 +463,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
      *
      * @param   string|null  $method  The Method to check
      *
-     * @return  void
      * @since   4.2.0
      */
     private function assertMethodExists(?string $method): void
@@ -486,7 +478,6 @@ class MethodController extends BaseControllerAlias implements UserFactoryAwareIn
     /**
      * Assert that there is a logged in user.
      *
-     * @return  void
      * @since   4.2.0
      */
     private function assertLoggedInUser(): void

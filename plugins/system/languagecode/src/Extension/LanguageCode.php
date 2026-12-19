@@ -29,8 +29,6 @@ final class LanguageCode extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -45,8 +43,6 @@ final class LanguageCode extends CMSPlugin implements SubscriberInterface
      * Plugin that changes the language code used in the <html /> tag.
      *
      * @param   AfterRenderEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   2.5
      */
@@ -124,8 +120,6 @@ final class LanguageCode extends CMSPlugin implements SubscriberInterface
      * Prepare form.
      *
      * @param   PrepareFormEvent  $event  The event object
-     *
-     * @return  void
      *
      * @since   2.5
      */

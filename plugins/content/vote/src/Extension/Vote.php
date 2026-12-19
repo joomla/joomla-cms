@@ -30,8 +30,6 @@ final class Vote extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -137,8 +135,6 @@ final class Vote extends CMSPlugin implements SubscriberInterface
      * Create SchemaOrg AggregateRating
      *
      * @param   Schemaorg\BeforeCompileHeadEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   5.2.0
      */

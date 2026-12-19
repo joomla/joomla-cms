@@ -57,8 +57,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -184,8 +182,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterInstallEvent $event  Event instance.
      *
-     * @return  void
-     *
      * @since   1.6
      */
     public function onExtensionAfterInstall(AfterInstallEvent $event): void
@@ -205,8 +201,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      * Handle extension uninstall
      *
      * @param   AfterUninstallEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since   1.6
      */
@@ -287,8 +281,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      * After update of an extension
      *
      * @param   AfterUpdateEvent $event  Event instance.
-     *
-     * @return  void
      *
      * @since   1.6
      */

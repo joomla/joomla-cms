@@ -177,8 +177,6 @@ class SysinfoModel extends BaseDatabaseModel
      * @param   array   $dataArray  Array with data that may contain private information
      * @param   string  $dataType   Type of data to search for a specific section in the privateSettings array
      *
-     * @return  array
-     *
      * @since   3.5
      */
     protected function cleanPrivateData(array $dataArray, string $dataType = 'other'): array
@@ -365,8 +363,6 @@ class SysinfoModel extends BaseDatabaseModel
      * @param   string  $dataType  Type of data to get safely
      * @param   bool    $public    If true no sensitive information will be removed
      *
-     * @return  array
-     *
      * @since   3.5
      */
     public function getSafeData(string $dataType, bool $public = true): array
@@ -426,8 +422,6 @@ class SysinfoModel extends BaseDatabaseModel
 
     /**
      * Get phpinfo() output as array
-     *
-     * @return  array
      *
      * @since   3.5
      */
@@ -679,8 +673,6 @@ class SysinfoModel extends BaseDatabaseModel
      * @param   string  $path     Directory path
      * @param   string  $message  Message
      *
-     * @return  void
-     *
      * @since   1.6
      */
     private function addDirectory(string $name, string $path, string $message = ''): void
@@ -712,8 +704,6 @@ class SysinfoModel extends BaseDatabaseModel
      * Source https://gist.github.com/sbmzhcn/6255314
      *
      * @param   string  $html  Output of phpinfo()
-     *
-     * @return  array
      *
      * @since   3.5
      */

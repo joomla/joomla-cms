@@ -20,8 +20,6 @@ abstract class BaseController extends ApiController
     /**
      * Validate if the update token is correct and auto update is enabled
      *
-     * @return void
-     *
      * @since 6.0.0
      *
      * @throws \Exception

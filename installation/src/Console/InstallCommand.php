@@ -276,8 +276,6 @@ class InstallCommand extends AbstractCommand
     /**
      * Configure the command.
      *
-     * @return  void
-     *
      * @since   4.3.0
      */
     protected function configure(): void
@@ -344,8 +342,6 @@ class InstallCommand extends AbstractCommand
      * @param   string     $option    set the option name
      * @param   string     $question  set the question if user enters no value to option
      * @param   FormField  $field     Field to validate against
-     *
-     * @return  string
      *
      * @throws  \Exception
      * @since   4.3.0

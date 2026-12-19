@@ -87,8 +87,6 @@ class LdapPluginTest extends IntegrationTestCase
     /**
      * Setup
      *
-     * @return  void
-     *
      * @since   4.3.0
      */
     public function setUp(): void
@@ -127,8 +125,6 @@ class LdapPluginTest extends IntegrationTestCase
 
     /**
      * Cleanup
-     *
-     * @return  void
      *
      * @since   4.3.0
      */

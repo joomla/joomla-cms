@@ -34,8 +34,6 @@ class LoginHelper
      * @param   CMSApplicationInterface  $app  The application
      *
      * @since   5.4.0
-     *
-     * @return  string
      */
     public function getReturnUrlString(Registry $params, $type, CMSApplicationInterface $app): string
     {
@@ -66,8 +64,6 @@ class LoginHelper
      *
      * @param   User  $user  The user object
      *
-     * @return string
-     *
      * @since 5.4.0
      */
     public function getUserType(User $user): string
@@ -81,8 +77,6 @@ class LoginHelper
      * @param   Registry  $params  module parameters
      *
      * @since   5.4.0
-     *
-     * @return  string
      */
     public function getRegistrationUrlString(Registry $params, CMSApplicationInterface $app): string
     {

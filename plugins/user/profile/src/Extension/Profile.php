@@ -49,8 +49,6 @@ final class Profile extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -352,8 +350,6 @@ final class Profile extends CMSPlugin implements SubscriberInterface
      * Saves user profile data
      *
      * @param   AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      */
     public function onUserAfterSave(AfterSaveEvent $event): void
     {
@@ -432,8 +428,6 @@ final class Profile extends CMSPlugin implements SubscriberInterface
      * Method is called after user data is deleted from the database
      *
      * @param   AfterDeleteEvent $event  The event instance.
-     *
-     * @return  void
      */
     public function onUserAfterDelete(AfterDeleteEvent $event): void
     {

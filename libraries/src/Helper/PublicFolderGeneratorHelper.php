@@ -85,7 +85,6 @@ PHP;
      *
      * @param string $destinationPath The full path for the public folder
      *
-     * @return void
      * @throws \Exception
      *
      * @since  5.0.0
@@ -182,8 +181,6 @@ PHP;
      * @param string $dest The destination path
      * @param string $base The base path if relative
      *
-     * @return void
-     *
      * @since  5.0.0
      */
     private function createSymlink(string $source, string $dest, string $base): void
@@ -203,8 +200,6 @@ PHP;
      *
      * @param string $path The destination path
      * @param string $content The contents of the file
-     *
-     * @return void
      *
      * @since  5.0.0
      */

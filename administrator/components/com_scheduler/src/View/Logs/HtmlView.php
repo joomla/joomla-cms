@@ -74,8 +74,6 @@ class HtmlView extends BaseHtmlView
      *
      * @param   string  $tpl  A template file to load. [optional]
      *
-     * @return  void
-     *
      * @since   5.3.0
      * @throws  \Exception
      */
@@ -102,8 +100,6 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Add the page title and toolbar.
-     *
-     * @return  void
      *
      * @since   5.3.0
      */

@@ -31,8 +31,6 @@ class BreadcrumbsHelper
      * @param   Registry         $params  The module parameters
      * @param   SiteApplication  $app     The application
      *
-     * @return  array
-     *
      * @since   4.4.0
      */
     public function getBreadcrumbs(Registry $params, SiteApplication $app): array
@@ -63,8 +61,6 @@ class BreadcrumbsHelper
      *
      * @param   Registry         $params  The module parameters
      * @param   SiteApplication  $app     The application
-     *
-     * @return  object
      *
      * @since   4.4.0
      */

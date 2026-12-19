@@ -28,7 +28,6 @@ class TaskController extends FormController
     /**
      * Add a new record
      *
-     * @return boolean
      * @since  4.1.0
      * @throws \Exception
      */
