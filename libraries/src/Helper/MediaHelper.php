@@ -422,6 +422,27 @@ class MediaHelper
             return false;
         }
 
+        // Scan the content for PHP code and phar stubs, whatever the extension and the detected MIME type are
+        if (!empty($file['tmp_name'])) {
+            $scanOptions = [
+                'forbidden_extensions' => array_diff(InputFilter::FORBIDDEN_FILE_EXTENSIONS, (array) $allowedExecutables),
+            ];
+
+            $descriptor = [
+                'name'     => $file['name'],
+                'type'     => $file['type'] ?? '',
+                'tmp_name' => $file['tmp_name'],
+                'error'    => $file['error'] ?? 0,
+                'size'     => $file['size'] ?? 0,
+            ];
+
+            if (!InputFilter::isSafeFile($descriptor, $scanOptions)) {
+                $app->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNIEXSS'), 'error');
+
+                return false;
+            }
+        }
+
         if ($params->get('restrict_uploads', 1)) {
             $ignored           = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
             $allowedExtensions = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,png,ppt,txt,xcf,xls,csv')));
