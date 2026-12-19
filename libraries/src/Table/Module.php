@@ -142,6 +142,11 @@ class Module extends Table
             return false;
         }
 
+        // The column has no default value, so a module saved without options could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
+        }
+
         // Set publish_up, publish_down to null if not set
         if (!$this->publish_up) {
             $this->publish_up = null;
