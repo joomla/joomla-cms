@@ -45,3 +45,7 @@ parameters:
 				- plugins/*
 		-
 			message: '#Call to deprecated method \_\(\) of class Joomla\\CMS\\Language\\Language.*#'
+		-
+			# Needed until the transition from getError()/setError() to exceptions is completed in 8.0
+			message: '#Call to deprecated method (set|should)UseExceptions\(\) of class .*#'
+			identifier: method.deprecated
