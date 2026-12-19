@@ -75,6 +75,7 @@ if (!$params->exists('show_publishing_options')) {
                 <?php echo $this->form->renderField('imgclass_fulltext', 'images'); ?> 
                 <?php echo $this->form->renderField('float_fulltext', 'images'); ?>  
                 <?php echo $this->form->renderField('image_fulltext_caption', 'images'); ?>
+                <?php echo $this->form->renderField('image_fulltext_lazyload', 'images'); ?>
                 <?php echo $this->form->renderField('urla', 'urls'); ?>
                 <?php echo $this->form->renderField('urlatext', 'urls'); ?>
                 <div class="control-group">
