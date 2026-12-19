@@ -21,6 +21,13 @@
     }
   }
 
+  // Keep the space above the content when there is no toolbar
+  &.view-captive .content:first-child {
+    @include media-breakpoint-up(md) {
+      padding-block-start: 1rem;
+    }
+  }
+
   &.view-user, &.view-methods, &.view-captive {
     #com-users-methods-reset-container {
       background-color: $users-methods-reset-cont-bg;
