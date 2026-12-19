@@ -201,18 +201,8 @@ $statusModules = LayoutHelper::render('status', ['modules' => 'status']);
     <?php // container-fluid ?>
     <div class="container-fluid container-main">
         <?php if (!$cpanel) : ?>
-            <?php // Subheader ?>
-            <?php HTMLHelper::_('bootstrap.collapse', '.toggler-toolbar'); ?>
-            <button class="navbar-toggler toggler-toolbar toggler-burger collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#subhead-container" aria-controls="subhead-container" aria-expanded="false" aria-label="<?php echo Text::_('TPL_ATUM_TOOLBAR'); ?>">
-                <span class="toggler-toolbar-icon"></span>
-            </button>
-            <div id="subhead-container" class="subhead mb-3">
-                <div class="row">
-                    <div class="col-md-12">
-                        <jdoc:include type="modules" name="toolbar" style="none" />
-                    </div>
-                </div>
-            </div>
+            <?php // Subheader, @see administrator/templates/atum/html/layouts/chromes/toolbar.php ?>
+            <jdoc:include type="modules" name="toolbar" style="toolbar" />
         <?php endif; ?>
         <section id="content" class="content">
             <?php // Begin Content ?>

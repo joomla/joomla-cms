@@ -28,16 +28,19 @@ const headerTitleArea = document.querySelector('#header .header-title');
 const headerItemsArea = document.querySelector('#header .header-items');
 const headerExpandedItems = [].slice.call(headerItemsArea.children).filter((element) => element.classList.contains('header-item'));
 const headerCondensedItemContainer = document.getElementById('header-more-items');
-const headerCondensedItems = [].slice.call(headerCondensedItemContainer.querySelectorAll('.header-dd-item'));
+const headerCondensedItems = headerCondensedItemContainer ? [].slice.call(headerCondensedItemContainer.querySelectorAll('.header-dd-item')) : [];
 let headerTitleWidth = headerTitleArea.getBoundingClientRect().width;
 const headerItemWidths = headerExpandedItems
   .map((element) => element.getBoundingClientRect().width);
 
 // Get the ellipsis button width
-headerCondensedItemContainer.classList.remove('d-none');
-headerCondensedItemContainer.paddingTop;
-const ellipsisWidth = headerCondensedItemContainer.getBoundingClientRect().width;
-headerCondensedItemContainer.classList.add('d-none');
+let ellipsisWidth = 0;
+if (headerCondensedItemContainer) {
+  headerCondensedItemContainer.classList.remove('d-none');
+  headerCondensedItemContainer.paddingTop;
+  ellipsisWidth = headerCondensedItemContainer.getBoundingClientRect().width;
+  headerCondensedItemContainer.classList.add('d-none');
+}
 
 /**
  * Shrink or extend the logo, depending on sidebar
@@ -108,6 +111,11 @@ const getSum = (arr) => arr.reduce((a, b) => Number(a) + Number(b), 0);
  * @since   4.0.0
  */
 function headerItemsInDropdown() {
+  // The container is only rendered when there are status modules
+  if (!headerCondensedItemContainer) {
+    return;
+  }
+
   headerTitleWidth = headerTitleArea.getBoundingClientRect().width;
   const minViable = headerTitleWidth + ellipsisWidth;
   const totalHeaderItemWidths = 50 + getSum(headerItemWidths);
@@ -129,8 +137,6 @@ function headerItemsInDropdown() {
         headerCondensedItems[index].classList.remove('d-none');
       }
     });
-    // Hide the ellipsis button when there is nothing in the dropdown
-    headerCondensedItemContainer.classList.toggle('d-none', headerCondensedItems.every((el) => el.classList.contains('d-none')));
   }
 }
 
@@ -262,20 +268,8 @@ function darkModeWatch() {
   check();
 }
 
-/**
- * Remove the toolbar toggle when the toolbar is empty
- *
- * @since   __DEPLOY_VERSION__
- */
-function removeEmptyToolbarToggle() {
-  if (subhead && !subhead.textContent.trim() && !subhead.querySelector('a, button, input, select')) {
-    document.querySelector('.toggler-toolbar')?.remove();
-  }
-}
-
 // Initialize
 darkModeWatch();
-removeEmptyToolbarToggle();
 headerItemsInDropdown();
 reactToResize();
 subheadScrolling();
