@@ -863,7 +863,7 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
         }
 
         // Load the default advanced params
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_modules/models/forms');
+        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_modules/forms');
         $form->loadFile('advanced', false);
 
         // Load chrome specific params for global files

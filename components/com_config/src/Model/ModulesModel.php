@@ -99,7 +99,7 @@ class ModulesModel extends FormModel
         }
 
         // Load the default advanced params
-        Form::addFormPath(JPATH_BASE . '/components/com_config/model/form');
+        Form::addFormPath(JPATH_SITE . '/components/com_config/forms');
         $form->loadFile('modules_advanced', false);
 
         // Trigger the default form events.
