@@ -963,7 +963,7 @@ class LocalAdapter implements AdapterInterface
 
         if ($tmpFile) {
             try {
-                File::delete($file['tmp_name']);
+                File::delete($tmpFile);
             } catch (FilesystemException) {
             }
         }
