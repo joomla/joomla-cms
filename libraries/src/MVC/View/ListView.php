@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla List View
@@ -237,9 +235,11 @@ class ListView extends HtmlView
         $this->activeFilters = $model->getActiveFilters();
 
         // Add form control fields
-        $this->filterForm
-            ->addControlField('task')
-            ->addControlField('boxchecked', '0');
+        if ($this->filterForm !== null) {
+            $this->filterForm
+                ->addControlField('task')
+                ->addControlField('boxchecked', '0');
+        }
     }
 
     /**

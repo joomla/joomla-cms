@@ -21,9 +21,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Ajax handler for akaction=login
@@ -166,6 +164,7 @@ trait AjaxHandlerLogin
         $response->status        = $statusSuccess;
         $response->username      = $user->username;
         $response->fullname      = $user->name;
+        $response->email         = $user->email;
         $response->error_message = '';
         $response->language      = $user->getParam('language');
         $response->type          = 'Passwordless';

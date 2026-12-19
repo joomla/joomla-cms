@@ -15,9 +15,7 @@ use Joomla\CMS\Tree\NodeInterface;
 use Joomla\CMS\Tree\NodeTrait;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper class to load Categorytree
@@ -488,6 +486,31 @@ class CategoryNode implements NodeInterface
         }
 
         return $this->numitems;
+    }
+
+    /**
+     * Check whether this category has a child that is visible to the user.
+     *
+     * @param   array  $groups               The user's authorised view levels.
+     * @param   bool   $showEmptyCategories  Whether empty categories should be displayed.
+     *
+     * @return  bool  True if a visible child should be displayed.
+     *
+     * @since   6.2.0
+     */
+    public function hasVisibleChildren(array $groups, bool $showEmptyCategories): bool
+    {
+        foreach ($this->getChildren() as $child) {
+            if (!\in_array($child->access, $groups)) {
+                continue;
+            }
+
+            if ($showEmptyCategories || $child->getNumItems(true) || \count($child->getChildren())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
