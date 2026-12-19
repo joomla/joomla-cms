@@ -264,6 +264,9 @@ class BannerModel extends AdminModel implements VersionableModelInterface
 
                 $data->catid = $app->getInput()->getInt('catid', $filterCatId);
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_banners.banner', $data);

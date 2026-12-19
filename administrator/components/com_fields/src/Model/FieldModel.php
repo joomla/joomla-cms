@@ -974,6 +974,9 @@ class FieldModel extends AdminModel
             if ($data->label && !isset($data->params['label'])) {
                 $data->params['label'] = $data->label;
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_fields.field', $data);

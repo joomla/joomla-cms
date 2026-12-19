@@ -193,7 +193,10 @@ class MenuModel extends AdminModel
                 $data->client_id = $this->state->get('client_id', 0);
             }
         } else {
-            unset($data['preset']);
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
+
+            unset($data->preset);
         }
 
         $this->preprocessData('com_menus.menu', $data);

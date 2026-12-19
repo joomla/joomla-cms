@@ -157,6 +157,9 @@ class NewsfeedModel extends AdminModel implements VersionableModelInterface
                 $app         = Factory::getApplication();
                 $data->catid = $app->getInput()->get('catid', $app->getUserState('com_newsfeeds.newsfeeds.filter.category_id'), 'int');
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_newsfeeds.newsfeed', $data);

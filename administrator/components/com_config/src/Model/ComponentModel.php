@@ -120,7 +120,8 @@ class ComponentModel extends FormModel
             return $this->getComponent()->getParams()->toObject();
         }
 
-        return $data;
+        // Data from a failed save is stored as an array in the session
+        return (object) $data;
     }
 
     /**

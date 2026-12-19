@@ -290,6 +290,9 @@ class TaskModel extends AdminModel
                 $data->last_execution->setTimezone(new \DateTimeZone($this->app->get('offset', 'UTC')));
                 $data->last_execution = $data->last_execution->toSql(true);
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         // Let plugins manipulate the data

@@ -77,20 +77,19 @@ class OverrideModel extends AdminModel
 
         if (empty($data)) {
             $data = $this->getItem();
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
-        $currentKey      = \is_object($data) ? ($data->key ?? '') : ($data['key'] ?? '');
-        $currentOverride = \is_object($data) ? ($data->override ?? '') : ($data['override'] ?? '');
+        $currentKey      = $data->key ?? '';
+        $currentOverride = $data->override ?? '';
 
         if ($currentKey === '') {
             $sourceKey = $input->get('source_key', '', 'cmd');
 
             if ($sourceKey !== '') {
-                if (\is_object($data)) {
-                    $data->key = $sourceKey;
-                } else {
-                    $data['key'] = $sourceKey;
-                }
+                $data->key = $sourceKey;
             }
         }
 
@@ -98,11 +97,7 @@ class OverrideModel extends AdminModel
             $sourceText = $input->getString('source_text', '');
 
             if ($sourceText !== '') {
-                if (\is_object($data)) {
-                    $data->override = $sourceText;
-                } else {
-                    $data['override'] = $sourceText;
-                }
+                $data->override = $sourceText;
             }
         }
 

@@ -215,6 +215,9 @@ class LevelModel extends AdminModel
 
         if (empty($data)) {
             $data = $this->getItem();
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_users.level', $data);

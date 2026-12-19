@@ -616,6 +616,9 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
 
                 $data->access = $app->getInput()->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         // If there are params fieldsets in the form it will fail with a registry object

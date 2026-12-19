@@ -114,6 +114,9 @@ class NoteModel extends AdminModel implements VersionableModelInterface
             if ($userId != 0) {
                 $data->user_id = $userId;
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_users.note', $data);

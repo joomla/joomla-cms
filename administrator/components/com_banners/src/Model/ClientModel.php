@@ -111,6 +111,9 @@ class ClientModel extends AdminModel implements VersionableModelInterface
 
         if (empty($data)) {
             $data = $this->getItem();
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_banners.client', $data);

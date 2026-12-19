@@ -147,7 +147,7 @@ class ContactModel extends FormModel
      */
     protected function loadFormData()
     {
-        $data = Factory::getApplication()->getUserState('com_contact.contact.data', new \stdClass());
+        $data = (object) Factory::getApplication()->getUserState('com_contact.contact.data', []);
 
         if (empty($data->language) && Multilanguage::isEnabled()) {
             $data->language = Factory::getLanguage()->getTag();

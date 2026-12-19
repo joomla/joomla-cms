@@ -59,7 +59,7 @@ class LoginModel extends FormModel
     {
         // Check the session for previously entered login form data.
         $app  = Factory::getApplication();
-        $data = $app->getUserState('users.login.form.data', new \stdClass());
+        $data = (object) $app->getUserState('users.login.form.data', []);
 
         $input = $app->getInput()->getInputForRequestMethod();
 

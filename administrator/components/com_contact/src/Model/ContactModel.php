@@ -258,6 +258,9 @@ class ContactModel extends AdminModel implements VersionableModelInterface
             if ($this->getState('contact.id') == 0) {
                 $data->catid = $app->getInput()->get('catid', $app->getUserState('com_contact.contacts.filter.category_id'), 'int');
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_contact.contact', $data);

@@ -319,6 +319,9 @@ class GroupModel extends AdminModel
                 $data->language = $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
                 $data->access   = $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_fields.group', $data);

@@ -68,7 +68,7 @@ class MailModel extends AdminModel implements MailerFactoryAwareInterface, Langu
     protected function loadFormData()
     {
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState('com_users.display.mail.data', new \stdClass());
+        $data = (object) Factory::getApplication()->getUserState('com_users.display.mail.data', []);
 
         $this->preprocessData('com_users.mail', $data);
 
