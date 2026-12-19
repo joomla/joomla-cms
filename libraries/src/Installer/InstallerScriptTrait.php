@@ -24,7 +24,6 @@ trait InstallerScriptTrait
     /**
      * The extension name. This should be set in the installer script.
      *
-     * @var    string
      * @since  6.0.0
      */
     protected string $extension;
@@ -32,7 +31,6 @@ trait InstallerScriptTrait
     /**
      * Minimum PHP version required to install the extension
      *
-     * @var    string
      * @since  6.0.0
      */
     protected string $minimumPhp;
@@ -40,7 +38,6 @@ trait InstallerScriptTrait
     /**
      * Minimum Joomla! version required to install the extension
      *
-     * @var    string
      * @since  6.0.0
      */
     protected string $minimumJoomla;
@@ -58,7 +55,6 @@ trait InstallerScriptTrait
     /**
      * A list of files to be deleted
      *
-     * @var    array
      * @since  6.0.0
      */
     protected array $deleteFiles = [];
@@ -66,15 +62,12 @@ trait InstallerScriptTrait
     /**
      * A list of folders to be deleted
      *
-     * @var    array
      * @since  6.0.0
      */
     protected array $deleteFolders = [];
 
     /**
      * The application object
-     *
-     * @var    CMSApplicationInterface
      *
      * @since  6.0.0
      */
