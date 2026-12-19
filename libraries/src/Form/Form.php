@@ -1051,7 +1051,7 @@ class Form implements CurrentUserInterface
 
             // Filter the value if it exists.
             if ($input->exists($key)) {
-                $fieldObj = $this->loadField($field, $group);
+                $fieldObj = $this->loadField($field, $attrGroup);
 
                 // Only set into the output if the field was supposed to render on the page (i.e. setup returned true)
                 if ($fieldObj) {
