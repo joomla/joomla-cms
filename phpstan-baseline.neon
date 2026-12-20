@@ -1429,6 +1429,7 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_fields/src/Model/GroupModel.php
+
 		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
@@ -13248,6 +13249,18 @@ parameters:
 			identifier: method.private
 			count: 1
 			path: plugins/installer/webinstaller/tmpl/default.php
+
+		-
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms/administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: plugins/quickicon/downloadkey/src/Extension/Downloadkey.php
+
+		-
+			message: '#^Path in require_once\(\) "/__w/joomla\-cms/joomla\-cms\\administrator/components/com_installer/Helper/InstallerHelper\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: plugins/quickicon/downloadkey/src/Extension/Downloadkey.php
 
 		-
 			message: '''
