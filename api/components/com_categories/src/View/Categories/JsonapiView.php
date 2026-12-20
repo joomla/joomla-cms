@@ -103,7 +103,7 @@ class JsonapiView extends BaseApiView
      */
     public function displayList(?array $items = null)
     {
-        $this->registerApiFields(FieldsHelper::getFields('com_content.categories'), true);
+        $this->registerApiFields(FieldsHelper::getFields($this->getFieldsContext()), true);
 
         return parent::displayList();
     }
@@ -119,7 +119,7 @@ class JsonapiView extends BaseApiView
      */
     public function displayItem($item = null)
     {
-        $this->registerApiFields(FieldsHelper::getFields('com_content.categories'), false);
+        $this->registerApiFields(FieldsHelper::getFields($this->getFieldsContext()), false);
 
         if ($item === null) {
             /** @var \Joomla\CMS\MVC\Model\AdminModel $model */
@@ -149,8 +149,21 @@ class JsonapiView extends BaseApiView
      */
     protected function prepareItem($item)
     {
-        $this->assignApiFieldValues(FieldsHelper::getFields('com_content.categories', $item, true), $item);
+        $this->assignApiFieldValues(FieldsHelper::getFields($this->getFieldsContext(), $item, true), $item);
 
         return parent::prepareItem($item);
+    }
+
+    /**
+     * Returns the context of the custom fields of the categories that are shown: the one of the extension the
+     * route names.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getFieldsContext(): string
+    {
+        return $this->getModel()->getState('filter.extension', 'com_content') . '.categories';
     }
 }
