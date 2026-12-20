@@ -14,6 +14,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Event\Workflow\WorkflowTransitionEvent;
 use Joomla\CMS\Language\LanguageFactoryInterface;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\Workflow\WorkflowPluginTrait;
@@ -190,7 +191,8 @@ final class Notification extends CMSPlugin implements SubscriberInterface
         $transitionName = $model_transition->getItem($transition->id)->title;
 
         $hasGetItem     = method_exists($model, 'getItem');
-        $messageCreated = false;
+        $attemptedCount = 0;
+        $createdCount   = 0;
 
         foreach ($pks as $pk) {
             // Get the title of the item which has changed, unknown as fallback
@@ -203,6 +205,7 @@ final class Notification extends CMSPlugin implements SubscriberInterface
 
             // Create private messages for eligible recipients.
             foreach ($userIds as $user_id) {
+                $attemptedCount++;
                 $receiver = $this->getUserFactory()->loadUserById($user_id);
 
                 if ($receiver->authorise('core.manage', 'com_messages')) {
@@ -229,16 +232,32 @@ final class Notification extends CMSPlugin implements SubscriberInterface
                     ];
 
                     if ($model_message->save($message)) {
-                        $messageCreated = true;
+                        $createdCount++;
                     }
                 }
             }
         }
 
-        $this->getApplication()->enqueueMessage(
-            $this->getApplication()->getLanguage()->_($messageCreated ? 'PLG_WORKFLOW_NOTIFICATION_SENT' : 'PLG_WORKFLOW_NOTIFICATION_NOT_SENT'),
-            $messageCreated ? 'message' : 'warning'
-        );
+        if ($createdCount === 0) {
+            $this->getApplication()->enqueueMessage(
+                $this->getApplication()->getLanguage()->_('PLG_WORKFLOW_NOTIFICATION_NOT_SENT'),
+                'warning'
+            );
+        } elseif ($createdCount < $attemptedCount) {
+            $this->getApplication()->enqueueMessage(
+                \sprintf(
+                    $this->getApplication()->getLanguage()->_('PLG_WORKFLOW_NOTIFICATION_PARTIAL_SENT'),
+                    $createdCount,
+                    $attemptedCount
+                ),
+                'warning'
+            );
+        } else {
+            $this->getApplication()->enqueueMessage(
+                Text::plural('PLG_WORKFLOW_NOTIFICATION_SENT', $createdCount),
+                'message'
+            );
+        }
     }
 
     /**
