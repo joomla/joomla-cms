@@ -541,7 +541,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
             /** @var  \Joomla\CMS\Document\Renderer\Html\ModulesRenderer  $renderer */
             /** @var  \Joomla\CMS\Cache\Controller\OutputController  $cache */
             $cache  = $this->getCacheControllerFactory()->createCacheController('output', ['defaultgroup' => 'com_modules']);
-            $itemId = (int) CmsFactory::getApplication()->getInput()->get('Itemid', 0, 'int');
+            $itemId = $this->getModuleCacheItemId();
 
             $hash = md5(
                 serialize(
@@ -579,6 +579,35 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
         }
 
         return parent::$_buffer[$type][$name][$title];
+    }
+
+    /**
+     * Get the Itemid used to build the progressive module cache key.
+     *
+     * Modules are assigned using the raw request Itemid, so that value is kept when it belongs to a menu item in the
+     * loaded site menu. Itemids that do not exist in the loaded site menu are normalised to 0, so arbitrary request
+     * values cannot create unlimited cache entries.
+     *
+     * @return  integer
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getModuleCacheItemId(): int
+    {
+        $app    = CmsFactory::getApplication();
+        $itemId = (int) $app->getInput()->get('Itemid', 0, 'int');
+
+        if ($itemId <= 0 || !method_exists($app, 'getMenu')) {
+            return 0;
+        }
+
+        $menu = $app->getMenu();
+
+        if ($menu === null || $menu->getItem($itemId) === null) {
+            return 0;
+        }
+
+        return $itemId;
     }
 
     /**
