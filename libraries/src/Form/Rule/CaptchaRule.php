@@ -10,6 +10,8 @@
 namespace Joomla\CMS\Form\Rule;
 
 use Joomla\CMS\Captcha\Captcha;
+use Joomla\CMS\Captcha\CaptchaRegistry;
+use Joomla\CMS\Captcha\Exception\CaptchaNotFoundException;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
@@ -58,7 +60,14 @@ class CaptchaRule extends FormRule
         }
 
         try {
-            $captcha = Captcha::getInstance((string) $plugin, ['namespace' => (string) $namespace]);
+            $captcha = Factory::getContainer()->get(CaptchaRegistry::class)->get($plugin);
+        } catch (CaptchaNotFoundException) {
+        }
+
+        try {
+            if (!$captcha) {
+                $captcha = Captcha::getInstance((string) $plugin, ['namespace' => (string) $namespace]);
+            }
 
             return $captcha->checkAnswer($value);
         } catch (\RuntimeException $e) {
