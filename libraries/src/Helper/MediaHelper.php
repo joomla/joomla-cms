@@ -14,13 +14,12 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Language\Transliterate;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Filesystem\File;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Media helper class
@@ -165,6 +164,11 @@ class MediaHelper
      * @return  boolean  true if it passes the checks else false
      *
      * @since   4.0.0
+     *
+     * @deprecated  6.2.1 will be removed in 8.0
+     *              Only the given extension is checked, executable extensions buried in the
+     *              file name (e.g. "image.php.gif") are not detected.
+     *              Use MediaHelper::checkFileName() with the full file name instead.
      */
     public static function checkFileExtension($extension, $component = 'com_media', $allowedExecutables = []): bool
     {
@@ -191,6 +195,176 @@ class MediaHelper
 
         // We don't check mime at all or it passes the checks
         return true;
+    }
+
+    /**
+     * Checks whether the file name is allowed for media files: no dot-separated extension segment
+     * may be a blocked executable extension (e.g. "image.php.gif"), and the final extension must
+     * be one of the allowed or ignored extensions of the component.
+     *
+     * @param   string    $fileName            The file name (basename) to check
+     * @param   string    $component           The optional name for the component storing the parameters
+     * @param   string[]  $allowedExecutables  Array of executable file types that shall be allowed
+     *
+     * @return  boolean  true if it passes the checks else false
+     *
+     * @since   6.2.1
+     */
+    public static function checkFileName(string $fileName, string $component = 'com_media', array $allowedExecutables = []): bool
+    {
+        $filetypes = explode('.', $fileName);
+
+        if (\count($filetypes) < 2) {
+            // There seems to be no extension
+            return false;
+        }
+
+        // Drop the name part, only the extension segments are relevant
+        array_shift($filetypes);
+
+        // Ensure lowercase extensions
+        $filetypes = array_map('strtolower', $filetypes);
+
+        // Media file names should never have executable extensions buried in them.
+        $executables = array_merge(self::EXECUTABLES, InputFilter::FORBIDDEN_FILE_EXTENSIONS);
+
+        // Remove allowed executables from array
+        if (\count($allowedExecutables)) {
+            $executables = array_diff($executables, $allowedExecutables);
+        }
+
+        if (!empty(array_intersect($filetypes, $executables))) {
+            return false;
+        }
+
+        $extension = array_pop($filetypes);
+
+        $params    = ComponentHelper::getParams($component);
+        $allowable = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,ppt,txt,xcf,xls,csv')));
+        $ignored   = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
+
+        return $extension !== '' && (\in_array($extension, $allowable, true) || \in_array($extension, $ignored, true));
+    }
+
+    /**
+     * Makes the name of an uploaded file safe, for example "My Holiday Photo 2025.JPG" becomes
+     * "My Holiday Photo 2025.jpg", or "my-holiday-photo-2025.jpg" with the URL-Friendly file name format.
+     *
+     * Sanitizing always happens: characters which are unsafe in a file name and path parts are removed,
+     * white space and dots are collapsed, the name never starts or ends with a space or a dot and the extension
+     * is lower case ASCII. The Media Manager options only decide how the name looks:
+     *
+     * - File Name Format "original" keeps spaces, capitals, hyphens and underscores, "url" uses lower case, joins
+     *   words with hyphens and never starts or ends with a separator.
+     * - Unicode File Names keeps letters and numbers of any script, otherwise the name is transliterated to ASCII.
+     *
+     * A name which is too long for the file system is shortened.
+     * The result is stable: sanitizing a sanitized name returns the same name.
+     *
+     * @param   string     $fileName  The file name (basename) to sanitize
+     * @param   ?Registry  $params    The Media Manager parameters, null to load the com_media parameters
+     *
+     * @return  string  The sanitized file name, never empty
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function sanitizeFileName(string $fileName, ?Registry $params = null): string
+    {
+        $params ??= ComponentHelper::getParams('com_media');
+
+        $urlFriendly   = $params->get('filename_format', 'original') === 'url';
+        $transliterate = !(bool) $params->get('unicode_filenames', 0);
+
+        // Drop invalid byte sequences and use the composed form, uploads from macOS use the decomposed form
+        $fileName = mb_convert_encoding($fileName, 'UTF-8', 'UTF-8');
+
+        if (class_exists(\Normalizer::class)) {
+            $fileName = \Normalizer::normalize($fileName, \Normalizer::FORM_C) ?: $fileName;
+        }
+
+        // Split the name and the extension, the extension is always lower case ASCII. A leading dot is not an extension.
+        $dot       = strrpos($fileName, '.');
+        $hasDot    = $dot !== false && $dot > 0;
+        $name      = $hasDot ? substr($fileName, 0, $dot) : $fileName;
+        $extension = $hasDot ? strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', substr($fileName, $dot + 1))) : '';
+
+        if ($transliterate) {
+            $name = self::transliterateFileName($name);
+        }
+
+        // Words are separated by a single space, or by a hyphen in the URL-friendly format (underscores count as spaces)
+        $separator = $urlFriendly ? '-' : ' ';
+        $name      = (string) preg_replace($urlFriendly ? '/[\s_]+/u' : '/\s+/u', $separator, $name);
+
+        // Remove everything except letters, marks and numbers (ASCII only when transliterating) and separators
+        $allowed = $transliterate ? 'A-Za-z0-9' : '\p{L}\p{M}\p{N}';
+        $name    = (string) preg_replace('/[^' . $allowed . '\-_. ]/u', '', $name);
+
+        if ($urlFriendly) {
+            $name = mb_strtolower($name, 'UTF-8');
+        }
+
+        // Collapse repeated separators and never start or end with a space or a dot, a leading dot would hide the file.
+        // Hyphens and underscores at the start or end are only removed in the URL-friendly format.
+        $name = (string) preg_replace(['/\.{2,}/', '/' . preg_quote($separator, '/') . '{2,}/'], ['.', $separator], $name);
+        $trim = $urlFriendly ? '-_. ' : '. ';
+        $name = trim($name, $trim);
+
+        // File systems limit a name to 255 bytes, this never cuts through a multibyte character
+        $maxLength = 255 - ($extension !== '' ? \strlen($extension) + 1 : 0);
+
+        if ($maxLength > 0 && \strlen($name) > $maxLength) {
+            $name = rtrim(mb_strcut($name, 0, $maxLength, 'UTF-8'), $trim);
+        }
+
+        // Use a generated name when only separators are left
+        if (trim($name, '-_. ') === '') {
+            $name = 'file-' . bin2hex(random_bytes(4));
+        }
+
+        return $extension !== '' ? $name . '.' . $extension : $name;
+    }
+
+    /**
+     * Converts a file name to ASCII. The PHP intl extension is used first when available, as File::makeSafe()
+     * did before, so names stay the same as before and don't depend on the language of the user.
+     * Only characters intl couldn't convert go to the Joomla transliteration of Latin characters
+     * and then to a transliterator provided by the active language.
+     * Characters which can't be converted are left in place, the caller removes them.
+     *
+     * @param   string  $value  The value to transliterate
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function transliterateFileName(string $value): string
+    {
+        if (\function_exists('transliterator_transliterate')) {
+            $value = transliterator_transliterate('Any-Latin; Latin-ASCII', $value) ?: $value;
+        }
+
+        if (!preg_match('/[^\x00-\x7F]/', $value)) {
+            return $value;
+        }
+
+        $value = Transliterate::utf8_latin_to_ascii($value);
+
+        if (!preg_match('/[^\x00-\x7F]/', $value)) {
+            return $value;
+        }
+
+        try {
+            $transliterator = Factory::getApplication()->getLanguage()->getTransliterator();
+        } catch (\Exception) {
+            $transliterator = null;
+        }
+
+        if (\is_callable($transliterator)) {
+            $value = (string) \call_user_func($transliterator, $value);
+        }
+
+        return $value;
     }
 
     /**
@@ -230,37 +404,15 @@ class MediaHelper
             return false;
         }
 
-        array_shift($filetypes);
-
-        // Media file names should never have executable extensions buried in them.
-        $executables = array_merge(self::EXECUTABLES, InputFilter::FORBIDDEN_FILE_EXTENSIONS);
-
-        // Remove allowed executables from array
-        if (\count($allowedExecutables)) {
-            $executables = array_diff($executables, $allowedExecutables);
-        }
-
-        // Ensure lowercase extension
-        $filetypes = array_map('strtolower', $filetypes);
-
-        $check = array_intersect($filetypes, $executables);
-
-        if (!empty($check)) {
+        // No executable extensions buried in the name and an allowed final extension
+        if (!self::checkFileName($file['name'], $component, (array) $allowedExecutables)) {
             $app->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE'), 'error');
 
             return false;
         }
 
-        $filetype = array_pop($filetypes);
-
-        $allowable = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,png,ppt,txt,xcf,xls,csv')));
-        $ignored   = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
-
-        if ($filetype === '' || !$filetype || (!\in_array($filetype, $allowable) && !\in_array($filetype, $ignored))) {
-            $app->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE'), 'error');
-
-            return false;
-        }
+        // Also needed after the restrict_uploads block for the SVG check
+        $filetype = strtolower(array_pop($filetypes));
 
         $maxSize = (int) ($params->get('upload_maxsize', 0) * 1024 * 1024);
 
@@ -271,6 +423,7 @@ class MediaHelper
         }
 
         if ($params->get('restrict_uploads', 1)) {
+            $ignored           = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
             $allowedExtensions = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,png,ppt,txt,xcf,xls,csv')));
 
             if (\in_array($filetype, $allowedExtensions)) {

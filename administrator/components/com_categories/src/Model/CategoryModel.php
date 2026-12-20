@@ -35,9 +35,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories Component Category Model
@@ -439,10 +437,8 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
                 \JLoader::register($cName, $path);
 
                 if (class_exists($cName) && \is_callable([$cName, 'onPrepareForm'])) {
-                    $lang->load($component, JPATH_BASE, null, false, false)
-                        || $lang->load($component, JPATH_BASE . '/components/' . $component, null, false, false)
-                        || $lang->load($component, JPATH_BASE, $lang->getDefault(), false, false)
-                        || $lang->load($component, JPATH_BASE . '/components/' . $component, $lang->getDefault(), false, false);
+                    $lang->load($component, JPATH_BASE)
+                        || $lang->load($component, JPATH_BASE . '/components/' . $component);
                     \call_user_func_array([$cName, 'onPrepareForm'], [&$form]);
 
                     // Check for an error.
