@@ -26,9 +26,7 @@ use Joomla\Filesystem\Exception\FilesystemException;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension Manager Install Model
@@ -246,11 +244,13 @@ class InstallModel extends BaseDatabaseModel
         $app->setUserState('com_installer.redirect_url', $installer->get('redirect_url'));
 
         // Cleanup the install files.
-        if (!is_file($package['packagefile'])) {
-            $package['packagefile'] = $app->get('tmp_path') . '/' . $package['packagefile'];
-        }
+        if (!empty($package['packagefile'])) {
+            if (!is_file($package['packagefile'])) {
+                $package['packagefile'] = $app->get('tmp_path') . '/' . $package['packagefile'];
+            }
 
-        InstallerHelper::cleanupInstall($package['packagefile'], $package['extractdir']);
+            InstallerHelper::cleanupInstall($package['packagefile'], $package['extractdir']);
+        }
 
         // Clear the cached extension data and menu cache
         $this->cleanCache('_system');

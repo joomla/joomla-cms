@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\WebAuthn;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 use Cose\Algorithm\Algorithm;
 use Cose\Algorithm\ManagerFactory;
@@ -145,7 +143,8 @@ final class Server
         $this->rpEntity = $relayingParty;
 
         $this->coseAlgorithmManagerFactory = new ManagerFactory();
-        $this->coseAlgorithmManagerFactory->add('RS1', new RSA\RS1());
+        // @todo: Remove insecure algorithm RS1
+        $this->coseAlgorithmManagerFactory->add('RS1', new RSA\RS1(true));
         $this->coseAlgorithmManagerFactory->add('RS256', new RSA\RS256());
         $this->coseAlgorithmManagerFactory->add('RS384', new RSA\RS384());
         $this->coseAlgorithmManagerFactory->add('RS512', new RSA\RS512());
