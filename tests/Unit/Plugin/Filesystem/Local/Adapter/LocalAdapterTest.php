@@ -43,6 +43,15 @@ class LocalAdapterTest extends UnitTestCase
     private $workDir;
 
     /**
+     * The Factory language before setUp() replaced it, restored in tearDown().
+     *
+     * @var    ?Language
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?Language $previousLanguage = null;
+
+    /**
      * Creates an isolated media root and the minimal global state that
      * MediaHelper::canUpload() reaches for (the application and the com_media
      * component parameters), so the adapter can run as a pure unit test.
@@ -62,7 +71,8 @@ class LocalAdapterTest extends UnitTestCase
         Factory::$application = $this->createStub(CMSApplicationInterface::class);
 
         // Text::_() resolves the language through the Factory; return the key untranslated.
-        $language = $this->createStub(Language::class);
+        $this->previousLanguage = (new \ReflectionProperty(Factory::class, 'language'))->getValue();
+        $language               = $this->createStub(Language::class);
         $language->method('_')->willReturnArgument(0);
         (new \ReflectionProperty(Factory::class, 'language'))->setValue(null, $language);
 
@@ -97,7 +107,7 @@ class LocalAdapterTest extends UnitTestCase
         }
 
         Factory::$application = null;
-        (new \ReflectionProperty(Factory::class, 'language'))->setValue(null, null);
+        (new \ReflectionProperty(Factory::class, 'language'))->setValue(null, $this->previousLanguage);
 
         $components = new \ReflectionProperty(ComponentHelper::class, 'components');
         $components->setValue(null, []);
