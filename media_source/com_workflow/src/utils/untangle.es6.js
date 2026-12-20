@@ -838,6 +838,30 @@ function routeOnce(rects, edges, opts) {
     });
   }
 
+  // Lines from one box to another that leave and arrive on the same sides form a
+  // bundle. Its lines cross nowhere when their order clockwise round the one box is
+  // the reverse of their order clockwise round the other: so the outer line at one
+  // end is the outer line at the other, whether the bundle runs straight, turns a
+  // corner or turns back.
+  const clockwise = (side, p) => ({
+    top: p[0], right: p[1], bottom: -p[0], left: -p[1],
+  }[side]);
+  const bundles = new Map();
+  for (const e of list) {
+    if (e.source === e.target) continue;
+    const k = `${e.source}|${e.target}|${e.sideS}|${e.sideT}`;
+    if (!bundles.has(k)) bundles.set(k, []);
+    bundles.get(k).push(e);
+  }
+  const inBundle = new Set();
+  for (const bundle of bundles.values()) {
+    if (bundle.length < 2) continue;
+    bundle.forEach((e) => inBundle.add(e));
+    const { sideS, sideT } = bundle[0];
+    const ends = bundle.map((e) => e.T).sort((a, b) => clockwise(sideT, b) - clockwise(sideT, a));
+    bundle.sort((a, b) => clockwise(sideS, a.S) - clockwise(sideS, b.S)).forEach((e, n) => { e.T = ends[n]; });
+  }
+
   // a line between two boxes that face each other and almost line up gets a
   // small jog; slide one of its ports along the side to make it straight
   const portsOn = (node, side) => groups.get(`${node}|${side}`).map((m) => (m.end === 'S' ? m.e.S : m.e.T));
@@ -875,7 +899,13 @@ function routeOnce(rects, edges, opts) {
   const fixed = [];
   for (const e of list) { const s = segmentsOf(e.points); fixed.push(s[0], s.at(-1)); }
   const placed = [];
-  for (const e of list) {
+  // in a bundle, short lines first: the inner lines are the shorter ones, so they
+  // keep the lanes nearest the boxes and the outer lines go round them
+  const laneOrder = [...list];
+  const slots = laneOrder.flatMap((e, n) => (inBundle.has(e) ? [n] : []));
+  const shortFirst = slots.map((n) => laneOrder[n]).sort((a, b) => pathLength(a.points) - pathLength(b.points));
+  slots.forEach((n, k) => { laneOrder[n] = shortFirst[k]; });
+  for (const e of laneOrder) {
     const pts = e.points;
     for (let i = 1; i + 2 < pts.length; i++) {
       const vertical = Math.abs(pts[i][0] - pts[i + 1][0]) < 0.01;
@@ -884,13 +914,25 @@ function routeOnce(rects, edges, opts) {
       const ownFirst = [pts[0], pts[1]];
       const ownLast = [pts.at(-2), pts.at(-1)];
       let bestOffset = 0;
-      for (const off of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+      // in a bundle, a stretch between two that both turn the same way (a U) tries
+      // the lanes outwards first, away from them, so its nested lines stay nested
+      const before = Math.sign(pts[i - 1][c] - base);
+      const after = Math.sign(pts[i + 2][c] - base);
+      const offsets = [0];
+      if (inBundle.has(e) && before && before === after) {
+        for (let n = 1; n <= 8; n++) offsets.push(-n * before);
+        for (let n = 1; n <= 4; n++) offsets.push(n * before);
+      } else {
+        for (let n = 1; n <= 4; n++) offsets.push(n, -n);
+      }
+      for (const off of offsets) {
         const v = base + off * laneGap;
         const seg = [[...pts[i]], [...pts[i + 1]]];
         seg[0][c] = v;
         seg[1][c] = v;
         const clash = [...placed, ...fixed].some((s) => s !== ownFirst && s !== ownLast && overlaps(seg, s));
-        const blocked = [...rects.entries()].some(([id, r]) => id !== e.source && id !== e.target && segHitsRect(seg, r, margin));
+        // nor through its own boxes: only its first and last stretch touch them
+        const blocked = [...rects.entries()].some(([id, r]) => segHitsRect(seg, r, id !== e.source && id !== e.target ? margin : 2));
         if (!clash && !blocked) { bestOffset = off; break; }
       }
       pts[i][c] = base + bestOffset * laneGap;
@@ -1132,17 +1174,26 @@ function tooWide(rects, maxPerRow) {
 /**
  * Forward edges (as found by the layering) that go against the reading order.
  * As in a text: forward is further down, or to the right without going up.
+ * A line back along its row is fine for a stage that a line from above already
+ * reaches: that one is read first, the other comes in from the side.
  */
 function againstFlow(flow, rects, horizontal) {
   let c = 0;
+  const fromAbove = new Set();
+  const back = [];
   for (const [u, v] of flow) {
     const a = rects.get(u);
     const b = rects.get(v);
     const down = horizontal ? b.x >= a.x + a.w : b.y >= a.y + a.h;
     const aside = horizontal ? b.y >= a.y + a.h && b.x + b.w > a.x : b.x >= a.x + a.w && b.y + b.h > a.y;
-    if (!down && !aside) c++;
+    const level = horizontal ? b.x < a.x + a.w && b.x + b.w > a.x : b.y < a.y + a.h && b.y + b.h > a.y;
+    if (down) fromAbove.add(v);
+    else if (!aside) {
+      if (level) back.push(v);
+      else c++;
+    }
   }
-  return c;
+  return c + back.filter((v) => !fromAbove.has(v)).length;
 }
 
 /**
