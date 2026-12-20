@@ -5817,16 +5817,6 @@ parameters:
 			path: api/components/com_config/src/Controller/ComponentController.php
 
 		-
-			message: '''
-				#^Call to deprecated method set\(\) of class Joomla\\CMS\\MVC\\View\\AbstractView\:
-				4\.3\.0 will be removed in 7\.0
-				            Create a proper setter function for the property$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: api/components/com_config/src/Controller/ComponentController.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Config\\Api\\View\\Component\\JsonapiView\:\:\$component_name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -13093,12 +13083,6 @@ parameters:
 			path: plugins/content/pagebreak/tmpl/navigation.php
 
 		-
-			message: '#^Call to protected method getApplication\(\) of class Joomla\\CMS\\Plugin\\CMSPlugin\.$#'
-			identifier: method.protected
-			count: 1
-			path: plugins/content/pagebreak/tmpl/navigation.php
-
-		-
 			message: '''
 				#^Call to deprecated method setDispatcher\(\) of class Joomla\\Plugin\\Editors\\CodeMirror\\Extension\\Codemirror\:
 				5\.2 will be removed in 7\.0
@@ -13215,24 +13199,6 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: plugins/finder/categories/src/Extension/Categories.php
-
-		-
-			message: '#^Call to protected method getApplication\(\) of class Joomla\\CMS\\Plugin\\CMSPlugin\.$#'
-			identifier: method.protected
-			count: 3
-			path: plugins/installer/folderinstaller/tmpl/default.php
-
-		-
-			message: '#^Call to protected method getApplication\(\) of class Joomla\\CMS\\Plugin\\CMSPlugin\.$#'
-			identifier: method.protected
-			count: 2
-			path: plugins/installer/packageinstaller/tmpl/default.php
-
-		-
-			message: '#^Call to protected method getApplication\(\) of class Joomla\\CMS\\Plugin\\CMSPlugin\.$#'
-			identifier: method.protected
-			count: 1
-			path: plugins/installer/urlinstaller/tmpl/default.php
 
 		-
 			message: '''
