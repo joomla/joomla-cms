@@ -475,6 +475,7 @@ class JoomlaInstallerScript
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.1-2026-11-13.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.3.0-2026-11-06.sql',
             '/libraries/src/Encrypt/AES/Mcrypt.php',
+            '/media/vendor/sa11y/js/ua.js',
         ];
 
         $folders = [

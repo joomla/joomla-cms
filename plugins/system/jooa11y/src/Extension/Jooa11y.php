@@ -172,7 +172,6 @@ final class Jooa11y extends CMSPlugin implements SubscriberInterface, Dispatcher
             'sv',
             'tr',
             'uk',
-            'ua',
             'zh',
         ];
 
@@ -181,8 +180,6 @@ final class Jooa11y extends CMSPlugin implements SubscriberInterface, Dispatcher
             $lang = 'en';
         } elseif ($lang === 'pt') {
             $lang = $country === 'BR' ? 'ptBR' : 'ptPT';
-        } elseif ($lang === 'uk') {
-            $lang = 'ua';
         } elseif ($lang === 'en') {
             $lang = $country === 'US' ? 'enUS' : 'en';
         }
