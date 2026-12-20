@@ -102,6 +102,7 @@ RoboFile.ini
 !/tests/System/output/screenshots/.gitkeep
 /tests/System/output/videos
 !/tests/System/output/videos/.gitkeep
+/tests/System/output/junit.xml
 cypress.config.mjs
 
 # WebAuthn FIDO metadata cache
