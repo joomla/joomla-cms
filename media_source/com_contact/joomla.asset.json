@@ -19,6 +19,14 @@
       "deprecatedMsg": "Use postMessage() directly or with help of [modal-content-select] asset. To post the modal selection."
     },
     {
+      "name": "com_contact.contact-switcher",
+      "type": "script",
+      "uri": "com_contact/contact-switcher.min.js",
+      "attributes": {
+        "type": "module"
+      }
+    },
+    {
       "name": "com_contact.contacts-list",
       "type": "script",
       "uri": "com_contact/contacts-list.min.js",
