@@ -279,8 +279,7 @@ XML;
 
         $this->formsource = $xml;
 
-        $this->layout       = 'joomla.form.field.media.accessiblemedia';
-        $this->renderLayout = 'joomla.form.renderfield';
+        $this->layout = 'joomla.form.field.media.accessiblemedia';
 
         return true;
     }
