@@ -24,7 +24,7 @@
         :style="{
           width: maxWidth + 10 + 'px',
           height: '30px',
-          transform: 'translate(-50%, -50%)',
+          transform: labelTransform,
           left: labelX + 'px',
           top: labelY + 'px',
           pointerEvents: 'all',
@@ -222,7 +222,19 @@ export default {
     edgePath() {
       return this.edgeData[0];
     },
+    // Beside the other line of a pair, the side of the label towards that line stays
+    // where the route puts it, also when the text is wider than the route expected
+    labelAnchor() {
+      return this.route?.label?.anchor;
+    },
+    labelTransform() {
+      if (this.labelAnchor === 'right') return 'translate(-100%, -50%)';
+      if (this.labelAnchor === 'left') return 'translate(0, -50%)';
+      return 'translate(-50%, -50%)';
+    },
     labelX() {
+      if (this.labelAnchor === 'right') return this.edgeData[1] + this.route.label.w / 2;
+      if (this.labelAnchor === 'left') return this.edgeData[1] - this.route.label.w / 2;
       if (this.route) return this.edgeData[1];
       return this.edgeData[1] + ((this.data?.isBiDirectional && this.sourceY < this.targetY && this.data?.offsetIndex ? this.data?.offsetIndex : 0) || 0) * this.maxWidth;
     },
