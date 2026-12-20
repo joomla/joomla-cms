@@ -44,7 +44,7 @@
           aria-hidden="true"
         />
 
-        <div class="custom-edge d-flex flex-column border rounded shadow-sm position-absolute">
+        <div class="custom-edge d-flex flex-column border rounded shadow-sm position-absolute w-100">
           <nav
             v-if="showActions"
             :id="`edge-actions-menu-${data?.id}`"
@@ -97,6 +97,7 @@
           <div class="d-flex justify-content-around align-items-center p-1 pe-1 z-1 position-relative">
             <span
               class="h4 d-block card-title text-white fw-semibold text-truncate ms-4"
+              style="min-width: 0;"
               :title="translate(data?.title)"
             >
               {{ translate(data?.title) }}
