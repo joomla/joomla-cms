@@ -182,7 +182,7 @@ class ContactController extends FormController implements UserFactoryAwareInterf
         // Validation succeeded, continue with custom handlers
         $results = $this->getDispatcher()->dispatch('onValidateContact', new ValidateContactEvent('onValidateContact', [
             'subject' => $contact,
-            'data'    => &$data, // @todo: Remove reference in Joomla 6, @deprecated: Data modification onValidateContact is not allowed, use onSubmitContact instead
+            'data'    => $data,
         ]))->getArgument('result', []);
 
         $passValidation = true;
@@ -205,7 +205,7 @@ class ContactController extends FormController implements UserFactoryAwareInterf
         // Passed Validation: Process the contact plugins to integrate with other applications
         $event = $this->getDispatcher()->dispatch('onSubmitContact', new SubmitContactEvent('onSubmitContact', [
             'subject' => $contact,
-            'data'    => &$data, // @todo: Remove reference in Joomla 6, see SubmitContactEvent::__constructor()
+            'data'    => $data,
         ]));
         // Get the final data
         $data = $event->getArgument('data', $data);
