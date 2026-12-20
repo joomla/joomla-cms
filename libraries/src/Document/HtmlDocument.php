@@ -582,11 +582,7 @@ class HtmlDocument extends Document implements CacheControllerFactoryAwareInterf
     }
 
     /**
-     * Get the Itemid used to build the progressive module cache key.
-     *
-     * Modules are assigned using the raw request Itemid, so that value is kept when it belongs to a menu item in the
-     * loaded site menu. Itemids that do not exist in the loaded site menu are normalised to 0, so arbitrary request
-     * values cannot create unlimited cache entries.
+     * Get the Itemid used for the progressive module cache key.
      *
      * @return  integer
      *
