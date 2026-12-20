@@ -731,7 +731,7 @@ export function routeEdges(rects, edges, opts = {}) {
 function routeOnce(rects, edges, opts) {
   const {
     stub = 20, portGap = 16, verticalPortGap = 24, laneGap = 12, margin = 8, labelSize = () => ({ w: 100, h: 24 }), crowd = 60,
-    readingOrder = true,
+    readingOrder = true, keepClear = [],
   } = opts;
   const list = edges.filter((e) => rects.has(String(e.source)) && rects.has(String(e.target)))
     .map((e) => ({ ...e, source: String(e.source), target: String(e.target) }));
@@ -748,7 +748,42 @@ function routeOnce(rects, edges, opts) {
   const pairOf = (e) => [e.source, e.target].sort().join('|');
   const onSide = new Map();
   const crowding = (node, side, pair) => (onSide.get(`${node}|${side}`) || []).filter((p) => p !== pair).length;
-  for (const e of [...list].sort((a, b) => span(a) - span(b) || String(a.id).localeCompare(String(b.id)))) {
+  // Lines of a box in opts.keepClear (one the arrangement does not place) come last
+  // and keep as far as they can from the other lines and boxes
+  const clearOf = new Set(keepClear.map(String));
+  const keepsClear = (e) => clearOf.has(e.source) || clearOf.has(e.target);
+  const decided = [];
+  const near = 40;
+  const closeness = (pts, e) => {
+    let c = 0;
+    for (const [a, b] of segmentsOf(pts)) {
+      const vertical = Math.abs(a[0] - b[0]) < 0.01;
+      for (const { path, pair } of decided) {
+        // lines between the same two boxes go together; the lanes keep them apart
+        if (pair === pairOf(e)) continue;
+        for (const [p, q] of segmentsOf(path)) {
+          const pv = Math.abs(p[0] - q[0]) < 0.01;
+          if (vertical === pv) {
+            // parallel: how close, over how long a stretch
+            const [cc, dd] = vertical ? [0, 1] : [1, 0];
+            const lo = Math.max(Math.min(a[dd], b[dd]), Math.min(p[dd], q[dd]));
+            const hi = Math.min(Math.max(a[dd], b[dd]), Math.max(p[dd], q[dd]));
+            const d = Math.abs(a[cc] - p[cc]);
+            if (hi - lo > 1 && d < near) c += (near - d) * 10;
+          } else {
+            const [h1, h2, v1, v2] = vertical ? [p, q, a, b] : [a, b, p, q];
+            const x = v1[0];
+            const y = h1[1];
+            if (x > Math.min(h1[0], h2[0]) && x < Math.max(h1[0], h2[0]) && y > Math.min(v1[1], v2[1]) && y < Math.max(v1[1], v2[1])) c += 300;
+          }
+        }
+      }
+      for (const [id, r] of rects) if (id !== e.source && id !== e.target && segHitsRect([a, b], r, 30)) c += 300;
+    }
+    return c;
+  };
+  const order = (a, b) => Number(keepsClear(a)) - Number(keepsClear(b)) || span(a) - span(b) || String(a.id).localeCompare(String(b.id));
+  for (const e of [...list].sort(order)) {
     const rs = rects.get(e.source);
     const rt = rects.get(e.target);
     const pair = pairOf(e);
@@ -758,12 +793,13 @@ function routeOnce(rects, edges, opts) {
         if (e.source === e.target && sideS === sideT) continue;
         const pts = orthogonalPath(sideAnchor(rs, sideS), sideS, sideAnchor(rt, sideT), sideT, stub);
         const cost = 10000 * routeHits(pts, rects, e.source, e.target, margin) + 40 * (pts.length - 2) + pathLength(pts)
-          + crowd * (crowding(e.source, sideS, pair) + crowding(e.target, sideT, pair));
+          + crowd * (crowding(e.source, sideS, pair) + crowding(e.target, sideT, pair)) + (keepsClear(e) ? closeness(pts, e) : 0);
         if (!best || cost < best.cost) best = { cost, sideS, sideT };
       }
     }
     e.sideS = best.sideS;
     e.sideT = best.sideT;
+    decided.push({ path: orthogonalPath(sideAnchor(rs, e.sideS), e.sideS, sideAnchor(rt, e.sideT), e.sideT, stub), pair });
     for (const [node, side] of [[e.source, e.sideS], [e.target, e.sideT]]) {
       const k = `${node}|${side}`;
       if (!onSide.has(k)) onSide.set(k, []);
