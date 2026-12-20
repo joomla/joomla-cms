@@ -11,6 +11,7 @@
 namespace Joomla\Component\Finder\Administrator\Indexer;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
@@ -264,7 +265,7 @@ abstract class Adapter extends CMSPlugin
         // Iterate through the items and index them.
         foreach ($items as $item) {
             // Index the item.
-            $this->index($item);
+            $this->indexItem($item);
 
             // Adjust the offsets.
             $offset++;
@@ -377,9 +378,34 @@ abstract class Adapter extends CMSPlugin
         $item = $this->getItem($id);
 
         // Index the item.
-        $this->index($item);
+        $this->indexItem($item);
 
         Taxonomy::removeOrphanNodes();
+    }
+
+    /**
+     * Method to index an item. If this fails, the message of the exception tells which item it was.
+     *
+     * @param   Result  $item  The item to index as a Result object.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException on error.
+     */
+    private function indexItem(Result $item): void
+    {
+        try {
+            $this->index($item);
+        } catch (\Exception $e) {
+            $this->getApplication()->getLanguage()->load('com_finder', JPATH_ADMINISTRATOR);
+
+            throw new \RuntimeException(
+                Text::sprintf('COM_FINDER_INDEXER_ERROR_ITEM', $this->type_title, $item->id, $e->getMessage()),
+                (int) $e->getCode(),
+                $e
+            );
+        }
     }
 
     /**

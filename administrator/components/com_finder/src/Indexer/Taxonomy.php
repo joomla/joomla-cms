@@ -13,6 +13,7 @@ namespace Joomla\Component\Finder\Administrator\Indexer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Tree\NodeInterface;
 use Joomla\Component\Finder\Administrator\Table\MapTable;
+use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -167,6 +168,11 @@ class Taxonomy
      */
     protected static function storeNode($node, $parentId)
     {
+        // The title column is limited to 255 characters. A longer value, e.g. from a custom field, would make the indexing fail.
+        if (StringHelper::strlen($node->title) > 255) {
+            $node->title = StringHelper::substr($node->title, 0, 255);
+        }
+
         // Check to see if the node is in the cache.
         if (isset(static::$nodes[$parentId . ':' . $node->title])) {
             return static::$nodes[$parentId . ':' . $node->title]->id;
