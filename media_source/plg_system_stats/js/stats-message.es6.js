@@ -60,15 +60,16 @@ Joomla = window.Joomla || {};
         'Content-Type': 'application/json',
       },
       onSuccess: (response) => {
-        try {
-          const json = JSON.parse(response);
-          if (json && json.html) {
-            messageContainer.insertAdjacentHTML('beforeend', Joomla.sanitizeHtml(json.html, allowed));
-            messageContainer.querySelector('.js-pstats-alert').classList.remove('hidden');
-            initStatsEvents(getJson);
-          }
-        } catch (e) {
-          throw new Error(e);
+        // The response is empty when the plugin was disabled in the meantime
+        if (!response) {
+          return;
+        }
+
+        const json = JSON.parse(response);
+        if (json && json.html) {
+          messageContainer.insertAdjacentHTML('beforeend', Joomla.sanitizeHtml(json.html, allowed));
+          messageContainer.querySelector('.js-pstats-alert').classList.remove('hidden');
+          initStatsEvents(getJson);
         }
       },
       onError: (xhr) => {
