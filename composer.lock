@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d00ea3afa7a4760608adce75b2101ab4",
+    "content-hash": "bf4a4d2b4186e706c94cf56f0094c024",
     "packages": [
         {
             "name": "algo26-matthias/idna-convert",
