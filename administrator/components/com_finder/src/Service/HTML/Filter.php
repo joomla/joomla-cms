@@ -21,9 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Filter\OutputFilter;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Filter HTML Behaviors for Finder.
@@ -62,7 +60,8 @@ class Filter
         if (!empty($filterId)) {
             $query->select('f.data, f.params')
                 ->from($db->quoteName('#__finder_filters') . ' AS f')
-                ->where('f.filter_id = ' . (int) $filterId);
+                ->where('f.filter_id = ' . (int) $filterId)
+                ->where($db->quoteName('f.state') . ' = 1');
 
             // Load the filter data.
             $db->setQuery($query);
@@ -231,7 +230,8 @@ class Filter
             if (!empty($idxQuery->filter)) {
                 $query->select('f.data, ' . $db->quoteName('f.params'))
                     ->from($db->quoteName('#__finder_filters') . ' AS f')
-                    ->where('f.filter_id = ' . (int) $idxQuery->filter);
+                    ->where('f.filter_id = ' . (int) $idxQuery->filter)
+                    ->where($db->quoteName('f.state') . ' = 1');
 
                 // Load the filter data.
                 $db->setQuery($query);

@@ -12,8 +12,10 @@ namespace Joomla\Plugin\Task\PrivacyConsent\Extension;
 
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
@@ -29,9 +31,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * A task plugin. Offers 2 task routines Invalidate Expired Consents and Remind Expired Consents
@@ -44,6 +44,8 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
     use DatabaseAwareTrait;
     use TaskPluginTrait;
     use UserFactoryAwareTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * @var string[]
@@ -159,7 +161,13 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
                     'token'    => $token,
                 ];
 
-                $mailer = new MailTemplate('plg_task_privacyconsent.request.reminder', $app->getLanguage()->getTag());
+                $mailer = new MailTemplate(
+                    'plg_task_privacyconsent.request.reminder',
+                    $app->getLanguage()->getTag(),
+                    $this->getMailerFactory()->createMailer(),
+                    $this->getLanguageFactory(),
+                    $this->getDatabase()
+                );
                 $mailer->addTemplateData($templateData);
                 $mailer->addRecipient($user->email);
 

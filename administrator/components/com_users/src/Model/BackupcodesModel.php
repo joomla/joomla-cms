@@ -10,16 +10,13 @@
 
 namespace Joomla\Component\Users\Administrator\Model;
 
-use Joomla\CMS\Crypt\Crypt;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\User\User;
 use Joomla\Component\Users\Administrator\Table\MfaTable;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model for managing backup codes
@@ -259,7 +256,7 @@ class BackupcodesModel extends BaseDatabaseModel
         }
 
         for ($i = 0; $i < $restLength; $i++) {
-            if (Crypt::timingSafeCompare($temp1[$i], $code)) {
+            if (hash_equals($temp1[$i], $code)) {
                 $otherResult  = $otherResult || true;
                 $newArray[]   = '';
                 $dummyArray[] = $temp1[$i];

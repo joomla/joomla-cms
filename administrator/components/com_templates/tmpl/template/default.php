@@ -67,8 +67,10 @@ if ($this->type == 'font') {
     <div class="row mt-2">
         <div class="col-md-8" id="conditional-section">
             <?php if ($this->type != 'home') : ?>
-                <p class="lead"><?php echo Text::sprintf('COM_TEMPLATES_TEMPLATE_FILENAME', '&#x200E;' . ($input->get('isMedia', 0) ? '/media/templates/' . ((int) $this->template->client_id === 0 ? 'site' : 'administrator') . '/' . $this->template->element . str_replace('//', '/', base64_decode($this->file)) : '/' . ((int) $this->template->client_id === 0 ? '' : 'administrator/') . 'templates/' . $this->template->element . str_replace('//', '/', base64_decode($this->file))), $this->template->element); ?></p>
-                <p class="lead path hidden"><?php echo $this->source->filename; ?></p>
+                <p class="lead"><?php echo Text::sprintf('COM_TEMPLATES_TEMPLATE_FILENAME', '&#x200E;' . ($input->get('isMedia', 0) ? '/media/templates/' . ((int) $this->template->client_id === 0 ? 'site' : 'administrator') . '/' . $this->template->element . str_replace('//', '/', $this->escape(base64_decode($this->file))) : '/' . ((int) $this->template->client_id === 0 ? '' : 'administrator/') . 'templates/' . $this->template->element . str_replace('//', '/', $this->escape(base64_decode($this->file)))), $this->template->element); ?></p>
+                <?php if ($this->type === 'file') : ?>
+                    <p class="lead path hidden"><?php echo $this->escape($this->source->filename); ?></p>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
         <?php if ($this->type == 'file' && !empty($this->source->coreFile)) : ?>
@@ -182,10 +184,10 @@ if ($this->type == 'font') {
                                 <?php foreach ($this->archive as $file) : ?>
                                     <li>
                                         <?php if (substr($file, -1) === DIRECTORY_SEPARATOR) : ?>
-                                            <span class="icon-folder icon-fw" aria-hidden="true"></span>&nbsp;<?php echo $file; ?>
+                                            <span class="icon-folder icon-fw" aria-hidden="true"></span>&nbsp;<?php echo $this->escape($file); ?>
                                         <?php endif; ?>
                                         <?php if (substr($file, -1) != DIRECTORY_SEPARATOR) : ?>
-                                            <span class="icon-file icon-fw" aria-hidden="true"></span>&nbsp;<?php echo $file; ?>
+                                            <span class="icon-file icon-fw" aria-hidden="true"></span>&nbsp;<?php echo $this->escape($file); ?>
                                         <?php endif; ?>
                                     </li>
                                 <?php endforeach; ?>
@@ -419,6 +421,26 @@ if ($this->type == 'font') {
         ?>
         <form action="<?php echo Route::_('index.php?option=com_templates&task=template.renameFile&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post">
             <?php echo LayoutHelper::render('libraries.html.bootstrap.modal.main', $renameModalData); ?>
+            <?php echo HTMLHelper::_('form.token'); ?>
+        </form>
+    <?php endif; ?>
+    <?php if ($this->type != 'home') : ?>
+        <?php // Copy File Modal
+        $copyFileModalData = [
+            'selector' => 'copyFileModal',
+            'params'   => [
+                'title'      => Text::_('COM_TEMPLATES_BUTTON_COPY_FILE'),
+                'footer'     => $this->loadTemplate('modal_copy_file_footer'),
+                'height'     => '400px',
+                'width'      => '800px',
+                'bodyHeight' => 70,
+                'modalWidth' => 80,
+            ],
+            'body' => $this->loadTemplate('modal_copy_file_body')
+        ];
+        ?>
+        <form action="<?php echo Route::_('index.php?option=com_templates&task=template.copyFile&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post">
+            <?php echo LayoutHelper::render('libraries.html.bootstrap.modal.main', $copyFileModalData); ?>
             <?php echo HTMLHelper::_('form.token'); ?>
         </form>
     <?php endif; ?>

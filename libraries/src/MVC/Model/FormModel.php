@@ -20,9 +20,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Plugin\PluginHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Prototype form model.
@@ -199,7 +197,7 @@ abstract class FormModel extends BaseDatabaseModel implements FormFactoryAwareIn
 
         if (!empty($dispatcher->getListeners('onUserBeforeDataValidation'))) {
             @trigger_error(
-                'The `onUserBeforeDataValidation` event is deprecated and will be removed in 6.0.'
+                'The `onUserBeforeDataValidation` event is deprecated and will be removed in 7.0.'
                 . 'Use the `onContentBeforeValidateData` event instead.',
                 E_USER_DEPRECATED
             );

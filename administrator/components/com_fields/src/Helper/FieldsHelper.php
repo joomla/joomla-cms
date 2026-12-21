@@ -27,9 +27,7 @@ use Joomla\Component\Fields\Administrator\Model\FieldsModel;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * FieldsHelper
@@ -359,6 +357,16 @@ class FieldsHelper
             $form->setFieldAttribute('catid', 'refresh-enabled', true);
             $form->setFieldAttribute('catid', 'refresh-cat-id', $assignedCatids);
             $form->setFieldAttribute('catid', 'refresh-section', $section);
+        }
+
+        /*
+         * Getting the fields
+         * For categories (or any context where no catid can be determined),
+         * pass fieldscatid = 0 so getFields only returns globally unassigned fields,
+         * instead of all fields regardless of category assignment.
+         */
+        if (!$assignedCatids && !isset($data->catid) && !isset($data->fieldscatid)) {
+            $data->fieldscatid = 0;
         }
 
         // Getting the fields
