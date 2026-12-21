@@ -14,9 +14,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility class for associations in multilang
@@ -149,7 +147,7 @@ class Associations
                 // Group by id
                 foreach ($items as $item) {
                     // Do not return itself as result
-                    if ((int) $item->{$pk} !== $id) {
+                    if ((int) $item->{$pk} !== (int) $item->pk) {
                         $multilanguageAssociations[$queryKey][$item->pk][$item->language] = $item;
                     }
                 }
@@ -163,7 +161,7 @@ class Associations
                 if ($items) {
                     foreach ($items as $tag => $item) {
                         // Do not return itself as result
-                        if ((int) $item->{$pk} !== $id) {
+                        if ((int) $item->{$pk} !== (int) $id) {
                             $multilanguageAssociations[$queryKey][$tag] = $item;
                         }
                     }

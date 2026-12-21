@@ -21,9 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of user records.
@@ -354,9 +352,9 @@ class UsersModel extends ListModel
 
         if (is_numeric($active)) {
             if ($active == '0') {
-                $query->whereIn($db->quoteName('a.activation'), ['', '0']);
+                $query->whereIn($db->quoteName('a.activation'), ['', '0'], ParameterType::STRING);
             } elseif ($active == '1') {
-                $query->where($query->length($db->quoteName('a.activation')) . ' > 1');
+                $query->whereNotIn($db->quoteName('a.activation'), ['', '0'], ParameterType::STRING);
             }
         }
 
