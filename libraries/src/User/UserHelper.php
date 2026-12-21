@@ -30,9 +30,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Authorisation helper class, provides static methods to perform various tasks relevant
@@ -600,6 +598,11 @@ abstract class UserHelper
      */
     public static function destroyUserSessions($userId, $keepCurrent = false, $clientId = null)
     {
+        // Guests share userid 0; never destroy sessions for a non-positive user id
+        if ((int) $userId <= 0) {
+            return false;
+        }
+
         $app = Factory::getApplication();
 
         // Destroy all sessions for the user account if able
