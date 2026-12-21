@@ -451,7 +451,6 @@ class UpdateModel extends ListModel
             return false;
         }
 
-
         // Was the package downloaded?
         if (!$p_file) {
             Factory::getApplication()->enqueueMessage(Text::sprintf('COM_INSTALLER_PACKAGE_DOWNLOAD_FAILED', $url), 'error');

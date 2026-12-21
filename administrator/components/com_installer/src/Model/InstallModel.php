@@ -431,7 +431,7 @@ class InstallModel extends BaseDatabaseModel
             // Download the package at the URL given.
             $p_file = InstallerHelper::downloadPackage($url);
         } catch (\RuntimeException $exception) {
-            // Is there an enough space?
+            // Is there enough space?
             Factory::getApplication()->enqueueMessage(
                 $exception->getMessage(),
                 'error'
