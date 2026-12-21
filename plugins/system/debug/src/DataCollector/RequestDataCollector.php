@@ -12,9 +12,7 @@ namespace Joomla\Plugin\System\Debug\DataCollector;
 
 use Joomla\Plugin\System\Debug\Extension\Debug;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Collects info about the request content while redacting potentially secret content
@@ -30,7 +28,7 @@ class RequestDataCollector extends \DebugBar\DataCollector\RequestDataCollector
      *
      * @return array
      */
-    public function collect()
+    public function collect(): array
     {
         $vars       = ['_GET', '_POST', '_SESSION', '_COOKIE', '_SERVER'];
         $returnData = [];
@@ -54,14 +52,14 @@ class RequestDataCollector extends \DebugBar\DataCollector\RequestDataCollector
                     $value = '***redacted***';
                 });
 
-                if ($this->isHtmlVarDumperUsed()) {
-                    $returnData[$key] = $this->getVarDumper()->renderVar($data);
-                } else {
-                    $returnData[$key] = $this->getDataFormatter()->formatVar($data);
-                }
+                $returnData[$key] = $this->getDataFormatter()->formatVar($data);
             }
         }
 
-        return $returnData;
+        return [
+            'data'    => $returnData,
+            'tooltip' => null,
+            'badge'   => null,
+        ];
     }
 }

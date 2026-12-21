@@ -28,9 +28,7 @@ use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The template controller
