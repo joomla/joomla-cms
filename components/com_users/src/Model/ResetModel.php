@@ -439,7 +439,7 @@ class ResetModel extends FormModel implements UserFactoryAwareInterface, MailerF
             $userId = $db->loadResult();
         } catch (\RuntimeException $e) {
             if ($this->shouldUseExceptions()) {
-                throw $e;
+                throw new \RuntimeException(Text::sprintf('COM_USERS_DATABASE_ERROR', $e->getMessage()), 500, $e);
             }
 
             $this->setError(Text::sprintf('COM_USERS_DATABASE_ERROR', $e->getMessage()));
