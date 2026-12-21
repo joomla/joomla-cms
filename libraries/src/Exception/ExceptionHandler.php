@@ -10,7 +10,7 @@
 namespace Joomla\CMS\Exception;
 
 use Joomla\CMS\Application\CMSApplication;
-use Joomla\CMS\Application\Exception\NotAcceptable;
+use Joomla\CMS\Application\Exception\NotAcceptableException;
 use Joomla\CMS\Error\AbstractRenderer;
 use Joomla\CMS\Event\Application\AfterInitialiseDocumentEvent;
 use Joomla\CMS\Factory;
@@ -231,7 +231,7 @@ class ExceptionHandler
                 $error->getMessage()
             );
             $category = 'client-error';
-        } elseif ($error instanceof NotAcceptable) {
+        } elseif ($error instanceof NotAcceptableException) {
             $level   = Log::NOTICE;
             $message = \sprintf(
                 'Not acceptable (406): %s. Message: "%s"',

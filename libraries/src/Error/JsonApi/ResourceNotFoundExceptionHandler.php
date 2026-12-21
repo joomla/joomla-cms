@@ -9,7 +9,7 @@
 
 namespace Joomla\CMS\Error\JsonApi;
 
-use Joomla\CMS\MVC\Controller\Exception\ResourceNotFound;
+use Joomla\CMS\MVC\Controller\Exception\ResourceNotFoundException;
 use Tobscure\JsonApi\Exception\Handler\ExceptionHandlerInterface;
 use Tobscure\JsonApi\Exception\Handler\ResponseBag;
 
@@ -34,7 +34,7 @@ class ResourceNotFoundExceptionHandler implements ExceptionHandlerInterface
      */
     public function manages(\Exception $e)
     {
-        return $e instanceof ResourceNotFound;
+        return $e instanceof ResourceNotFoundException;
     }
 
     /**
