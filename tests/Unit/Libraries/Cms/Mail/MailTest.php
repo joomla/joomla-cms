@@ -68,7 +68,7 @@ class MailTest extends UnitTestCase
     }
 
     /**
-     * Provides test data for request format detection.
+     * Provides test data for the addRecipient, addCc and addBcc methods.
      *
      * @return array
      *
@@ -108,7 +108,7 @@ class MailTest extends UnitTestCase
      *
      * @param   string  $recipient  Recipient
      * @param   string  $name       Name
-     * @param   string  $expected   Expected
+     * @param   array   $expected   Expected
      *
      * @return void
      * @since         4.0.0
@@ -127,7 +127,7 @@ class MailTest extends UnitTestCase
      *
      * @param   string  $recipient  Recipient
      * @param   string  $name       Name
-     * @param   string  $expected   Expected
+     * @param   array   $expected   Expected
      *
      * @return void
      * @since         4.0.0
@@ -146,7 +146,7 @@ class MailTest extends UnitTestCase
      *
      * @param   string  $recipient  Recipient
      * @param   string  $name       Name
-     * @param   string  $expected   Expected
+     * @param   array   $expected   Expected
      *
      * @return void
      * @since         4.0.0
@@ -161,7 +161,7 @@ class MailTest extends UnitTestCase
     }
 
     /**
-     * Provides test data for request format detection.
+     * Provides test data for the addReplyTo method.
      *
      * @return array
      *
@@ -169,9 +169,9 @@ class MailTest extends UnitTestCase
      *
      * @todo    When the deprecated getReplyToAddresses method override will be
      *          removed from the Joomla\CMS\Mail\Mail class, the expected results
-     *          here need to be adjusted to PHPMailer versions < 7 by removing the
+     *          here need to be adjusted to PHPMailer versions >= 7 by removing the
      *          array keys. See also deprecated methods seedGetReplyToAddressesNoBc
-     *          and seedGetReplyToAddressesNoBc below, which have to be removed at
+     *          and testGetReplyToAddressesNoBc below, which have to be removed at
      *          the same time.
      */
     public static function seedTestAddReplyTo(): array
@@ -207,7 +207,7 @@ class MailTest extends UnitTestCase
      *
      * @param   string  $recipient  Recipient
      * @param   string  $name       Name
-     * @param   string  $expected   Expected
+     * @param   array   $expected   Expected
      *
      * @return void
      * @since         4.0.0
@@ -221,9 +221,8 @@ class MailTest extends UnitTestCase
         $this->assertSame($expected, $this->mail->getReplyToAddresses());
     }
 
-
     /**
-     * Provides test data for request format detection.
+     * Provides test data for the addReplyTo method without compatibility mode.
      *
      * @return array
      *
@@ -264,7 +263,7 @@ class MailTest extends UnitTestCase
      *
      * @param   string  $recipient  Recipient
      * @param   string  $name       Name
-     * @param   string  $expected   Expected
+     * @param   array   $expected   Expected
      *
      * @return void
      * @since  __DEPLOY_VERSION__

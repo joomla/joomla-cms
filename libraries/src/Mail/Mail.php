@@ -680,7 +680,6 @@ class Mail extends PHPMailer implements MailerInterface, TransportConfigurableMa
         return $this->Send();
     }
 
-
     /**
      * Allows for public read access to 'ReplyTo' property.
      * Before the send() call, queued addresses (i.e. with IDN) are not yet included,
@@ -709,7 +708,7 @@ class Mail extends PHPMailer implements MailerInterface, TransportConfigurableMa
 
         // Compatibility mode: Use address as array key like PHPMailer versions < 7
         foreach ($replyTos as $replyTo) {
-            $result[$replyTo[0]] = $replyTo;
+            $result[strtolower($replyTo[0])] = $replyTo;
         }
 
         return $result;
