@@ -1318,16 +1318,16 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         $templateParams = new Registry($template->params ?? []);
 
         $usesTemplateConfig = (int) $mailTemplateConfig->get('alternative_mailconfig', 0) === 1
-            && (int) ($templateParams?->get('alternative_mailconfig', 0) ?? 0) === 1
-            && \in_array($templateParams?->get('mailer'), ['smtp', 'sendmail'], true);
+            && (int) $templateParams->get('alternative_mailconfig', 0) === 1
+            && \in_array($templateParams->get('mailer'), ['smtp', 'sendmail'], true);
 
         try {
             $mailSent = $mailer->send();
         } catch (MailDisabledException | phpMailerException $e) {
             $app->enqueueMessage(
                 $usesTemplateConfig
-                    ? Text::sprintf('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG', $templateLink)
-                    : Text::_('COM_CONFIG_SENDMAIL_ERROR'),
+                    ? Text::sprintf('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG', $templateLink, $e->getMessage())
+                    : $e->getMessage(),
                 'error'
             );
 
@@ -1337,16 +1337,16 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         if ($mailSent === true) {
             $methodName = Text::_('COM_CONFIG_SENDMAIL_METHOD_' . strtoupper($mail->Mailer ?? $input->get('mailer')));
 
-            // If Mail send the mail using PHP Mail as fallback.
-            if (($mail->Mailer ?? $app->get('mailer')) !== $app->get('mailer')) {
-                $app->enqueueMessage(Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_FALLBACK', $user->email, $methodName), 'warning');
-            } else {
+            if ($usesTemplateConfig) {
                 $app->enqueueMessage(
-                    $usesTemplateConfig
-                        ? Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_TEMPLATE_CONFIG', $user->email, $templateLink)
-                        : Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS', $user->email, $methodName),
+                    Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_TEMPLATE_CONFIG', $user->email, $templateLink),
                     'message'
                 );
+            } elseif (($mail->Mailer ?? $app->get('mailer')) !== $app->get('mailer')) {
+                // If Mail send the mail using PHP Mail as fallback.
+                $app->enqueueMessage(Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS_FALLBACK', $user->email, $methodName), 'warning');
+            } else {
+                $app->enqueueMessage(Text::sprintf('COM_CONFIG_SENDMAIL_SUCCESS', $user->email, $methodName), 'message');
             }
 
             return true;
@@ -1354,7 +1354,7 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
 
         $app->enqueueMessage(
             $usesTemplateConfig
-                ? Text::_('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG')
+                ? Text::sprintf('COM_CONFIG_SENDMAIL_ERROR_TEMPLATE_CONFIG', $templateLink, '')
                 : Text::_('COM_CONFIG_SENDMAIL_ERROR'),
             'error'
         );
