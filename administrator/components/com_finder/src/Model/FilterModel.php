@@ -158,11 +158,11 @@ class FilterModel extends AdminModel
     public function save($data)
     {
         $params = new Registry($data['params'] ?? []);
-        $params->set('active_user_only', Factory::getApplication()->getInput()->getInt('active_user_only', 0));
+        $params->set('current_user_only', Factory::getApplication()->getInput()->getInt('current_user_only', 0));
 
         $data['params'] = $params->toArray();
 
-        if ((int) $params->get('active_user_only') === 1) {
+        if ((int) $params->get('current_user_only') === 1) {
             $data['data'] = array_diff($data['data'] ?? [], $this->getAuthorTaxonomyIds());
         }
 
@@ -180,7 +180,7 @@ class FilterModel extends AdminModel
     {
         $db     = $this->getDatabase();
         $author = 'Author';
-        $query  = $db->getQuery(true)
+        $query  = $db->createQuery()
             ->select($db->quoteName('t.id'))
             ->from($db->quoteName('#__finder_taxonomy', 't'))
             ->innerJoin(

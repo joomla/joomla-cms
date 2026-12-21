@@ -56,7 +56,7 @@ $filterParams = new Registry($this->item->params ?? '');
                     <hr>
                 <?php endif; ?>
 
-                <?php echo HTMLHelper::_('filter.slider', ['selected_nodes' => $this->filter->data, 'active_user_only' => (int) $filterParams->get('active_user_only')]); ?>
+                <?php echo HTMLHelper::_('filter.slider', ['selected_nodes' => $this->filter->data, 'current_user_only' => (int) $filterParams->get('current_user_only')]); ?>
             </div>
             <div class="col-lg-3">
                 <?php echo LayoutHelper::render('joomla.edit.global', $this); ?>

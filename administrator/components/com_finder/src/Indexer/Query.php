@@ -541,10 +541,10 @@ class Query
             unset($filters[array_search(0, $filters, true)]);
         }
 
-        if ((int) $params->get('active_user_only') === 1) {
+        if ((int) $params->get('current_user_only') === 1) {
             $filters = array_diff($filters, $this->getAuthorTaxonomyIds());
 
-            $authorIds = $this->getActiveUserAuthorTaxonomyIds();
+            $authorIds = $this->getCurrentUserAuthorTaxonomyIds();
 
             if ($authorIds) {
                 $filters = array_merge($filters, $authorIds);
@@ -596,7 +596,7 @@ class Query
     {
         $db     = $this->getDatabase();
         $author = 'Author';
-        $query  = $db->getQuery(true)
+        $query  = $db->createQuery()
             ->select($db->quoteName('t.id'))
             ->from($db->quoteName('#__finder_taxonomy', 't'))
             ->innerJoin(
@@ -610,19 +610,19 @@ class Query
     }
 
     /**
-     * Get the author taxonomy node ids for the active user.
+     * Get the author taxonomy node ids for the current user.
      *
      * @return  integer[]
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function getActiveUserAuthorTaxonomyIds(): array
+    private function getCurrentUserAuthorTaxonomyIds(): array
     {
         $db     = $this->getDatabase();
         $user   = Factory::getApplication()->getIdentity();
         $groups = $user->getAuthorisedViewLevels();
         $author = 'Author';
-        $query  = $db->getQuery(true)
+        $query  = $db->createQuery()
             ->select($db->quoteName('t.id'))
             ->from($db->quoteName('#__finder_taxonomy', 't'))
             ->innerJoin(
