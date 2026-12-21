@@ -17,6 +17,7 @@ use Joomla\CMS\Cache\Exception\UnsupportedCacheException;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Application\AfterSaveConfigurationEvent;
 use Joomla\CMS\Event\Application\BeforeSaveConfigurationEvent;
+use Joomla\CMS\Extension\ExtensionHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\LanguageFactoryAwareInterface;
@@ -43,9 +44,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model for the global configuration
@@ -303,6 +302,21 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
         }
 
         return $data;
+    }
+
+    /**
+     * Get the ID of the System - SEF plugin.
+     *
+     * @return integer The plugin extension ID.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public function getSefPluginId(): int
+    {
+        $sefPlugin         = ExtensionHelper::getExtensionRecord('sef', 'plugin', 0, 'system');
+        $this->sefPluginId = $sefPlugin ? (int) $sefPlugin->extension_id : 0;
+
+        return $this->sefPluginId;
     }
 
     /**
