@@ -109,7 +109,8 @@ if ($inheritEnabled) {
                                     <?php
                                     $uselessMenuItem = in_array($link->type, ['separator', 'heading', 'alias', 'url']);
                                     $storedInherit   = (int) ($this->item->inherit[$link->value] ?? ModulesComponent::INHERIT_NONE);
-                                    $isSource        = $uselessMenuItem && $isParent && \in_array($storedInherit, [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true);
+                                    $storedSource    = \in_array($storedInherit, [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true);
+                                    $isSource        = $uselessMenuItem && $storedSource;
                                     // Such an item is only ticked while it passes the module on to its sub-items.
                                     $checked = $selected && (!$uselessMenuItem || $isSource);
                                     // Without the Inherit to dropdown, unticking it is the way to stop that.
@@ -136,9 +137,9 @@ if ($inheritEnabled) {
                                     </label>
                                     <?php if ($inheritEnabled) : ?>
                                         <?php
-                                        // Only a menu item with children can pass a module on, so a stored value is only kept where the dropdown is shown.
-                                        $hasInheritControl = $isParent && $link->level != 0;
-                                        $inheritValue      = $hasInheritControl && \in_array($storedInherit, [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true) ? $storedInherit : ModulesComponent::INHERIT_NONE;
+                                        // A menu item with children gets the dropdown, and so does one that lost its children but still passes the module on, so that setting stays visible.
+                                        $hasInheritControl = ($isParent || $storedSource) && $link->level != 0;
+                                        $inheritValue      = $hasInheritControl && $storedSource ? $storedInherit : ModulesComponent::INHERIT_NONE;
                                         ?>
                                         <?php if ($hasInheritControl) : ?>
                                             <?php

@@ -1242,9 +1242,8 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
     /**
      * Clean the posted inheritance values.
      *
-     * Only the values 0, 1 and 2 are valid. A value above 0 is only kept for menu items
-     * which have children, as the assignment tab only shows the dropdown for those, so a
-     * stale value can't force an assignment back in once the children are gone.
+     * Only the values 0, 1 and 2 are valid. A menu item without children keeps its value,
+     * the assignment tab shows its dropdown and sub-items added later inherit the module.
      *
      * @param   array  $inherit  The posted inherit values, keyed by menu item ID.
      *
@@ -1263,26 +1262,6 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
             if ($menuId > 0 && \in_array($value, [ModulesComponent::INHERIT_NONE, ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true)) {
                 $cleaned[$menuId] = $value;
             }
-        }
-
-        $sourceIds = array_keys(array_filter($cleaned));
-
-        if (!$sourceIds) {
-            return $cleaned;
-        }
-
-        // Keep the sources which have at least one child that isn't trashed.
-        $db    = $this->getDatabase();
-        $query = $db->createQuery()
-            ->select('DISTINCT ' . $db->quoteName('parent_id'))
-            ->from($db->quoteName('#__menu'))
-            ->whereIn($db->quoteName('parent_id'), $sourceIds)
-            ->where($db->quoteName('published') . ' != -2');
-        $db->setQuery($query);
-        $parentIds = ArrayHelper::toInteger((array) $db->loadColumn());
-
-        foreach (array_diff($sourceIds, $parentIds) as $menuId) {
-            $cleaned[$menuId] = 0;
         }
 
         return $cleaned;

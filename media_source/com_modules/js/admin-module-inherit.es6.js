@@ -509,6 +509,9 @@
     state.selectLockSources.clear();
 
     state.checkboxes.forEach((checkbox) => {
+      // None also drops the admin's own choice, or releasing the locks would tick it again
+      delete checkbox.dataset.inheritOwnChecked;
+
       if (checkbox.dataset.inheritBaselineDisabled !== '1') {
         checkbox.checked = false;
       }
