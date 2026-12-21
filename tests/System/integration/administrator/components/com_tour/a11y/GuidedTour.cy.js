@@ -142,4 +142,3 @@ describe('Test with keyboard navigation', () => {
     cy.focused().should('have.attr', 'data-shepherd-step-id', 'tourinfo');
   });
 });
-

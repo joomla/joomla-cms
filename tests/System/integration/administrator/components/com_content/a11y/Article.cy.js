@@ -9,6 +9,42 @@ const createTabs = [
 
 const addUrl = '/administrator/index.php?option=com_content&task=article.add';
 const fixedPublishUp = '2025-02-10 12:00:00';
+const expectFocusedTab = (tabContentId) => {
+  cy.focused().should('have.attr', 'aria-controls', tabContentId);
+};
+
+describe('Test keyboard navigation', () => {
+  before(() => {
+    cy.doAdministratorLogin();
+  });
+
+  it('that tabs can be navigated with arrow keys', () => {
+    cy.visit(addUrl);
+    cy.contains('[role="tab"]', 'Content').type('{rightArrow}');
+    expectFocusedTab('images');
+
+    cy.focused().type('{rightArrow}');
+    expectFocusedTab('attrib-attribs');
+
+    cy.focused().type('{rightArrow}');
+    expectFocusedTab('attrib-schema');
+
+    cy.focused().type('{rightArrow}');
+    expectFocusedTab('publishing');
+
+    cy.focused().type('{rightArrow}');
+    expectFocusedTab('editor');
+
+    cy.focused().type('{rightArrow}');
+    expectFocusedTab('permissions');
+
+    cy.focused().type('{rightArrow}');
+    expectFocusedTab('general');
+
+    cy.focused().type('{leftArrow}');
+    expectFocusedTab('permissions');
+  });
+});
 
 ['light', 'dark'].forEach((theme) => {
   describe(`Test that article create and edit have no detectable a11y violations - ${theme} mode`, () => {

@@ -6,6 +6,35 @@ Cypress.Commands.add('visitTestArticle', () => {
   });
 });
 
+describe('Test that focus is reset when modals are closed', () => {
+  beforeEach(() => {
+    cy.doAdministratorLogin();
+    cy.visitTestArticle();
+  });
+
+  after(() => {
+    cy.task('queryDB', "DELETE FROM #__content WHERE title = 'Test article'");
+  });
+
+  it('when Versions modal is closed', () => {
+    cy.get('#toolbar-versions').should('be.visible').click();
+    cy.focused().should('have.class', 'button-close').type('{enter}');
+    cy.focused().should('contain', 'Versions');
+  });
+
+  it('when Preview modal is closed', () => {
+    cy.get('#toolbar-preview').should('be.visible').click();
+    cy.focused().should('have.id', 'modal-preview').type('{esc}');
+    cy.focused().should('match', '[data-bs-target="#modal-preview"]');
+  });
+
+  it('when Accessibility Check modal is closed', () => {
+    cy.get('#toolbar-jooa11y-preview').should('be.visible').click();
+    cy.focused().should('have.id', 'modal-jooa11y-preview').type('{esc}');
+    cy.focused().should('match', '[data-bs-target="#modal-jooa11y-preview"]');
+  });
+});
+
 ['light', 'dark'].forEach((theme) => {
   describe(`Test that article edit has no detectable a11y violations - ${theme} mode`, () => {
     beforeEach(() => {
