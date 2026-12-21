@@ -305,7 +305,8 @@ class SiteRouter extends Router
      */
     public function parseRawRoute(&$router, &$uri)
     {
-        $item = $this->menu->getItem($uri->getVar('Itemid'));
+        $itemid = $uri->getVar('Itemid');
+        $item   = $itemid ? $this->menu->getItem($itemid) : null;
 
         if (!$item) {
             $item = $this->menu->getDefault($this->app->getLanguage()->getTag());
