@@ -305,12 +305,12 @@ class SiteRouter extends Router
      */
     public function parseRawRoute(&$router, &$uri)
     {
-        if ($uri->getVar('Itemid')) {
-            $item = $this->menu->getItem($uri->getVar('Itemid'));
-        } else {
+        $item = $this->menu->getItem($uri->getVar('Itemid'));
+
+        if (!$item) {
             $item = $this->menu->getDefault($this->app->getLanguage()->getTag());
 
-            if ($item->query['option'] !== $uri->getVar('option', $item->query['option'])) {
+            if ($item && $item->query['option'] !== $uri->getVar('option', $item->query['option'])) {
                 // Set the active menu item
                 $this->menu->setActive($item->id);
                 $item = false;
