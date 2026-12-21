@@ -85,24 +85,42 @@
           position="top-right"
           class="arrange-panel d-flex align-items-center gap-2 p-2"
         >
-          <label
-            for="workflow-stages-per-row"
-            class="text-nowrap"
-          >{{ translate('COM_WORKFLOW_GRAPH_STAGES_PER_ROW') }}</label>
-          <select
-            id="workflow-stages-per-row"
-            v-model.number="stagesPerRow"
-            class="form-select form-select-sm w-auto"
-            :disabled="arranging"
+          <div
+            class="per-row-field d-flex align-items-center gap-2"
+            @mouseenter="perRowTip = true"
+            @mouseleave="perRowTip = false"
+            @focusin="perRowTip = true"
+            @focusout="perRowTip = false"
+            @keydown.esc="perRowTip = false"
           >
-            <option
-              v-for="n in [1, 2, 3, 4, 5, 6]"
-              :key="n"
-              :value="n"
+            <div
+              id="workflow-stages-per-row-tip"
+              role="tooltip"
+              class="per-row-tip"
+              :class="{ show: perRowTip }"
             >
-              {{ n }}
-            </option>
-          </select>
+              {{ translate('COM_WORKFLOW_GRAPH_STAGES_PER_ROW_DESC') }}
+            </div>
+            <label
+              for="workflow-stages-per-row"
+              class="text-nowrap"
+            >{{ translate('COM_WORKFLOW_GRAPH_STAGES_PER_ROW') }}</label>
+            <select
+              id="workflow-stages-per-row"
+              v-model.number="stagesPerRow"
+              class="form-select form-select-sm w-auto"
+              aria-describedby="workflow-stages-per-row-tip"
+              :disabled="arranging"
+            >
+              <option
+                v-for="n in [1, 2, 3, 4, 5, 6]"
+                :key="n"
+                :value="n"
+              >
+                {{ n }}
+              </option>
+            </select>
+          </div>
           <button
             type="button"
             class="toolbar-button btn btn-secondary btn-sm d-flex align-items-center gap-1 text-nowrap"
@@ -557,6 +575,8 @@ export default {
     // the user's own choice, remembered in this browser; otherwise 3
     const stagesPerRow = ref(Math.min(6, Math.max(1, parseInt(window.localStorage?.getItem(STAGES_PER_ROW_KEY), 10) || 3)));
     watch(stagesPerRow, (value) => window.localStorage?.setItem(STAGES_PER_ROW_KEY, String(value)));
+    // The explanation of the per-row choice: shown on hover and focus, hidden again with Escape.
+    const perRowTip = ref(false);
     const arranging = ref(false);
     const cancellable = ref(false);
     let layoutWorker = null;
@@ -813,6 +833,7 @@ export default {
       arrangeStages,
       cancelArrangeStages,
       stagesPerRow,
+      perRowTip,
       arranging,
       cancellable,
     };
