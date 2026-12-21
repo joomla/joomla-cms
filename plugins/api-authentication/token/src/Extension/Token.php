@@ -19,9 +19,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Filter\InputFilter;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla Token Authentication plugin
@@ -188,6 +186,7 @@ final class Token extends CMSPlugin implements SubscriberInterface
 
         // An empty secret! What kind of monster are you?!
         if (empty($siteSecret)) {
+            \Joomla\CMS\Log\Log::add('No site secret configured in configuration.php.', \Joomla\CMS\Log\Log::ERROR, 'security');
             return;
         }
 

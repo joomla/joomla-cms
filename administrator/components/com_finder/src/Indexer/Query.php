@@ -23,9 +23,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Query class for the Finder indexer package.
@@ -524,7 +522,8 @@ class Query
         $query = $db->createQuery()
             ->select('f.data, f.params')
             ->from($db->quoteName('#__finder_filters') . ' AS f')
-            ->where('f.filter_id = ' . (int) $filterId);
+            ->where('f.filter_id = ' . (int) $filterId)
+            ->where($db->quoteName('f.state') . ' = 1');
 
         $db->setQuery($query);
         $return = $db->loadObject();
@@ -1376,7 +1375,8 @@ class Query
                 ->from('#__finder_terms AS t')
                 // ->where('t.soundex = ' . soundex($db->quote($token->term)))
                 ->where('t.soundex = SOUNDEX(' . $db->quote($token->term) . ')')
-                ->where('t.phrase = ' . (int) $token->phrase);
+                ->where('t.phrase = ' . (int) $token->phrase)
+                ->whereIn('t.language', ['*', $token->language], ParameterType::STRING);
 
             // Get the terms.
             $db->setQuery($query);
