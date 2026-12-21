@@ -36,7 +36,7 @@ class ActionlogsHelper
      *
      * @since  3.9.7
      */
-    private static $characters = ['=', '+', '-', '@'];
+    private static $characters = ['=', '+', '-', '@', "\t", "\r"];
 
     /**
      * Method to convert logs objects array to an iterable type for use with a CSV export

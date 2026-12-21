@@ -512,7 +512,7 @@ class TracksModel extends ListModel
             return $value;
         }
 
-        if (\in_array($value[0], ['=', '+', '-', '@'], true)) {
+        if (\in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             return ' ' . $value;
         }
 
