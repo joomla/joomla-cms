@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * @package     Joomla.UnitTest
  * @subpackage  Actionlog
- * @since       6.2.3
+ * @since       __DEPLOY_VERSION__
  */
 #[TestDox('The ActionlogsHelper')]
 class ActionlogsHelperTest extends UnitTestCase
@@ -30,7 +30,7 @@ class ActionlogsHelperTest extends UnitTestCase
      *
      * @return  array
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     public static function formulaProvider(): array
     {
@@ -49,7 +49,7 @@ class ActionlogsHelperTest extends UnitTestCase
      *
      * @return  array
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     public static function plainValueProvider(): array
     {
@@ -68,7 +68,7 @@ class ActionlogsHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     #[DataProvider('formulaProvider')]
     #[TestDox('prefixes a space to the CSV value $value')]
@@ -82,7 +82,7 @@ class ActionlogsHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     #[DataProvider('plainValueProvider')]
     #[TestDox('keeps the CSV value $value unchanged')]
@@ -98,7 +98,7 @@ class ActionlogsHelperTest extends UnitTestCase
      *
      * @return  string
      *
-     * @since   6.2.3
+     * @since   __DEPLOY_VERSION__
      */
     private function escapeCsvFormula(string $value): string
     {

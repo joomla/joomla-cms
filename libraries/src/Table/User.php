@@ -204,7 +204,9 @@ class User extends Table
         $filterInput = InputFilter::getInstance();
 
         // Validate user information
-        if ($filterInput->clean($this->name, 'TRIM') == '') {
+        $this->name = $filterInput->clean($this->name, 'TRIM');
+
+        if ($this->name === '') {
             $this->setError(Text::_('JLIB_DATABASE_ERROR_PLEASE_ENTER_YOUR_NAME'));
 
             return false;
