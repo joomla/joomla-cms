@@ -1277,8 +1277,8 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
 
         $mail = $this->getMailerFactory()->createMailer($config);
 
-        // Prepare email and try to send it
-        $language = $user->getParam('language', $app->get('language'));
+        // Determine whether the test mail template overrides the Global Configuration mail settings.
+        $language          = $user->getParam('language', $app->get('language'));
         // Generate the link
         $templateUrl = Route::_(
             'index.php?option=com_mails&task=template.edit&template_id=com_config.test_mail&language=' . $language
