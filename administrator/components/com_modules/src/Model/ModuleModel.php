@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Model\AfterDeleteEvent;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\CMS\Event\Model\BeforeDeleteEvent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Associations;
@@ -35,9 +36,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Module model.
@@ -188,7 +187,7 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
                 } elseif ($value == 'nochange') {
                     $position = $table->position;
                 } else {
-                    $position = $value;
+                    $position = InputFilter::getInstance()->clean($value, 'string');
                 }
 
                 $table->position = $position;
@@ -290,7 +289,7 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
                 } elseif ($value == 'nochange') {
                     $position = $table->position;
                 } else {
-                    $position = $value;
+                    $position = InputFilter::getInstance()->clean($value, 'string');
                 }
 
                 $table->position = $position;
@@ -809,7 +808,6 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
      */
     protected function prepareTable($table)
     {
-        $table->title    = htmlspecialchars_decode($table->title, ENT_QUOTES);
         $table->position = trim($table->position);
     }
 
