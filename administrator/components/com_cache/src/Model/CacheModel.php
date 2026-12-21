@@ -151,14 +151,14 @@ class CacheModel extends ListModel
                 }
             } catch (CacheConnectingException $e) {
                 if ($this->shouldUseExceptions()) {
-                    throw $e;
+                    throw new \RuntimeException(Text::_('COM_CACHE_ERROR_CACHE_CONNECTION_FAILED'), 500, $e);
                 }
 
                 $this->setError(Text::_('COM_CACHE_ERROR_CACHE_CONNECTION_FAILED'));
                 $this->_data = [];
             } catch (UnsupportedCacheException $e) {
                 if ($this->shouldUseExceptions()) {
-                    throw $e;
+                    throw new \RuntimeException(Text::_('COM_CACHE_ERROR_CACHE_DRIVER_UNSUPPORTED'), 500, $e);
                 }
 
                 $this->setError(Text::_('COM_CACHE_ERROR_CACHE_DRIVER_UNSUPPORTED'));
