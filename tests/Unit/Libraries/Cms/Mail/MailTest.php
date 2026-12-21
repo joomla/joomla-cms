@@ -199,6 +199,10 @@ class MailTest extends UnitTestCase
                     'test_2@example.com' => ['test_2@example.com', 'test_name2'],
                 ],
             ],
+            // Mixed case email address
+            ['Test@Example.com', 'test_name',
+                ['test@example.com' => ['Test@example.com', 'test_name']],
+            ],
         ];
     }
 
@@ -254,6 +258,10 @@ class MailTest extends UnitTestCase
                     ['test_1@example.com', 'test_name1'],
                     ['test_2@example.com', 'test_name2'],
                 ],
+            ],
+            // Mixed case email address
+            ['Test@Example.com', 'test_name',
+                [['Test@example.com', 'test_name']],
             ],
         ];
     }
