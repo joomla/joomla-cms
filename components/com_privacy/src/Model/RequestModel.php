@@ -117,7 +117,7 @@ class RequestModel extends AdminModel implements MailerFactoryAwareInterface, La
         } catch (ExecutionFailureException $exception) {
             // Can't check for existing requests, so don't create a new one
             if ($this->shouldUseExceptions()) {
-                throw $exception;
+                throw new \RuntimeException(Text::_('COM_PRIVACY_ERROR_CHECKING_FOR_EXISTING_REQUESTS'), 500, $exception);
             }
 
             $this->setError(Text::_('COM_PRIVACY_ERROR_CHECKING_FOR_EXISTING_REQUESTS'));
