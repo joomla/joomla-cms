@@ -15,9 +15,7 @@ use Joomla\CMS\Profiler\Profiler;
 use Joomla\Plugin\System\Debug\AbstractDataCollector;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Collects info about the request duration as well as providing
@@ -179,7 +177,7 @@ class ProfileCollector extends AbstractDataCollector
      */
     public function measure($label, \Closure $closure, $collector = null)
     {
-        $name = spl_object_hash($closure);
+        $name = spl_object_id($closure);
         $this->startMeasure($name, $label, $collector);
         $result = $closure();
         $params = \is_array($result) ? $result : [];
@@ -326,13 +324,13 @@ class ProfileCollector extends AbstractDataCollector
     {
         return [
             'profileTime' => [
-                'icon'    => 'clock-o',
+                'icon'    => 'clock',
                 'tooltip' => 'Request Duration',
                 'map'     => 'profile.duration_str',
                 'default' => "'0ms'",
             ],
             'profile' => [
-                'icon'    => 'clock-o',
+                'icon'    => 'clock',
                 'widget'  => 'PhpDebugBar.Widgets.TimelineWidget',
                 'map'     => 'profile',
                 'default' => '{}',
