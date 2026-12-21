@@ -9,9 +9,11 @@
 
 namespace Joomla\CMS\Dispatcher;
 
-// phpcs:disable PSR1.Files.SideEffects
+use Joomla\CMS\Access\Exception\NotAllowed;
+use Joomla\CMS\Application\ApiApplication;
+use Joomla\Registry\Registry;
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * API Implementation for our dispatcher. It loads a component's administrator language files, and calls the API
@@ -19,7 +21,7 @@ namespace Joomla\CMS\Dispatcher;
  *
  * @since  4.0.0
  */
-final class ApiDispatcher extends ComponentDispatcher
+class ApiDispatcher extends ComponentDispatcher
 {
     /**
      * Load the component's administrator language
@@ -37,6 +39,28 @@ final class ApiDispatcher extends ComponentDispatcher
     }
 
     /**
+     * Method to check component access permission
+     *
+     * @return  void
+     *
+     * @since   6.2.1
+     *
+     * @throws  NotAllowed
+     */
+    protected function checkAccess(): void
+    {
+        $route = $this->app instanceof ApiApplication ? $this->app->getActiveRoute() : new Registry();
+
+        if ($route->get('vars.public') === true) {
+            return;
+        }
+
+        if (!$this->app->getIdentity()->authorise('core.api', $this->option)) {
+            throw new NotAllowed($this->app->getLanguage()->_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+    }
+
+    /**
      * Dispatch a controller task. API Overrides to ensure there is no redirects.
      *
      * @return  void
@@ -45,6 +69,9 @@ final class ApiDispatcher extends ComponentDispatcher
      */
     public function dispatch()
     {
+        // Check component access permission
+        $this->checkAccess();
+
         $task = $this->input->getCmd('task', 'display');
 
         // Build controller config data

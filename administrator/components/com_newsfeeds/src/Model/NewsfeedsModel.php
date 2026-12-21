@@ -19,9 +19,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of newsfeed records.
@@ -211,9 +209,11 @@ class NewsfeedsModel extends ListModel
                 ->bind(':access', $access, ParameterType::INTEGER);
         }
 
-        // Implement View Level Access
+        // Implement View Level Access, for the newsfeed and its category
         if (!$user->authorise('core.admin')) {
-            $query->whereIn($db->quoteName('a.access'), $user->getAuthorisedViewLevels());
+            $groups = $user->getAuthorisedViewLevels();
+            $query->whereIn($db->quoteName('a.access'), $groups);
+            $query->whereIn($db->quoteName('c.access'), $groups);
         }
 
         // Filter by published state.
