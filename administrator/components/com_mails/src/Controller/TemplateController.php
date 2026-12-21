@@ -316,7 +316,7 @@ class TemplateController extends FormController
      *
      * @since __DEPLOY_VERSION__
      */
-    public function sendTest()
+    public function sendTest(): void
     {
         $this->checkToken();
 
