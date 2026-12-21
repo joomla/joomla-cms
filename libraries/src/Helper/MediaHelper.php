@@ -422,10 +422,12 @@ class MediaHelper
             return false;
         }
 
-        // Scan the content for PHP code and phar stubs, whatever the extension and the detected MIME type are
+        // Scan the content for PHP code and phar stubs only, whatever the extension and the detected MIME type are
         if (!empty($file['tmp_name'])) {
             $scanOptions = [
-                'forbidden_extensions' => array_diff(InputFilter::FORBIDDEN_FILE_EXTENSIONS, (array) $allowedExecutables),
+                'shorttag_in_content'     => false,
+                'fobidden_ext_in_content' => false,
+                'forbidden_extensions'    => array_diff(InputFilter::FORBIDDEN_FILE_EXTENSIONS, (array) $allowedExecutables),
             ];
 
             $descriptor = [

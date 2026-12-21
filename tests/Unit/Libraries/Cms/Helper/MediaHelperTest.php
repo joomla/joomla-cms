@@ -364,7 +364,10 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
-     * File contents and whether canUpload() accepts them as a JPEG.
+     * File names, contents and whether canUpload() accepts them.
+     *
+     * The content of a .jpg file is appended to a valid JPEG, other files consist of the content only
+     * and are checked with their extension allowed and without the MIME check, so that only the content scan decides.
      *
      * @return  array
      *
@@ -373,15 +376,21 @@ class MediaHelperTest extends UnitTestCase
     public static function uploadContentProvider(): array
     {
         return [
-            'clean image'                => ['', true],
-            'PHP tag after the image'    => ['<?php echo 1;', false],
-            'phar stub after the image'  => ['__HALT_COMPILER(); ?>', false],
-            'XMP packet after the image' => ['<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>', true],
+            'clean image'                    => ['image.jpg', '', true],
+            'PHP tag after the image'        => ['image.jpg', '<?php echo 1;', false],
+            'phar stub after the image'      => ['image.jpg', '__HALT_COMPILER(); ?>', false],
+            'XMP packet after the image'     => ['image.jpg', '<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>', true],
+            'XML prolog in a text file'      => ['notes.txt', '<?xml version="1.0"?>', true],
+            'short echo tag in a text file'  => ['notes.txt', '<?= 1 ?>', true],
+            'PHP tag in a text file'         => ['notes.txt', '<?php echo 1;', false],
+            'script file name in an archive' => ['archive.zip', 'PK tool.py my.plugin.xml', true],
+            'PHP tag in an archive'          => ['archive.zip', 'PK <?php echo 1;', false],
         ];
     }
 
     /**
-     * @param   string   $appended  The bytes appended to a valid JPEG
+     * @param   string   $name      The file name
+     * @param   string   $content   The content, for a .jpg file appended to a valid JPEG
      * @param   boolean  $expected  Whether the upload is accepted
      *
      * @return  void
@@ -390,16 +399,21 @@ class MediaHelperTest extends UnitTestCase
      */
     #[DataProvider('uploadContentProvider')]
     #[TestDox('scans the content of an upload for PHP code and phar stubs')]
-    public function testCanUploadScansTheContent(string $appended, bool $expected)
+    public function testCanUploadScansTheContent(string $name, string $content, bool $expected)
     {
-        $image = imagecreatetruecolor(4, 4);
+        $isImage = str_ends_with($name, '.jpg');
+        $bytes   = '';
 
-        ob_start();
-        imagejpeg($image);
-        $bytes = ob_get_clean();
+        if ($isImage) {
+            $image = imagecreatetruecolor(4, 4);
+
+            ob_start();
+            imagejpeg($image);
+            $bytes = ob_get_clean();
+        }
 
         $tmpName = tempnam(sys_get_temp_dir(), 'jmedia');
-        file_put_contents($tmpName, $bytes . $appended);
+        file_put_contents($tmpName, $bytes . $content);
 
         $messages = [];
         $app      = $this->createStub(CMSApplication::class);
@@ -418,11 +432,11 @@ class MediaHelperTest extends UnitTestCase
         Factory::$application = $app;
         $languageProperty->setValue(null, $language);
 
-        $this->setMediaParams(new Registry());
+        $this->setMediaParams(new Registry($isImage ? [] : ['restrict_uploads' => 0, 'restrict_uploads_extensions' => 'txt,zip']));
 
         try {
             $result = (new MediaHelper())->canUpload(
-                ['name' => 'image.jpg', 'size' => filesize($tmpName), 'tmp_name' => $tmpName]
+                ['name' => $name, 'size' => filesize($tmpName), 'tmp_name' => $tmpName]
             );
         } finally {
             unlink($tmpName);
