@@ -169,8 +169,6 @@ class ContactModel extends AdminModel implements VersionableModelInterface
      */
     public function getForm($data = [], $loadData = true)
     {
-        Form::addFieldPath(JPATH_ADMINISTRATOR . '/components/com_users/models/fields');
-
         // Get the form.
         $form = $this->loadForm('com_contact.' . $this->formName, $this->formName, ['control' => 'jform', 'load_data' => $loadData]);
 

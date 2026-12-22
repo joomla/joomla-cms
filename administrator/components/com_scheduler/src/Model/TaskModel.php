@@ -160,8 +160,6 @@ class TaskModel extends AdminModel
      */
     public function getForm($data = [], $loadData = true)
     {
-        Form::addFieldPath(JPATH_ADMINISTRATOR . 'components/com_scheduler/src/Field');
-
         /**
          *  loadForm() (defined by FormBehaviourTrait) also loads the form data by calling
          *  loadFormData() : $data [implemented here] and binds it to the form by calling
