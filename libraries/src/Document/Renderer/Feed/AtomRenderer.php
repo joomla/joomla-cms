@@ -132,7 +132,7 @@ class AtomRenderer extends DocumentRenderer
 
             $feed .= "	<entry>\n";
             $feed .= "		<title>" . htmlspecialchars(strip_tags($item->title), ENT_COMPAT, 'UTF-8') . "</title>\n";
-            $feed .= "		<link rel=\"alternate\" type=\"text/html\" href=\"" . $url . $itemlink . "\"/>\n";
+            $feed .= "		<link rel=\"alternate\" type=\"text/html\" href=\"" . htmlspecialchars($url . $itemlink, ENT_COMPAT, 'UTF-8') . "\"/>\n";
 
             if ($item->date == '') {
                 $item->date = $now->toUnix();
