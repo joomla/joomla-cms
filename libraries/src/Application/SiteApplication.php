@@ -845,9 +845,9 @@ final class SiteApplication extends CMSApplication
 
         $cacheId = 'templates0' . $tag;
 
-        if ($cache->contains($cacheId)) {
-            $templates = $cache->get($cacheId);
-        } else {
+        $templates = $cache->contains($cacheId) ? $cache->get($cacheId) : false;
+
+        if (!\is_array($templates)) {
             $templates = $this->bootComponent('templates')->getMVCFactory()
                 ->createModel('Style', 'Administrator')->getSiteTemplates();
 

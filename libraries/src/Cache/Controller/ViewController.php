@@ -42,29 +42,15 @@ class ViewController extends CacheController
             $id = $this->_makeId($view, $method);
         }
 
-        $data = $this->cache->get($id);
+        $data = $this->readCacheEntry($id);
 
         $locktest = (object) ['locked' => null, 'locklooped' => null];
 
         if ($data === false) {
-            $locktest = $this->cache->lock($id);
-
-            /*
-             * If the loop is completed and returned true it means the lock has been set.
-             * If looped is true try to get the cached data again; it could exist now.
-             */
-            if ($locktest->locked === true && $locktest->locklooped === true) {
-                $data = $this->cache->get($id);
-            }
-
-            // False means that locking is either turned off or maxtime has been exceeded. Execute the view.
+            [$data, $locktest] = $this->getAfterCacheMiss($id);
         }
 
         if ($data !== false) {
-            if ($locktest->locked === true) {
-                $this->cache->unlock($id);
-            }
-
             $data = unserialize(trim($data));
 
             if ($wrkarounds) {

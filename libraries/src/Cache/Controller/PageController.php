@@ -79,24 +79,15 @@ class PageController extends CacheController
         }
 
         // We got a cache hit... set the etag header and echo the page data
-        $data = $this->cache->get($id, $group);
+        $data = $this->readCacheEntry($id, $group);
 
         $this->_locktest = (object) ['locked' => null, 'locklooped' => null];
 
         if ($data === false) {
-            $this->_locktest = $this->cache->lock($id, $group);
-
-            // If locklooped is true try to get the cached data again; it could exist now.
-            if ($this->_locktest->locked === true && $this->_locktest->locklooped === true) {
-                $data = $this->cache->get($id, $group);
-            }
+            [$data, $this->_locktest] = $this->getAfterCacheMiss($id, $group);
         }
 
         if ($data !== false) {
-            if ($this->_locktest->locked === true) {
-                $this->cache->unlock($id, $group);
-            }
-
             $data = unserialize(trim($data));
             $data = Cache::getWorkarounds($data);
 
