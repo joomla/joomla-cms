@@ -180,28 +180,28 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $headData     = $this->getApplication()->getDocument()->getHeadData();
-        $scriptHashes = [];
-        $styleHashes  = [];
+        $headData = $this->getApplication()->getDocument()->getHeadData();
+        $hashes   = ['script' => [], 'style' => []];
 
-        if ($scriptHashesEnabled) {
-            // Generate the hashes for the script-src
-            $inlineScripts = \is_array($headData['script']) ? $headData['script'] : [];
+        foreach (['script' => $scriptHashesEnabled, 'style' => $styleHashesEnabled] as $type => $enabled) {
+            if (!$enabled) {
+                continue;
+            }
 
-            foreach ($inlineScripts as $type => $scripts) {
-                foreach ($scripts as $hash => $scriptContent) {
-                    $scriptHashes[] = "'sha256-" . base64_encode(hash('sha256', $scriptContent, true)) . "'";
+            // Include both legacy declarations and active Web Asset Manager inline assets.
+            $declarations = \is_array($headData[$type]) ? $headData[$type] : [];
+
+            foreach ($headData['assetManager']['assets'][$type] ?? [] as $asset) {
+                if ($asset->getOption('inline') && $asset->getOption('content')) {
+                    $declarations[][] = $asset->getOption('content');
                 }
             }
-        }
 
-        if ($styleHashesEnabled) {
-            // Generate the hashes for the style-src
-            $inlineStyles = \is_array($headData['style']) ? $headData['style'] : [];
-
-            foreach ($inlineStyles as $type => $styles) {
-                foreach ($styles as $hash => $styleContent) {
-                    $styleHashes[] = "'sha256-" . base64_encode(hash('sha256', $styleContent, true)) . "'";
+            foreach ($declarations as $group) {
+                foreach ($group as $content) {
+                    // HTML parsing normalises line endings before the browser checks the hash.
+                    $content         = str_replace(["\r\n", "\r"], "\n", $content);
+                    $hashes[$type][] = "'sha256-" . base64_encode(hash('sha256', $content, true)) . "'";
                 }
             }
         }
@@ -214,19 +214,11 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
                 strtolower($headerConfiguration['name']) === 'content-security-policy'
                 || strtolower($headerConfiguration['name']) === 'content-security-policy-report-only'
             ) {
-                $newHeaderValue = $headerConfiguration['value'];
-
-                if (!empty($scriptHashes)) {
-                    $newHeaderValue = str_replace('{script-hashes}', implode(' ', $scriptHashes), $newHeaderValue);
-                } else {
-                    $newHeaderValue = str_replace('{script-hashes}', '', $newHeaderValue);
-                }
-
-                if (!empty($styleHashes)) {
-                    $newHeaderValue = str_replace('{style-hashes}', implode(' ', $styleHashes), $newHeaderValue);
-                } else {
-                    $newHeaderValue = str_replace('{style-hashes}', '', $newHeaderValue);
-                }
+                $newHeaderValue = str_replace(
+                    ['{script-hashes}', '{style-hashes}'],
+                    [implode(' ', array_unique($hashes['script'])), implode(' ', array_unique($hashes['style']))],
+                    $headerConfiguration['value']
+                );
 
                 $this->getApplication()->setHeader($headerConfiguration['name'], $newHeaderValue, true);
             }
