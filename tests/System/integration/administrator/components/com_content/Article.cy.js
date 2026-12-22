@@ -25,6 +25,27 @@ describe('Test in backend that the article form', () => {
     });
   });
 
+  it('warns about the category reload and returns focus to the category', () => {
+    cy.db_createField({ title: 'Category reload field' });
+    cy.db_createCategory({ title: 'Second category', language: '*' }).as('categoryId');
+    cy.db_createArticle({ title: 'Test article' }).then((article) => {
+      cy.visit(`/administrator/index.php?option=com_content&task=article.edit&id=${article.id}`);
+    });
+    cy.get('#jform_title').clear().type('Unsaved title');
+    cy.get('#jform_catid-lbl').should('contain.text', 'changing the category reloads the editing form');
+    cy.intercept('POST', '**/administrator/index.php?option=com_content&layout=edit&id=*').as('reloadCategory');
+    cy.get('[role="combobox"][aria-labelledby="jform_catid-lbl"]').click();
+    cy.contains('[data-choice-selectable]', 'Second category').click();
+    cy.wait('@reloadCategory');
+    cy.get('[role="combobox"][aria-labelledby="jform_catid-lbl"]').should('have.focus');
+    cy.get('@categoryId').then((id) => cy.get('#jform_catid').should('have.value', String(id)));
+    cy.get('#jform_title').should('have.value', 'Unsaved title');
+    cy.clickToolbarButton('Cancel');
+    cy.contains('Test article');
+    cy.task('queryDB', "DELETE FROM #__fields WHERE title = 'Category reload field'");
+    cy.task('queryDB', "DELETE FROM #__categories WHERE title = 'Second category'");
+  });
+
   it('check redirection to list view', () => {
     cy.visit('/administrator/index.php?option=com_content&task=article.add');
     cy.intercept('index.php?option=com_content&view=articles').as('listview');
