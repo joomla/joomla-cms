@@ -139,7 +139,6 @@
 
 		// Legacy thing, days for RTL is reversed
 		if (this.params.direction === 'rtl') {
-			this.strings.days = this.strings.days.reverse();
 			this.strings.shortDays = this.strings.shortDays.reverse();
 		}
 
@@ -148,8 +147,12 @@
 		this.strings.shortMonths = Date.monthsToLocalOrder(this.strings.shortMonths, this.params.dateType);
 
 		// Event handler need to define here, to be able access in current context
-		this._dayMouseDown = function(event) {
-			return self._handleDayMouseDown(event);
+		this._buttonClick = function() {
+			if (self.hidden) {
+				self.show();
+			} else {
+				self.close();
+			}
 		};
 		this._calKeyEvent = function(event) {
 			return self._handleCalKeyEvent(event);
@@ -183,6 +186,9 @@
 		} else {
 			this.date = new Date();
 		}
+
+		// The date shown in the grid, which can differ from the chosen date while browsing.
+		this.viewDate = new Date(this.date);
 	};
 
 	/** Removes the calendar object from the DOM tree and destroys it and then recreates it. */
@@ -190,6 +196,7 @@
 		var element = this.element, el = element.querySelector('.js-calendar');
 		if (el) {
 			element._joomlaCalendar = null;
+			this.button.removeEventListener('click', this._buttonClick);
 			el.parentNode.removeChild(el);
 			new JoomlaCalendar(element);
 		}
@@ -228,17 +235,21 @@
 	JoomlaCalendar.prototype.setDate = function (date) {
 		if (!date.equalsTo(this.date)) {
 			this.date = date;
-			this.processCalendar(this.params.firstDayOfWeek, date);
+			this.viewDate = new Date(date);
+			this.processCalendar();
 		}
 	};
 
-	/** Method to set the current date by a number, step */
+	/** Method to move the focused date by a number of days, without selecting it */
 	JoomlaCalendar.prototype.moveCursorBy = function (step) {
-		var date = new Date(this.date);
+		var date = new Date(this.viewDate);
 		date.setDate(date.getDate() - step);
-		if (!date.equalsTo(this.date)) {
-			this.date = date;
-			this.callHandler();
+
+		var year = date.getOtherFullYear(this.params.dateType);
+
+		if (year >= this.params.minYear && year <= this.params.maxYear) {
+			this.viewDate = date;
+			this.processCalendar();
 		}
 	};
 
@@ -288,10 +299,10 @@
 	/** Method to show the calendar. */
 	JoomlaCalendar.prototype.show = function () {
 		this.checkInputs();
-		this.button.focus();
 		this.dropdownElement.classList.add('open');
 		this.dropdownElement.removeAttribute('hidden');
 		this.hidden = false;
+		this.button.setAttribute('aria-expanded', 'true');
 
 		document.addEventListener("keydown", this._calKeyEvent, true);
 		document.addEventListener("mousedown", this._documentClick, true);
@@ -307,6 +318,16 @@
 		}
 
 		this.processCalendar();
+		this.focusDay();
+	};
+
+	/** Method to move focus to the current date of the grid. */
+	JoomlaCalendar.prototype.focusDay = function () {
+		var cell = this.tbody.querySelector('td[tabindex="0"]');
+
+		if (cell) {
+			cell.focus();
+		}
 	};
 
 	/** Method to hide the calendar. */
@@ -315,6 +336,12 @@
 		document.removeEventListener("mousedown", this._documentClick, true);
 		document.removeEventListener("focusout", this._focusOut, true);
 
+		// Don't lose the focus when it is inside the calendar that is about to be hidden.
+		if (this.dropdownElement.contains(document.activeElement)) {
+			this.button.focus();
+		}
+
+		this.button.setAttribute('aria-expanded', 'false');
 		this.dropdownElement.classList.remove('open');
 		this.dropdownElement.setAttribute('hidden', '');
 		this.hidden = true;
@@ -346,114 +373,21 @@
 		this.hide();
 	};
 
-	/** Method to handle mouse click events (menus, buttons) **/
-	JoomlaCalendar.prototype._handleDayMouseDown = function (ev) {
-		var self = this,
-			el = ev.currentTarget,
-			target = ev.target || ev.srcElement;
-
-		if (target && target.hasAttribute('data-action')) {
-			return;
-		}
-
-		if (el.nodeName !== 'TD') {                         // A bootstrap inner button was pressed?
-			var testel = el.getParent('TD');
-			if (testel.nodeName === 'TD') {                 // Yes so use that element's td
-				el = testel;
-			} else {                                        // No - try to find the table this way
-				el = el.getParent('TD');
-				if (el.classList.contains('js-calendar')) {
-					el = el.getElementsByTagName('table')[0];
-				}
-			}
-		} else {                                            // Check that doesn't have a button and is not a day td
-			if (!(target.classList.contains('js-btn')) && !el.classList.contains('day') && !el.classList.contains('title')) {
-				return;
-			}
-		}
-
-		if (!el || el.disabled) {
-			return false;
-		}
-
-		if (typeof el.navtype === "undefined" || el.navtype !== 300) {
-			if (el.navtype === 50) { el._current = el.innerHTML; }
-
-			if (target === el || target.parentNode === el) {
-				if (el.caldate && self.params.showsTime) {
-					self.button.focus();
-				}
-				self.cellClick(el, ev);
-			}
-
-			var mon = null;
-			if (typeof el.month !== "undefined") {
-				mon = el;
-			}
-			if (typeof el.parentNode.month !== "undefined") {
-				mon = el.parentNode;
-			}
-			var date = null;
-			if (mon) {
-				date = new Date(self.date);
-				if (mon.month !== date.getLocalMonth(self.params.dateType)) {
-					date.setLocalMonth(self.params.dateType, mon.month);
-					self.setDate(date);
-					self.dateClicked = false;
-					this.callHandler();
-				}
-			} else {
-				var year = null;
-				if (typeof el.year !== "undefined") {
-					year = target;
-				}
-				if (typeof el.parentNode.year !== "undefined") {
-					year = target.parentNode;
-				}
-				if (year) {
-					date = new Date(self.date);
-					if (year.year !== date.getLocalFullYear(self.params.dateType)) {
-						date.setFullYear(self.params.dateType, year.year);
-						self.setDate(date);
-						self.dateClicked = false;
-						this.callHandler();
-					}
-				}
-			}
-		}
-
-		return stopCalEvent(ev);
-	};
-
 	/** Method to handle mouse click events (dates) **/
 	JoomlaCalendar.prototype.cellClick = function (el, ev) {
-		var self = this,
-			closing = false,
-			newdate = false,
-			date = null;
+		var self = this;
 
 		if (typeof el.navtype === "undefined") {
-			if (self.currentDateEl) {
-				el.classList.add("selected");
-				self.currentDateEl = el.caldate;
-				closing = (self.currentDateEl === el.caldate);
-				if (!closing) {
-					self.currentDateEl = el.caldate;
-				}
-			}
 			self.date.setLocalDateOnly('gregorian', el.caldate);
-			var other_month = !(self.dateClicked = !el.otherMonth);
-			if (self.currentDateEl) { newdate = !el.disabled; }
-			if (other_month) {
-				this.processCalendar();
-			}
+			self.viewDate = new Date(self.date);
+
+			// Picking a day of the shown month is final, unless a time can still be set.
+			self.dateClicked = !el.otherMonth && !self.params.showsTime;
+			ev && self.callHandler();
 		} else {
-			date = new Date(self.date);
-			self.dateClicked = false;
-			var year = date.getOtherFullYear(self.params.dateType), mon = date.getLocalMonth(self.params.dateType);
+			var date = new Date(self.viewDate),
+				year = date.getOtherFullYear(self.params.dateType), mon = date.getLocalMonth(self.params.dateType);
 			switch (el.navtype) {
-				case 400:
-					break;
 				case -2:                                                                             // Prev year
 					if (!self.params.compressedHeader) {
 						if (year > self.params.minYear) {
@@ -501,105 +435,51 @@
 							date.setOtherFullYear(self.params.dateType, year + 1);
 						}
 					break;
-				case 0:                                                                             // Today
-					break;
 			}
 
-			if (!date.equalsTo(self.date)) {
-				this.setDate(date);
-				newdate = true;
-			} else if (el.navtype === 0) {
-				newdate = closing = true;
+			if (!date.equalsTo(self.viewDate)) {
+				self.viewDate = date;
+				self.processCalendar();
 			}
-		}
-
-		if (newdate) {
-			if (self.params.showsTime) {
-				this.dateClicked = false;
-			}
-			ev && this.callHandler();
-		}
-
-		el.classList.remove("hilite");
-
-		if (closing && !self.params.showsTime) {
-			self.dateClicked = false;
-			ev && this.close();
 		}
 	};
 
 	/** Method to handle keyboard click events **/
 	JoomlaCalendar.prototype._handleCalKeyEvent = function (ev) {
-		var self = this,
-			code = ev.code;
-
-		// Tab from the field or the calendar button moves into the time controls.
-		if ((ev.target === this.inputField || ev.target === this.button) && (code === 'Enter' || code === 'Tab')) {
-			if (code === 'Tab' && !ev.shiftKey && self.params.showsTime) {
-				var hoursEl = this.table.querySelector('.time-hours');
-
-				if (hoursEl) {
-					ev.preventDefault();
-					hoursEl.focus();
-					return;
-				}
-			}
-
-			if (code === 'Enter' && ev.target === this.button) {
-				ev.preventDefault();
-			}
+		if (ev.key === 'Escape') {
+			ev.preventDefault();
+			ev.stopPropagation();
+			this.close();
+		} else if (ev.key === 'Enter' && ev.target === this.inputField) {
 			this.close();
 		}
+	};
 
-		// Shift+Tab from Hours returns to day navigation.
-		if (code === 'Tab' && ev.shiftKey && ev.target.matches && ev.target.matches('.time-hours')) {
+	/** Method to handle the keys of the day grid **/
+	JoomlaCalendar.prototype._handleDayKeyDown = function (ev) {
+		var cell = ev.target,
+			previous = this.params.direction === 'rtl' ? -1 : 1,
+			steps = {ArrowUp: 7, ArrowDown: -7, ArrowLeft: previous, ArrowRight: -previous};
+
+		// Leave shortcuts such as Alt+Left to the browser and assistive technology.
+		if (ev.altKey || ev.ctrlKey || ev.metaKey) {
+			return;
+		}
+
+		if (steps.hasOwnProperty(ev.key)) {
 			ev.preventDefault();
-			this.button.focus();
-			return;
-		}
-
-		// Select the currently highlighted date.
-		if (code === 'Enter' && self.currentDateEl) {
-			self.cellClick(self.currentDateEl, ev);
-			return;
-		}
-
-		if (ev.shiftKey && code === 'Space') {
+			this.moveCursorBy(steps[ev.key]);
+		} else if (ev.key === 'Enter' || ev.key === ' ') {
 			ev.preventDefault();
-			this.cellClick(self._nav_now, ev);
-			self.close();
-		}
-
-		if (code === 'Escape') {
-			this.close();
-		}
-
-		// Only the calendar button uses the arrow keys to navigate days.
-		if (ev.target !== this.button || code.indexOf('Arrow') !== 0) {
-			return;
-		}
-
-		ev.preventDefault();
-		if (code === 'ArrowUp') {
-			this.moveCursorBy(7);
-		}
-
-		if (code === 'ArrowDown') {
-			this.moveCursorBy(-7);
-		}
-
-		if (code === 'ArrowLeft') {
-			this.moveCursorBy(self.params.direction === 'rtl' ? -1 : 1);
-		}
-
-		if (code === 'ArrowRight') {
-			this.moveCursorBy(self.params.direction === 'rtl' ? 1 : -1);
+			this.cellClick(cell, ev);
 		}
 	};
 
 	/** Method to create the html structure of the calendar */
 	JoomlaCalendar.prototype._create = function () {
 		var self   = this,
+			id     = this.inputField.id,
+			label  = document.getElementById(id + '-lbl'),
 			parent = this.element,
 			table  = createElement("table"),
 			div    = createElement("div");
@@ -625,6 +505,22 @@
 		div.style.top = "auto";
 		div.style.zIndex = 1060;
 		div.style.borderRadius = "20px";
+		div.id = id + '_dialog';
+		div.setAttribute('role', 'dialog');
+
+		this.button.setAttribute('aria-haspopup', 'dialog');
+		this.button.setAttribute('aria-expanded', 'false');
+		this.button.setAttribute('aria-controls', div.id);
+
+		if (label) {
+			div.setAttribute('aria-labelledby', label.id);
+			this.button.setAttribute('aria-labelledby', this.button.id + ' ' + label.id);
+		} else {
+			div.setAttribute('aria-label', this.button.title);
+		}
+
+		// The table is only used for layout, the day grid is defined on its body.
+		table.setAttribute('role', 'presentation');
 
 		this.wrapper = createElement('div');
 		this.wrapper.className = 'calendar-container';
@@ -637,12 +533,12 @@
 		var cell = null,
 			row  = null,
 			cal  = this,
+			_t   = Joomla.Text._,
 			hh   = function (text, cs, navtype, node, styles, classes, attributes) {
 				node = node ? node : "td";
 				styles = styles ? styles : {};
 				cell = createElement(node, row);
 				if (cs) {
-					classes = classes ? 'class="' + classes + '"' : '';
 				cell.colSpan = cs;
 				}
 
@@ -656,16 +552,26 @@
 					cell.className += " nav";
 				}
 
-				if (cs) {
-					cell.addEventListener("mousedown", self._dayMouseDown, true);
-				}
-
 				cell.calendar = cal;
 				cell.navtype = navtype;
 				if (navtype !== 0 && Math.abs(navtype) <= 2) {
-					cell.innerHTML = Joomla.sanitizeHtml("<a " + classes + " style='display:inline;padding:2px 6px;cursor:pointer;text-decoration:none;' unselectable='on'>" + text + "</a>");
+					var button = createElement("button", cell),
+						icon = createElement("span", button);
+					button.type = 'button';
+					button.className = classes;
+					button.setAttribute('aria-label', _t({
+						'-2': 'JLIB_HTML_BEHAVIOR_PREV_YEAR',
+						'-1': 'JLIB_HTML_BEHAVIOR_PREV_MONTH',
+						'1': 'JLIB_HTML_BEHAVIOR_NEXT_MONTH',
+						'2': 'JLIB_HTML_BEHAVIOR_NEXT_YEAR'
+					}[navtype]));
+					icon.setAttribute('aria-hidden', 'true');
+					icon.textContent = text;
+					button.addEventListener('click', function () {
+						self.cellClick(this.parentNode);
+					});
 				} else {
-					cell.innerHTML = cs ? Joomla.sanitizeHtml("<div unselectable='on'" + classes + ">" + text + "</div>") : Joomla.sanitizeHtml(text);
+					cell.innerHTML = cs ? Joomla.sanitizeHtml("<div unselectable='on'" + (classes ? ' class="' + classes + '"' : '') + ">" + text + "</div>") : Joomla.sanitizeHtml(text);
 					if (!cs && classes) {
 						cell.className = classes;
 					}
@@ -676,18 +582,18 @@
 		if (this.params.compressedHeader === false) {                                                        // Head - year
 			row = createElement("tr", thead);
 			row.className = "calendar-head-row";
-			this._nav_py = hh("&lsaquo;", 1, -2, '', {"text-align": "center", "font-size": "18px", "line-height": "18px"}, 'js-btn btn-prev-year');                   // Previous year button
+			this._nav_py = hh("\u2039", 1, -2, '', {"text-align": "center", "font-size": "18px", "line-height": "18px"}, 'js-btn btn-prev-year');                   // Previous year button
 			this.title = hh('<div style="text-align:center;font-size:18px"><span></span></div>', this.params.weekNumbers ? 6 : 5, 300);
 			this.title.className = "title title-year";
-			this._nav_ny = hh(" &rsaquo;", 1, 2, '', {"text-align": "center", "font-size": "18px", "line-height": "18px"}, 'js-btn btn-next-year');                   // Next year button
+			this._nav_ny = hh("\u203a", 1, 2, '', {"text-align": "center", "font-size": "18px", "line-height": "18px"}, 'js-btn btn-next-year');                   // Next year button
 		}
 
 		row = createElement("tr", thead);                                                                   // Head - month
 		row.className = "calendar-head-row";
-		this._nav_pm = hh("&lsaquo;", 1, -1, '', {"text-align": "center", "font-size": "2em", "line-height": "1em"}, 'js-btn btn-prev-month');                       // Previous month button
+		this._nav_pm = hh("\u2039", 1, -1, '', {"text-align": "center", "font-size": "2em", "line-height": "1em"}, 'js-btn btn-prev-month');                       // Previous month button
 		this._nav_month = hh('<div style="text-align:center;font-size:1.2em"><span></span></div>', this.params.weekNumbers ? 6 : 5, 888, 'td', {'textAlign': 'center'});
 		this._nav_month.className = "title title-month";
-		this._nav_nm = hh(" &rsaquo;", 1, 1, '', {"text-align": "center", "font-size": "2em", "line-height": "1em"}, 'js-btn btn-next-month');                       // Next month button
+		this._nav_nm = hh("\u203a", 1, 1, '', {"text-align": "center", "font-size": "2em", "line-height": "1em"}, 'js-btn btn-next-month');                       // Next month button
 
 		row = createElement("tr", thead);                                                                   // day names
 		row.className = self.params.weekNumbers ? "daynames wk" : "daynames";
@@ -730,23 +636,44 @@
 			cell = cell.nextSibling;
 		}
 
+		// Announce the month and year when they change and use them to name the grid.
+		var headings = [this._nav_month].concat(this.title ? [this.title] : []).map(function (heading, index) {
+			var span = heading.getElementsByTagName('span')[0];
+			span.id = id + '_heading' + index;
+			span.setAttribute('aria-live', 'polite');
+			return span.id;
+		});
+
 		var tbody = createElement("tbody", table);
 		this.tbody = tbody;
+		tbody.setAttribute('role', 'grid');
+		tbody.setAttribute('aria-labelledby', headings.join(' '));
+		tbody.addEventListener('keydown', function (event) {
+			self._handleDayKeyDown(event);
+		});
 		for (i = 6; i > 0; --i) {
 			row = createElement("tr", tbody);
+			row.setAttribute('role', 'row');
 			if (this.params.weekNumbers) {
 				cell = createElement("td", row);
+				cell.setAttribute('role', 'rowheader');
 			}
 
 			for (var j = 7; j > 0; --j) {
 				cell = createElement("td", row);
 				cell.calendar = this;
-				cell.addEventListener("mousedown", this._dayMouseDown, true);
+				cell.setAttribute('role', 'gridcell');
+				cell.addEventListener('click', function () {
+					if (!this.disabled) {
+						self.cellClick(this, true);
+					}
+				});
 			}
 		}
 
 		if (this.params.showsTime) {
-			row = createElement("tr", tbody);
+			// Outside of the body, so the time is not part of the day grid.
+			row = createElement("tr", createElement("tfoot", table));
 			row.className = "time";
 			row.classList.add('calendar-time-row'); // New: mark row for LTR
 
@@ -807,6 +734,8 @@
 					M = makeTimePart("time time-minutes form-control form-select", mins, 0, 59, minutesCell),
 					AP = null;
 
+				H.setAttribute('aria-label', _t('JLIB_HTML_BEHAVIOR_HOUR'));
+				M.setAttribute('aria-label', _t('JLIB_HTML_BEHAVIOR_MINUTE'));
 
 				if (t12) {
 					cell = createElement("td", row);
@@ -819,6 +748,7 @@
 
 					var part = createElement("select", cell);
 					part.className = "time-ampm";
+					part.setAttribute('aria-label', _t('JLIB_HTML_BEHAVIOR_AMPM'));
 					part.style.width = '100%';
 					part.options.add(new Option(self.strings.pm, "pm", pm ? selAttr : '', pm ? selAttr : ''));
 					part.options.add(new Option(self.strings.am, "am", pm ? '' : selAttr, pm ? '' : selAttr));
@@ -897,17 +827,11 @@
 			var cleara = row.querySelector('[data-action="clear"]');
 			cleara.addEventListener("click", function (e) {
 				e.preventDefault();
-				var days = self.table.querySelectorAll('td');
-				for (var i = 0; i < days.length; i++) {
-					if (days[i].classList.contains('selected')) {
-						days[i].classList.remove('selected');
-						break;
-					}
-				}
 				self.inputField.setAttribute('data-alt-value', "0000-00-00 00:00:00");
 				self.inputField.setAttribute('value', '');
 				self.inputField.value = '';
 				self.inputField.dispatchEvent(new CustomEvent('change', {bubbles: true, cancelable: true}));
+				self.processCalendar();
 			});
 
 		if (this.params.showsTodayBtn) {
@@ -961,9 +885,9 @@
 			self.close();
     });
 
-    // Prevent Safari from closing the calendar before its action buttons are clicked.
+    // Keep the focus where it is on mouse use, else the calendar closes before the click (Safari).
     this.wrapper.addEventListener('mousedown', function (event) {
-      if (event.target.closest('[data-action]')) {
+      if (!event.target.closest('select')) {
         event.preventDefault();
       }
     });
@@ -1018,6 +942,8 @@
 			// Keep the picker's day grid and time selectors (hours/minutes/am-pm)
 			// in sync with what was just typed, without touching inputField.value
 			// (processCalendar() only redraws the picker, it never rewrites the input).
+			self.viewDate = new Date(self.date);
+
 			if (!self.hidden) {
 				self.processCalendar();
 			}
@@ -1028,18 +954,19 @@
 
 	/** Method to append numbers to the calendar table */
 	JoomlaCalendar.prototype.processCalendar = function () {
-		this.table.style.visibility = "hidden";
+		var hadFocus = this.tbody.contains(document.activeElement);
 
 		var firstDayOfWeek = this.params.firstDayOfWeek,
-			date  = this.date,
+			date  = new Date(this.viewDate),
+			selected = this.inputField.value ? this.date.toDateString() : '',
+			labelFormat = Joomla.Text._('JLIB_HTML_BEHAVIOR_DATE_LABEL'),
 			today = new Date(),
 			TY    = today.getLocalFullYear(this.params.dateType),
 			TM    = today.getLocalMonth(this.params.dateType),
 			TD    = today.getLocalDate(this.params.dateType),
 			year  = date.getOtherFullYear(this.params.dateType),
-			hrs   = date.getHours(),
-			mins  = date.getMinutes(),
-			secs  = date.getSeconds(),
+			hrs   = this.date.getHours(),
+			mins  = this.date.getMinutes(),
 			t12   = !this.params.time24;
 
 		if (year < this.params.minYear) {                                                                   // Check min,max year
@@ -1051,7 +978,7 @@
 		}
 
 		this.params.firstDayOfWeek = firstDayOfWeek;
-		this.date = new Date(date);
+		this.viewDate = new Date(date);
 
 		var month = date.getLocalMonth(this.params.dateType);
 		var mday  = date.getLocalDate(this.params.dateType);
@@ -1078,6 +1005,7 @@
 			if (this.params.weekNumbers) {
 				cell.className = "day wn";
 				cell.textContent = date.getLocalWeekNumber(this.params.dateType);
+				cell.setAttribute('aria-label', this.strings.wk + ' ' + cell.textContent);
 				cell = cell.nextSibling;
 			}
 
@@ -1094,6 +1022,9 @@
 				cell.pos = i << 4 | j;
 				dpos[j] = cell;
 				var current_month = (date.getLocalMonth(this.params.dateType) === month);
+				// Never remove the tabindex, the focused cell would lose the focus and close the calendar.
+				cell.setAttribute('tabindex', '-1');
+				['aria-label', 'aria-selected', 'aria-current'].forEach(cell.removeAttribute, cell);
 				if (!current_month) {
 					if (this.params.showsOthers) {
 						cell.className += " disabled othermonth ";
@@ -1113,12 +1044,16 @@
 				cell.textContent = this.params.debug ? iday : Date.convertNumbers(iday); // translated day number for each cell
 				if (!cell.disabled) {
 					cell.caldate = new Date(date);
-					if (current_month && iday === mday) {
+					cell.setAttribute('tabindex', current_month && iday === mday ? '0' : '-1');
+					cell.setAttribute('aria-label', date.print(labelFormat, this.params.dateType, true, this.strings));
+					cell.setAttribute('aria-selected', date.toDateString() === selected ? 'true' : 'false');
+
+					if (date.toDateString() === selected) {
 						cell.className += " selected";
-						this.currentDateEl = cell;
 					}
 					if (date.getLocalFullYear(this.params.dateType) === TY && date.getLocalMonth(this.params.dateType) === TM && iday === TD) {
 						cell.className += " today";
+						cell.setAttribute('aria-current', 'date');
 					}
 					if (weekend.indexOf(wday) !== -1)
 						cell.className += " weekend";
@@ -1171,14 +1106,25 @@
 			}
 		}
 
+		var setHeading = function (heading, text) {
+			var span = heading.getElementsByTagName('span')[0];
+
+			if (span.textContent !== text) {
+				span.textContent = text;
+			}
+		};
+
 		if (!this.params.compressedHeader) {
-			this._nav_month.getElementsByTagName('span')[0].textContent = this.params.debug ? month + ' ' + this.strings.months[month] : this.strings.months[month];
-			this.title.getElementsByTagName('span')[0].textContent = this.params.debug ? year + ' ' +  Date.convertNumbers(year.toString()) : Date.convertNumbers(year.toString());
+			setHeading(this._nav_month, this.params.debug ? month + ' ' + this.strings.months[month] : this.strings.months[month]);
+			setHeading(this.title, this.params.debug ? year + ' ' + Date.convertNumbers(year.toString()) : Date.convertNumbers(year.toString()));
 		} else {
 			var tmpYear = Date.convertNumbers(year.toString());
-			this._nav_month.getElementsByTagName('span')[0].textContent = !this.params.monthBefore  ? this.strings.months[month] + ' - ' + tmpYear : tmpYear + ' - ' + this.strings.months[month] ;
+			setHeading(this._nav_month, !this.params.monthBefore ? this.strings.months[month] + ' - ' + tmpYear : tmpYear + ' - ' + this.strings.months[month]);
 		}
-		this.table.style.visibility = "visible";
+
+		if (hadFocus) {
+			this.focusDay();
+		}
 	};
 
 	/** Method to listen for the click event on the input button. **/
@@ -1234,9 +1180,7 @@
 			}
 			self.close();
 		}, true);
-		this.button.addEventListener('click', function() {
-			self.show();
-		}, false);
+		this.button.addEventListener('click', this._buttonClick, false);
 	};
 
 	/** Helpers **/
