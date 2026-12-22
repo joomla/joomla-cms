@@ -138,4 +138,38 @@ describe('Test that content API endpoint', () => {
         .its('alias')
         .should('equal', 'test-article-2'));
   });
+
+  it('generates a clean alias when creating an article with an em dash via API', () => {
+    const title = 'We Need Moratorium on Gun Sales — ‘Time to Repeal the 2nd Amendment’';
+    const expectedAlias = 'we-need-moratorium-on-gun-sales-time-to-repeal-the-2nd-amendment';
+    const articlePayload = (catid) => ({
+      title,
+      catid,
+      introtext: '',
+      fulltext: '',
+      state: 1,
+      access: 1,
+      language: '*',
+      created: '2023-01-01 20:00:00',
+      modified: '2023-01-01 20:00:00',
+      images: '',
+      urls: '',
+      attribs: '',
+      metadesc: '',
+      metadata: '',
+    });
+
+    cy.db_createCategory({ extension: 'com_content' })
+      .then((categoryId) => cy.api_post('/content/articles', articlePayload(categoryId))
+        .then((response) => {
+          cy.wrap(response).its('body').its('data').its('attributes')
+            .its('alias')
+            .should('equal', expectedAlias);
+
+          return cy.api_post('/content/articles', articlePayload(categoryId));
+        }))
+      .then((response) => cy.wrap(response).its('body').its('data').its('attributes')
+        .its('alias')
+        .should('equal', `${expectedAlias}-2`));
+  });
 });
