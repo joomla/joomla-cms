@@ -37,17 +37,15 @@ class Dispatcher extends ComponentDispatcher
         parent::checkAccess();
 
         $view = $this->input->get('view');
+        $view = \is_string($view) ? strtolower($view) : '';
+
+        // Without a view parameter the controller name determines the rendered view.
+        if ($view === '') {
+            $controller = $this->input->get('controller');
+            $view       = \is_string($controller) ? strtolower($controller) : '';
+        }
+
         $user = $this->app->getIdentity();
-        $task = $this->input->get('task', 'display');
-
-        // Ignore any-non-"display" tasks
-        if (str_contains($task, '.')) {
-            $task = explode('.', $task)[1];
-        }
-
-        if ($task !== 'display') {
-            return;
-        }
 
         // Do any specific processing by view.
         switch ($view) {
