@@ -67,6 +67,16 @@ div.calendar-container table td.title { /* This holds the current "month, year" 
   color: #999;
 }
 
+.calendar-container table thead .nav button {
+  padding: 2px 6px;
+  margin: -2px 0;
+  font: inherit;
+  color: var(--link-color);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
 /* The body part -- contains all the days in month. */
 
 .calendar-container table tbody td.day { /* Cells <TD> containing month days dates */
@@ -223,6 +233,16 @@ html:not([dir="rtl"]) .calendar-container .time td select {
   background-image: url("data:image/svg+xml,%3C%3Fxml version='1.0' encoding='utf-8'%3F%3E%3Csvg width='24' height='24' viewBox='0 0 1792 1792' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1024 544v448q0 14-9 23t-23 9h-320q-14 0-23-9t-9-23v-64q0-14 9-23t23-9h224v-352q0-14 9-23t23-9h64q14 0 23 9t9 23zm416 352q0-148-73-273t-198-198-273-73-273 73-198 198-73 273 73 273 198 198 273 73 273-73 198-198 73-273zm224 0q0 209-103 385.5t-279.5 279.5-385.5 103-385.5-103-279.5-279.5-103-385.5 103-385.5 279.5-279.5 385.5-103 385.5 103 279.5 279.5 103 385.5z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
+}
+
+.calendar-container table tbody td.day:focus-visible {
+  outline: 2px solid var(--body-color, #000);
+  outline-offset: -2px;
+}
+
+.calendar-container table tbody td.day.selected:focus-visible {
+  outline-color: var(--btn-primary-color, #fff);
+  outline-offset: -4px;
 }
 
 /* Fix cursor on js-btn and time select */

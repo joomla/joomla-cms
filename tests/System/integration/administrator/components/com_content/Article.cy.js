@@ -32,4 +32,21 @@ describe('Test in backend that the article form', () => {
 
     cy.wait('@listview');
   });
+
+  it('can pick a publishing date with the keyboard', () => {
+    cy.visit('/administrator/index.php?option=com_content&task=article.add');
+    cy.contains('[role="tab"]', 'Publishing').click();
+    cy.get('#jform_publish_up').type('2026-10-26 10:00:00');
+    cy.get('#jform_publish_up_btn').click();
+
+    cy.focused().should('have.attr', 'aria-label', 'Monday, 26 October 2026').trigger('keydown', { key: 'ArrowRight' });
+    cy.focused().should('have.attr', 'aria-label', 'Tuesday, 27 October 2026');
+    cy.get('#jform_publish_up').should('have.value', '2026-10-26 10:00:00');
+
+    cy.focused().trigger('keydown', { key: 'Enter' });
+    cy.get('#jform_publish_up').should('have.value', '2026-10-27 10:00:00');
+
+    cy.focused().trigger('keydown', { key: 'Escape' });
+    cy.focused().should('have.id', 'jform_publish_up_btn').and('have.attr', 'aria-expanded', 'false');
+  });
 });
