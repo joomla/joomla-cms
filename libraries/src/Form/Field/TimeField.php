@@ -34,17 +34,17 @@ class TimeField extends FormField
     protected $type = 'Time';
 
     /**
-     * The allowable minimal value of the field.
+     * The earliest allowed time of the field, as HH:MM or HH:MM:SS.
      *
-     * @var    integer
+     * @var    string|null
      * @since  4.0.0
      */
     protected $min;
 
     /**
-     * The allowable maximal value of the field.
+     * The latest allowed time of the field, as HH:MM or HH:MM:SS.
      *
-     * @var    integer
+     * @var    string|null
      * @since  4.0.0
      */
     protected $max;
@@ -97,8 +97,11 @@ class TimeField extends FormField
 
             case 'max':
             case 'min':
+                $this->$name = $this->filterTimeLimit($value);
+                break;
+
             case 'step':
-                $this->$name = (int) $value;
+                $this->step = (int) $value;
                 break;
 
             case 'filter':
@@ -130,8 +133,8 @@ class TimeField extends FormField
 
         if ($return) {
             // It is better not to force any default limits if none is specified
-            $this->max  = isset($this->element['max']) ? (int) $this->element['max'] : null;
-            $this->min  = isset($this->element['min']) ? (int) $this->element['min'] : null;
+            $this->max  = isset($this->element['max']) ? $this->filterTimeLimit($this->element['max']) : null;
+            $this->min  = isset($this->element['min']) ? $this->filterTimeLimit($this->element['min']) : null;
             $this->step = isset($this->element['step']) ? (int) $this->element['step'] : null;
 
             if ($this->element['filter']) {
@@ -140,6 +143,33 @@ class TimeField extends FormField
         }
 
         return $return;
+    }
+
+    /**
+     * Method to check a min or max value of the field.
+     *
+     * The HTML time input only accepts a valid time string for its min and max attributes,
+     * so only HH:MM and HH:MM:SS (24-hour clock) are kept.
+     *
+     * @param   mixed  $value  The value to check.
+     *
+     * @return  string|null  The time string, or null when the value is not a valid time.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function filterTimeLimit($value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     /**
