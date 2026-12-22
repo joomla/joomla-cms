@@ -16,6 +16,8 @@ use Joomla\CMS\Component\ComponentRecord;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\User\User;
+use Joomla\Component\Media\Administrator\Exception\FileNotFoundException;
+use Joomla\Component\Media\Administrator\Exception\InvalidPathException;
 use Joomla\Filesystem\File;
 use Joomla\Plugin\Filesystem\Local\Adapter\LocalAdapter;
 use Joomla\Registry\Registry;
@@ -127,6 +129,62 @@ class LocalAdapterTest extends UnitTestCase
 
 
         return $bytes;
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('returns a readable resource for a file inside the adapter root')]
+    public function testGetResourceReturnsResourceForFile()
+    {
+        $name = 'readme.txt';
+        file_put_contents($this->workDir . '/' . $name, 'MEDIA RESOURCE CONTENT');
+
+        $adapter  = new LocalAdapter($this->workDir, 'test-media');
+        $resource = $adapter->getResource('/' . $name);
+
+        $this->assertIsResource($resource, 'A readable resource should be returned for a regular file.');
+        $this->assertSame(
+            'MEDIA RESOURCE CONTENT',
+            stream_get_contents($resource),
+            'The resource should expose the contents of the requested file.'
+        );
+
+        fclose($resource);
+    }
+
+    /**
+     * getResource() must resolve the path through getLocalPath() like every
+     * other read or write operation of the adapter, so a traversal style path
+     * can never be opened directly against the adapter root.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('rejects a path attempting to escape the adapter root')]
+    public function testGetResourceRejectsPathOutsideAdapterRoot()
+    {
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        $this->expectException(InvalidPathException::class);
+        $adapter->getResource('/' . str_repeat('../', 10) . 'outside.txt');
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('throws a file not found exception for a missing file')]
+    public function testGetResourceThrowsForMissingFile()
+    {
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        $this->expectException(FileNotFoundException::class);
+        $adapter->getResource('/does-not-exist.txt');
     }
 
     /**
