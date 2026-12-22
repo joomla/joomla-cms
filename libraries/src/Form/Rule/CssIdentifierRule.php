@@ -48,40 +48,36 @@ class CssIdentifierRule extends FormRule
             return true;
         }
 
-        // Make sure we allow multiple classes to be added
-        $cssIdentifiers = explode(' ', $value);
+        /**
+         * The following regex rules are based on the Html::cleanCssIdentifier method from Drupal
+         * https://github.com/drupal/drupal/blob/8.8.5/core/lib/Drupal/Component/Utility/Html.php#L116-L130
+         *
+         * with the addition for Joomla that we allow the colon (U+003A), the @ (U+0040),
+         * and CSS backslash escape sequences (either 1-6 hex digits optionally followed by a
+         * single space, or a single escaped non-hex character excluding control characters
+         * and HTML-significant characters: ", ', <, >).
+         */
 
-        foreach ($cssIdentifiers as $i => $identifier) {
-            /**
-             * The following regex rules are based on the Html::cleanCssIdentifier method from Drupal
-             * https://github.com/drupal/drupal/blob/8.8.5/core/lib/Drupal/Component/Utility/Html.php#L116-L130
-             *
-             * with the addition for Joomla that we allow the colon (U+003A) and the @ (U+0040).
-             */
+        /**
+         * Valid unescaped characters in a CSS identifier are:
+         * - the hyphen (U+002D)
+         * - 0-9 (U+0030 - U+0039)
+         * - the colon (U+003A)
+         * - the @-sign (U+0040)
+         * - A-Z (U+0041 - U+005A)
+         * - the underscore (U+005F)
+         * - a-z (U+0061 - U+007A)
+         * - ISO 10646 characters U+00A1 and higher
+         *
+         * Full identifiers cannot start with an unescaped digit, two unescaped hyphens,
+         * or an unescaped hyphen followed by an unescaped digit.
+         */
+        $escape        = '\\\\(?:[0-9a-fA-F]{1,6}+ ?+|[^0-9a-fA-F\x{0000}-\x{001F}\x{007F}"\'<>])';
+        $nameStartChar = '[\x{003A}\x{0040}-\x{005A}\x{005F}\x{0061}-\x{007A}\x{00A1}-\x{FFFF}]';
+        $nameChar      = '[\x{002D}\x{0030}-\x{0039}\x{003A}\x{0040}-\x{005A}\x{005F}\x{0061}-\x{007A}\x{00A1}-\x{FFFF}]';
+        $identStart    = '(?:' . $nameStartChar . '|' . $escape . '|-(?:(?:' . $nameStartChar . '|' . $escape . ')|(?=\z| )))';
+        $ident         = '(?:' . $identStart . '(?:' . $nameChar . '|' . $escape . ')*+)';
 
-            /**
-             * Valid characters in a CSS identifier are:
-             * - the hyphen (U+002D)
-             * - a-z (U+0030 - U+0039)
-             * - A-Z (U+0041 - U+005A)
-             * - the underscore (U+005F)
-             * - the colon (U+003A)
-             * - the @-sign (U+0040)
-             * - 0-9 (U+0061 - U+007A)
-             * - ISO 10646 characters U+00A1 and higher
-             */
-            if (preg_match('/[^\\x{002D}\\x{0030}-\\x{0039}\\x{0040}-\\x{005A}\\x{005F}\\x{003A}\\x{0061}-\\x{007A}\\x{00A1}-\\x{FFFF}]/u', $identifier)) {
-                return false;
-            }
-
-            /**
-             * Full identifiers cannot start with a digit, two hyphens, or a hyphen followed by a digit.
-             */
-            if (preg_match('/^[0-9]/', $identifier) || preg_match('/^(-[0-9])|^(--)/', $identifier)) {
-                return false;
-            }
-        }
-
-        return true;
+        return preg_match('/\A *+(?:' . $ident . '(?: ++' . $ident . ')*+ *+)?+\z/u', (string) $value) === 1;
     }
 }
