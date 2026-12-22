@@ -322,6 +322,20 @@ final class Fields extends CMSPlugin implements SubscriberInterface
         }
 
         FieldsHelper::prepareForm($parts[0] . '.' . $parts[1], $form, $data);
+
+        /*
+         * A partial update through the API keeps the stored values of the custom fields it does not name. These
+         * fields are removed from the form, so they are neither required nor filtered again.
+         */
+        if ($this->getApplication()->isClient('api') && $input->getMethod() === 'PATCH') {
+            $named = isset($jformData['com_fields']) && \is_array($jformData['com_fields']) ? $jformData['com_fields'] : [];
+
+            foreach ($form->getGroup('com_fields') as $field) {
+                if (!\array_key_exists($field->fieldname, $named)) {
+                    $form->removeField($field->fieldname, 'com_fields');
+                }
+            }
+        }
     }
 
     /**
