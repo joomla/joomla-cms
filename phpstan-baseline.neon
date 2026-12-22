@@ -151,26 +151,8 @@ parameters:
 			path: administrator/components/com_associations/src/Helper/AssociationsHelper.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_associations/src/View/Association/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Associations\\Administrator\\View\\Associations\\HtmlView\:\:\$editUri\.$#'
 			identifier: property.notFound
-			count: 1
-			path: administrator/components/com_associations/src/View/Associations/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_associations/src/View/Associations/HtmlView.php
 
@@ -359,33 +341,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_banners/src/View/Clients/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_banners/src/View/Download/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_banners/src/View/Tracks/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -405,15 +360,6 @@ parameters:
 			identifier: method.deprecated
 			count: 2
 			path: administrator/components/com_cache/src/Model/CacheModel.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_cache/src/View/Cache/HtmlView.php
 
 		-
 			message: '''
@@ -583,15 +529,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_categories/src/View/Categories/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -606,15 +543,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: administrator/components/com_categories/tmpl/category/edit.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_checkin/src/View/Checkin/HtmlView.php
 
 		-
 			message: '''
@@ -1146,15 +1074,6 @@ parameters:
 			path: administrator/components/com_content/src/Model/ArticlesModel.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_content/src/View/Articles/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Content\\Administrator\\View\\Article\\HtmlView\:\:\$configFieldsets\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1296,33 +1215,6 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_contenthistory/src/Model/PreviewModel.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_contenthistory/src/View/Compare/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_contenthistory/src/View/History/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_contenthistory/src/View/Preview/HtmlView.php
 
 		-
 			message: '''
@@ -1513,24 +1405,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_fields/src/View/Field/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_fields/src/View/Fields/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -1539,15 +1413,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_fields/src/View/Group/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_fields/src/View/Groups/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Fields\\Administrator\\View\\Field\\HtmlView\:\:\$canDo\.$#'
@@ -2030,51 +1895,6 @@ parameters:
 			path: administrator/components/com_finder/src/View/Filter/HtmlView.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_finder/src/View/Filters/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_finder/src/View/Index/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_finder/src/View/Maps/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_finder/src/View/Searches/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_finder/src/View/Statistics/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Finder\\Administrator\\View\\Filter\\HtmlView\:\:\$useCoreUI\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2180,42 +2000,6 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_guidedtours/src/Table/TourTable.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_guidedtours/src/View/Step/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_guidedtours/src/View/Steps/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_guidedtours/src/View/Tour/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_guidedtours/src/View/Tours/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Guidedtours\\Administrator\\View\\Step\\HtmlView\:\:\$fields\.$#'
@@ -2434,15 +2218,6 @@ parameters:
 			path: administrator/components/com_installer/src/Model/UpdatesitesModel.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_installer/src/View/Discover/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Installer\\Administrator\\View\\Install\\HtmlView\:\:\$paths\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2455,46 +2230,10 @@ parameters:
 			path: administrator/components/com_installer/src/View/Languages/HtmlView.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_installer/src/View/Languages/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_installer/src/View/Manage/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Installer\\Administrator\\View\\Update\\HtmlView\:\:\$paths\.$#'
 			identifier: property.notFound
 			count: 1
 			path: administrator/components/com_installer/src/View/Update/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_installer/src/View/Updatesite/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_installer/src/View/Updatesites/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Installer\\Administrator\\View\\Warnings\\HtmlView\:\:\$messages\.$#'
@@ -2889,33 +2628,6 @@ parameters:
 			path: administrator/components/com_languages/src/View/Installed/HtmlView.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_languages/src/View/Installed/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_languages/src/View/Language/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_languages/src/View/Languages/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Languages\\Administrator\\View\\Multilangstatus\\HtmlView\:\:\$contentlangs\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2974,24 +2686,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: administrator/components/com_languages/src/View/Multilangstatus/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_languages/src/View/Override/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_languages/src/View/Overrides/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Languages\\Administrator\\View\\Multilangstatus\\HtmlView\:\:\$contentlangs\.$#'
@@ -3146,24 +2840,6 @@ parameters:
 			identifier: method.deprecated
 			count: 8
 			path: administrator/components/com_mails/src/Model/TemplateModel.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_mails/src/View/Template/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_mails/src/View/Templates/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Mails\\Administrator\\View\\Template\\HtmlView\:\:\$useCoreUI\.$#'
@@ -3544,26 +3220,8 @@ parameters:
 			path: administrator/components/com_menus/src/Table/MenuTable.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_menus/src/View/Item/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Menus\\Administrator\\View\\Items\\HtmlView\:\:\$total\.$#'
 			identifier: property.notFound
-			count: 1
-			path: administrator/components/com_menus/src/View/Items/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_menus/src/View/Items/HtmlView.php
 
@@ -3577,15 +3235,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_menus/src/View/Menu/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_menus/src/View/Menus/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Menus\\Administrator\\View\\Item\\HtmlView\:\:\$fields\.$#'
@@ -3699,33 +3348,6 @@ parameters:
 			identifier: method.deprecated
 			count: 5
 			path: administrator/components/com_messages/src/Table/MessageTable.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_messages/src/View/Config/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_messages/src/View/Message/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_messages/src/View/Messages/HtmlView.php
 
 		-
 			message: '''
@@ -3890,28 +3512,10 @@ parameters:
 			path: administrator/components/com_modules/src/Model/SelectModel.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_modules/src/View/Module/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Modules\\Administrator\\View\\Modules\\HtmlView\:\:\$total\.$#'
 			identifier: property.notFound
 			count: 1
 			path: administrator/components/com_modules/src/View/Modules/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_modules/src/View/Select/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Modules\\Administrator\\View\\Module\\HtmlView\:\:\$fields\.$#'
@@ -4042,24 +3646,6 @@ parameters:
 			path: administrator/components/com_newsfeeds/src/Table/NewsfeedTable.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_newsfeeds/src/View/Newsfeed/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_newsfeeds/src/View/Newsfeeds/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Newsfeeds\\Administrator\\View\\Newsfeed\\HtmlView\:\:\$useCoreUI\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4128,24 +3714,6 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_plugins/src/Model/PluginsModel.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_plugins/src/View/Plugin/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_plugins/src/View/Plugins/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Plugins\\Administrator\\View\\Plugin\\HtmlView\:\:\$fields\.$#'
@@ -4411,24 +3979,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_privacy/src/View/Capabilities/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_privacy/src/View/Consents/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -4437,24 +3987,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_privacy/src/View/Export/XmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_privacy/src/View/Request/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_privacy/src/View/Requests/HtmlView.php
 
 		-
 			message: '''
@@ -4526,15 +4058,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_redirect/src/View/Links/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -4600,26 +4123,8 @@ parameters:
 			path: administrator/components/com_scheduler/src/Table/TaskTable.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_scheduler/src/View/Select/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Scheduler\\Administrator\\View\\Tasks\\HtmlView\:\:\$hasDueTasks\.$#'
 			identifier: property.notFound
-			count: 1
-			path: administrator/components/com_scheduler/src/View/Tasks/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_scheduler/src/View/Tasks/HtmlView.php
 
@@ -4702,24 +4207,6 @@ parameters:
 			identifier: new.static
 			count: 1
 			path: administrator/components/com_tags/src/Table/TagTable.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_tags/src/View/Tag/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_tags/src/View/Tags/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Tags\\Administrator\\View\\Tag\\HtmlView\:\:\$useCoreUI\.$#'
@@ -4840,26 +4327,8 @@ parameters:
 			path: administrator/components/com_templates/src/Table/StyleTable.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_templates/src/View/Style/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Templates\\Administrator\\View\\Styles\\HtmlView\:\:\$total\.$#'
 			identifier: property.notFound
-			count: 1
-			path: administrator/components/com_templates/src/View/Styles/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_templates/src/View/Styles/HtmlView.php
 
@@ -4882,26 +4351,8 @@ parameters:
 			path: administrator/components/com_templates/src/View/Template/HtmlView.php
 
 		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_templates/src/View/Template/HtmlView.php
-
-		-
 			message: '#^Access to an undefined property Joomla\\Component\\Templates\\Administrator\\View\\Templates\\HtmlView\:\:\$total\.$#'
 			identifier: property.notFound
-			count: 1
-			path: administrator/components/com_templates/src/View/Templates/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_templates/src/View/Templates/HtmlView.php
 
@@ -5464,24 +4915,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/Debuggroup/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/Debuguser/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -5493,15 +4926,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/Groups/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method getErrors\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
 				             Will be removed without replacement
@@ -5510,15 +4934,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_users/src/View/Level/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/Levels/HtmlView.php
 
 		-
 			message: '''
@@ -5540,33 +4955,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_users/src/View/Note/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/Notes/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/User/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_users/src/View/Users/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Users\\Administrator\\View\\Group\\HtmlView\:\:\$useCoreUI\.$#'
@@ -5710,60 +5098,6 @@ parameters:
 			identifier: method.deprecated
 			count: 4
 			path: administrator/components/com_workflow/src/Table/WorkflowTable.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_workflow/src/View/Stage/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_workflow/src/View/Stages/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_workflow/src/View/Transition/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_workflow/src/View/Transitions/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_workflow/src/View/Workflow/HtmlView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: administrator/components/com_workflow/src/View/Workflows/HtmlView.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Component\\Workflow\\Administrator\\View\\Transition\\HtmlView\:\:\$useCoreUI\.$#'
@@ -11542,15 +10876,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method shouldUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: libraries/src/MVC/Model/BaseDatabaseModel.php
-
-		-
-			message: '''
 				#^Call to method __construct\(\) of deprecated class Joomla\\CMS\\MVC\\Model\\State\:
 				5\.0\.0 will be removed in 7\.0, use the Registry directly$#
 			'''
@@ -11765,15 +11090,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: libraries/src/MVC/View/FormView.php
-
-		-
-			message: '''
 				#^Call to method __construct\(\) of deprecated class Joomla\\CMS\\MVC\\View\\CanDo\:
 				7\.0 Use the Registry directly$#
 			'''
@@ -11870,15 +11186,6 @@ parameters:
 				             register an autoloader for your files\.$#
 			'''
 			identifier: staticMethod.deprecated
-			count: 1
-			path: libraries/src/MVC/View/ListView.php
-
-		-
-			message: '''
-				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
-				7\.0$#
-			'''
-			identifier: method.deprecated
 			count: 1
 			path: libraries/src/MVC/View/ListView.php
 

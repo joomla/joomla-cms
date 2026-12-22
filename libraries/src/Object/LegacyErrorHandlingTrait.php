@@ -41,7 +41,7 @@ trait LegacyErrorHandlingTrait
      *
      * @var          boolean
      * @since        5.4.0
-     * @deprecated   7.0
+     * @deprecated   5.4.0 will be removed in 8.0
      */
     private bool $useExceptions = false;
 
@@ -124,7 +124,7 @@ trait LegacyErrorHandlingTrait
      * @return  boolean
      *
      * @since        5.4.0
-     * @deprecated   7.0
+     * @deprecated   5.4.0 will be removed in 8.0
      */
     public function shouldUseExceptions(): bool
     {
@@ -139,7 +139,7 @@ trait LegacyErrorHandlingTrait
      * @return  void
      *
      * @since        5.4.0
-     * @deprecated   7.0
+     * @deprecated   5.4.0 will be removed in 8.0
      */
     public function setUseExceptions(bool $value): void
     {
