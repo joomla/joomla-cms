@@ -140,6 +140,18 @@ fieldset:has(> .radio, > .switcher) {
     margin-bottom: 0;
   }
 }
+
+// The margins of the fields do not collapse through the fieldset
+fieldset > .subform-wrapper > .control-group {
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  td &:first-child {
+    margin-top: 0;
+  }
+}
+
 .container-popup .filter-search-bar__description {
   top: 100%;
   bottom: auto;

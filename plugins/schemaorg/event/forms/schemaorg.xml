@@ -8,6 +8,8 @@
 			<field
 				name="Event"
 				type="subform"
+				label="PLG_SCHEMAORG_EVENT"
+				hiddenLabel="true"
 				showon="schemaType:Event"
 			>
 				<form>

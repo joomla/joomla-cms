@@ -47,7 +47,7 @@ $class = $class ? ' ' . $class : '';
 $sublayout = empty($groupByFieldset) ? 'section' : 'section-byfieldsets';
 ?>
 
-<div class="subform-repeatable-wrapper subform-layout-grid">
+<div class="subform-repeatable-wrapper subform-layout-grid"<?php echo empty($label) ? '' : ' role="group" aria-labelledby="' . $fieldId . '-lbl"'; ?>>
     <joomla-field-subform class="subform-repeatable<?php echo $class; ?> subform-repeatable-grid" name="<?php echo $name; ?>"
         button-add=".group-add" button-remove=".group-remove" button-move="<?php echo empty($buttons['move']) ? '' : '.group-move' ?>"
         repeatable-element=".subform-repeatable-group" minimum="<?php echo $min; ?>" maximum="<?php echo $max; ?>">

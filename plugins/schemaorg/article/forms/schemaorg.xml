@@ -8,6 +8,8 @@
 			<field
 				name="Article"
 				type="subform"
+				label="PLG_SCHEMAORG_ARTICLE"
+				hiddenLabel="true"
 				showon="schemaType:Article"
 			>
 				<form>

@@ -8,6 +8,8 @@
 			<field
 				name="Custom"
 				type="subform"
+				label="PLG_SCHEMAORG_CUSTOM"
+				hiddenLabel="true"
 				showon="schemaType:Custom"
 			>
 				<form>

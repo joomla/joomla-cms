@@ -27,6 +27,7 @@ $id      = $for . '-lbl';
 $isGroupedField = isset($field) && (
     $field instanceof \Joomla\CMS\Form\Field\RadioField
     || $field instanceof \Joomla\CMS\Form\Field\CheckboxesField
+    || $field instanceof \Joomla\CMS\Form\Field\SubformField
 );
 
 $tag = $isGroupedField ? 'span' : 'label';

@@ -8,6 +8,8 @@
 			<field
 				name="Person"
 				type="subform"
+				label="PLG_SCHEMAORG_PERSON"
+				hiddenLabel="true"
 				showon="schemaType:Person"
 			>
 				<form>
