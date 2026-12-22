@@ -14,7 +14,8 @@
   transition: all .2s, background-color .2s;
 }
 
-:where(.mod-menu__sub[aria-hidden="true"]) {
+/* The id is set by menu.js, so submenus stay visible without JavaScript */
+:where(.mod-menu__sub[id]:not([aria-hidden="false"])) {
   display: none;
 }
 :where(.mod-menu__sub[aria-hidden="false"]) {
