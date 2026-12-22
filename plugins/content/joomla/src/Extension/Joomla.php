@@ -500,8 +500,18 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         }
 
         // Images
-        if ($article->images->get('image_intro')) {
-            $schema['thumbnailUrl'] = HTMLHelper::_('cleanImageUrl', $article->images->get('image_intro'))->url;
+        $introImage = trim((string) $article->images->get('image_intro'));
+
+        if ($introImage) {
+            $thumbnailUrl = trim(HTMLHelper::_('cleanImageUrl', $introImage)->url);
+
+            if ($thumbnailUrl !== '') {
+                if (!preg_match('~^(?:[a-z][a-z0-9+.-]*:|[/#?])~i', $thumbnailUrl)) {
+                    $thumbnailUrl = Uri::root() . $thumbnailUrl;
+                }
+
+                $schema['thumbnailUrl'] = $thumbnailUrl;
+            }
         }
 
         if ($article->images->get('image_fulltext')) {
