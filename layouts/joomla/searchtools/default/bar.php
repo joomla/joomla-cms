@@ -34,10 +34,10 @@ if (empty($filters['filter_search']) || !$searchButton) {
 ?>
 
 <div class="filter-search-bar btn-group">
+    <span class="filter-search-bar__label visually-hidden">
+        <?php echo $filters['filter_search']->label; ?>
+    </span>
     <div class="input-group">
-        <span class="filter-search-bar__label visually-hidden">
-            <?php echo $filters['filter_search']->label; ?>
-        </span>
         <?php echo $filters['filter_search']->input; ?>
         <?php if ($filters['filter_search']->description) : ?>
         <div role="tooltip" id="<?php echo ($filters['filter_search']->id ?: $filters['filter_search']->name) . '-desc'; ?>" class="filter-search-bar__description">
