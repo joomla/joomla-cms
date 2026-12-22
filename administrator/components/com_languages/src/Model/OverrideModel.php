@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Languages\Administrator\Model;
 
+use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Language;
@@ -160,7 +161,8 @@ class OverrideModel extends AdminModel
         $app = Factory::getApplication();
 
         if ($app->isClient('api')) {
-            $client   = $this->getState('filter.client');
+            // The API names the client, the rest of this method works with its id
+            $client   = ApplicationHelper::getClientInfo($this->getState('filter.client', 'site'), true)->id;
             $language = $this->getState('filter.language');
         } else {
             $client   = $app->getUserState('com_languages.overrides.filter.client', 0);
