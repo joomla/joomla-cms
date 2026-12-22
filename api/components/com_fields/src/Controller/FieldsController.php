@@ -69,6 +69,25 @@ class FieldsController extends ApiController
     }
 
     /**
+     * Method to allow extended classes to manipulate the data to be saved for an extension.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  array
+     *
+     * @since   6.3.0
+     */
+    protected function preprocessSaveData(array $data): array
+    {
+        // The route names the context, without it in the data a new field would belong to none
+        if (empty($data['context'])) {
+            $data['context'] = $this->getContextFromInput();
+        }
+
+        return $data;
+    }
+
+    /**
      * Get extension from input
      *
      * @return string

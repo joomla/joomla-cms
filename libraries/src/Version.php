@@ -64,7 +64,7 @@ final class Version
      * @var    string
      * @since  3.8.0
      */
-    public const EXTRA_VERSION = 'alpha2-dev';
+    public const EXTRA_VERSION = 'alpha3-dev';
 
     /**
      * Development status.
@@ -88,7 +88,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const RELDATE = '18-November-2026';
+    public const RELDATE = '22-December-2026';
 
     /**
      * Release time.
@@ -96,7 +96,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const RELTIME = '18:46';
+    public const RELTIME = '16:01';
 
     /**
      * Release timezone.
