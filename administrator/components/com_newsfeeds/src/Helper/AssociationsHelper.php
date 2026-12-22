@@ -23,7 +23,7 @@ use Joomla\Component\Newsfeeds\Site\Helper\AssociationHelper;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Content associations helper.
+ * Newsfeeds associations helper.
  *
  * @since  3.7.0
  */

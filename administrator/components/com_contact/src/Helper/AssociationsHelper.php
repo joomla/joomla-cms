@@ -23,7 +23,7 @@ use Joomla\Component\Contact\Site\Helper\AssociationHelper;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Content associations helper.
+ * Contact associations helper.
  *
  * @since  3.7.0
  */
