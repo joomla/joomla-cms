@@ -74,7 +74,15 @@ abstract class DocumentRenderer implements RendererInterface
     protected function _relToAbs($text)
     {
         $base = Uri::base();
-        $text = preg_replace("/(href|src)=\"(?!http|ftp|https|mailto|data|\/\/)\/*([^\"]*)\"/", "$1=\"$base\$2\"", $text);
+
+        // Scheme, host and port of the base URL, e.g. https://example.com for https://example.com/subfolder/
+        $host = (new Uri($base))->toString(['scheme', 'host', 'port']);
+
+        // Links relative to the domain root (/subfolder/images/joomla.png) only get the host prepended
+        $text = preg_replace("/(href|src)=\"\/(?!\/)([^\"]*)\"/", "$1=\"$host/\$2\"", $text);
+
+        // Links relative to the site (images/joomla.png) get the base URL prepended
+        $text = preg_replace("/(href|src)=\"(?!http|ftp|https|mailto|data|\/)([^\"]*)\"/", "$1=\"$base\$2\"", $text);
 
         return $text;
     }
