@@ -12,9 +12,11 @@ namespace Joomla\Component\Banners\Administrator\Model;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Versioning\VersionableModelInterface;
 use Joomla\CMS\Versioning\VersionableModelTrait;
+use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -115,5 +117,69 @@ class ClientModel extends AdminModel implements VersionableModelInterface
         $this->preprocessData('com_banners.client', $data);
 
         return $data;
+    }
+
+    /**
+     * Method to save the form data.
+     *
+     * @param   array  $data  The form data.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function save($data)
+    {
+        $input = Factory::getApplication()->getInput();
+
+        // Alter the name for save as copy
+        if ($input->get('task') === 'save2copy') {
+            $origTable = $this->getTable();
+            $origTable->load($input->getInt('id'));
+
+            if ($data['name'] === $origTable->name) {
+                $name = $this->generateNewName($data['name']);
+
+                if ($name === null) {
+                    $this->setError(Text::_('COM_BANNERS_ERROR_UNIQUE_CLIENT_NAME'));
+
+                    return false;
+                }
+
+                $data['name'] = $name;
+            }
+        }
+
+        return parent::save($data);
+    }
+
+    /**
+     * Method to increment the client name until it is unique.
+     *
+     * @param   string  $name  The client name.
+     *
+     * @return  string|null  The unique name or null if none was found.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function generateNewName(string $name): ?string
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__banner_clients'))
+            ->where($db->quoteName('name') . ' = :name')
+            ->bind(':name', $name);
+
+        // Limit the number of attempts to avoid an endless loop
+        for ($i = 0; $i < 100; $i++) {
+            $name = StringHelper::increment($name);
+
+            if ((int) $db->setQuery($query)->loadResult() === 0) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 }
