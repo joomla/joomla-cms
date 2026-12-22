@@ -236,12 +236,10 @@ $direction = Factory::getLanguage()->isRtl() ? 'left' : 'right';
         <?php if (!$this->items) : ?>
             <p><?php echo Text::_('INSTL_LANGUAGES_WARNING_NO_INTERNET'); ?></p>
             <p>
-                <a href="#"
-                        class="btn btn-primary w-100"
-                        onclick="return Joomla.goToPage('remove');">
+                <button type="button" id="installLanguagesBack" class="btn btn-primary w-100">
                     <span class="icon-arrow-left icon-white" aria-hidden="true"></span>
                     <?php echo Text::_('INSTL_LANGUAGES_WARNING_BACK_BUTTON'); ?>
-                </a>
+                </button>
             </p>
             <p><?php echo Text::_('INSTL_LANGUAGES_WARNING_NO_INTERNET2'); ?></p>
         <?php else : ?>
