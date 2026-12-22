@@ -577,6 +577,7 @@ Joomla.replaceTokens = (newToken) => {
  *    headers: null,        Object of custom headers, eg {'X-Foo': 'Bar', 'X-Bar': 'Foo'}
  *    promise: false        Whether return a Promise instance.
  *              When true then next options is ignored: perform, onSuccess, onError, onComplete
+ *    ignoreNavigationAbort: false  Suppress errors caused by leaving the page. For page-local UI checks.
  *
  *    onBefore:  (xhr) => {}            // Callback on before the request
  *    onSuccess: (response, xhr) => {}, // Callback on the request success
@@ -605,6 +606,7 @@ Joomla.request = (options) => {
     data: null,
     perform: true,
     promise: false,
+    ignoreNavigationAbort: false,
   }, options);
 
   // Setup XMLHttpRequest instance
@@ -647,9 +649,37 @@ Joomla.request = (options) => {
       });
     }
 
+    let navigationEvent;
+
+    if (newOptions.ignoreNavigationAbort) {
+      const navigation = window.navigation || window;
+      const eventName = window.navigation ? 'navigate' : 'beforeunload';
+      const onNavigation = (event) => {
+        if (!event.destination?.sameDocument && !event.downloadRequest) {
+          navigationEvent = event;
+        }
+      };
+      const onPageShow = () => {
+        navigationEvent = undefined;
+      };
+
+      xhr.addEventListener('loadstart', () => {
+        navigation.addEventListener(eventName, onNavigation);
+        window.addEventListener('pageshow', onPageShow);
+      });
+      xhr.addEventListener('loadend', () => {
+        navigation.removeEventListener(eventName, onNavigation);
+        window.removeEventListener('pageshow', onPageShow);
+      });
+    }
+
     xhr.onreadystatechange = () => {
-      // Request not finished
-      if (xhr.readyState !== 4) {
+      if (xhr.readyState !== XMLHttpRequest.DONE) {
+        return;
+      }
+
+      // An XHR interrupted by navigation can finish with status 0 before pagehide.
+      if (xhr.status === 0 && navigationEvent && !navigationEvent.defaultPrevented && !navigationEvent.signal?.aborted) {
         return;
       }
 

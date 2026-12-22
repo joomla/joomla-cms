@@ -23,6 +23,7 @@
       url: ajaxUrl,
       method: 'GET',
       promise: true,
+      ignoreNavigationAbort: true,
     }).then((xhr) => {
       const response = xhr.responseText;
       const request = JSON.parse(response);
