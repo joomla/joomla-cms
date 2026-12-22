@@ -184,7 +184,6 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
             }
         }
 
-
         // Collect extra contact information when this information is required
         if ($item && $item->params->get('show_contact_list')) {
             // Get Category Model data
