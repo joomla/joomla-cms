@@ -22,7 +22,7 @@ return new class () implements ServiceProviderInterface {
         $container->set(
             PluginInterface::class,
             $container->lazy(Jadp::class, static function (Container $container) {
-                $plugin = new Jadp((array) PluginHelper::getPlugin('system', 'Jadp'));
+                $plugin = new Jadp((array) PluginHelper::getPlugin('system', 'jadp'));
                 $plugin->setApplication(Factory::getApplication());
 
                 return $plugin;
