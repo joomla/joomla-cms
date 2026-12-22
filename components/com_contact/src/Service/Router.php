@@ -70,7 +70,7 @@ class Router extends RouterView
     private $db;
 
     /**
-     * Content Component router constructor
+     * Contact Component router constructor
      *
      * @param   SiteApplication           $app              The application object
      * @param   AbstractMenu              $menu             The menu object to work with
