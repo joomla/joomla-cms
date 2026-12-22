@@ -129,16 +129,17 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::title(Text::_('COM_BANNERS_MANAGER_TRACKS'), 'bookmark banners-tracks');
 
         if (!$this->isEmptyState) {
+            $this->getDocument()->getWebAssetManager()->useScript('com_banners.admin-banners-tracks');
+
             $toolbar->popupButton()
                 ->url(Route::_('index.php?option=com_banners&view=download&tmpl=component'))
                 ->text('JTOOLBAR_EXPORT')
                 ->selector('downloadModal')
                 ->icon('icon-download')
-                ->footer('<button class="btn btn-secondary" data-bs-dismiss="modal" type="button"'
-                    . ' onclick="window.parent.Joomla.Modal.getCurrent().close();">'
+                ->footer('<button class="btn btn-secondary" data-bs-dismiss="modal" type="button">'
                     . Text::_('COM_BANNERS_CANCEL') . '</button>'
                     . '<button class="btn btn-success" type="button"'
-                    . ' onclick="Joomla.iframeButtonClick({iframeSelector: \'#downloadModal\', buttonSelector: \'#exportBtn\'})">'
+                    . ' data-banners-tracks-export data-iframe-selector="#downloadModal" data-button-selector="#exportBtn">'
                     . Text::_('COM_BANNERS_TRACKS_EXPORT') . '</button>');
         }
 

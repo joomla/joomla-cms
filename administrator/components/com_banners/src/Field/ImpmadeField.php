@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Banners\Administrator\Field;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 
@@ -41,11 +42,14 @@ class ImpmadeField extends FormField
      */
     protected function getInput()
     {
-        $onclick = ' onclick="document.getElementById(\'' . $this->id . '\').value=\'0\';"';
+        Factory::getApplication()->getDocument()->getWebAssetManager()
+            ->useScript('com_banners.admin-banner-edit');
 
-        return '<div class="input-group"><input class="form-control" type="text" name="' . $this->name . '" id="' . $this->id . '" value="'
+        $escapedId = htmlspecialchars($this->id, ENT_COMPAT, 'UTF-8');
+
+        return '<div class="input-group"><input class="form-control" type="text" name="' . $this->name . '" id="' . $escapedId . '" value="'
             . htmlspecialchars($this->value, ENT_COMPAT, 'UTF-8') . '" readonly="readonly">'
-            . '<button type="button" class="btn btn-secondary" ' . $onclick . '>'
+            . '<button type="button" class="btn btn-secondary" data-banners-reset="' . $escapedId . '">'
             . '<span class="icon-sync" aria-hidden="true"></span> ' . Text::_('JRESET') . '</button></div>';
     }
 }

@@ -17,7 +17,8 @@ use Joomla\CMS\Session\Session;
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = $this->getDocument()->getWebAssetManager();
-$wa->useScript('form.validate');
+$wa->useScript('form.validate')
+    ->useScript('com_banners.admin-banners-tracks');
 
 ?>
 <div class="container-popup">
@@ -32,10 +33,6 @@ $wa->useScript('form.validate');
             <?php echo $this->form->renderField($field->fieldname); ?>
         <?php endforeach; ?>
 
-        <button class="visually-hidden"
-            id="exportBtn"
-            type="button"
-            onclick="this.form.submit();window.top.setTimeout('window.parent.Joomla.Modal.getCurrent().close()', 700);">
-        </button>
+        <button class="visually-hidden" id="exportBtn" type="button"></button>
     </form>
 </div>
