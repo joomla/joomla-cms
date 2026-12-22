@@ -250,6 +250,17 @@ class SubformField extends FormField
         $data['fieldId']         = $this->id;
         $data['groupByFieldset'] = $this->groupByFieldset;
 
+        // A disabled subform can't be changed: disable all of its fields and don't show any buttons.
+        $disabledFields = [];
+
+        if ($this->disabled) {
+            foreach (array_merge([$tmpl], $forms) as $form) {
+                $disabledFields = array_merge($disabledFields, $this->disableFormFields($form));
+            }
+
+            $data['buttons'] = [];
+        }
+
         /**
          * For each rendering process of a subform element, we want to have a
          * separate unique subform id present to could distinguish the eventhandlers
@@ -272,6 +283,14 @@ class SubformField extends FormField
 
         // Render
         $html = $renderer->render($data);
+
+        /*
+         * The subforms are cached by name, so restore their fields for other instances of this subform. In reverse
+         * order, because the template and the row form are the same instance if the subform isn't multiple.
+         */
+        foreach (array_reverse($disabledFields) as [$form, $fieldname, $group, $disabled]) {
+            $form->setFieldAttribute($fieldname, 'disabled', $disabled, $group);
+        }
 
         // Add hidden input on front of the subform inputs, in multiple mode
         // for allow to submit an empty value
@@ -351,6 +370,28 @@ class SubformField extends FormField
         $tmpl     = Form::getInstance($formname, $this->formsource, ['control' => $control]);
 
         return $tmpl;
+    }
+
+    /**
+     * Sets all fields of a form to disabled.
+     *
+     * @param   Form  $form  The form.
+     *
+     * @return  array  The form, name, group and previous disabled attribute of each field, to restore them.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function disableFormFields(Form $form): array
+    {
+        $previous = [];
+
+        foreach ($form->getFieldset() as $field) {
+            $previous[] = [$form, $field->fieldname, $field->group, $form->getFieldAttribute($field->fieldname, 'disabled', 'false', $field->group)];
+
+            $form->setFieldAttribute($field->fieldname, 'disabled', 'true', $field->group);
+        }
+
+        return $previous;
     }
 
     /**

@@ -94,7 +94,8 @@ final class Media extends FieldsPlugin implements SubscriberInterface
 
         $fieldNode->setAttribute('type', 'accessiblemedia');
 
-        if ($this->getApplication()->getIdentity()->authorise('core.create', 'com_media')) {
+        // Users who can upload media can use the field, unless it is disabled because they can't edit its value
+        if ($fieldNode->getAttribute('disabled') !== 'true' && $this->getApplication()->getIdentity()->authorise('core.create', 'com_media')) {
             $fieldNode->setAttribute('disabled', 'false');
         }
 
