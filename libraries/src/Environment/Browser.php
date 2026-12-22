@@ -574,11 +574,11 @@ class Browser
                  */
                 $this->setBrowser('edg');
 
-                [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+                [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
             } elseif (preg_match('|Opera[\/ ]([0-9.]+)|', $this->agent, $version)) {
                 $this->setBrowser('opera');
 
-                [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+                [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
 
                 /*
                  * Due to changes in Opera UA, we need to check Version/xx.yy,
@@ -591,7 +591,7 @@ class Browser
                 // Opera 15+
                 $this->setBrowser('opera');
 
-                [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+                [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
             } elseif (
                 preg_match('/Chrome[\/ ]([0-9.]+)/i', $this->agent, $version)
                 || preg_match('/CrMo[\/ ]([0-9.]+)/i', $this->agent, $version)
@@ -599,7 +599,7 @@ class Browser
             ) {
                 $this->setBrowser('chrome');
 
-                [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+                [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
             } elseif (
                 str_contains($this->lowerAgent, 'elaine/')
                 || str_contains($this->lowerAgent, 'palmsource')
@@ -653,7 +653,7 @@ class Browser
             } elseif (preg_match('|Firefox\/([0-9.]+)|', $this->agent, $version)) {
                 $this->setBrowser('firefox');
 
-                [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+                [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
             } elseif (preg_match('|Lynx\/([0-9]+)|', $this->agent, $version)) {
                 $this->setBrowser('lynx');
             } elseif (preg_match('|Links \(([0-9]+)|', $this->agent, $version)) {
@@ -683,7 +683,7 @@ class Browser
             } elseif (preg_match('|Mozilla\/([0-9.]+)|', $this->agent, $version)) {
                 $this->setBrowser('mozilla');
 
-                [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+                [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
             }
         }
     }
@@ -733,7 +733,7 @@ class Browser
     protected function identifyBrowserVersion()
     {
         if (preg_match('|Version[/ ]([0-9.]+)|', $this->agent, $version)) {
-            [$this->majorVersion, $this->minorVersion] = explode('.', $version[1]);
+            [$this->majorVersion, $this->minorVersion] = array_pad(explode('.', $version[1]), 2, '0');
 
             return;
         }
