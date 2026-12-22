@@ -89,6 +89,11 @@
       display: flex;
       flex: 1 1 0%;
       flex-flow: row wrap;
+
+      &:not(.metismenu) {
+        column-gap: 1.55em;
+      }
+
       :where(.mod-menu__sub:not(.mod-menu__sub *)) {
         position: absolute;
         top: 100%;
@@ -121,12 +126,6 @@
 
     > li {
       position: relative;
-
-      @include media-breakpoint-up(lg) {
-        + li {
-          margin-left: 1.55em;
-        }
-      }
 
       > a,
       > span {
