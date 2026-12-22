@@ -333,4 +333,107 @@ class TableTest extends IntegrationTestCase implements DBTestInterface
             $this->object->getErrors()
         );
     }
+
+    /**
+     * Test that store() rolls back an inserted row when asset tracking fails due to a missing parent asset
+     *
+     * @return  void
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testStoreRollsBackInsertWhenParentAssetIsMissing()
+    {
+        $db    = $this->getDBDriver();
+        $table = new class ('#__testtable', 'id', $db, new Dispatcher()) extends Table {
+            protected function _getAssetName()
+            {
+                return 'com_test.item.' . (int) $this->id;
+            }
+
+            protected function _getAssetParentId(?Table $table = null, $id = null)
+            {
+                return 999999;
+            }
+        };
+
+        $table->bind([
+            'title'     => 'Orphan Rollback Insert',
+            'published' => 1,
+            'params'    => '{}',
+        ]);
+
+        $this->assertFalse($table->store());
+        $this->assertNull($table->id);
+        $this->assertNull($table->asset_id);
+        $this->assertNotEmpty($table->getError());
+
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__testtable'))
+            ->where($db->quoteName('title') . ' = ' . $db->quote('Orphan Rollback Insert'));
+        $this->assertSame(0, (int) $db->setQuery($query)->loadResult());
+    }
+
+    /**
+     * Test that store() rolls back an updated row when asset tracking fails due to a missing parent asset
+     *
+     * @return  void
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testStoreRollsBackUpdateWhenParentAssetIsMissing()
+    {
+        $db         = $this->getDBDriver();
+        $dispatcher = new Dispatcher();
+
+        $validTable = new class ('#__testtable', 'id', $db, $dispatcher) extends Table {
+            protected function _getAssetName()
+            {
+                return 'com_test.validitem.' . (int) $this->id;
+            }
+        };
+
+        $validTable->bind([
+            'title'     => 'Original Valid Title',
+            'published' => 1,
+            'params'    => '{}',
+        ]);
+
+        $this->assertTrue($validTable->store());
+        $recordId        = (int) $validTable->id;
+        $originalAssetId = (int) $validTable->asset_id;
+        $this->assertGreaterThan(0, $recordId);
+        $this->assertGreaterThan(0, $originalAssetId);
+
+        $brokenParentTable = new class ('#__testtable', 'id', $db, $dispatcher) extends Table {
+            protected function _getAssetName()
+            {
+                return 'com_test.validitem.' . (int) $this->id;
+            }
+
+            protected function _getAssetParentId(?Table $table = null, $id = null)
+            {
+                return 999999;
+            }
+        };
+
+        $this->assertTrue($brokenParentTable->load($recordId));
+        $brokenParentTable->title      = 'Updated Should Rollback';
+        $brokenParentTable->publish_up = '2026-11-29 12:00:00';
+
+        $this->assertFalse($brokenParentTable->store());
+        $this->assertSame($originalAssetId, (int) $brokenParentTable->asset_id);
+        $this->assertNotEmpty($brokenParentTable->getError());
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['title', 'asset_id', 'publish_up']))
+            ->from($db->quoteName('#__testtable'))
+            ->where($db->quoteName('id') . ' = ' . $recordId);
+        $row = $db->setQuery($query)->loadObject();
+
+        $this->assertSame('Original Valid Title', $row->title);
+        $this->assertSame($originalAssetId, (int) $row->asset_id);
+        $this->assertNull($row->publish_up);
+
+        // Clean up the created test record and asset
+        $validTable->delete($recordId);
+    }
 }
