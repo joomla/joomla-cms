@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Banners\Administrator\Field;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 
@@ -41,17 +42,18 @@ class ImptotalField extends FormField
      */
     protected function getInput()
     {
-        $class    = ' class="form-control validate-numeric text_area"';
-        $onchange = ' onchange="document.getElementById(\'' . $this->id . '_unlimited\').checked=document.getElementById(\'' . $this->id
-            . '\').value==\'\';"';
-        $onclick  = ' onclick="if (document.getElementById(\'' . $this->id . '_unlimited\').checked) document.getElementById(\'' . $this->id
-            . '\').value=\'\';"';
-        $value    = empty($this->value) ? '' : $this->value;
-        $checked  = empty($this->value) ? ' checked="checked"' : '';
+        Factory::getApplication()->getDocument()->getWebAssetManager()
+            ->useScript('com_banners.admin-banner-edit');
 
-        return '<input type="text" name="' . $this->name . '" id="' . $this->id . '" size="9" value="' . htmlspecialchars($value, ENT_COMPAT, 'UTF-8')
-            . '" ' . $class . $onchange . '>'
-            . '<fieldset class="form-check impunlimited"><input class="form-check-input" id="' . $this->id . '_unlimited" type="checkbox"' . $checked . $onclick . '>'
-            . '<label for="' . $this->id . '_unlimited" id="jform-imp" class="form-check-label">' . Text::_('COM_BANNERS_UNLIMITED') . '</label></fieldset>';
+        $class     = ' class="form-control validate-numeric text_area"';
+        $escapedId = htmlspecialchars($this->id, ENT_COMPAT, 'UTF-8');
+        $value     = empty($this->value) ? '' : $this->value;
+        $checked   = empty($this->value) ? ' checked="checked"' : '';
+
+        return '<input type="text" name="' . $this->name . '" id="' . $escapedId . '" size="9" value="' . htmlspecialchars($value, ENT_COMPAT, 'UTF-8')
+            . '" ' . $class . ' data-banners-imptotal-unlimited="' . $escapedId . '_unlimited">'
+            . '<fieldset class="form-check impunlimited"><input class="form-check-input" id="' . $escapedId . '_unlimited" type="checkbox"'
+            . $checked . ' data-banners-imptotal-target="' . $escapedId . '">'
+            . '<label for="' . $escapedId . '_unlimited" id="jform-imp" class="form-check-label">' . Text::_('COM_BANNERS_UNLIMITED') . '</label></fieldset>';
     }
 }

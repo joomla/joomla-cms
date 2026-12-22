@@ -15,6 +15,17 @@
       "attributes": {
         "type": "module"
       }
+    },
+    {
+      "name": "com_banners.admin-banners-tracks",
+      "type": "script",
+      "uri": "com_banners/admin-banners-tracks.min.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "type": "module"
+      }
     }
   ]
 }

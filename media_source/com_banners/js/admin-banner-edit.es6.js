@@ -38,5 +38,34 @@
         updateBannerFields(target.value);
       });
     }
+
+    document.querySelectorAll('[data-banners-reset]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const targetInput = document.getElementById(button.dataset.bannersReset);
+        if (targetInput) {
+          targetInput.value = '0';
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-banners-imptotal-unlimited]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const checkbox = document.getElementById(input.dataset.bannersImptotalUnlimited);
+        if (checkbox) {
+          checkbox.checked = input.value === '';
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-banners-imptotal-target]').forEach((checkbox) => {
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) {
+          const targetInput = document.getElementById(checkbox.dataset.bannersImptotalTarget);
+          if (targetInput) {
+            targetInput.value = '';
+          }
+        }
+      });
+    });
   });
 })(document);
