@@ -142,15 +142,8 @@ final class Newsfeeds extends Adapter implements SubscriberInterface
         $table   = $event->getItem();
 
         if ($context === 'com_newsfeeds.newsfeed') {
-            $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
-        } else {
-            return;
+            $this->remove($table->id);
         }
-
-        // Remove the item from the index.
-        $this->remove($id);
     }
 
     /**

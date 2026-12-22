@@ -48,7 +48,7 @@ class LevelsController extends ApiController
      */
     protected function preprocessSaveData(array $data): array
     {
-        if ($this->input->getMethod() === 'PATCH') {
+        if ($this->input->getMethod() === 'PATCH' && isset($data['rules']) && \is_string($data['rules'])) {
             $data['rules'] = json_decode($data['rules'], true);
         }
 
