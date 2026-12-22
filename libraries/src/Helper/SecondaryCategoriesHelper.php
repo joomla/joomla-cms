@@ -210,6 +210,13 @@ class SecondaryCategoriesHelper extends CMSHelper
             return;
         }
 
+        // PostgreSQL scans the whole item table for the join with the union, the OR with an id list stays on the indexes
+        if ($db->getServerType() === 'postgresql') {
+            $query->where($this->buildCategoryMembershipCondition($categoryIds, $includeSubcategories, $levels, $tableAlias, $categoryColumn, $keyColumn));
+
+            return;
+        }
+
         $primary = $db->createQuery()
             ->select($db->quoteName('p.' . $keyColumn, 'item_id'))
             ->from($db->quoteName($itemTable, 'p'))
