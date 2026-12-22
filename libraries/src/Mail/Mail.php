@@ -679,4 +679,38 @@ class Mail extends PHPMailer implements MailerInterface, TransportConfigurableMa
 
         return $this->Send();
     }
+
+    /**
+     * Allows for public read access to 'ReplyTo' property.
+     * Before the send() call, queued addresses (i.e. with IDN) are not yet included,
+     * unless $includeQueued is true; queued addresses are returned as they were added,
+     * without punycode conversion.
+     *
+     * @param  bool  $includeQueued  Whether to include addresses queued until send()
+     * @param  bool  $compatMode     Result backwards compatible with PHPMailer versions < 7.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @deprecated __DEPLOY_VERSION__ will be removed in 8.0 without replacement
+     */
+    public function getReplyToAddresses($includeQueued = false, $compatMode = true)
+    {
+        $replyTos = parent::getReplyToAddresses($includeQueued);
+
+        // No compatibility mode: Return parent method result
+        if (!$compatMode) {
+            return $replyTos;
+        }
+
+        $result = [];
+
+        // Compatibility mode: Use address as array key like PHPMailer versions < 7
+        foreach ($replyTos as $replyTo) {
+            $result[strtolower($replyTo[0])] = $replyTo;
+        }
+
+        return $result;
+    }
 }
