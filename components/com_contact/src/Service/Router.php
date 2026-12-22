@@ -105,6 +105,7 @@ class Router extends RouterView
         $this->attachRule($preprocess);
         $this->attachRule(new MenuRules($this));
         $this->attachRule(new StandardRules($this));
+        $this->attachRule(new ContactMenuRules($this));
         $this->attachRule(new NomenuRules($this));
     }
 

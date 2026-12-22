@@ -300,15 +300,16 @@ class ContactModel extends FormModel
         $groups    = $user->getAuthorisedViewLevels();
         $published = $this->getState('filter.published');
         $query     = $db->createQuery();
+        $params    = $this->getState('params');
 
         // If we are showing a contact list, then the contact parameters take priority
         // So merge the contact parameters with the merged parameters
-        if ($this->getState('params')->get('show_contact_list')) {
-            $this->getState('params')->merge($contact->params);
+        if ($params->get('show_contact_list')) {
+            $params->merge($contact->params);
         }
 
         // Get the com_content articles by the linked user
-        if ((int) $contact->user_id && $this->getState('params')->get('show_articles')) {
+        if ((int) $contact->user_id && $params->get('show_articles')) {
             $query->select('a.id')
                 ->select('a.title')
                 ->select('a.state')
@@ -344,7 +345,7 @@ class ContactModel extends FormModel
             }
 
             // Number of articles to display from config/menu params
-            $articles_display_num = $this->getState('params')->get('articles_display_num', 10);
+            $articles_display_num = $params->get('articles_display_num', 10);
 
             // Use contact setting?
             if ($articles_display_num === 'use_contact') {
