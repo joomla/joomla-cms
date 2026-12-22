@@ -81,6 +81,7 @@ class DisplayController extends \Joomla\CMS\MVC\Controller\BaseController
 
         if (
             $user->id
+            || $this->input->exists('preview_token')
             || ($this->input->getMethod() === 'POST'
             && (($vName === 'category' && $this->input->get('layout') !== 'blog') || $vName === 'archive'))
         ) {
