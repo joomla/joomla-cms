@@ -74,13 +74,14 @@ $icon    = $this->params->get('contact_icons') == 0;
     <?php echo $this->item->event->afterDisplayTitle; ?>
 
     <?php if ($tparams->get('show_contact_list') && count($this->contacts) > 1) : ?>
+        <?php $this->getDocument()->getWebAssetManager()->useScript('com_contact.contact-switcher'); ?>
         <form action="#" method="get" name="selectForm" id="selectForm">
             <label for="select_contact"><?php echo Text::_('COM_CONTACT_SELECT_CONTACT'); ?></label>
             <?php echo HTMLHelper::_(
                 'select.genericlist',
                 $this->contacts,
                 'select_contact',
-                'class="form-select" onchange="document.location.href = this.value"',
+                'class="form-select"',
                 'link',
                 'name',
                 $this->item->link
