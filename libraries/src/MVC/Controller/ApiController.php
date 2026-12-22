@@ -13,6 +13,7 @@ use Doctrine\Inflector\InflectorFactory;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
@@ -218,6 +219,18 @@ class ApiController extends BaseController
         if (\array_key_exists('limit', $paginationInfo)) {
             $limit = $paginationInfo['limit'];
             $this->modelState->set($this->context . '.list.limit', (int) $limit);
+        }
+
+        // Take the ordering of the list from the request, it is checked against the model further down
+        $listInfo = $this->input->get('list', [], 'array');
+        $filter   = InputFilter::getInstance();
+
+        if (\array_key_exists('ordering', $listInfo)) {
+            $this->modelState->set('list.ordering', $filter->clean($listInfo['ordering'], 'STRING'));
+        }
+
+        if (\array_key_exists('direction', $listInfo)) {
+            $this->modelState->set('list.direction', $filter->clean($listInfo['direction'], 'STRING'));
         }
 
         $viewType   = $this->app->getDocument()->getType();
