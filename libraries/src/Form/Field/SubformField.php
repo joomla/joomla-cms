@@ -381,8 +381,9 @@ class SubformField extends FormField
         $c = max($this->min, min(\count($value), $this->max));
 
         for ($i = 0; $i < $c; $i++) {
+            // Use the XML of the subform, so changes made to it, for example by a plugin, apply to the rows too
             $control  = $this->name . '[' . $this->fieldname . $i . ']';
-            $itemForm = Form::getInstance($subForm->getName() . $i, $this->formsource, ['control' => $control]);
+            $itemForm = Form::getInstance($subForm->getName() . $i, $subForm->getXml()->asXML(), ['control' => $control]);
 
             if (!empty($value[$i])) {
                 $itemForm->bind($value[$i]);
