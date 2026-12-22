@@ -389,18 +389,22 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
                 $menu     = $app->getMenu()->getActive();
                 $schemaId = $baseId . 'com_content/' . $view . ($view == 'category' ? '/' . $id : '');
 
+                // Without an active menu item (e.g. an invalid Itemid) fall back to the data the view set on the document
+                $title       = $menu ? $menu->title : $app->getDocument()->getTitle();
+                $description = $menu ? $menu->getParams()->get('menu-meta_description') : $app->getDocument()->getDescription();
+
                 $additionalSchemas = [];
 
                 $additionalSchema = [
                     '@type'    => 'Blog',
                     '@id'      => $schemaId,
                     'isPartOf' => ['@id' => $baseId . 'WebPage/base'],
-                    'name'     => htmlentities($menu->title),
+                    'name'     => htmlentities($title),
                     'blogPost' => [],
                 ];
 
-                if ($menu->getParams()->get('menu-meta_description')) {
-                    $additionalSchema['description'] = htmlentities($menu->getParams()->get('menu-meta_description'));
+                if ($description) {
+                    $additionalSchema['description'] = htmlentities($description);
                 }
 
                 $model = $component->createModel($view, 'Site');
