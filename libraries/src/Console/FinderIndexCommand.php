@@ -426,7 +426,7 @@ EOF;
                     }
 
                     if ($pause > 0 && !$skip) {
-                        $this->ioStyle->text(Text::sprintf('FINDER_CLI_BATCH_PAUSING', $pause));
+                        $this->ioStyle->text(Text::plural('FINDER_CLI_BATCH_PAUSING', $pause));
                         sleep($pause);
                         $this->ioStyle->text(Text::_('FINDER_CLI_BATCH_CONTINUING'));
                     }
