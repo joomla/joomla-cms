@@ -20,6 +20,7 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
@@ -66,40 +67,56 @@ final class POWCaptchaProvider implements CaptchaProviderInterface
             return '';
         }
 
+        $document = $this->application->getDocument();
+
         // Load assets
-        $this->application->getDocument()->getWebAssetManager()->usePreset('altcha');
+        $wa = $document->getWebAssetManager();
+        $wa->getRegistry()->addExtensionRegistryFile('plg_captcha_powcaptcha');
+        $wa->usePreset('plg_captcha_powcaptcha');
+
+        // The widget picks its translations by language tag, always in lower case
+        $language = strtolower($this->application->getLanguage()->getTag());
+
+        // Workers and translations are registered with the widget by the plugin script
+        $document->addScriptOptions(
+            'plg_captcha_powcaptcha',
+            [
+                'algorithms' => array_fill_keys(
+                    ['SHA-256', 'SHA-384', 'SHA-512'],
+                    Uri::root(true) . '/media/vendor/altcha/js/workers/sha.js?' . $document->getMediaVersion()
+                ),
+                'language' => $language,
+                'strings'  => [
+                    'ariaLinkLabel' => Text::_('PLG_CAPTCHA_POWCAPTCHA_ARIALINKLABEL'),
+                    'error'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_ERROR'),
+                    'expired'       => Text::_('PLG_CAPTCHA_POWCAPTCHA_EXPIRED'),
+                    'footer'        => Text::_('PLG_CAPTCHA_POWCAPTCHA_FOOTER'),
+                    'label'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_LABEL'),
+                    'verified'      => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFIED'),
+                    'verifying'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFYING'),
+                    'waitAlert'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_WAITALERT'),
+                ],
+            ]
+        );
 
         // Prepare markup
-        $htmlAttributes = [
-            'name'       => $name,
-            'id'         => $attributes['id'] ?? '',
-            'class'      => $attributes['class'] ?? '',
-            'hidefooter' => true,
-            'hidelogo'   => true,
-            'auto'       => $this->params->get('autosolve', 'onfocus'),
-            'strings'    => htmlentities(
-                json_encode(
-                    [
-                        'ariaLinkLabel' => Text::_('PLG_CAPTCHA_POWCAPTCHA_ARIALINKLABEL'),
-                        'error'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_ERROR'),
-                        'expired'       => Text::_('PLG_CAPTCHA_POWCAPTCHA_EXPIRED'),
-                        'footer'        => Text::_('PLG_CAPTCHA_POWCAPTCHA_FOOTER'),
-                        'label'         => Text::_('PLG_CAPTCHA_POWCAPTCHA_LABEL'),
-                        'verified'      => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFIED'),
-                        'verifying'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_VERIFYING'),
-                        'waitAlert'     => Text::_('PLG_CAPTCHA_POWCAPTCHA_WAITALERT'),
-                    ]
+        $htmlAttributes = array_map(
+            static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'),
+            [
+                'name'          => $name,
+                'id'            => $attributes['id'] ?? '',
+                'class'         => $attributes['class'] ?? '',
+                'auto'          => $this->params->get('autosolve', 'onfocus'),
+                'language'      => $language,
+                'configuration' => json_encode(['hideFooter' => true, 'hideLogo' => true]),
+                'challenge'     => Route::_(
+                    'index.php?option=com_ajax&plugin=powcaptcha&group=captcha&format=raw',
+                    false,
+                    false,
+                    true
                 ),
-                ENT_QUOTES,
-                'UTF-8'
-            ),
-            'challengeurl' => Route::_(
-                'index.php?option=com_ajax&plugin=powcaptcha&group=captcha&format=raw',
-                false,
-                false,
-                true
-            ),
-        ];
+            ]
+        );
 
         return \sprintf(
             '<altcha-widget %s></altcha-widget>',
