@@ -307,20 +307,8 @@ class Indexer
             return $linkId;
         }
 
-        /*
-         * If the link already exists, flush all the term maps for the item.
-         * Maps are stored in 16 tables so we need to iterate through and flush
-         * each table one at a time.
-         */
+        // If the link already exists, remove its taxonomy maps. The term maps are replaced later, together with the counters.
         if (!$isNew) {
-            // Flush the maps for the link.
-            $query->clear()
-                ->delete($db->quoteName('#__finder_links_terms'))
-                ->where($db->quoteName('link_id') . ' = ' . (int) $linkId);
-            $db->setQuery($query);
-            $db->execute();
-
-            // Remove the taxonomy maps.
             Taxonomy::removeMaps($linkId);
         }
 
@@ -577,6 +565,13 @@ class Indexer
         static::$profiler ? static::$profiler->mark('afterTerms') : null;
 
         /*
+         * If the link already exists, remove its old term maps. The counters of the new terms have been
+         * increased before, so that the counter of a term which is still used is never zero in between
+         * and is not too low if the process is interrupted.
+         */
+        $oldTermIds = $isNew ? [] : $this->removeTermMaps($linkId);
+
+        /*
          * At this point, the aggregate table contains a record for each
          * term in each context. So, we're going to pull down all of that
          * data while grouping the records by term and add all of the
@@ -595,6 +590,9 @@ class Indexer
             ' ORDER BY ' . $db->quoteName('term') . ' DESC'
         );
         $db->execute();
+
+        // Delete the terms which are not used anymore after the update.
+        $this->removeOrphanTerms($oldTermIds);
 
         // Mark afterMapping in the profiler.
         static::$profiler ? static::$profiler->mark('afterMapping') : null;
@@ -648,33 +646,13 @@ class Indexer
     public function remove($linkId, $removeTaxonomies = true)
     {
         $db     = $this->db;
-        $query  = $db->createQuery();
         $linkId = (int) $linkId;
 
-        // Update the link counts for the terms.
-        $query->clear()
-            ->update($db->quoteName('#__finder_terms', 't'))
-            ->join('INNER', $db->quoteName('#__finder_links_terms', 'm'), $db->quoteName('m.term_id') . ' = ' . $db->quoteName('t.term_id'))
-            ->set($db->quoteName('links') . ' = ' . $db->quoteName('links') . ' - 1')
-            ->where($db->quoteName('m.link_id') . ' = :linkid')
-            ->bind(':linkid', $linkId, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
-
-        // Remove all records from the mapping tables.
-        $query->clear()
-            ->delete($db->quoteName('#__finder_links_terms'))
-            ->where($db->quoteName('link_id') . ' = :linkid')
-            ->bind(':linkid', $linkId, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
-
-        // Delete all orphaned terms.
-        $query->clear()
-            ->delete($db->quoteName('#__finder_terms'))
-            ->where($db->quoteName('links') . ' <= 0');
-        $db->setQuery($query)->execute();
+        // Remove the term maps and the terms which are not used anymore.
+        $this->removeOrphanTerms($this->removeTermMaps($linkId));
 
         // Delete the link from the index.
-        $query->clear()
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__finder_links'))
             ->where($db->quoteName('link_id') . ' = :linkid')
             ->bind(':linkid', $linkId, ParameterType::INTEGER);
@@ -692,6 +670,82 @@ class Indexer
         Factory::getApplication()->triggerEvent('onFinderIndexAfterDelete', [$linkId]);
 
         return true;
+    }
+
+    /**
+     * Method to remove the term maps of a link and to decrease the link counters of these terms.
+     *
+     * @param   integer  $linkId  The id of the link.
+     *
+     * @return  integer[]  The ids of the terms the link was mapped to.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception on database error.
+     */
+    private function removeTermMaps(int $linkId): array
+    {
+        $db = $this->db;
+
+        // Get the terms of the link.
+        $query = $db->createQuery()
+            ->select($db->quoteName('term_id'))
+            ->from($db->quoteName('#__finder_links_terms'))
+            ->where($db->quoteName('link_id') . ' = :linkid')
+            ->bind(':linkid', $linkId, ParameterType::INTEGER);
+        $termIds = array_map('intval', $db->setQuery($query)->loadColumn());
+
+        // Remove the maps before the counters are updated, so that a counter can't get too low if the process is interrupted.
+        $query = $db->createQuery()
+            ->delete($db->quoteName('#__finder_links_terms'))
+            ->where($db->quoteName('link_id') . ' = :linkid')
+            ->bind(':linkid', $linkId, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+
+        // Nothing to count if another request has removed the maps in the meantime.
+        if (!$db->getAffectedRows()) {
+            return [];
+        }
+
+        // Update the link counts for the terms.
+        foreach (array_chunk($termIds, 1000) as $ids) {
+            $query = $db->createQuery()
+                ->update($db->quoteName('#__finder_terms'))
+                ->set($db->quoteName('links') . ' = ' . $db->quoteName('links') . ' - 1')
+                ->where($db->quoteName('term_id') . ' IN (' . implode(',', $ids) . ')');
+            $db->setQuery($query)->execute();
+        }
+
+        return $termIds;
+    }
+
+    /**
+     * Method to delete those of the given terms which are not used by any link anymore.
+     *
+     * @param   integer[]  $termIds  The ids of the terms to check.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception on database error.
+     */
+    private function removeOrphanTerms(array $termIds): void
+    {
+        $db = $this->db;
+
+        // Check the maps as well, so that a wrong counter can't delete a term which is still used.
+        $maps = $db->createQuery()
+            ->select('1')
+            ->from($db->quoteName('#__finder_links_terms', 'm'))
+            ->where($db->quoteName('m.term_id') . ' = ' . $db->quoteName('#__finder_terms.term_id'));
+
+        foreach (array_chunk($termIds, 1000) as $ids) {
+            $query = $db->createQuery()
+                ->delete($db->quoteName('#__finder_terms'))
+                ->where($db->quoteName('term_id') . ' IN (' . implode(',', $ids) . ')')
+                ->where($db->quoteName('links') . ' <= 0')
+                ->where('NOT EXISTS (' . $maps . ')');
+            $db->setQuery($query)->execute();
+        }
     }
 
     /**
