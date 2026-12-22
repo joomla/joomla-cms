@@ -18,4 +18,10 @@ Joomla = window.Joomla || {};
       element.checked = !element.checked;
     });
   };
+
+  document.getElementById('toggle-all-menus')?.addEventListener('click', Joomla.toggleAll);
+
+  document.querySelectorAll('#menu-assignment button[data-menutype]').forEach((button) => {
+    button.addEventListener('click', () => Joomla.toggleMenutype(button.dataset.menutype));
+  });
 })(Joomla);
