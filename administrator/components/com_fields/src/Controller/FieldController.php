@@ -77,7 +77,7 @@ class FieldController extends FormController
      *
      * @return  boolean  True if the record can be added, false if not.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public function add()
     {

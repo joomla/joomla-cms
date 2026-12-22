@@ -312,7 +312,7 @@ class TemplateController extends FormController
      *
      * @return  void
      *
-     * @since __DEPLOY_VERSION__
+     * @since 6.3.0
      */
     public function sendTest(): void
     {

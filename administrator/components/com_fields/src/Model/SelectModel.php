@@ -22,7 +22,7 @@ use Joomla\Utilities\ArrayHelper;
 /**
  * Select field type model.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  6.3.0
  */
 class SelectModel extends BaseDatabaseModel
 {
@@ -33,7 +33,7 @@ class SelectModel extends BaseDatabaseModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     protected function populateState()
     {
@@ -56,7 +56,7 @@ class SelectModel extends BaseDatabaseModel
      *
      * @return  \stdClass[]  An array of field type objects.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public function getItems()
     {

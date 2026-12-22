@@ -737,7 +737,7 @@ class Query
      *
      * @return  ?string  The SQL date or null if the string is not a valid date.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     private function parseDate(string $value): ?string
     {

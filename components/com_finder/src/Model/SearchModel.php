@@ -96,7 +96,7 @@ class SearchModel extends ListModel
      * calculating the inverse document frequency of a term.
      *
      * @var    integer
-     * @since  __DEPLOY_VERSION__
+     * @since  6.3.0
      */
     protected $totalIndexedLinks;
 
@@ -368,7 +368,7 @@ class SearchModel extends ListModel
      *
      * @return  string  The SQL date of the next day in UTC.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     private function getNextDay(string $date): string
     {
@@ -389,7 +389,7 @@ class SearchModel extends ListModel
      *
      * @return  integer  The number of indexed links.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      * @throws  \Exception on database error.
      */
     protected function getTotalIndexedLinks()

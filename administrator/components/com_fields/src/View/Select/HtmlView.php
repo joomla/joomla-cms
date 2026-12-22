@@ -24,7 +24,7 @@ use Joomla\Filesystem\Path;
 /**
  * Field type selection view.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  6.3.0
  */
 class HtmlView extends BaseHtmlView
 {
@@ -33,7 +33,7 @@ class HtmlView extends BaseHtmlView
      *
      * @var  \Joomla\Registry\Registry
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  6.3.0
      */
     protected $state;
 
@@ -42,7 +42,7 @@ class HtmlView extends BaseHtmlView
      *
      * @var  \stdClass[]
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  6.3.0
      */
     protected $items;
 
@@ -53,7 +53,7 @@ class HtmlView extends BaseHtmlView
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public function display($tpl = null)
     {
@@ -74,7 +74,7 @@ class HtmlView extends BaseHtmlView
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     protected function addToolbar()
     {

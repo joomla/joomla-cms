@@ -55,7 +55,7 @@ class HtmlView extends BaseHtmlView
      *
      * @var     array|null
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     protected $fieldType;
 

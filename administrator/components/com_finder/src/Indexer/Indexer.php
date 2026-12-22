@@ -679,7 +679,7 @@ class Indexer
      *
      * @return  integer[]  The ids of the terms the link was mapped to.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      * @throws  \Exception on database error.
      */
     private function removeTermMaps(int $linkId): array
@@ -725,7 +725,7 @@ class Indexer
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      * @throws  \Exception on database error.
      */
     private function removeOrphanTerms(array $termIds): void
