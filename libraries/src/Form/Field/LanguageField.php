@@ -35,6 +35,35 @@ class LanguageField extends ListField
     protected $type = 'Language';
 
     /**
+     * Method to attach a Form object to the field.
+     *
+     * @param   \SimpleXMLElement  $element  The SimpleXMLElement object representing the `<field>` tag for the form field object.
+     * @param   mixed              $value    The form field value to validate.
+     * @param   string             $group    The field name group control value. This acts as an array container for the field.
+     *
+     * @return  boolean  True on success.
+     *
+     * @see     ListField::setup()
+     * @since   __DEPLOY_VERSION__
+     */
+    public function setup(\SimpleXMLElement $element, $value, $group = null)
+    {
+        $return = parent::setup($element, $value, $group);
+
+        if ($return) {
+            // Resolve symbolic language defaults before layout data is collected.
+            $this->value = match ((string) $this->value) {
+                'site', 'frontend', '0'                  => ComponentHelper::getParams('com_languages')->get('site', 'en-GB'),
+                'admin', 'administrator', 'backend', '1' => ComponentHelper::getParams('com_languages')->get('administrator', 'en-GB'),
+                'active', 'auto'                         => Factory::getApplication()->getLanguage()->getTag(),
+                default                                  => $this->value,
+            };
+        }
+
+        return $return;
+    }
+
+    /**
      * Method to get the field options.
      *
      * @return  object[]  The field option objects.
@@ -63,35 +92,9 @@ class LanguageField extends ListField
         }
 
         // Merge any additional options in the XML definition.
-        $options = array_merge(
+        return array_merge(
             parent::getOptions(),
             $languages
         );
-
-        // Set the default value active language
-        $langParams = ComponentHelper::getParams('com_languages');
-
-        switch ((string) $this->value) {
-            case 'site':
-            case 'frontend':
-            case '0':
-                $this->value = $langParams->get('site', 'en-GB');
-                break;
-            case 'admin':
-            case 'administrator':
-            case 'backend':
-            case '1':
-                $this->value = $langParams->get('administrator', 'en-GB');
-                break;
-            case 'active':
-            case 'auto':
-                $lang        = Factory::getLanguage();
-                $this->value = $lang->getTag();
-                break;
-            default:
-                break;
-        }
-
-        return $options;
     }
 }
