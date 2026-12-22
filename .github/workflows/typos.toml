@@ -32,6 +32,7 @@ Formater="Formater"         # Used in AbstractDataCollector of debug plugin
 GAE="GAE"                   # Cloud platform abbreviation used in a comment in MemcachedStorage
 hel="hel"                   # Variable name in MenusHelper
 identicals="identicals"     # administrator\components\com_templates\tmpl\template\default.php
+knwon="knwon"               # Intentional typo for testing smart search Did you mean feature
 linke="linke"               # name of com_content field
 occurence="occurence"       # Used in plg_system_debug\widgets\languageStrings\widget.es5.js
 ot="ot"                     # Valid use as OTP and Livelap[bB]ot
