@@ -121,8 +121,31 @@ final class Accessibility extends CMSPlugin implements SubscriberInterface
             ]
         );
 
+        // The icons of the script: emoji and name in the Google Material Font
+        $icons = [
+            'increaseText'        => ['🔼', 'zoom_in'],
+            'decreaseText'        => ['🔽', 'zoom_out'],
+            'increaseTextSpacing' => ['🔼', 'unfold_more'],
+            'decreaseTextSpacing' => ['🔽', 'unfold_less'],
+            'invertColors'        => ['🎆', 'invert_colors'],
+            'grayHues'            => ['🌫️', 'format_color_reset'],
+            'underlineLinks'      => ['💯', 'format_underlined'],
+            'readingGuide'        => ['↔️', 'border_horizontal'],
+            'textToSpeech'        => ['⏺️', 'record_voice_over'],
+            'speechToText'        => ['🎤', 'mic'],
+        ];
+        $css = '';
+
+        // Set the same icons with an empty alternative text to hide them from assistive technology
+        foreach ($icons as $action => [$emoji, $name]) {
+            $item = ' ul li[data-access-action="' . $action . '"]::before';
+            $css .= 'div._access-menu' . $item . ' {content: "' . $emoji . '" / "";}'
+                . 'div._access-menu:has(.material-icons)' . $item . ' {content: "' . $name . '" / "";}';
+        }
+
         $document->getWebAssetManager()
             ->useScript('accessibility')
+            ->addInlineStyle($css, ['name' => 'inline.plg.system.accessibility'])
             ->addInlineScript(
                 'window.addEventListener("load", function() {'
                 . 'new Accessibility(Joomla.getOptions("accessibility-options") || {});'
