@@ -23,9 +23,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Single item model for a contact
@@ -193,7 +191,8 @@ class CategoryModel extends ListModel
          */
             ->from($db->quoteName('#__contact_details', 'a'))
             ->leftJoin($db->quoteName('#__categories', 'c') . ' ON c.id = a.catid')
-            ->whereIn($db->quoteName('a.access'), $groups);
+            ->whereIn($db->quoteName('a.access'), $groups)
+            ->whereIn($db->quoteName('c.access'), $groups);
 
         // Filter by category.
         $categoryId                 = (int) $this->getState('category.id');
@@ -201,11 +200,7 @@ class CategoryModel extends ListModel
         $includeSubcategories       = $levels !== 0;
         $helper                     = new SecondaryCategoriesHelper('com_contact.contact');
 
-        $query->where($helper->buildCategoryMembershipCondition(
-            [$categoryId],
-            $includeSubcategories,
-            $levels
-        ));
+        $helper->applyCategoryMembershipFilter($query, '#__contact_details', [$categoryId], $includeSubcategories, $levels, 'a');
 
         // Join over the users for the author and modified_by names.
         $query->select("CASE WHEN a.created_by_alias > ' ' THEN a.created_by_alias ELSE ua.name END AS author")

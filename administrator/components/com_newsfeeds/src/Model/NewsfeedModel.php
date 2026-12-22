@@ -25,9 +25,7 @@ use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeed model.
@@ -129,7 +127,7 @@ class NewsfeedModel extends AdminModel implements VersionableModelInterface
         }
 
         if (!empty($record->catid)) {
-            return $this->getCurrentUser()->authorise('core.delete', 'com_newsfeed.category.' . (int) $record->catid);
+            return $this->getCurrentUser()->authorise('core.delete', 'com_newsfeeds.category.' . (int) $record->catid);
         }
 
         return parent::canDelete($record);
@@ -380,7 +378,6 @@ class NewsfeedModel extends AdminModel implements VersionableModelInterface
         $date = Factory::getDate();
         $user = $this->getCurrentUser();
 
-        $table->name  = htmlspecialchars_decode($table->name, ENT_QUOTES);
         $table->alias = ApplicationHelper::stringURLSafe($table->alias, $table->language);
 
         if (empty($table->alias)) {

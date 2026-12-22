@@ -12,9 +12,7 @@ namespace Joomla\Component\Users\Api\Controller;
 
 use Joomla\CMS\MVC\Controller\ApiController;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The levels controller
@@ -60,11 +58,14 @@ class LevelsController extends ApiController
     /**
      * Method to check if it's allowed to delete a record
      *
+     * @param array  $data An array of input data.
+     * @param string  $key The name of the key for the primary key; default is id.
+     *
      * @return  boolean
      *
      * @since   6.1.4
      */
-    protected function allowDelete(): bool
+    protected function allowDelete($data = [], $key = 'id'): bool
     {
         // Overrides the default behavior to check the core.admin permission.
         return $this->app->getIdentity()->authorise('core.admin', $this->option);

@@ -11,10 +11,15 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 extract($displayData);
+
+if (!SecondaryCategoriesHelper::isEnabled($extension ?? 'com_content')) {
+    return;
+}
 
 /**
  * Layout variables

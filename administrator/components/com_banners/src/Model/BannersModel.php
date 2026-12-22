@@ -19,9 +19,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of banner records.
@@ -172,7 +170,7 @@ class BannersModel extends ListModel
 
             if ($categoryId) {
                 $helper = new SecondaryCategoriesHelper('com_banners.banner');
-                $query->where($helper->buildCategoryMembershipCondition($categoryId));
+                $helper->applyCategoryMembershipFilter($query, '#__banners', $categoryId, false, 1, 'a');
             }
         }
 

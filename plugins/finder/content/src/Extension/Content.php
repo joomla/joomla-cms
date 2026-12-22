@@ -23,9 +23,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Smart Search adapter for com_content.
@@ -35,6 +33,28 @@ use Joomla\Registry\Registry;
 final class Content extends Adapter implements SubscriberInterface
 {
     use DatabaseAwareTrait;
+
+    /** @var array<int, array<int, int>> */
+    private array $secondaryCategoryChunk = [];
+
+    protected function getItems($offset, $limit, $query = null)
+    {
+        $items                        = parent::getItems($offset, $limit, $query);
+        $this->secondaryCategoryChunk = [];
+
+        if (\in_array('category', $this->params->get('taxonomies', ['type', 'author', 'category', 'language']), true)) {
+            $this->secondaryCategoryChunk = (new SecondaryCategoriesHelper('com_content.article'))
+                ->getSecondaryCategoriesForItems(array_column($items, 'id'));
+        }
+
+        return $items;
+    }
+
+    protected function reindex($id)
+    {
+        $this->secondaryCategoryChunk = [];
+        parent::reindex($id);
+    }
 
     /**
      * The plugin identifier.
@@ -349,8 +369,9 @@ final class Content extends Adapter implements SubscriberInterface
             $categoryIds = [$item->catid];
 
             if (!empty($item->id)) {
-                $helper      = new SecondaryCategoriesHelper('com_content.article');
-                $categoryIds = [...$categoryIds, ...$helper->getCurrentSecondaryCategoriesByItem((int) $item->id)];
+                $helper       = new SecondaryCategoriesHelper('com_content.article');
+                $secondaryIds = $this->secondaryCategoryChunk[(int) $item->id] ?? $helper->getCurrentSecondaryCategoriesByItem((int) $item->id);
+                $categoryIds  = [...$categoryIds, ...$secondaryIds];
             }
 
             foreach ($categoryIds as $categoryId) {

@@ -12,6 +12,7 @@ namespace Joomla\Component\Content\Site\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\ItemModel;
@@ -21,9 +22,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Article Model
@@ -87,6 +86,10 @@ class ArticleModel extends ItemModel
      */
     protected function getMappedCategories(int $itemId): array
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->_context)) {
+            return [];
+        }
+
         $db   = $this->getDatabase();
         $user = $this->getCurrentUser();
 

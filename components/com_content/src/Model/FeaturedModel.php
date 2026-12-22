@@ -17,9 +17,7 @@ use Joomla\Component\Content\Site\Helper\QueryHelper;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Frontpage Component Model
@@ -162,9 +160,8 @@ class FeaturedModel extends ArticlesModel
         $featuredCategories = SecondaryCategoriesHelper::normalizeCategoryIds($featuredCategories ?? []);
 
         if (!empty($featuredCategories)) {
-            $helper    = new SecondaryCategoriesHelper('com_content.article');
-            $condition = $helper->buildCategoryMembershipCondition($featuredCategories);
-            $query->where($condition);
+            $helper = new SecondaryCategoriesHelper('com_content.article');
+            $helper->applyCategoryMembershipFilter($query, '#__content', $featuredCategories, false, 1, 'a');
         }
 
         return $query;

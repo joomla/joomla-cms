@@ -10,6 +10,7 @@
 namespace Joomla\CMS\Categories;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
@@ -17,9 +18,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\DatabaseNotFoundException;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories Class.
@@ -421,7 +420,7 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
 
             $numItems = '(' . $subQuery . ')';
 
-            if ($context !== null) {
+            if ($context !== null && SecondaryCategoriesHelper::isEnabled($context)) {
                 // Two index driven counts, an OR across both tables scans every item for every category
                 $mappedQuery = $db->createQuery()
                     ->select('COUNT(' . $db->quoteName('m.item_id') . ')')

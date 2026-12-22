@@ -32,9 +32,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Prototype admin model.
@@ -813,7 +811,8 @@ abstract class AdminModel extends FormModel
         $typeAlias    = $contextParts[0] . '.' . $contextParts[1];
 
         // Initialize the Helper
-        $helper = new SecondaryCategoriesHelper($typeAlias);
+        $helper   = new SecondaryCategoriesHelper($typeAlias);
+        $eligible = [];
         foreach ($pks as $pk) {
             if (!$this->user->authorise('core.edit', $contexts[$pk])) {
                 throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
@@ -839,9 +838,11 @@ abstract class AdminModel extends FormModel
                 if (!$this->user->authorise('core.create', $targetAsset)) {
                     throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
                 }
-                $helper->addMappings((int) $pk, [$secondaryCategoryId]);
+                $eligible[] = (int) $pk;
             }
         }
+
+        $helper->addMappingsToItems($eligible, $secondaryCategoryId);
 
         // Clean the cache.
         $this->cleanCache();

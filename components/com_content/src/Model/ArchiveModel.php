@@ -17,9 +17,7 @@ use Joomla\Component\Content\Site\Helper\QueryHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Archive Model
@@ -126,9 +124,8 @@ class ArchiveModel extends ArticlesModel
 
         // Apply category filter using helper (primary + secondary)
         if (\count($catids) > 0) {
-            $helper    = new SecondaryCategoriesHelper('com_content.article');
-            $condition = $helper->buildCategoryMembershipCondition($catids);
-            $query->where($condition);
+            $helper = new SecondaryCategoriesHelper('com_content.article');
+            $helper->applyCategoryMembershipFilter($query, '#__content', $catids, false, 1, 'a');
         }
 
         return $query;

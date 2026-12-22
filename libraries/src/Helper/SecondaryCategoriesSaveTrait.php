@@ -24,6 +24,9 @@ use Joomla\Database\ParameterType;
  */
 trait SecondaryCategoriesSaveTrait
 {
+    /** @var array<string, array<int, int>> */
+    private static array $manageableSecondaryCategoriesCache = [];
+
     /**
      * Get the secondary category ids the current user is allowed to manage.
      *
@@ -38,6 +41,11 @@ trait SecondaryCategoriesSaveTrait
         $db        = $this->getDatabase();
         $user      = $this->getCurrentUser();
         $extension = explode('.', $this->typeAlias)[0];
+        $cacheKey  = $this->typeAlias . '|' . $currentCategoryId . '|' . $user->id;
+
+        if (isset(self::$manageableSecondaryCategoriesCache[$cacheKey])) {
+            return self::$manageableSecondaryCategoriesCache[$cacheKey];
+        }
 
         $publishedStates = [0, 1, 2];
         $publishedKeys   = [];
@@ -79,17 +87,16 @@ trait SecondaryCategoriesSaveTrait
                 }
             }
 
-            return $manageable;
+            return self::$manageableSecondaryCategoriesCache[$cacheKey] = $manageable;
         }
 
         $currentAsset = $extension . '.category.' . $currentCategoryId;
+        if (!$user->authorise('core.edit.state', $currentAsset)) {
+            return self::$manageableSecondaryCategoriesCache[$cacheKey] = [];
+        }
 
         foreach ($categories as $categoryId) {
             if ($categoryId === $currentCategoryId) {
-                continue;
-            }
-
-            if (!$user->authorise('core.edit.state', $currentAsset)) {
                 continue;
             }
 
@@ -100,7 +107,7 @@ trait SecondaryCategoriesSaveTrait
             $manageable[] = $categoryId;
         }
 
-        return $manageable;
+        return self::$manageableSecondaryCategoriesCache[$cacheKey] = $manageable;
     }
 
     /**
@@ -130,6 +137,10 @@ trait SecondaryCategoriesSaveTrait
      */
     private function normalizeSecondaryCategories(array $data): array
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->typeAlias)) {
+            return [];
+        }
+
         $itemId            = (int) ($data['id'] ?? 0);
         $primaryCategoryId = (int) ($data['catid'] ?? 0);
         $currentIds        = $itemId > 0 ? $this->getCurrentSecondaryCategories($itemId) : [];
@@ -154,6 +165,10 @@ trait SecondaryCategoriesSaveTrait
      */
     private function createSecondaryCategories(array $data): array
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->typeAlias)) {
+            return (array) ($data['secondary_categories'] ?? []);
+        }
+
         $categories = (array) ($data['secondary_categories'] ?? []);
         $extension  = explode('.', $this->typeAlias)[0];
 
@@ -192,6 +207,12 @@ trait SecondaryCategoriesSaveTrait
                 throw new \RuntimeException('Failed to create secondary category "' . $category['title'] . '"');
             }
 
+            foreach (array_keys(self::$manageableSecondaryCategoriesCache) as $cacheKey) {
+                if (str_starts_with($cacheKey, $this->typeAlias . '|')) {
+                    unset(self::$manageableSecondaryCategoriesCache[$cacheKey]);
+                }
+            }
+
             $categories[$key] = $categoryModel->getState('category.id');
         }
 
@@ -209,6 +230,10 @@ trait SecondaryCategoriesSaveTrait
      */
     private function saveSecondaryCategories(array $data): void
     {
+        if (!SecondaryCategoriesHelper::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         $itemId = (int) ($data['id'] ?? 0);
 
         if (!$itemId) {

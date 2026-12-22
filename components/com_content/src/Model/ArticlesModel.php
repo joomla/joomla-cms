@@ -27,9 +27,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This models supports retrieving lists of articles.
@@ -428,14 +426,12 @@ class ArticlesModel extends ListModel
             $includeSubcategories       = $this->getState('filter.subcategories', false);
             $levels                     = (int) $this->getState('filter.max_category_levels', 1);
 
-            $helper       = new SecondaryCategoriesHelper('com_content.article');
-            $allCondition = $helper->buildCategoryMembershipCondition(
-                $categoryIds,
-                $includeSubcategories,
-                $levels
-            );
-
-            $query->where($include ? $allCondition : 'NOT (' . $allCondition . ')');
+            $helper = new SecondaryCategoriesHelper('com_content.article');
+            if ($include) {
+                $helper->applyCategoryMembershipFilter($query, '#__content', $categoryIds, $includeSubcategories, $levels, 'a');
+            } else {
+                $query->where('NOT (' . $helper->buildCategoryMembershipCondition($categoryIds, $includeSubcategories, $levels) . ')');
+            }
         }
 
         // Filter by author
@@ -663,6 +659,10 @@ class ArticlesModel extends ListModel
         $db      = $this->getDatabase();
         $user    = $this->getCurrentUser();
         $context = $this->getCategoryMappingContext();
+
+        if (!SecondaryCategoriesHelper::isEnabled($context)) {
+            return [];
+        }
 
         $query = $db->createQuery()
             ->select([

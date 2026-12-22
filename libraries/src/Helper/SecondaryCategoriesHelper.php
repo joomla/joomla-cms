@@ -13,6 +13,7 @@ namespace Joomla\CMS\Helper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -27,6 +28,14 @@ use Joomla\Utilities\ArrayHelper;
  */
 class SecondaryCategoriesHelper extends CMSHelper
 {
+    /**
+     * Sequence used to keep derived membership table aliases unique.
+     *
+     * @var    integer
+     * @since  __DEPLOY_VERSION__
+     */
+    private static int $membershipAliasCounter = 0;
+
     /**
      * Alias for querying mapping table (e.g., 'com_content.article').
      *
@@ -58,6 +67,27 @@ class SecondaryCategoriesHelper extends CMSHelper
     public function __construct(string $typeAlias)
     {
         $this->typeAlias = $typeAlias;
+    }
+
+    /**
+     * Check whether secondary categories are enabled for the given type.
+     *
+     * Each component (com_content, com_contact, com_banners, com_newsfeeds)
+     * has its own switch in its options, like the workflow switch.
+     * New installations have it enabled, updated installations have it
+     * disabled until an administrator turns it on.
+     *
+     * @param   string  $typeAlias  The type alias, e.g. 'com_content.article', or an extension name.
+     *
+     * @return  boolean  True when secondary categories are enabled for the extension.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isEnabled(string $typeAlias): bool
+    {
+        $extension = explode('.', $typeAlias)[0];
+
+        return (bool) ComponentHelper::getParams($extension)->get('secondary_categories_enabled', 0);
     }
 
     /**
@@ -127,11 +157,14 @@ class SecondaryCategoriesHelper extends CMSHelper
             return '1 = 0';
         }
 
-        $boundedIds  = implode(',', $categoryIds);
         $catidColumn = $db->quoteName($tableAlias . '.' . $categoryColumn);
         $idColumn    = $db->quoteName($tableAlias . '.' . $keyColumn);
 
-        $primaryCondition = $this->buildPrimaryCategoryCondition($catidColumn, $boundedIds, $categoryIds, $includeSubcategories, $levels);
+        $primaryCondition = $this->buildPrimaryCategoryCondition($catidColumn, $categoryIds, $includeSubcategories, $levels);
+
+        if (!static::isEnabled($this->typeAlias)) {
+            return '(' . $primaryCondition . ')';
+        }
 
         // An id list keeps the OR index friendly, "id IN (subquery)" forces a scan of the whole item table
         $secondaryIds = ArrayHelper::toInteger(
@@ -146,10 +179,59 @@ class SecondaryCategoriesHelper extends CMSHelper
     }
 
     /**
+     * Apply an index-friendly primary and secondary category filter.
+     *
+     * @param   QueryInterface  $query                 The query to filter.
+     * @param   string          $itemTable             Item table name.
+     * @param   array           $categoryIds           Category IDs to match.
+     * @param   bool            $includeSubcategories  Include child categories.
+     * @param   int             $levels                Maximum child depth.
+     * @param   string          $tableAlias            Item table alias.
+     * @param   string          $categoryColumn        Primary category column.
+     * @param   string          $keyColumn             Item key column.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function applyCategoryMembershipFilter(QueryInterface $query, string $itemTable, array $categoryIds, bool $includeSubcategories = false, int $levels = 1, string $tableAlias = 'a', string $categoryColumn = 'catid', string $keyColumn = 'id'): void
+    {
+        $db          = $this->getDb();
+        $categoryIds = static::normalizeCategoryIds($categoryIds);
+
+        if (!$categoryIds) {
+            $query->where('1 = 0');
+            return;
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
+            $query->where($this->buildPrimaryCategoryCondition($db->quoteName($tableAlias . '.' . $categoryColumn), $categoryIds, $includeSubcategories, $levels));
+
+            return;
+        }
+
+        $primary = $db->createQuery()
+            ->select($db->quoteName('p.' . $keyColumn, 'item_id'))
+            ->from($db->quoteName($itemTable, 'p'))
+            ->where($this->buildPrimaryCategoryCondition($db->quoteName('p.' . $categoryColumn), $categoryIds, $includeSubcategories, $levels));
+
+        // UNION is required: one item can be in both sets. The mapped-item
+        // query is embedded in this outer query, so its alias must be unique
+        // when more than one membership filter is applied.
+        $alias = 'catmatch' . self::$membershipAliasCounter++;
+
+        $secondary = $this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels);
+
+        $query->innerJoin(
+            '(' . $primary . ' UNION ' . $secondary . ') AS ' . $db->quoteName($alias),
+            $db->quoteName($alias . '.item_id') . ' = ' . $db->quoteName($tableAlias . '.' . $keyColumn)
+        );
+    }
+
+    /**
      * Build the primary category condition portion.
      *
      * @param   string             $catidColumn          The quoted catid column name.
-     * @param   string             $boundedIds           Comma-separated bounded IDs.
      * @param   array              $categoryIds          The category IDs array.
      * @param   bool               $includeSubcategories Whether to include subcategories.
      * @param   int                $levels               Maximum depth.
@@ -158,16 +240,38 @@ class SecondaryCategoriesHelper extends CMSHelper
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function buildPrimaryCategoryCondition(string $catidColumn, string $boundedIds, array $categoryIds, bool $includeSubcategories, int $levels): string
+    private function buildPrimaryCategoryCondition(string $catidColumn, array $categoryIds, bool $includeSubcategories, int $levels): string
     {
-        if ($includeSubcategories) {
-            $descendantsQuery = $this->getDescendantCategoryIdsQuery($categoryIds, $levels);
+        $categoryIdList = $this->getCategoryIdList($categoryIds, $includeSubcategories, $levels);
 
-            return '(' . $catidColumn . ' IN (' . $boundedIds . ')'
-                . ' OR ' . $catidColumn . ' IN (' . $descendantsQuery . '))';
+        if ($categoryIdList === '') {
+            return '1 = 0';
         }
 
-        return $catidColumn . ' IN (' . $boundedIds . ')';
+        return $catidColumn . ' IN (' . $categoryIdList . ')';
+    }
+
+    /**
+     * Get the given categories, optionally with their descendants, as a comma separated id list.
+     *
+     * @param   array  $categoryIds           The normalized category IDs.
+     * @param   bool   $includeSubcategories  Whether to include subcategories.
+     * @param   int    $levels                Maximum depth.
+     *
+     * @return  string  The id list, empty when no category matches.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getCategoryIdList(array $categoryIds, bool $includeSubcategories, int $levels): string
+    {
+        if (!$includeSubcategories) {
+            return implode(',', $categoryIds);
+        }
+
+        // An id list keeps the indexes on the category columns usable, the nested set subquery does not
+        return implode(',', ArrayHelper::toInteger(
+            $this->getDb()->setQuery($this->getDescendantCategoryIdsQuery($categoryIds, $levels, true))->loadColumn()
+        ));
     }
 
     /**
@@ -183,6 +287,10 @@ class SecondaryCategoriesHelper extends CMSHelper
      */
     public function addMappings(int $itemId, array $catIds): void
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         if (empty($catIds)) {
             return;
         }
@@ -243,6 +351,55 @@ class SecondaryCategoriesHelper extends CMSHelper
         $db->setQuery($query)->execute();
     }
 
+    /** Add one category mapping to multiple items in three queries. */
+    public function addMappingsToItems(array $itemIds, int $catId): void
+    {
+        if (!static::isEnabled($this->typeAlias)) {
+            return;
+        }
+
+        $itemIds = static::normalizeCategoryIds($itemIds);
+        if (!$itemIds || $catId <= 0) {
+            return;
+        }
+
+        $db       = $this->getDb();
+        $existing = array_map('intval', $db->setQuery($db->createQuery()
+            ->select($db->quoteName('item_id'))->from($db->quoteName('#__category_item_map'))
+            ->where($db->quoteName('context') . ' = ' . $db->quote($this->typeAlias))
+            ->where($db->quoteName('category_id') . ' = ' . $catId)
+            ->whereIn($db->quoteName('item_id'), $itemIds, ParameterType::INTEGER))->loadColumn());
+        $itemIds = array_values(array_diff($itemIds, $existing));
+        if (!$itemIds) {
+            return;
+        }
+
+        $max = $db->setQuery($db->createQuery()
+            ->select([$db->quoteName('item_id'), 'MAX(' . $db->quoteName('ordering') . ') AS ' . $db->quoteName('maxo')])
+            ->from($db->quoteName('#__category_item_map'))
+            ->where($db->quoteName('context') . ' = ' . $db->quote($this->typeAlias))
+            ->whereIn($db->quoteName('item_id'), $itemIds, ParameterType::INTEGER)
+            ->group($db->quoteName('item_id')))->loadAssocList('item_id', 'maxo');
+        $query = $db->createQuery()->insert($db->quoteName('#__category_item_map'))
+            ->columns($db->quoteName(['context', 'item_id', 'category_id', 'ordering']));
+        $boundValues = [];
+
+        foreach ($itemIds as $i => $itemId) {
+            $keys                  = [':context' . $i, ':item' . $i, ':category' . $i, ':ordering' . $i];
+            $boundValues[$keys[0]] = $this->typeAlias;
+            $boundValues[$keys[1]] = (int) $itemId;
+            $boundValues[$keys[2]] = $catId;
+            $boundValues[$keys[3]] = ((int) ($max[$itemId] ?? 0)) + 1;
+
+            $query->values(implode(',', $keys))
+                ->bind($keys[0], $boundValues[$keys[0]], ParameterType::STRING)
+                ->bind($keys[1], $boundValues[$keys[1]], ParameterType::INTEGER)
+                ->bind($keys[2], $boundValues[$keys[2]], ParameterType::INTEGER)
+                ->bind($keys[3], $boundValues[$keys[3]], ParameterType::INTEGER);
+        }
+        $db->setQuery($query)->execute();
+    }
+
     /**
      * Remove category rows from mapping table.
      *
@@ -297,6 +454,10 @@ class SecondaryCategoriesHelper extends CMSHelper
      */
     public function getCurrentSecondaryCategoriesByItem(int $itemId): array
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return [];
+        }
+
         $db = $this->getDb();
 
         $query = $db->createQuery()
@@ -308,6 +469,45 @@ class SecondaryCategoriesHelper extends CMSHelper
             ->bind(':itemId', $itemId, ParameterType::INTEGER);
 
         return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
+    /**
+     * Get secondary category IDs for multiple items, keyed by item ID.
+     *
+     * @param   array  $itemIds  Item IDs.
+     *
+     * @return  array<int, array<int, int>>
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getSecondaryCategoriesForItems(array $itemIds): array
+    {
+        $itemIds = static::normalizeCategoryIds($itemIds);
+
+        if (!$itemIds) {
+            return [];
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
+            return array_fill_keys($itemIds, []);
+        }
+
+        $db   = $this->getDb();
+        $rows = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['item_id', 'category_id']))
+                ->from($db->quoteName('#__category_item_map'))
+                ->where($db->quoteName('context') . ' = ' . $db->quote($this->typeAlias))
+                ->whereIn($db->quoteName('item_id'), $itemIds, ParameterType::INTEGER)
+                ->order($db->quoteName(['item_id', 'ordering']))
+        )->loadAssocList();
+        $categories = array_fill_keys($itemIds, []);
+
+        foreach ($rows as $row) {
+            $categories[(int) $row['item_id']][] = (int) $row['category_id'];
+        }
+
+        return $categories;
     }
 
     /**
@@ -335,6 +535,10 @@ class SecondaryCategoriesHelper extends CMSHelper
             foreach (self::COUNTER_NAMES as $counterName) {
                 $counts[(int) $categoryId][$counterName] = 0;
             }
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
+            return $counts;
         }
 
         $query = $db->createQuery()
@@ -368,12 +572,13 @@ class SecondaryCategoriesHelper extends CMSHelper
      *
      * @param   integer|array  $categoryIds  Category id(s).
      * @param   integer        $levels       Descendant depth.
+     * @param   boolean        $includeSelf  Also return the given categories.
      *
      * @return  QueryInterface
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function getDescendantCategoryIdsQuery(int|array $categoryIds, int $levels = 1): QueryInterface
+    public function getDescendantCategoryIdsQuery(int|array $categoryIds, int $levels = 1, bool $includeSelf = false): QueryInterface
     {
         $db = $this->getDb();
 
@@ -384,8 +589,8 @@ class SecondaryCategoriesHelper extends CMSHelper
             ->from($db->quoteName('#__categories', 'sub'))
             ->innerJoin(
                 $db->quoteName('#__categories', 'parent'),
-                $db->quoteName('sub.lft') . ' > ' . $db->quoteName('parent.lft')
-                    . ' AND ' . $db->quoteName('sub.rgt') . ' < ' . $db->quoteName('parent.rgt')
+                $db->quoteName('sub.lft') . ($includeSelf ? ' >= ' : ' > ') . $db->quoteName('parent.lft')
+                    . ' AND ' . $db->quoteName('sub.lft') . ' < ' . $db->quoteName('parent.rgt')
             );
 
         if (empty($categoryIds)) {
@@ -419,43 +624,40 @@ class SecondaryCategoriesHelper extends CMSHelper
         $categoryIds = static::normalizeCategoryIds($categoryIds);
 
         $query = $db->createQuery()
-            ->select('DISTINCT ' . $db->quoteName('m.item_id'))
+            ->select((\count($categoryIds) > 1 || $includeSubcategories ? 'DISTINCT ' : '') . $db->quoteName('m.item_id'))
             ->from($db->quoteName('#__category_item_map', 'm'))
-            ->innerJoin(
-                $db->quoteName('#__categories', 'mapcat'),
-                $db->quoteName('mapcat.id') . ' = ' . $db->quoteName('m.category_id')
-            )
             ->where($db->quoteName('m.context') . ' = ' . $db->quote($this->typeAlias));
 
         if (empty($categoryIds)) {
             return $query->where('1 = 0');
         }
 
-        $categoryIdsSql = implode(',', $categoryIds);
-
-        if ($includeSubcategories) {
-            $descendantsQuery = $this->getDescendantCategoryIdsQuery($categoryIds, $levels);
-
-            $query->where(
-                '(' . $db->quoteName('m.category_id') . ' IN (' . $categoryIdsSql . ')'
-                    . ' OR ' . $db->quoteName('m.category_id') . ' IN (' . $descendantsQuery . ')' . ')'
-            );
-        } else {
-            $query->where($db->quoteName('m.category_id') . ' IN (' . $categoryIdsSql . ')');
+        if (!static::isEnabled($this->typeAlias)) {
+            return $query->where('1 = 0');
         }
+
+        $categoryIdList = $this->getCategoryIdList($categoryIds, $includeSubcategories, $levels);
+
+        if ($categoryIdList === '') {
+            return $query->where('1 = 0');
+        }
+
+        $query->where($db->quoteName('m.category_id') . ' IN (' . $categoryIdList . ')');
 
         $app = Factory::getApplication();
 
         if ($app->isClient('site')) {
+            $query->innerJoin($db->quoteName('#__categories', 'mapcat'), $db->quoteName('mapcat.id') . ' = ' . $db->quoteName('m.category_id'));
             $user = $app->getIdentity();
 
             $query->where($db->quoteName('mapcat.published') . ' = 1');
 
             if (!$user->authorise('core.admin')) {
-                $query->whereIn(
-                    $db->quoteName('mapcat.access'),
-                    $user->getAuthorisedViewLevels(),
-                    ParameterType::INTEGER
+                // This query is embedded as SQL in an outer query, so avoid
+                // query-local placeholders which would not be bound there.
+                $query->where(
+                    $db->quoteName('mapcat.access') . ' IN ('
+                    . implode(',', array_map('intval', $user->getAuthorisedViewLevels())) . ')'
                 );
             }
         }
@@ -491,6 +693,10 @@ class SecondaryCategoriesHelper extends CMSHelper
         }
 
         if (empty($itemIds)) {
+            return;
+        }
+
+        if (!static::isEnabled($this->typeAlias)) {
             return;
         }
 
@@ -567,6 +773,10 @@ class SecondaryCategoriesHelper extends CMSHelper
      */
     public function replaceMappings(int $itemId, array $catIds): void
     {
+        if (!static::isEnabled($this->typeAlias)) {
+            return;
+        }
+
         $db = $this->getDb();
 
         // Delete all existing mappings for this item

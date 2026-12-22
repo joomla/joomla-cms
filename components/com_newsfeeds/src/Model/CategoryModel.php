@@ -23,9 +23,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeeds Component Category Model
@@ -172,8 +170,8 @@ class CategoryModel extends ListModel
         if ($categoryId = (int) $this->getState('category.id')) {
             $helper = new SecondaryCategoriesHelper('com_newsfeeds.newsfeed');
 
-            $query->where($helper->buildCategoryMembershipCondition([$categoryId]))
-                ->whereIn($db->quoteName('c.access'), $groups);
+            $helper->applyCategoryMembershipFilter($query, '#__newsfeeds', [$categoryId], false, 1, 'a');
+            $query->whereIn($db->quoteName('c.access'), $groups);
         }
 
         // Filter by state
