@@ -184,6 +184,7 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
             }
         }
 
+
         // Collect extra contact information when this information is required
         if ($item && $item->params->get('show_contact_list')) {
             // Get Category Model data
@@ -309,10 +310,16 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
         // Add links to contacts
         if ($item->params->get('show_contact_list') && \count($contacts) > 1) {
             foreach ($contacts as &$contact) {
-                $contact->link = Route::_(RouteHelper::getContactRoute($contact->slug, $contact->catid, $contact->language));
+                $contact->link = Route::_(
+                    RouteHelper::getContactRoute($contact->slug, $contact->catid, $contact->language)
+                    . '&Itemid=' . $active->id
+                );
             }
 
-            $item->link = Route::_(RouteHelper::getContactRoute($item->slug, $item->catid, $item->language), false);
+            $item->link = Route::_(
+                RouteHelper::getContactRoute($item->slug, $item->catid, $item->language)
+                . '&Itemid=' . $active->id
+            );
         }
 
         // Process the content plugins.
