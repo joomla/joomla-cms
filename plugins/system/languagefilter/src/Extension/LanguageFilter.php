@@ -372,8 +372,10 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
                     $router->setTainted();
                 }
             } elseif ($this->params->get('remove_default_prefix', 0)) {
-                // We don't have a prefix for the default language, set lang to default language if it is not set
-                if (!$lang) {
+                // Defer bare homepage detection to setLanguageApplicationState() on the initial request parse.
+                $isInitialParse = \in_array([$this, 'setLanguageApplicationState'], $router->getRules()['parsepreprocess'] ?? [], true);
+
+                if (!$lang && ($path !== '' || !$isInitialParse)) {
                     $uri->setVar('lang', $this->default_lang);
                 }
             } elseif (!isset($this->sefs[$lang])) {
@@ -437,36 +439,58 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
         }
 
         if (!$lang_code) {
-            /**
-             * We don't know the language yet and want to discover it.
-             * If we remove the default prefix, call by POST or have nolangfilter set,
-             * we simply take the default language.
-             */
-            if (
-                $this->params->get('remove_default_prefix', 0)
-                || $this->getApplication()->getInput()->getMethod() === 'POST'
-                || $this->getApplication()->getInput()->get('nolangfilter', 0) == 1
-                || \count($this->getApplication()->getInput()->post) > 0
-                || \count($this->getApplication()->getInput()->files) > 0
-            ) {
+            $app                 = $this->getApplication();
+            $removeDefaultPrefix = (bool) $this->params->get('remove_default_prefix', 0);
+            $isPostOrNoFilter    = $app->getInput()->getMethod() === 'POST'
+                || $app->getInput()->get('nolangfilter', 0) == 1
+                || \count($app->getInput()->post) > 0
+                || \count($app->getInput()->files) > 0;
+            $isDetectionRedirect = false;
+
+            if ($isPostOrNoFilter) {
                 $lang_code = $this->default_lang;
             } else {
-                $lang_code = $this->getLanguageCookie();
+                $lang_code  = $this->getLanguageCookie();
+                $isBareHome = $uri->getPath() === '' && ($this->mode_sef || !$uri->hasVar('option'));
 
-                // No language code. Try using browser settings or default site language
-                if (!$lang_code && $this->params->get('detect_browser', 0) == 1) {
-                    $lang_code = LanguageHelper::detectLanguage();
+                if ($removeDefaultPrefix) {
+                    if ($lang_code) {
+                        // Stored preference keeps bare "/" on the default language (#43228).
+                        $lang_code = $this->default_lang;
+                    } elseif ($isBareHome && \count($this->lang_codes) > 1 && $this->params->get('detect_browser', 0) == 1) {
+                        $app->setHeader('Vary', 'Accept-Language', false);
+                        $detectedLang = LanguageHelper::detectLanguage();
+
+                        if ($detectedLang && isset($this->lang_codes[$detectedLang])) {
+                            $lang_code           = $detectedLang;
+                            $isDetectionRedirect = $lang_code !== $this->default_lang;
+                        }
+                    }
+                } elseif (!$lang_code && \count($this->lang_codes) > 1 && $this->params->get('detect_browser', 0) == 1) {
+                    if ($isBareHome) {
+                        $app->setHeader('Vary', 'Accept-Language', false);
+                    }
+
+                    $detectedLang = LanguageHelper::detectLanguage();
+
+                    if ($detectedLang && isset($this->lang_codes[$detectedLang])) {
+                        $lang_code           = $detectedLang;
+                        $isDetectionRedirect = true;
+                    }
                 }
 
-                if (!$lang_code) {
+                if (!$lang_code || !isset($this->lang_codes[$lang_code])) {
                     $lang_code = $this->default_lang;
                 }
 
-                if (!$this->params->get('remove_default_prefix', 0) && $uri->getPath() == '') {
+                if (
+                    $uri->getPath() == ''
+                    && (!$removeDefaultPrefix || ($isDetectionRedirect && $lang_code !== $this->default_lang))
+                ) {
                     if ($this->mode_sef) {
                         $path = $this->lang_codes[$lang_code]->sef . '/' . $uri->getPath();
 
-                        if (!$this->getApplication()->get('sef_rewrite')) {
+                        if (!$app->get('sef_rewrite')) {
                             $path = 'index.php/' . $path;
                         }
 
@@ -475,17 +499,18 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
                         $uri->setPath('index.php');
                         $uri->setVar('lang', $this->lang_codes[$lang_code]->sef);
                     }
-                    $redirectHttpCode = 301;
+
+                    $redirectHttpCode = $isDetectionRedirect ? 302 : 301;
                     $redirectUri      = $uri->base() . $uri->toString(['path', 'query', 'fragment']);
 
                     // We cannot cache this redirect in browser. 301 is cacheable by default so we need to force to not cache it in browsers.
-                    $this->getApplication()->setHeader('Expires', 'Wed, 17 Aug 2005 00:00:00 GMT', true);
-                    $this->getApplication()->setHeader('Last-Modified', gmdate('D, d M Y H:i:s') . ' GMT', true);
-                    $this->getApplication()->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate', false);
-                    $this->getApplication()->sendHeaders();
+                    $app->setHeader('Expires', 'Wed, 17 Aug 2005 00:00:00 GMT', true);
+                    $app->setHeader('Last-Modified', gmdate('D, d M Y H:i:s') . ' GMT', true);
+                    $app->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate', false);
+                    $app->sendHeaders();
 
                     // Redirect to language.
-                    $this->getApplication()->redirect($redirectUri, $redirectHttpCode);
+                    $app->redirect($redirectUri, $redirectHttpCode);
                 }
             }
         }
