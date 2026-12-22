@@ -101,15 +101,26 @@ if (sidebar && !sidebar.getAttribute('data-hidden')) {
         link.classList.add('mm-active');
 
         // Auto Expand Levels
-        if (!link.parentNode.classList.contains('parent')) {
-          let tempParent = link.parentNode;
+        // The dashboard link is wrapped in a span, so walk up from the closest
+        // parent item instead of assuming the link's parent is the list item.
+        let parentItem = link.closest('li.parent');
 
-          while (tempParent && !tempParent.classList.contains('metismenu')) {
-            tempParent.parentNode.classList.add('mm-active');
-            tempParent.classList.add('mm-show');
+        while (parentItem) {
+          parentItem.classList.add('mm-active');
 
-            tempParent = tempParent.parentNode.closest('ul');
+          const subMenu = parentItem.querySelector(':scope > ul');
+
+          if (subMenu) {
+            subMenu.classList.add('mm-show');
           }
+
+          const trigger = parentItem.querySelector(':scope > a');
+
+          if (trigger) {
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+
+          parentItem = parentItem.parentElement.closest('li.parent');
         }
       }
     });
