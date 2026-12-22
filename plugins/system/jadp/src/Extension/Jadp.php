@@ -7,7 +7,7 @@
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-namespace Joomla\Plugin\System\JADP\Extension;
+namespace Joomla\Plugin\System\Jadp\Extension;
 
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\BeforeCompileHeadEvent;
@@ -26,7 +26,7 @@ use Joomla\Event\SubscriberInterface;
  *
  * @since  __DEPLOY_VERSION__
  */
-final class JADP extends CMSPlugin implements SubscriberInterface
+final class Jadp extends CMSPlugin implements SubscriberInterface
 {
     /**
      * Returns the events this plugin subscribes to.
