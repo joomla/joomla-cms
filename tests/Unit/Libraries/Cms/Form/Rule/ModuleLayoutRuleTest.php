@@ -36,6 +36,13 @@ class ModuleLayoutRuleTest extends UnitTestCase
 			validate="modulelayout"
 		/>');
 
+        $required = new \SimpleXMLElement('<field
+			name="unittest"
+			type="text"
+			validate="modulelayout"
+			required="true"
+		/>');
+
         return [
             [true, $xml, 'abc'],
             [true, $xml, 'abc-def'],
@@ -58,7 +65,10 @@ class ModuleLayoutRuleTest extends UnitTestCase
             [true, $xml, 'abc.def-ghi.jkl'],
             [true, $xml, '-abc'],
             [true, $xml, '_:abc'],
-            [false, $xml, ''],
+            // A module without a layout uses its default layout, so an empty value is valid unless one is required
+            [true, $xml, ''],
+            [false, $required, ''],
+            [true, $required, 'abc'],
             [false, $xml, '.abc'],
             [false, $xml, 'abc def'],
             [false, $xml, 'pre fix:abc'],
