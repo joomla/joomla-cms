@@ -14,6 +14,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\Component\Finder\Administrator\Indexer\Query;
 use Joomla\Database\ParameterType;
+use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -26,6 +27,70 @@ use Joomla\Database\ParameterType;
  */
 class FinderHelper
 {
+    /**
+     * Find the first positive indexed match in a result description.
+     *
+     * @param   string  $description  The text used to display the result.
+     * @param   Query   $query        The parsed search query.
+     *
+     * @return  array{int, int}|null  The character offset and length, or null if no term is visible.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function findSnippetMatch(string $description, Query $query): ?array
+    {
+        $terms = [];
+
+        foreach ($query->included as $token) {
+            $terms += $token->matches;
+        }
+
+        $offset = null;
+        $length = 0;
+
+        foreach (array_keys($terms) as $term) {
+            if ($term === '') {
+                continue;
+            }
+
+            // Preserve a phrase as one match, allowing different whitespace in the description.
+            $phrase = preg_split('/\s+/u', (string) $term, -1, PREG_SPLIT_NO_EMPTY);
+
+            if (!$phrase) {
+                continue;
+            }
+
+            $phrase = implode('\s+', array_map(
+                static fn ($word) => str_replace("'", '[\x{27}\x{2018}\x{2019}]', preg_quote($word, '~')),
+                $phrase
+            ));
+
+            // Finder keeps internal hyphens and apostrophes, and separators next to digits.
+            // Match a whole indexed term first; otherwise skip the compound instead of matching inside it.
+            $word    = '[\p{L}\p{M}\p{N}]';
+            $join    = '(?:[\x{27}\x{2018}\x{2019}-]++|(?<=\p{N})[.,+]++|[.,+]++(?=\p{N}))';
+            $pattern = '~</?[a-z][^>]*>(*SKIP)(*F)|(?<!' . $word . ')' . $phrase
+                . '(?!' . $word . '|' . $join . $word . ')|(?<!' . $word . ')'
+                . $word . '++(?:' . $join . $word . '++)++(*SKIP)(*F)~iu';
+
+            if (preg_match($pattern, $description, $match, PREG_OFFSET_CAPTURE) !== 1) {
+                continue;
+            }
+
+            [$text, $position] = $match[0];
+
+            if ($offset === null || $position < $offset || ($position === $offset && \strlen($text) > $length)) {
+                $offset = $position;
+                $length = \strlen($text);
+            }
+        }
+
+        return $offset === null ? null : [
+            StringHelper::strlen(substr($description, 0, $offset)),
+            StringHelper::strlen(substr($description, $offset, $length)),
+        ];
+    }
+
     /**
      * Method to log searches to the database
      *
