@@ -32,9 +32,7 @@ use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Utilities\ArrayHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Controller for single contact view
@@ -108,6 +106,10 @@ class ContactController extends FormController implements UserFactoryAwareInterf
             $this->setMessage($model->getError(), 'error');
 
             return false;
+        }
+
+        if (!$contact->params->get('access-view', false)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         // Get item params, take menu parameters into account if necessary
