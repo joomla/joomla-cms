@@ -294,7 +294,8 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
 
             /*
              * If user is already on edit profile screen or view privacy article
-             * or press update/apply button, or logout, do nothing to avoid infinite redirect
+             * or press update/apply button, or logout, or is on a Multi-factor Authentication page,
+             * do nothing to avoid infinite redirect
              */
             $allowedUserTasks = [
                 'profile.save', 'profile.apply', 'user.logout', 'user.menulogout',
@@ -310,7 +311,7 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
                 ($option == 'com_users' && $isAllowedUserTask)
                 || ($option == 'com_content' && $view == 'article' && $id == $privacyArticleId)
                 || ($option == 'com_users' && $view == 'profile' && $layout == 'edit')
-                || ($option == 'com_users' && $view == 'captive')
+                || ($option == 'com_users' && \in_array($view, ['captive', 'methods', 'method']))
             ) {
                 return;
             }
