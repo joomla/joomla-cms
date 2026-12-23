@@ -1409,6 +1409,12 @@ class Nested extends Table
 
             // Validate arguments
             if (\is_array($idArray) && \is_array($lftArray) && \count($idArray) == \count($lftArray)) {
+                // Lock the table for writing, the tree is inconsistent until it is rebuilt.
+                if (!$this->_lock()) {
+                    // Error message set in lock method.
+                    return false;
+                }
+
                 for ($i = 0, $count = \count($idArray); $i < $count; $i++) {
                     // Do an update to change the lft values in the table for each id
                     $query->clear()
@@ -1423,7 +1429,12 @@ class Nested extends Table
                     }
                 }
 
-                return $this->rebuild();
+                $result = $this->rebuild();
+
+                // Unlock the table for writing.
+                $this->_unlock();
+
+                return $result;
             }
 
             return false;
