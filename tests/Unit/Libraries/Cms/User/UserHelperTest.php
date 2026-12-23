@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * @package     Joomla.UnitTest
  * @subpackage  User
- * @since       __DEPLOY_VERSION__
+ * @since       6.3.0
  */
 class UserHelperTest extends UnitTestCase
 {
@@ -29,7 +29,7 @@ class UserHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('destroyUserSessions() does nothing for the guest user id')]
     public function testDestroyUserSessionsForGuest()

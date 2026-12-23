@@ -11,6 +11,7 @@
 namespace Joomla\Component\Finder\Administrator\Service\HTML;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 use Joomla\Component\Finder\Administrator\Indexer\Query as IndexerQuery;
@@ -60,14 +61,14 @@ class Query
 
         // Process the start date.
         if ($query->date1) {
-            $date          = Factory::getDate($query->date1)->format(Text::_('DATE_FORMAT_LC'));
+            $date          = HTMLHelper::date($query->date1, Text::_('DATE_FORMAT_LC'), false, true);
             $datecondition = Text::_('COM_FINDER_QUERY_DATE_CONDITION_' . strtoupper($query->when1));
             $parts[]       = '<span class="query-start-date">' . Text::sprintf('COM_FINDER_QUERY_START_DATE', $datecondition, $date) . '</span>';
         }
 
         // Process the end date.
         if ($query->date2) {
-            $date          = Factory::getDate($query->date2)->format(Text::_('DATE_FORMAT_LC'));
+            $date          = HTMLHelper::date($query->date2, Text::_('DATE_FORMAT_LC'), false, true);
             $datecondition = Text::_('COM_FINDER_QUERY_DATE_CONDITION_' . strtoupper($query->when2));
             $parts[]       = '<span class="query-end-date">' . Text::sprintf('COM_FINDER_QUERY_END_DATE', $datecondition, $date) . '</span>';
         }
