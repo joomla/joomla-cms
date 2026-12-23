@@ -455,7 +455,9 @@ class Filter
             // Open the widget.
             $html .= '<ul id="finder-filter-select-dates">';
 
-            // Start date filter.
+            // Start date filter. A date from the search terms must not be submitted again as a filter.
+            $date1            = $idxQuery->dateFromInput ? '' : $idxQuery->date1;
+            $when1            = $idxQuery->dateFromInput ? '' : $idxQuery->when1;
             $attribs['class'] = 'input-medium';
             $html .= '<li class="filter-date float-start' . $classSuffix . '">';
             $html .= '<label for="filter_date1" class="hasTooltip" title ="' . Text::_('COM_FINDER_FILTER_DATE1_DESC') . '">';
@@ -472,10 +474,10 @@ class Filter
                 'class="inputbox filter-date-operator advancedSelect form-select w-auto mb-2"',
                 'value',
                 'text',
-                $idxQuery->when1,
+                $when1,
                 'finder-filter-w1'
             );
-            $html .= HTMLHelper::_('calendar', $idxQuery->date1, 'd1', 'filter_date1', '%Y-%m-%d', $attribs);
+            $html .= HTMLHelper::_('calendar', $date1, 'd1', 'filter_date1', '%Y-%m-%d', $attribs);
             $html .= '</li>';
 
             // End date filter.
