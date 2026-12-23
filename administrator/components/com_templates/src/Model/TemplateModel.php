@@ -1748,16 +1748,33 @@ class TemplateModel extends FormModel
      *
      * @since   3.2
      */
-    public function copyFile($newName, $location, $file)
+    public function copyFile($newName, $location, $file, $destinationIsMedia = 0)
     {
         if ($this->getTemplate()) {
-            $app          = Factory::getApplication();
-            $relPath      = base64_decode($file);
+            $app      = Factory::getApplication();
+            $relPath  = ltrim(base64_decode($file), '/\\');
+            $location = trim($location, '/\\');
+
             $explodeArray = explode('.', $relPath);
             $ext          = end($explodeArray);
-            $path         = $this->getBasePath();
-            $sourcePath   = Path::check($path . $relPath);
-            $newPath      = Path::check($path . $location . '/' . $newName . '.' . $ext);
+
+            // The source path uses the existing request context.
+            $sourcePath = Path::check(rtrim($this->getBasePath(), '/\\') . '/' . $relPath);
+
+            // Construct the destination base path independently.
+            $clientFolder = $this->template->client_id === 0 ? 'site' : 'administrator';
+
+            if ($destinationIsMedia) {
+                $destinationBasePath = JPATH_ROOT . '/media/templates/' . $clientFolder . '/' . $this->template->element;
+            } else {
+                $destinationBasePath = JPATH_ROOT . '/'
+                    . ($this->template->client_id === 0 ? '' : 'administrator/')
+                    . 'templates/' . $this->template->element;
+            }
+
+            $newPath = Path::check(
+                rtrim($destinationBasePath, '/\\') . '/' . $location . '/' . $newName . '.' . $ext
+            );
 
             if (file_exists($newPath)) {
                 $app->enqueueMessage(Text::_('COM_TEMPLATES_FILE_EXISTS'), 'error');
