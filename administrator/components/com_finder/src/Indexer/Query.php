@@ -197,6 +197,14 @@ class Query
     public $when2;
 
     /**
+     * True when the start date comes from a condition in the search terms, e.g. "before:2009-10-21".
+     *
+     * @var    boolean
+     * @since  __DEPLOY_VERSION__
+     */
+    public $dateFromInput = false;
+
+    /**
      * Match search terms exactly or with a LIKE scheme
      *
      * @var    string
@@ -356,8 +364,8 @@ class Query
             $uri->setVar('q', $this->input);
         }
 
-        // Add the start date if present.
-        if (!empty($this->date1)) {
+        // Add the start date if present. A date from the search terms is already part of the input string.
+        if (!empty($this->date1) && !$this->dateFromInput) {
             $uri->setVar('d1', $this->date1);
         }
 
@@ -367,7 +375,7 @@ class Query
         }
 
         // Add the start date modifier if present.
-        if (!empty($this->when1)) {
+        if (!empty($this->when1) && !$this->dateFromInput) {
             $uri->setVar('w1', $this->when1);
         }
 
@@ -834,8 +842,9 @@ class Query
                         // Check if the date was parsed successfully.
                         if ($date->toUnix() !== null) {
                             // Set the date filter.
-                            $this->date1 = $date->toSql();
-                            $this->when1 = \in_array($modifier, $whens, true) ? $modifier : 'before';
+                            $this->date1         = $date->toSql();
+                            $this->when1         = \in_array($modifier, $whens, true) ? $modifier : 'before';
+                            $this->dateFromInput = true;
                         }
 
                         break;
