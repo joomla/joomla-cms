@@ -166,7 +166,8 @@ describe('Test in backend that the content history list', () => {
 
     // Move the article to the second category and delete the first one
     cy.get('@currentId').then((currentId) => cy.task('queryDB', `UPDATE #__content SET catid = ${currentId} WHERE title = 'Test article versions'`));
-    cy.db_deleteCategory({ title: 'Test deleted category' });
+    // Delete by id, because db_deleteCategory also deletes the second category on PostgreSQL
+    cy.get('@deletedId').then((deletedId) => cy.task('queryDB', `DELETE FROM #__categories WHERE id = ${deletedId}`));
 
     cy.get('@article').then((article) => {
       cy.task('queryDB', `SELECT version_id FROM #__history WHERE item_id = 'com_content.article.${article.id}'`).then((versions) => {
@@ -176,7 +177,7 @@ describe('Test in backend that the content history list', () => {
     cy.checkForSystemMessage('Prior version restored.');
 
     cy.get('@currentId').then((currentId) => {
-      cy.task('queryDB', "SELECT catid FROM #__content WHERE title = 'Test article versions'").its('0.catid').should('equal', currentId);
+      cy.task('queryDB', `SELECT id FROM #__content WHERE title = 'Test article versions' AND catid = ${currentId}`).should('have.length', 1);
     });
     // No category with the id of the deleted category as title is created
     cy.get('@deletedId').then((deletedId) => {
