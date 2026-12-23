@@ -89,7 +89,7 @@ class AdministratorService
             }
 
             if ($items) {
-                $languages         = LanguageHelper::getContentLanguages([0, 1]);
+                $languages         = LanguageHelper::getContentLanguages([0, 1], false);
                 $content_languages = array_column($languages, 'lang_code');
 
                 foreach ($items as &$item) {
