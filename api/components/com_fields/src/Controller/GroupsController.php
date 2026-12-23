@@ -75,7 +75,7 @@ class GroupsController extends ApiController
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     protected function preprocessSaveData(array $data): array
     {

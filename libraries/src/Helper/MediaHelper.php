@@ -266,7 +266,7 @@ class MediaHelper
      *
      * @return  string  The sanitized file name, never empty
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public static function sanitizeFileName(string $fileName, ?Registry $params = null): string
     {
@@ -336,7 +336,7 @@ class MediaHelper
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     private static function transliterateFileName(string $value): string
     {
