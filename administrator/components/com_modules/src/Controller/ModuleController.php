@@ -306,14 +306,10 @@ class ModuleController extends FormController
         }
 
         $orders2 = [];
-        $current = 0;
+        $shift   = -1;
 
-        // Get the ordering of the edited module. It stays 0 when the module is new or is moved to another position.
-        foreach ($orders as $order) {
-            if ((int) $order->id === (int) $moduleId) {
-                $current = (int) $order->ordering;
-            }
-        }
+        // The ordering of the edited module. It is 0 when the module is new, has no ordering or is moved to another position.
+        $current = (int) (array_column($orders, 'ordering', 'id')[(int) $moduleId] ?? 0);
 
         if (\count($orders)) {
             foreach ($orders as $order) {
@@ -325,10 +321,15 @@ class ModuleController extends FormController
                 $ord   = $orders2[$order->position];
                 $title = Text::sprintf('COM_MODULES_OPTION_ORDER_POSITION', $ord, htmlspecialchars($order->title, ENT_QUOTES, 'UTF-8'));
 
-                // Use the real ordering, so the edited module keeps its place when it is saved without changes.
-                // The number in the list is used when an ordering is not set or is the same as the one of the edited module.
-                $isCurrent = (int) $order->id === (int) $moduleId;
-                $value     = !$current || !(int) $order->ordering || (!$isCurrent && (int) $order->ordering === $current) ? $ord : (int) $order->ordering;
+                // The edited module keeps its ordering. Every other place gets an ordering just before or after the module listed there.
+                if (!$current) {
+                    $value = $ord;
+                } elseif ((int) $order->id === (int) $moduleId) {
+                    $value = $current;
+                    $shift = 1;
+                } else {
+                    $value = max(1, (int) $order->ordering + $shift);
+                }
 
                 $html[] = $order->position . ',' . $value . ',' . $title;
             }

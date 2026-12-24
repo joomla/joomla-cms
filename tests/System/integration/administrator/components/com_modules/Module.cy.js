@@ -28,17 +28,44 @@ describe('Test in backend that the module form', () => {
     });
   });
 
-  it('keeps the ordering when a module is saved without changes', () => {
+  it('keeps the ordering when a module is saved', () => {
     cy.db_createModule({ title: 'Test module first', module: 'mod_custom', position: 'test-ordering', ordering: 2 });
     cy.db_createModule({ title: 'Test module second', module: 'mod_custom', position: 'test-ordering', ordering: 3 });
     cy.db_createModule({ title: 'Test module third', module: 'mod_custom', position: 'test-ordering', ordering: 4 }).then((id) => {
       cy.visit(`/administrator/index.php?option=com_modules&task=module.edit&id=${id}`);
       // The list is loaded with an AJAX request
       cy.get('joomla-field-module-order select').should('exist');
+      cy.get('#jform_title').clear().type('Test module third edited');
       cy.clickToolbarButton('Save & Close');
 
       cy.checkForSystemMessage('Module saved');
       cy.task('queryDB', `SELECT title FROM #__modules WHERE id = ${id} AND ordering = 4`).should('have.length', 1);
+    });
+  });
+
+  it('can move the last module to the first place', () => {
+    cy.db_createModule({ title: 'Test module first', module: 'mod_custom', position: 'test-ordering', ordering: 2 });
+    cy.db_createModule({ title: 'Test module second', module: 'mod_custom', position: 'test-ordering', ordering: 3 });
+    cy.db_createModule({ title: 'Test module third', module: 'mod_custom', position: 'test-ordering', ordering: 4 }).then((id) => {
+      cy.visit(`/administrator/index.php?option=com_modules&task=module.edit&id=${id}`);
+      cy.get('joomla-field-module-order select').select(0);
+      cy.clickToolbarButton('Save & Close');
+
+      cy.checkForSystemMessage('Module saved');
+      cy.task('queryDB', `SELECT title FROM #__modules WHERE id = ${id} AND ordering < 2`).should('have.length', 1);
+    });
+  });
+
+  it('can move the first module to the second place', () => {
+    cy.db_createModule({ title: 'Test module second', module: 'mod_custom', position: 'test-ordering', ordering: 3 });
+    cy.db_createModule({ title: 'Test module third', module: 'mod_custom', position: 'test-ordering', ordering: 4 });
+    cy.db_createModule({ title: 'Test module first', module: 'mod_custom', position: 'test-ordering', ordering: 2 }).then((id) => {
+      cy.visit(`/administrator/index.php?option=com_modules&task=module.edit&id=${id}`);
+      cy.get('joomla-field-module-order select').select(1);
+      cy.clickToolbarButton('Save & Close');
+
+      cy.checkForSystemMessage('Module saved');
+      cy.task('queryDB', `SELECT title FROM #__modules WHERE id = ${id} AND ordering > 3`).should('have.length', 1);
     });
   });
 
@@ -55,18 +82,16 @@ describe('Test in backend that the module form', () => {
     });
   });
 
-  it('can move a module when all modules have the same ordering', () => {
-    cy.db_createModule({ title: 'Test module other', module: 'mod_custom', position: 'test-ordering', ordering: 1 });
-    cy.db_createModule({ title: 'Test module another', module: 'mod_custom', position: 'test-ordering', ordering: 1 });
-    cy.db_createModule({ title: 'Test module moved', module: 'mod_custom', position: 'test-ordering', ordering: 1 }).then((id) => {
+  it('can move a module behind other modules with the same ordering', () => {
+    cy.db_createModule({ title: 'Test module second', module: 'mod_custom', position: 'test-ordering', ordering: 2 });
+    cy.db_createModule({ title: 'Test module third', module: 'mod_custom', position: 'test-ordering', ordering: 2 });
+    cy.db_createModule({ title: 'Test module first', module: 'mod_custom', position: 'test-ordering', ordering: 1 }).then((id) => {
       cy.visit(`/administrator/index.php?option=com_modules&task=module.edit&id=${id}`);
-      // The database decides which module is listed first, so select the last one of the other modules
-      cy.get('joomla-field-module-order option').not(':contains("Test module moved")').last()
-        .then((option) => cy.get('joomla-field-module-order select').select(option.index()));
+      cy.get('joomla-field-module-order select').select(2);
       cy.clickToolbarButton('Save & Close');
 
       cy.checkForSystemMessage('Module saved');
-      cy.task('queryDB', `SELECT title FROM #__modules WHERE id = ${id} AND ordering > 1`).should('have.length', 1);
+      cy.task('queryDB', `SELECT title FROM #__modules WHERE id = ${id} AND ordering > 2`).should('have.length', 1);
     });
   });
 });
