@@ -21,9 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Script file of Joomla CMS
@@ -442,6 +440,10 @@ class JoomlaInstallerScript
             '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-08-09.sql',
             '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-08-10.sql',
             '/administrator/components/com_admin/sql/updates/mysql/6.2.0-2026-09-15.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.1-2026-10-22.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.1-2026-11-07.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.2.1-2026-11-13.sql',
+            '/administrator/components/com_admin/sql/updates/mysql/6.3.0-2026-11-06.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2024-08-11.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-03-25.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.0.0-2025-05-20.sql',
@@ -469,6 +471,10 @@ class JoomlaInstallerScript
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-09.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-08-10.sql',
             '/administrator/components/com_admin/sql/updates/postgresql/6.2.0-2026-09-15.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.1-2026-10-22.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.1-2026-11-07.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.2.1-2026-11-13.sql',
+            '/administrator/components/com_admin/sql/updates/postgresql/6.3.0-2026-11-06.sql',
             '/libraries/src/Encrypt/AES/Mcrypt.php',
             '/libraries/vendor/altcha-org/altcha/src/BaseChallengeOptions.php',
             '/libraries/vendor/altcha-org/altcha/src/ChallengeOptions.php',

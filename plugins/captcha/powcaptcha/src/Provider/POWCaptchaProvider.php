@@ -24,6 +24,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Registry\Registry;
 
+\defined('_JEXEC') or die;
+
 /**
  * Class POWCaptchaProvider
  *

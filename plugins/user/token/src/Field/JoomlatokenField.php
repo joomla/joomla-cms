@@ -13,9 +13,7 @@ namespace Joomla\Plugin\User\Token\Field;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\TextField;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomlatoken field class
@@ -110,6 +108,7 @@ class JoomlatokenField extends TextField
 
         // NO site secret? You monster!
         if (empty($siteSecret)) {
+            \Joomla\CMS\Log\Log::add('No site secret configured in configuration.php.', \Joomla\CMS\Log\Log::ERROR, 'security');
             return '';
         }
 
