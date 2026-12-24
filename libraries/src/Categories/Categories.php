@@ -12,11 +12,13 @@ namespace Joomla\CMS\Categories;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\SecondaryCategoriesHelper;
 use Joomla\CMS\Language\Multilanguage;
+use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\DatabaseNotFoundException;
 use Joomla\Database\ParameterType;
+use Joomla\Database\QueryInterface;
 
 \defined('_JEXEC') or die;
 
@@ -334,41 +336,68 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
 
         $query->order($db->quoteName('c.lft'));
 
-        // Note: s for selected id
+        $query->from($db->quoteName('#__categories', 'c'));
+
         if ($id !== 'root') {
-            // Get the selected category
-            $query->from($db->quoteName('#__categories', 's'))
-                ->where($db->quoteName('s.id') . ' = :id')
-                ->bind(':id', $id, ParameterType::INTEGER);
+            $pathIds     = [];
+            $selected    = null;
+            $parentId    = $id;
+            $parentQuery = $db->createQuery()
+                ->select($db->quoteName(['parent_id', 'lft', 'rgt']))
+                ->from($db->quoteName('#__categories'))
+                ->where($db->quoteName('id') . ' = :parentId')
+                ->bind(':parentId', $parentId, ParameterType::INTEGER);
 
-            if ($app->isClient('site') && Multilanguage::isEnabled()) {
-                // For the most part, we use c.lft column, which index is properly used instead of c.rgt
-                $query->join(
-                    'INNER',
-                    $db->quoteName('#__categories', 'c'),
-                    '(' . $db->quoteName('s.lft') . ' < ' . $db->quoteName('c.lft')
-                    . ' AND ' . $db->quoteName('c.lft') . ' < ' . $db->quoteName('s.rgt')
-                    . ' AND ' . $db->quoteName('c.language')
-                    . ' IN (' . implode(',', $query->bindArray([Factory::getLanguage()->getTag(), '*'], ParameterType::STRING)) . '))'
-                    . ' OR (' . $db->quoteName('c.lft') . ' <= ' . $db->quoteName('s.lft')
-                    . ' AND ' . $db->quoteName('s.rgt') . ' <= ' . $db->quoteName('c.rgt') . ')'
-                );
+            while ($parentId > 0 && !\in_array($parentId, $pathIds, true)) {
+                $pathCategory = $db->setQuery($parentQuery)->loadObject();
+
+                if ($pathCategory === null) {
+                    break;
+                }
+
+                $selected ??= $pathCategory;
+                $pathIds[]  = $parentId;
+                $parentId   = (int) $pathCategory->parent_id;
+            }
+
+            if ($selected === null) {
+                $query->where('1 = 0');
             } else {
-                $query->join(
-                    'INNER',
-                    $db->quoteName('#__categories', 'c'),
-                    '(' . $db->quoteName('s.lft') . ' <= ' . $db->quoteName('c.lft')
-                    . ' AND ' . $db->quoteName('c.lft') . ' < ' . $db->quoteName('s.rgt') . ')'
-                    . ' OR (' . $db->quoteName('c.lft') . ' < ' . $db->quoteName('s.lft')
-                    . ' AND ' . $db->quoteName('s.rgt') . ' < ' . $db->quoteName('c.rgt') . ')'
-                );
-            }
-        } else {
-            $query->from($db->quoteName('#__categories', 'c'));
+                $selectedLft = (int) $selected->lft;
+                $selectedRgt = (int) $selected->rgt;
+                $descendants = $db->quoteName('c.lft') . ' > :selectedLft AND ' . $db->quoteName('c.lft') . ' < :selectedRgt';
 
-            if ($app->isClient('site') && Multilanguage::isEnabled()) {
-                $query->whereIn($db->quoteName('c.language'), [Factory::getLanguage()->getTag(), '*'], ParameterType::STRING);
+                if ($app->isClient('site') && Multilanguage::isEnabled()) {
+                    $descendants .= ' AND ' . $db->quoteName('c.language')
+                        . ' IN (' . implode(',', $query->bindArray([$app->getLanguage()->getTag(), '*'], ParameterType::STRING)) . ')';
+                }
+
+                // Known bounds and the path as id list keep the query index driven, a self join on lft/rgt scans the whole table
+                $query->where(
+                    '((' . $descendants . ') OR ' . $db->quoteName('c.id')
+                    . ' IN (' . implode(',', $query->bindArray($pathIds, ParameterType::INTEGER)) . '))'
+                )
+                    ->bind(':selectedLft', $selectedLft, ParameterType::INTEGER)
+                    ->bind(':selectedRgt', $selectedRgt, ParameterType::INTEGER);
             }
+        } elseif ($app->isClient('site') && Multilanguage::isEnabled()) {
+            $query->whereIn($db->quoteName('c.language'), [Factory::getLanguage()->getTag(), '*'], ParameterType::STRING);
+        }
+
+        // Note: i for item
+        if ($this->_options['countItems'] == 1) {
+            $subQuery = $db->createQuery()
+                ->select('COUNT(' . $db->quoteName($db->escape('i.' . $this->_key)) . ')')
+                ->from($db->quoteName($db->escape($this->_table), 'i'))
+                ->where($db->quoteName($db->escape('i.' . $this->_field)) . ' = ' . $db->quoteName('c.id'));
+
+            $itemConditions = $this->getItemCountConditions($db, $query, $user);
+
+            if ($itemConditions) {
+                $subQuery->where($itemConditions);
+            }
+
+            $query->select('(' . $subQuery . ') AS ' . $db->quoteName('numitems'));
         }
 
         // Get the results
@@ -376,67 +405,8 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
         $results        = $db->loadObjectList('id');
         $childrenLoaded = false;
 
-        if ($this->_options['countItems'] == 1 && \count($results)) {
-            // Count the items of the loaded categories with two grouped queries
-            // instead of two correlated COUNT(*) subqueries per category row.
-            // The grouped queries use exactly the same item conditions (access,
-            // published state, publish dates, language) as the subqueries they
-            // replace, so the numbers are identical. Categories without any
-            // items get 0, as before.
-            $categoryIds = implode(',', array_map('intval', array_keys($results)));
-
-            $applyItemConditions = function ($countQuery) use ($db, $user) {
-                if ($this->_accessfield && $this->_options['accessOnItems']) {
-                    $countQuery->where($db->quoteName($db->escape('i.' . $this->_accessfield)) . ' IN (' . implode(',', array_map('intval', $user->getAuthorisedViewLevels())) . ')');
-                }
-
-                if ($this->_options['published'] == 1) {
-                    $countQuery->where($db->quoteName($db->escape('i.' . $this->_statefield)) . ' = 1');
-
-                    if (isset($this->_options['check_dates']) && $this->_options['check_dates']) {
-                        $nullDate = $db->quote($db->getNullDate());
-                        $nowDate  = $db->quote(Factory::getDate()->toSql());
-
-                        $countQuery->where('(' . $db->quoteName('i.publish_up') . ' IS NULL OR ' . $db->quoteName('i.publish_up') . ' = ' . $nullDate . ' OR ' . $db->quoteName('i.publish_up') . ' <= ' . $nowDate . ')')
-                            ->where('(' . $db->quoteName('i.publish_down') . ' IS NULL OR ' . $db->quoteName('i.publish_down') . ' = ' . $nullDate . ' OR ' . $db->quoteName('i.publish_down') . ' >= ' . $nowDate . ')');
-                    }
-                }
-
-                if ($this->_options['currentlang'] !== 0) {
-                    $countQuery->where($db->quoteName('i.language') . ' IN (' . $db->quote($this->_options['currentlang']) . ',' . $db->quote('*') . ')');
-                }
-            };
-
-            // Items whose primary category is one of the loaded categories.
-            $primaryQuery = $db->createQuery()
-                ->select($db->quoteName($db->escape('i.' . $this->_field), 'category_id') . ', COUNT(*) AS ' . $db->quoteName('item_count'))
-                ->from($db->quoteName($db->escape($this->_table), 'i'))
-                ->where($db->quoteName($db->escape('i.' . $this->_field)) . ' IN (' . $categoryIds . ')')
-                ->group($db->quoteName($db->escape('i.' . $this->_field)));
-            $applyItemConditions($primaryQuery);
-            $primaryCounts = $db->setQuery($primaryQuery)->loadAssocList('category_id', 'item_count');
-
-            $secondaryCounts = [];
-            $context         = $this->getCategoryMappingContext();
-
-            if ($context !== null && SecondaryCategoriesHelper::isEnabled($context)) {
-                // Items secondarily mapped to one of the loaded categories,
-                // excluding items whose primary category is that same category.
-                $mappedQuery = $db->createQuery()
-                    ->select($db->quoteName('m.category_id', 'category_id') . ', COUNT(*) AS ' . $db->quoteName('item_count'))
-                    ->from($db->quoteName('#__category_item_map', 'm'))
-                    ->innerJoin($db->quoteName($db->escape($this->_table), 'i'), $db->quoteName('i.' . $this->_key) . ' = ' . $db->quoteName('m.item_id'))
-                    ->where($db->quoteName('m.context') . ' = ' . $db->quote($context))
-                    ->where($db->quoteName('m.category_id') . ' IN (' . $categoryIds . ')')
-                    ->where($db->quoteName('i.' . $this->_field) . ' <> ' . $db->quoteName('m.category_id'))
-                    ->group($db->quoteName('m.category_id'));
-                $applyItemConditions($mappedQuery);
-                $secondaryCounts = $db->setQuery($mappedQuery)->loadAssocList('category_id', 'item_count');
-            }
-
-            foreach ($results as $result) {
-                $result->numitems = (int) ($primaryCounts[$result->id] ?? 0) + (int) ($secondaryCounts[$result->id] ?? 0);
-            }
+        if ($this->_options['countItems'] == 1 && $results) {
+            $this->addSecondaryItemCounts($db, $results, $user);
         }
 
         if (\count($results)) {
@@ -498,6 +468,102 @@ class Categories implements CategoryInterface, DatabaseAwareInterface
             }
         } else {
             $this->_nodes[$id] = null;
+        }
+    }
+
+    /**
+     * Get the conditions an item must meet to be counted, binding their values to the given query.
+     *
+     * @param   DatabaseInterface  $db     The database driver.
+     * @param   QueryInterface     $query  The query the condition values are bound to.
+     * @param   User               $user   The user whose view levels apply.
+     *
+     * @return  string[]  The conditions on the item table aliased as "i".
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getItemCountConditions(DatabaseInterface $db, QueryInterface $query, User $user): array
+    {
+        $conditions = [];
+
+        if ($this->_accessfield && $this->_options['accessOnItems']) {
+            $conditions[] = $db->quoteName($db->escape('i.' . $this->_accessfield))
+                . ' IN (' . implode(',', $query->bindArray($user->getAuthorisedViewLevels())) . ')';
+        }
+
+        if ($this->_options['published'] == 1) {
+            $conditions[] = $db->quoteName($db->escape('i.' . $this->_statefield)) . ' = 1';
+
+            if (isset($this->_options['check_dates']) && $this->_options['check_dates']) {
+                $nullDate = $db->getNullDate();
+                $nowDate  = Factory::getDate()->toSql();
+
+                $conditions[] = '(' . $db->quoteName('i.publish_up') . ' IS NULL OR ' . $db->quoteName('i.publish_up') . ' = :nullDate1 OR ' . $db->quoteName('i.publish_up') . ' <= :nowDate1)';
+                $conditions[] = '(' . $db->quoteName('i.publish_down') . ' IS NULL OR ' . $db->quoteName('i.publish_down') . ' = :nullDate2 OR ' . $db->quoteName('i.publish_down') . ' >= :nowDate2)';
+
+                $query->bind(':nullDate1', $nullDate)
+                    ->bind(':nowDate1', $nowDate)
+                    ->bind(':nullDate2', $nullDate)
+                    ->bind(':nowDate2', $nowDate);
+            }
+        }
+
+        if ($this->_options['currentlang'] !== 0) {
+            $conditions[] = $db->quoteName('i.language')
+                . ' IN (' . implode(',', $query->bindArray([$this->_options['currentlang'], '*'], ParameterType::STRING)) . ')';
+        }
+
+        return $conditions;
+    }
+
+    /**
+     * Add the items mapped to the loaded categories as secondary category to their item count.
+     *
+     * @param   DatabaseInterface  $db       The database driver.
+     * @param   object[]           $results  The loaded category rows keyed by id, with the primary item count in numitems.
+     * @param   User               $user     The user whose view levels apply.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addSecondaryItemCounts(DatabaseInterface $db, array $results, User $user): void
+    {
+        $context = $this->getCategoryMappingContext();
+
+        if ($context === null || !SecondaryCategoriesHelper::isEnabled($context)) {
+            return;
+        }
+
+        // One grouped query, a correlated count per category makes the estimated costs of the category query explode
+        $query = $db->createQuery()
+            ->select([$db->quoteName('m.category_id'), 'COUNT(' . $db->quoteName('m.item_id') . ') AS ' . $db->quoteName('numitems')])
+            ->from($db->quoteName('#__category_item_map', 'm'))
+            ->join(
+                'INNER',
+                $db->quoteName($db->escape($this->_table), 'i'),
+                $db->quoteName($db->escape('i.' . $this->_key)) . ' = ' . $db->quoteName('m.item_id')
+            )
+            ->where(
+                [
+                    $db->quoteName('m.context') . ' = :context',
+                    $db->quoteName('m.category_id') . ' IN (' . implode(',', array_map('intval', array_keys($results))) . ')',
+                    $db->quoteName($db->escape('i.' . $this->_field)) . ' <> ' . $db->quoteName('m.category_id'),
+                ]
+            )
+            ->bind(':context', $context)
+            ->group($db->quoteName('m.category_id'));
+
+        $itemConditions = $this->getItemCountConditions($db, $query, $user);
+
+        if ($itemConditions) {
+            $query->where($itemConditions);
+        }
+
+        $secondaryCounts = $db->setQuery($query)->loadAssocList('category_id', 'numitems');
+
+        foreach ($results as $result) {
+            $result->numitems = (int) $result->numitems + (int) ($secondaryCounts[$result->id] ?? 0);
         }
     }
 }

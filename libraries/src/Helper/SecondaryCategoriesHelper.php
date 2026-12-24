@@ -132,10 +132,9 @@ class SecondaryCategoriesHelper extends CMSHelper
      * Generates SQL that matches items belonging to one or more categories,
      * considering both primary category assignment and secondary category mappings.
      *
-     * This method centralizes the common pattern:
+     * The ids of the secondarily mapped items are loaded up front, so the condition is
      *   (alias.catid IN (...) [OR alias.catid IN (descendants)])
-     *   OR
-     *   alias.id IN (mapped items query)
+     *   [OR alias.id IN (mapped item ids)]
      *
      * @param   array   $categoryIds           The category IDs to match.
      * @param   bool    $includeSubcategories   Whether to include child categories in the match.
@@ -158,22 +157,25 @@ class SecondaryCategoriesHelper extends CMSHelper
             return '1 = 0';
         }
 
-        $boundedIds  = implode(',', $categoryIds);
         $catidColumn = $db->quoteName($tableAlias . '.' . $categoryColumn);
         $idColumn    = $db->quoteName($tableAlias . '.' . $keyColumn);
 
-        // Build primary category condition (with optional subcategories)
-        $primaryCondition = $this->buildPrimaryCategoryCondition($catidColumn, $boundedIds, $categoryIds, $includeSubcategories, $levels);
+        $primaryCondition = $this->buildPrimaryCategoryCondition($catidColumn, $categoryIds, $includeSubcategories, $levels);
 
         if (!static::isEnabled($this->typeAlias)) {
             return '(' . $primaryCondition . ')';
         }
 
-        // Build secondary category condition (respects subcategories setting)
-        $secondaryQuery     = $this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels);
-        $secondaryCondition = $idColumn . ' IN (' . $secondaryQuery . ')';
+        // An id list keeps the OR index friendly, "id IN (subquery)" forces a scan of the whole item table
+        $secondaryIds = ArrayHelper::toInteger(
+            $db->setQuery($this->getMappedItemIdsQuery($categoryIds, $includeSubcategories, $levels))->loadColumn()
+        );
 
-        return '(' . $primaryCondition . ' OR ' . $secondaryCondition . ')';
+        if (!$secondaryIds) {
+            return $primaryCondition;
+        }
+
+        return '(' . $primaryCondition . ' OR ' . $idColumn . ' IN (' . implode(',', $secondaryIds) . '))';
     }
 
     /**
@@ -203,7 +205,14 @@ class SecondaryCategoriesHelper extends CMSHelper
         }
 
         if (!static::isEnabled($this->typeAlias)) {
-            $query->where($this->buildPrimaryCategoryCondition($db->quoteName($tableAlias . '.' . $categoryColumn), implode(',', $categoryIds), $categoryIds, $includeSubcategories, $levels));
+            $query->where($this->buildPrimaryCategoryCondition($db->quoteName($tableAlias . '.' . $categoryColumn), $categoryIds, $includeSubcategories, $levels));
+
+            return;
+        }
+
+        // PostgreSQL scans the whole item table for the join with the union, the OR with an id list stays on the indexes
+        if ($db->getServerType() === 'postgresql') {
+            $query->where($this->buildCategoryMembershipCondition($categoryIds, $includeSubcategories, $levels, $tableAlias, $categoryColumn, $keyColumn));
 
             return;
         }
@@ -211,7 +220,7 @@ class SecondaryCategoriesHelper extends CMSHelper
         $primary = $db->createQuery()
             ->select($db->quoteName('p.' . $keyColumn, 'item_id'))
             ->from($db->quoteName($itemTable, 'p'))
-            ->where($this->buildPrimaryCategoryCondition($db->quoteName('p.' . $categoryColumn), implode(',', $categoryIds), $categoryIds, $includeSubcategories, $levels));
+            ->where($this->buildPrimaryCategoryCondition($db->quoteName('p.' . $categoryColumn), $categoryIds, $includeSubcategories, $levels));
 
         // UNION is required: one item can be in both sets. The mapped-item
         // query is embedded in this outer query, so its alias must be unique
@@ -230,7 +239,6 @@ class SecondaryCategoriesHelper extends CMSHelper
      * Build the primary category condition portion.
      *
      * @param   string             $catidColumn          The quoted catid column name.
-     * @param   string             $boundedIds           Comma-separated bounded IDs.
      * @param   array              $categoryIds          The category IDs array.
      * @param   bool               $includeSubcategories Whether to include subcategories.
      * @param   int                $levels               Maximum depth.
@@ -239,13 +247,38 @@ class SecondaryCategoriesHelper extends CMSHelper
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function buildPrimaryCategoryCondition(string $catidColumn, string $boundedIds, array $categoryIds, bool $includeSubcategories, int $levels): string
+    private function buildPrimaryCategoryCondition(string $catidColumn, array $categoryIds, bool $includeSubcategories, int $levels): string
     {
-        if ($includeSubcategories) {
-            return $catidColumn . ' IN (' . $this->getDescendantCategoryIdsQuery($categoryIds, $levels, true) . ')';
+        $categoryIdList = $this->getCategoryIdList($categoryIds, $includeSubcategories, $levels);
+
+        if ($categoryIdList === '') {
+            return '1 = 0';
         }
 
-        return $catidColumn . ' IN (' . $boundedIds . ')';
+        return $catidColumn . ' IN (' . $categoryIdList . ')';
+    }
+
+    /**
+     * Get the given categories, optionally with their descendants, as a comma separated id list.
+     *
+     * @param   array  $categoryIds           The normalized category IDs.
+     * @param   bool   $includeSubcategories  Whether to include subcategories.
+     * @param   int    $levels                Maximum depth.
+     *
+     * @return  string  The id list, empty when no category matches.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getCategoryIdList(array $categoryIds, bool $includeSubcategories, int $levels): string
+    {
+        if (!$includeSubcategories) {
+            return implode(',', $categoryIds);
+        }
+
+        // An id list keeps the indexes on the category columns usable, the nested set subquery does not
+        return implode(',', ArrayHelper::toInteger(
+            $this->getDb()->setQuery($this->getDescendantCategoryIdsQuery($categoryIds, $levels, true))->loadColumn()
+        ));
     }
 
     /**
@@ -564,7 +597,7 @@ class SecondaryCategoriesHelper extends CMSHelper
             ->innerJoin(
                 $db->quoteName('#__categories', 'parent'),
                 $db->quoteName('sub.lft') . ($includeSelf ? ' >= ' : ' > ') . $db->quoteName('parent.lft')
-                    . ' AND ' . $db->quoteName('sub.rgt') . ($includeSelf ? ' <= ' : ' < ') . $db->quoteName('parent.rgt')
+                    . ' AND ' . $db->quoteName('sub.lft') . ' < ' . $db->quoteName('parent.rgt')
             );
 
         if (empty($categoryIds)) {
@@ -610,13 +643,13 @@ class SecondaryCategoriesHelper extends CMSHelper
             return $query->where('1 = 0');
         }
 
-        $categoryIdsSql = implode(',', $categoryIds);
+        $categoryIdList = $this->getCategoryIdList($categoryIds, $includeSubcategories, $levels);
 
-        if ($includeSubcategories) {
-            $query->where($db->quoteName('m.category_id') . ' IN (' . $this->getDescendantCategoryIdsQuery($categoryIds, $levels, true) . ')');
-        } else {
-            $query->where($db->quoteName('m.category_id') . ' IN (' . $categoryIdsSql . ')');
+        if ($categoryIdList === '') {
+            return $query->where('1 = 0');
         }
+
+        $query->where($db->quoteName('m.category_id') . ' IN (' . $categoryIdList . ')');
 
         $app = Factory::getApplication();
 
