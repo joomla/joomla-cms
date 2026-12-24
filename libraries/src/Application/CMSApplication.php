@@ -856,6 +856,18 @@ abstract class CMSApplication extends WebApplication implements ContainerAwareIn
     }
 
     /**
+     * Get the value for the SameSite attribute of the cookies that this application sets.
+     *
+     * @return  string  Lax, None or an empty string for no attribute
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getCookieSameSite(): string
+    {
+        return ApplicationHelper::getCookieSameSite($this->config, $this->isClient('site'));
+    }
+
+    /**
      * Check the client interface by name.
      *
      * @param   string  $identifier  String identifier for the application interface

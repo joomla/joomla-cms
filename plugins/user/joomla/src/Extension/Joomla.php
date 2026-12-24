@@ -381,6 +381,7 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
                     'domain'   => $this->getApplication()->get('cookie_domain', ''),
                     'secure'   => $this->getApplication()->isHttpsForced(),
                     'httponly' => true,
+                    'samesite' => $this->getApplication()->getCookieSameSite(),
                 ]
             );
         }

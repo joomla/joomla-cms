@@ -451,6 +451,9 @@ class ConfigurationModel extends BaseInstallationModel
         $registry->set('feed_limit', 10);
         $registry->set('feed_email', 'none');
 
+        // Cookie settings.
+        $registry->set('cookie_samesite', 'Lax');
+
         $registry->set('log_path', JPATH_ADMINISTRATOR . '/logs');
         $registry->set('tmp_path', JPATH_ROOT . '/tmp');
 

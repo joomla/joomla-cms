@@ -12,6 +12,7 @@ namespace Joomla\Component\Config\Administrator\Model;
 
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Access\Rules;
+use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Cache\Exception\CacheConnectingException;
 use Joomla\CMS\Cache\Exception\UnsupportedCacheException;
 use Joomla\CMS\Component\ComponentHelper;
@@ -429,6 +430,13 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
                 // Inform the user
                 $app->enqueueMessage(Text::sprintf('COM_CONFIG_ERROR_SSL_NOT_AVAILABLE', $e->getMessage()), 'warning');
             }
+        }
+
+        // The value None for the SameSite attribute depends on other settings, inform the user if it is not possible
+        if (($data['cookie_samesite'] ?? '') === 'None' && ApplicationHelper::getCookieSameSite(new Registry($data), true) !== 'None') {
+            $data['cookie_samesite'] = 'Lax';
+
+            $app->enqueueMessage(Text::_('COM_CONFIG_ERROR_COOKIE_SAMESITE_NONE'), 'warning');
         }
 
         // Save the rules

@@ -12,6 +12,7 @@ namespace Joomla\CMS\Application;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
+use Joomla\Registry\Registry;
 
 \defined('_JEXEC') or die;
 
@@ -71,6 +72,33 @@ class ApplicationHelper
     public static function getHash($seed)
     {
         return md5(Factory::getApplication()->get('secret') . $seed);
+    }
+
+    /**
+     * Get the value for the SameSite attribute of the cookies, based on the global configuration.
+     *
+     * The value None is only for the site. It needs HTTPS for the entire site, because browsers reject such cookies when
+     * they are not secure, and it is not possible with shared sessions, because the backend then uses the same session cookie.
+     *
+     * Strict is not supported: a visitor who follows a link from another website would be logged out.
+     *
+     * @param   Registry  $config  The global configuration
+     * @param   boolean   $isSite  True for the site application
+     *
+     * @return  string  Lax, None or an empty string if nothing is configured. Other values become Lax.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function getCookieSameSite(Registry $config, bool $isSite): string
+    {
+        $sameSite  = ucfirst(strtolower(trim((string) $config->get('cookie_samesite', ''))));
+        $allowNone = $isSite && (int) $config->get('force_ssl') === 2 && !$config->get('shared_session');
+
+        return match ($sameSite) {
+            ''      => '',
+            'None'  => $allowNone ? 'None' : 'Lax',
+            default => 'Lax',
+        };
     }
 
     /**
