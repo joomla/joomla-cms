@@ -218,11 +218,12 @@ class MenuType extends Table implements CurrentUserInterface
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__menu'))
                 ->where($db->quoteName('menutype') . ' = :menutype')
-                ->where('(' .
-                    $db->quoteName('checked_out') . ' NOT IN (NULL, :id)' .
-                    ' OR ' . $db->quoteName('home') . ' = 1' .
-                    ' AND ' . $db->quoteName('language') . ' = :star' .
-                    ')')
+                ->where(
+                    '((' . $db->quoteName('checked_out') . ' IS NOT NULL'
+                    . ' AND ' . $db->quoteName('checked_out') . ' NOT IN (0, :id))'
+                    . ' OR (' . $db->quoteName('home') . ' = 1'
+                    . ' AND ' . $db->quoteName('language') . ' = :star))'
+                )
                 ->bind(':menutype', $table->menutype)
                 ->bind(':id', $userId, ParameterType::INTEGER)
                 ->bind(':star', $star);
