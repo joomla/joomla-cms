@@ -57,6 +57,7 @@ export const builders = [
 
   // Plugins
   'plg_behaviour_compat7',
+  'plg_captcha_powcaptcha',
   'plg_content_vote',
   'plg_editors-xtd_image',
   'plg_editors_codemirror',
