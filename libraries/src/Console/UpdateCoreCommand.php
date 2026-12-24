@@ -282,6 +282,13 @@ class UpdateCoreCommand extends AbstractCommand
 
             $package = $this->processUpdatePackage($updateInformation);
 
+            if (!\is_array($package)) {
+                $this->progressBar->clear();
+                $this->ioStyle->error('Failed to process update package.');
+
+                return false;
+            }
+
             $this->progressBar->clear();
             $this->ioStyle->writeln("Finalizing update ...");
             $this->progressBar->display();
