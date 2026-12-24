@@ -344,8 +344,15 @@ trait MultiFactorAuthenticationHandler
             return false;
         }
 
-        $allowedTasks = ['captive.captive', 'captive.validate', 'callback.callback', 'captive.select', 'methods.display'];
-        $allowedViews = ['captive', 'methods'];
+        // BaseController strips the controller prefix from $task during dispatch.
+        $allowedTasks = [
+            'captive.captive', 'captive.validate', 'callback.callback', 'captive.select', 'methods.display',
+            'captive', 'validate', 'callback', 'select',
+        ];
+        $allowedViews = [
+            'captive' => ['display', 'captive', 'validate', 'select'],
+            'methods' => ['display'],
+        ];
 
         if (!$onlyCaptive) {
             $allowedTasks = array_merge(
@@ -353,18 +360,19 @@ trait MultiFactorAuthenticationHandler
                 [
                     'method.add', 'method.edit', 'method.regenerateBackupCodes',
                     'method.delete', 'method.save', 'methods.doNotShowThisAgain',
+                    'regenerateBackupCodes', 'doNotShowThisAgain',
                 ]
             );
 
-            $allowedViews = array_merge(
-                $allowedViews,
-                [
-                    'method', 'methods',
-                ]
-            );
+            $allowedViews['method']    = ['add', 'edit', 'regenerateBackupCodes', 'delete', 'save', 'display'];
+            $allowedViews['methods'][] = 'doNotShowThisAgain';
         }
 
-        return \in_array($task, $allowedTasks) || (\in_array($view, $allowedViews) && !$task);
+        if (\in_array($task, $allowedTasks, true)) {
+            return true;
+        }
+
+        return isset($allowedViews[$view]) && (!$task || \in_array($task, $allowedViews[$view], true));
     }
 
     /**

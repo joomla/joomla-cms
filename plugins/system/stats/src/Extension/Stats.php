@@ -15,6 +15,7 @@ use Joomla\CMS\Event\Application\AfterDispatchEvent;
 use Joomla\CMS\Event\Application\AfterInitialiseEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\Plugin\System\Stats\GetStatsDataEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -159,6 +160,8 @@ final class Stats extends CMSPlugin implements SubscriberInterface
         if ($this->getApplication()->getDocument()->getType() !== 'html') {
             return;
         }
+
+        Text::script('JLIB_JS_AJAX_ERROR_OTHER');
 
         $this->getApplication()->getDocument()->getWebAssetManager()
             ->registerAndUseScript('plg_system_stats.message', 'plg_system_stats/stats-message.js', [], ['defer' => true], ['core']);

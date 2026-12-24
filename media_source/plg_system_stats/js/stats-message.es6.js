@@ -72,9 +72,7 @@ Joomla = window.Joomla || {};
         }
       },
       onError: (xhr) => {
-        Joomla.renderMessages({
-          error: [xhr.response],
-        });
+        Joomla.renderMessages(Joomla.ajaxErrorsMessages(xhr));
       },
     });
   };
