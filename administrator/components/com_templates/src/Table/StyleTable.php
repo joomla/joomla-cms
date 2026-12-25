@@ -91,6 +91,11 @@ class StyleTable extends Table
             return false;
         }
 
+        // The column has no default value, so a style saved without options could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
+        }
+
         return true;
     }
 

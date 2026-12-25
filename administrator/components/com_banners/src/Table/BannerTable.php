@@ -96,9 +96,6 @@ class BannerTable extends Table
             return false;
         }
 
-        // Set name
-        $this->name = htmlspecialchars_decode($this->name, ENT_QUOTES);
-
         // Set alias
         if (trim($this->alias) == '') {
             $this->alias = $this->name;
@@ -115,6 +112,19 @@ class BannerTable extends Table
             $this->setError(Text::_('JLIB_DATABASE_ERROR_CATEGORY_REQUIRED'));
 
             return false;
+        }
+
+        // These columns have no default value, so a banner saved without them could not be stored
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
+        if ($this->custombannercode === null) {
+            $this->custombannercode = '';
+        }
+
+        if (empty($this->params)) {
+            $this->params = '{}';
         }
 
         // Set created date if not set.
