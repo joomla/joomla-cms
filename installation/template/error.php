@@ -46,7 +46,7 @@ $this->setMetaData('viewport', 'width=device-width, initial-scale=1');
                     <img src="<?php echo $this->baseurl; ?>/template/images/logo.svg" alt="" class="logo"/>
                 </div>
                 <div class="j-header-help">
-                    <a href="https://guide.joomla.org/user-manual/getting-started/getting-started-installing-joomla">
+                    <a href="https://guide.joomla.org/user-guide/getting-started/getting-started-installing-joomla">
                         <span class="icon-lightbulb" aria-hidden="true"></span>
                         <span class="visually-hidden"><?php echo Text::_('INSTL_HELP_LINK'); ?></span>
                     </a>

@@ -14,7 +14,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 
 $displayData = [
     'textPrefix' => 'COM_CACHE',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/system/system-cache',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/system/system-cache',
     'icon'       => 'icon-bolt clear',
 
     'controlFields' => $this->filterForm->renderControlFields(),
