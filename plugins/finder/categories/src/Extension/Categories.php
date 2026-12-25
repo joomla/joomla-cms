@@ -166,6 +166,9 @@ final class Categories extends Adapter implements SubscriberInterface
 
         // We only want to handle categories here.
         if ($context === 'com_categories.category') {
+            // The access levels of the parent categories may have changed.
+            $this->resetCategoryAccessLevels();
+
             // Check if the access levels are different.
             if (!$isNew && $this->old_access != $row->access) {
                 // Process the change.
@@ -351,16 +354,7 @@ final class Categories extends Adapter implements SubscriberInterface
         $item->state = $this->translateState($item->state, $item->cat_state);
 
         // The access levels of the parent categories apply as well.
-        $access = $this->getCombinedAccess(
-            array_merge([(int) $item->access], $this->getCategoryAccessLevels((int) $item->parent_id))
-        );
-
-        if ($access === null) {
-            // No view level grants access to exactly the users who may see the category, so hide it.
-            $item->state = 0;
-        } else {
-            $item->access = $access;
-        }
+        $this->applyCombinedAccess($item, $this->getCategoryAccessLevels((int) $item->parent_id));
 
         // Get taxonomies to display
         $taxonomies = $this->params->get('taxonomies', ['type', 'language']);

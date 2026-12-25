@@ -144,6 +144,22 @@ abstract class Adapter extends CMSPlugin
     private ?array $userGroups = null;
 
     /**
+     * The access levels of the categories and their parent categories, keyed by the id of the category.
+     *
+     * @var    array<int, int[]>
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $categoryAccessLevels = [];
+
+    /**
+     * The parent of a category before save.
+     *
+     * @var    ?integer
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?int $oldCategoryParent = null;
+
+    /**
      * Method to instantiate the indexer adapter.
      *
      * @param   array                $config      An array that holds the plugin configuration.
@@ -457,19 +473,24 @@ abstract class Adapter extends CMSPlugin
      */
     protected function categoryAccessChange($row)
     {
+        // The access levels of the category apply to the items of its subcategories as well.
         $query = clone $this->getStateQuery();
-        $query->where('c.id = ' . (int) $row->id);
+        $query->select('c.id AS finder_catid')
+            ->join('INNER', '#__categories AS finder_parent ON c.lft >= finder_parent.lft AND c.rgt <= finder_parent.rgt')
+            ->where('finder_parent.id = ' . (int) $row->id);
 
         // Get the access level.
         $this->db->setQuery($query);
         $items = $this->db->loadObjectList();
 
-        // The access levels of the category and of all its parent categories.
-        $categoryLevels = $this->getCategoryAccessLevels((int) $row->id);
+        // The access levels of the categories have changed.
+        $this->resetCategoryAccessLevels();
 
         // Adjust the access level for each item within the category.
         foreach ($items as $item) {
-            $this->changeAccess((int) $item->id, array_merge([(int) $item->access], $categoryLevels));
+            $levels = array_merge([(int) $item->access], $this->getCategoryAccessLevels((int) $item->finder_catid));
+
+            $this->changeAccess((int) $item->id, $levels, $this->translateState($item->state, $item->cat_state));
         }
     }
 
@@ -515,24 +536,54 @@ abstract class Adapter extends CMSPlugin
      * The item is only visible to users who have all the given view levels. If no
      * existing view level grants exactly that, the item is unpublished in the index.
      *
-     * @param   integer  $id      The id of the item.
-     * @param   int[]    $levels  The view levels that apply to the item, its own level first.
+     * @param   integer   $id      The id of the item.
+     * @param   int[]     $levels  The view levels that apply to the item, its own level first.
+     * @param   ?integer  $state   The translated state of the item, to restore it when it was hidden before. [optional]
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    protected function changeAccess(int $id, array $levels): void
+    protected function changeAccess(int $id, array $levels, ?int $state = null): void
     {
         $access = $this->getCombinedAccess($levels);
 
         if ($access === null) {
             // Rather hide the item from everybody than show it to the wrong users.
-            $this->change($id, 'state', 0);
+            $state  = 0;
             $access = (int) reset($levels);
         }
 
+        if ($state !== null) {
+            $this->change($id, 'state', $state);
+        }
+
         $this->change($id, 'access', $access);
+    }
+
+    /**
+     * Method to apply the combined access level of the given view levels to an item before it is indexed.
+     *
+     * If no existing view level grants access to exactly the users who have all the
+     * given view levels, the item is unpublished in the index.
+     *
+     * @param   Result  $item    The item to index.
+     * @param   int[]   $levels  The view levels that apply to the item in addition to its own level.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function applyCombinedAccess(Result $item, array $levels): void
+    {
+        $access = $this->getCombinedAccess(array_merge([(int) $item->access], $levels));
+
+        if ($access === null) {
+            // Rather hide the item from everybody than show it to the wrong users.
+            $item->state = 0;
+        } else {
+            $item->access = $access;
+        }
     }
 
     /**
@@ -546,6 +597,10 @@ abstract class Adapter extends CMSPlugin
      */
     protected function getCategoryAccessLevels(int $id): array
     {
+        if (isset($this->categoryAccessLevels[$id])) {
+            return $this->categoryAccessLevels[$id];
+        }
+
         $db    = $this->db;
         $query = $db->createQuery()
             ->select('DISTINCT ' . $db->quoteName('p.access'))
@@ -560,7 +615,21 @@ abstract class Adapter extends CMSPlugin
             ->where($db->quoteName('p.parent_id') . ' > 0')
             ->bind(':id', $id, ParameterType::INTEGER);
 
-        return array_map('intval', $db->setQuery($query)->loadColumn());
+        $this->categoryAccessLevels[$id] = array_map('intval', $db->setQuery($query)->loadColumn());
+
+        return $this->categoryAccessLevels[$id];
+    }
+
+    /**
+     * Method to forget the cached access levels of the categories, after a category was saved or moved.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function resetCategoryAccessLevels(): void
+    {
+        $this->categoryAccessLevels = [];
     }
 
     /**
@@ -725,13 +794,33 @@ abstract class Adapter extends CMSPlugin
     protected function checkCategoryAccess($row)
     {
         $query = $this->db->createQuery()
-            ->select($this->db->quoteName('access'))
+            ->select($this->db->quoteName(['access', 'parent_id']))
             ->from($this->db->quoteName('#__categories'))
             ->where($this->db->quoteName('id') . ' = ' . (int) $row->id);
         $this->db->setQuery($query);
+        $category = $this->db->loadObject();
 
-        // Store the access level to determine if it changes
-        $this->old_cataccess = $this->db->loadResult();
+        // Store the access level and the parent to determine if they change
+        $this->old_cataccess     = $category->access ?? null;
+        $this->oldCategoryParent = $category ? (int) $category->parent_id : null;
+    }
+
+    /**
+     * Method to check if the access levels that apply to the items of a category have changed on save.
+     *
+     * This is the case if the access level of the category changed, or if the category was moved
+     * to another parent category. Call checkCategoryAccess() before the category is saved.
+     *
+     * @param   Table  $row  The category table.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function hasCategoryAccessChanged($row): bool
+    {
+        return $this->old_cataccess != $row->access
+            || ($this->oldCategoryParent !== null && $this->oldCategoryParent !== (int) $row->parent_id);
     }
 
     /**
@@ -1065,7 +1154,7 @@ abstract class Adapter extends CMSPlugin
             $levels[] = (int) $item->cat_access;
         }
 
-        $this->changeAccess((int) $row->id, $levels);
+        $this->changeAccess((int) $row->id, $levels, $item ? $this->translateState($item->state, $item->cat_state) : null);
     }
 
     /**
