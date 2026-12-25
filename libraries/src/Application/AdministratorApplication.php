@@ -26,9 +26,7 @@ use Joomla\DI\Container;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Administrator Application class
@@ -381,7 +379,13 @@ class AdministratorApplication extends CMSApplication
         $rootUser = $this->get('root_user');
 
         if (property_exists('\JConfig', 'root_user')) {
-            if ($this->getIdentity()->username === $rootUser || $this->getIdentity()->id === (string) $rootUser) {
+            // The root_user variable is a user ID (integer) or a username (string)
+            $identity = $this->getIdentity();
+
+            if (
+                (\is_int($rootUser) && $identity->id > 0 && $identity->id === $rootUser)
+                || (\is_string($rootUser) && $identity->username === $rootUser)
+            ) {
                 $this->enqueueMessage(
                     Text::sprintf(
                         'JWARNING_REMOVE_ROOT_USER',
