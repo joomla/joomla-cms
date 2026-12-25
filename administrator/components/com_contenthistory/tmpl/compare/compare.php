@@ -25,7 +25,7 @@ $object2  = ArrayHelper::fromObject($version2->data);
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = $this->getDocument()->getWebAssetManager();
-$wa->useScript('com_contenthistory.admin-compare-compare');
+$wa->usePreset('com_contenthistory.admin-compare-compare');
 
 ?>
 <div role="main">

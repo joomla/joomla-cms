@@ -21,9 +21,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Filter\OutputFilter;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Filter HTML Behaviors for Finder.
@@ -62,7 +60,8 @@ class Filter
         if (!empty($filterId)) {
             $query->select('f.data, f.params')
                 ->from($db->quoteName('#__finder_filters') . ' AS f')
-                ->where('f.filter_id = ' . (int) $filterId);
+                ->where('f.filter_id = ' . (int) $filterId)
+                ->where($db->quoteName('f.state') . ' = 1');
 
             // Load the filter data.
             $db->setQuery($query);
@@ -231,7 +230,8 @@ class Filter
             if (!empty($idxQuery->filter)) {
                 $query->select('f.data, ' . $db->quoteName('f.params'))
                     ->from($db->quoteName('#__finder_filters') . ' AS f')
-                    ->where('f.filter_id = ' . (int) $idxQuery->filter);
+                    ->where('f.filter_id = ' . (int) $idxQuery->filter)
+                    ->where($db->quoteName('f.state') . ' = 1');
 
                 // Load the filter data.
                 $db->setQuery($query);
@@ -473,7 +473,9 @@ class Filter
                 $idxQuery->when1,
                 'finder-filter-w1'
             );
-            $html .= HTMLHelper::_('calendar', $idxQuery->date1, 'd1', 'filter_date1', '%Y-%m-%d', $attribs);
+            // The date is stored in UTC, but entered in the time zone of the site.
+            $date = $idxQuery->date1 ? HTMLHelper::date($idxQuery->date1, 'Y-m-d', false, true) : '';
+            $html .= HTMLHelper::_('calendar', $date, 'd1', 'filter_date1', '%Y-%m-%d', $attribs);
             $html .= '</li>';
 
             // End date filter.
@@ -495,7 +497,9 @@ class Filter
                 $idxQuery->when2,
                 'finder-filter-w2'
             );
-            $html .= HTMLHelper::_('calendar', $idxQuery->date2, 'd2', 'filter_date2', '%Y-%m-%d', $attribs);
+            // The date is stored in UTC, but entered in the time zone of the site.
+            $date = $idxQuery->date2 ? HTMLHelper::date($idxQuery->date2, 'Y-m-d', false, true) : '';
+            $html .= HTMLHelper::_('calendar', $date, 'd2', 'filter_date2', '%Y-%m-%d', $attribs);
             $html .= '</li>';
 
             // Close the widget.

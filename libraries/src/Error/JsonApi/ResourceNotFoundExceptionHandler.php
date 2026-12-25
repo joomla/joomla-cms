@@ -9,13 +9,11 @@
 
 namespace Joomla\CMS\Error\JsonApi;
 
-use Joomla\CMS\MVC\Controller\Exception\ResourceNotFound;
+use Joomla\CMS\MVC\Controller\Exception\ResourceNotFoundException;
 use Tobscure\JsonApi\Exception\Handler\ExceptionHandlerInterface;
 use Tobscure\JsonApi\Exception\Handler\ResponseBag;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handler for invalid resource requests that should give a 404
@@ -36,7 +34,7 @@ class ResourceNotFoundExceptionHandler implements ExceptionHandlerInterface
      */
     public function manages(\Exception $e)
     {
-        return $e instanceof ResourceNotFound;
+        return $e instanceof ResourceNotFoundException;
     }
 
     /**
