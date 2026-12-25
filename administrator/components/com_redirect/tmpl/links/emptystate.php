@@ -23,7 +23,7 @@ use Joomla\Component\Redirect\Administrator\Helper\RedirectHelper;
 $displayData = [
     'textPrefix' => 'COM_REDIRECT',
     'formURL'    => 'index.php?option=com_redirect&view=links',
-    'helpURL'    => 'https://docs.joomla.org/Special:MyLanguage/Help5.x:Redirects:_Links',
+    'helpURL'    => 'https://guide.joomla.org/help-pages-references/redirects/redirects-links',
     'icon'       => 'icon-map-signs redirect',
 
     'controlFields' => $this->filterForm->renderControlFields(),

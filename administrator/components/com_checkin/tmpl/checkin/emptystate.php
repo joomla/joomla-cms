@@ -15,7 +15,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 
 $displayData = [
     'textPrefix' => 'COM_CHECKIN',
-    'helpURL'    => 'https://docs.joomla.org/Special:MyLanguage/Help5.x:Maintenance:_Global_Check-in',
+    'helpURL'    => 'https://guide.joomla.org/help-pages-references/maintenance/maintenance-global-check-in',
     'icon'       => 'icon-check-square',
     'title'      => Text::_('COM_CHECKIN_GLOBAL_CHECK_IN'),
 

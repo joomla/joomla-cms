@@ -19,7 +19,7 @@ use Joomla\CMS\Session\Session;
 $displayData = [
     'textPrefix' => 'COM_INSTALLER',
     'formURL'    => 'index.php?option=com_installer&task=discover.refresh',
-    'helpURL'    => 'https://docs.joomla.org/Special:MyLanguage/Help5.x:Extensions:_Discover',
+    'helpURL'    => 'https://guide.joomla.org/help-pages-references/extensions/extensions-discover',
     'icon'       => 'icon-puzzle-piece install',
     'createURL'  => 'index.php?option=com_installer&task=discover.refresh&' . Session::getFormToken() . '=1',
     'content'    => Text::_('COM_INSTALLER_MSG_DISCOVER_DESCRIPTION'),

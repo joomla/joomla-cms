@@ -17,7 +17,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_USERS_NOTES',
     'formURL'    => 'index.php?option=com_users&view=notes',
-    'helpURL'    => 'https://docs.joomla.org/Special:MyLanguage/Help5.x:User_Notes',
+    'helpURL'    => 'https://guide.joomla.org/help-pages-references/users/user-notes',
     'icon'       => 'icon-users user',
 
     'controlFields' => $this->filterForm->renderControlFields(),
