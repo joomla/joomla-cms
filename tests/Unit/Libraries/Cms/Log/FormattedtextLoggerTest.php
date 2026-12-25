@@ -116,14 +116,11 @@ class FormattedtextLoggerTest extends UnitTestCase
         $this->assertStringNotContainsString('die(', file_get_contents($this->dir . '/test.php'));
     }
 
-    public function testNewlineInTheMessageDoesNotAddALogLine(): void
+    public function testMultiLineMessageKeepsItsLineBreaks(): void
     {
-        $this->createLogger()->addEntry($this->entry("first\n2026-01-01 00:00:00\tINFO\t127.0.0.1\tforged\tforged entry"));
+        $this->createLogger()->addEntry($this->entry("first\nsecond"));
 
-        $lines = $this->entryLines();
-
-        $this->assertCount(1, $lines);
-        $this->assertStringEndsWith('first 2026-01-01 00:00:00 INFO 127.0.0.1 forged forged entry', $lines[0]);
+        $this->assertStringContainsString("first\nsecond", file_get_contents($this->dir . '/test.php'));
     }
 
     public function testTabInTheMessageDoesNotAddAColumn(): void

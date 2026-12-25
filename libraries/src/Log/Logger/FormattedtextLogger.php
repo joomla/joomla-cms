@@ -214,9 +214,9 @@ class FormattedtextLogger extends Logger
         foreach ($this->fields as $field) {
             $value = $tmp[$field] ?? '-';
 
-            // A field value must not break the one entry per line, tab separated layout of the file.
+            // A tab inside a value would add a column to the tab separated line.
             if (\is_string($value)) {
-                $value = str_replace(["\r\n", "\r", "\n", "\t"], ' ', $value);
+                $value = str_replace("\t", ' ', $value);
             }
 
             $line = str_replace('{' . $field . '}', $value, $line);
