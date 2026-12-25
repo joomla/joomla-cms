@@ -13,8 +13,6 @@
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 
-// phpcs:disable PSR1.Files.SideEffects
-
 \define('_JEXEC', 1);
 
 // Maximise error reporting.
