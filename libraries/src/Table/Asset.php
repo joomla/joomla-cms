@@ -14,9 +14,7 @@ use Joomla\CMS\Table\Exception\InvalidHierarchyException;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Table class supporting modified pre-order tree traversal behavior.

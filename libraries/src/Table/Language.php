@@ -15,9 +15,7 @@ use Joomla\CMS\Table\Exception\ValidationException;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Languages table.
@@ -68,6 +66,13 @@ class Language extends Table
             $this->setError(Text::_('JLIB_DATABASE_ERROR_LANGUAGE_NO_TITLE'));
 
             return false;
+        }
+
+        // These columns have no default value, so a language saved without them could not be stored
+        foreach (['image', 'description', 'metadesc'] as $column) {
+            if ($this->$column === null) {
+                $this->$column = '';
+            }
         }
 
         return true;

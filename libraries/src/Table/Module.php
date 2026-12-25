@@ -17,9 +17,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Module table
@@ -149,6 +147,11 @@ class Module extends Table
             $this->setError(Text::_('JLIB_DATABASE_ERROR_MUSTCONTAIN_A_TITLE_MODULE'));
 
             return false;
+        }
+
+        // The column has no default value, so a module saved without options could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
         }
 
         // Set publish_up, publish_down to null if not set

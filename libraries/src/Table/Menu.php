@@ -23,9 +23,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu table
@@ -279,7 +277,12 @@ class Menu extends Nested
             if ($error) {
                 $menuTypeTable = new MenuType($db, $this->getDispatcher());
                 $menuTypeTable->load(['menutype' => $table->menutype]);
-                $url = Route::_('index.php?option=com_menus&task=item.edit&id=' . (int) $table->id);
+                $url = 'index.php?option=com_menus&task=item.edit&id=' . (int) $table->id;
+
+                // The API application has no router that can build links
+                if (Factory::getApplication()->isClient('administrator')) {
+                    $url = Route::_($url);
+                }
 
                 // Is the existing menu item trashed?
                 if ($this->shouldUseExceptions()) {
