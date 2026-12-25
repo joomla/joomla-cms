@@ -1610,8 +1610,8 @@ class Query
         foreach ($groups as $group) {
             $phrase   = (int) $group[0]->phrase;
             $language = (string) $group[0]->language;
-            $query = $db->createQuery();
-            $bound = [];
+            $query    = $db->createQuery();
+            $bound    = [];
 
             $codes = [];
             $cases = [];
