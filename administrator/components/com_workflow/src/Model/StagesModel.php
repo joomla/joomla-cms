@@ -19,9 +19,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model class for stages
@@ -252,7 +250,7 @@ class StagesModel extends ListModel
                 // Format the position as a text which can later converted to json
                 $point  = '{"x":' . $x . ', "y":' . $y . '}';
 
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->update($db->quoteName('#__workflow_stages'))
                     ->set($db->quoteName('position') . ' = :position')
                     ->where($db->quoteName('id') . ' = :id')

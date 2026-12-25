@@ -12,9 +12,7 @@ namespace Joomla\Component\Menus\Api\Controller;
 
 use Joomla\CMS\MVC\Controller\ApiController;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The menus controller
@@ -50,7 +48,7 @@ class MenusController extends ApiController
      */
     public function displayItem($id = null)
     {
-        $this->modelState->set('filter.client_id', $this->getClientIdFromInput());
+        $this->modelState->set('client_id', $this->getClientIdFromInput());
 
         return parent::displayItem($id);
     }
@@ -64,7 +62,7 @@ class MenusController extends ApiController
      */
     public function displayList()
     {
-        $this->modelState->set('filter.client_id', $this->getClientIdFromInput());
+        $this->modelState->set('client_id', $this->getClientIdFromInput());
 
         return parent::displayList();
     }

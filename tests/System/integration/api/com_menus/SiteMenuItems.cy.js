@@ -24,7 +24,7 @@ describe('Test that menu items site API endpoint', () => {
   it('can create a site menu item', () => {
     cy.api_post('/menus/site/items', {
       title: 'automated test site menu item',
-      menutype: 'main-menu',
+      menutype: 'mainmenu',
       access: '1',
       parent_id: '1',
       publish_down: '',
@@ -40,6 +40,29 @@ describe('Test that menu items site API endpoint', () => {
       .then((response) => cy.wrap(response).its('body').its('data').its('attributes')
         .its('title')
         .should('include', 'automated test site menu item'));
+  });
+
+  it('rejects a site menu item with an already used alias', () => {
+    cy.db_createMenuItem({ title: 'automated test site menu item', alias: 'automated-test-alias' })
+      .then(() => cy.api_getBearerToken())
+      .then((token) => cy.request({
+        method: 'POST',
+        url: '/api/index.php/v1/menus/site/items',
+        headers: { Authorization: `Bearer ${token}` },
+        json: true,
+        failOnStatusCode: false,
+        body: {
+          title: 'automated test site menu item 2',
+          menutype: 'mainmenu',
+          access: '1',
+          parent_id: '1',
+          published: '1',
+          type: 'component',
+          alias: 'automated-test-alias',
+          link: '',
+        },
+      }))
+      .then((response) => cy.wrap(response).its('status').should('be.within', 400, 499));
   });
 
   it('can update a site menu item', () => {
