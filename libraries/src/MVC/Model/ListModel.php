@@ -19,9 +19,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model class for handling lists of items.

@@ -18,9 +18,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Component\Guidedtours\Administrator\Helper\GuidedtoursHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Item Model for a single tour.
@@ -121,8 +119,6 @@ class StepModel extends AdminModel
     protected function prepareTable($table)
     {
         $date = Factory::getDate()->toSql();
-
-        $table->title = htmlspecialchars_decode($table->title, ENT_QUOTES);
 
         if (empty($table->id)) {
             // Set the values

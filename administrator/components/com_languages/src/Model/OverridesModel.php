@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Filesystem\File;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Languages Overrides Model
@@ -91,13 +89,13 @@ class OverridesModel extends ListModel
 
         // Consider the ordering
         if ($this->getState('list.ordering') == 'text') {
-            if (strtoupper($this->getState('list.direction')) == 'DESC') {
+            if (strtoupper((string) $this->getState('list.direction')) == 'DESC') {
                 arsort($strings);
             } else {
                 asort($strings);
             }
         } else {
-            if (strtoupper($this->getState('list.direction')) == 'DESC') {
+            if (strtoupper((string) $this->getState('list.direction')) == 'DESC') {
                 krsort($strings);
             } else {
                 ksort($strings);

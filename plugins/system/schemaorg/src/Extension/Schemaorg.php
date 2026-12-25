@@ -10,6 +10,7 @@
 
 namespace Joomla\Plugin\System\Schemaorg\Extension;
 
+use Joomla\CMS\Document\ErrorDocument;
 use Joomla\CMS\Event\Application\BeforeCompileHeadEvent as BeforeCompileHeadApplicationEvent;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Event\Plugin\System\Schemaorg\BeforeCompileHeadEvent;
@@ -35,9 +36,7 @@ use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Schemaorg System Plugin
@@ -291,6 +290,11 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         // We need the plugin configured at least once to add structured data
         if (!$app->isClient('site') || !\in_array($baseType, ['organization', 'person']) || !$this->isSupported($context)) {
             return;
+        }
+
+        // Do not add the item schema when the item is not shown (error page, 403 response)
+        if ($doc instanceof ErrorDocument || $this->getResponseStatus() >= 400) {
+            $itemId = 0;
         }
 
         $domain = Uri::root();
@@ -555,6 +559,26 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         }
 
         return $result;
+    }
+
+    /**
+     * Returns the HTTP status code set on the application response
+     *
+     * @return  integer
+     *
+     * @since   6.2.1
+     */
+    private function getResponseStatus(): int
+    {
+        $status = 200;
+
+        foreach ($this->getApplication()->getHeaders() as $header) {
+            if (strtolower($header['name']) === 'status') {
+                $status = (int) $header['value'];
+            }
+        }
+
+        return $status;
     }
 
     /**
