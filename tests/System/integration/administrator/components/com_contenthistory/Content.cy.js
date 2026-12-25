@@ -6,6 +6,8 @@ describe('Test in backend that the content history list', () => {
 
   afterEach(() => {
     cy.task('queryDB', "DELETE FROM #__content WHERE title = 'Test article versions'");
+    cy.db_deleteCategory({ title: 'Test deleted category' });
+    cy.db_deleteCategory({ title: 'Test current category' });
   });
 
   it('has a title', () => {
@@ -149,6 +151,63 @@ describe('Test in backend that the content history list', () => {
       cy.get('section.joomla-dialog-body iframe').iframe().within(() => {
         cy.checkForSystemMessage('Prior version restored.');
       });
+    });
+  });
+
+  it('keeps the current category when the category of the restored version is deleted', () => {
+    cy.db_createCategory({ title: 'Test deleted category', alias: 'test-deleted-category', path: 'test-deleted-category' }).as('deletedId');
+    cy.db_createCategory({ title: 'Test current category', alias: 'test-current-category', path: 'test-current-category' }).as('currentId');
+    cy.get('@deletedId').then((deletedId) => cy.db_createArticle({ title: 'Test article versions', alias: 'test-article-versions', catid: deletedId }).as('article'));
+
+    // Save the article to create a version in the first category
+    cy.get('@article').then((article) => cy.visit(`/administrator/index.php?option=com_content&task=article.edit&id=${article.id}`));
+    cy.clickToolbarButton('Save');
+    cy.checkForSystemMessage('Article saved.');
+
+    // Move the article to the second category and delete the first one
+    cy.get('@currentId').then((currentId) => cy.task('queryDB', `UPDATE #__content SET catid = ${currentId} WHERE title = 'Test article versions'`));
+    // Delete by id, because db_deleteCategory also deletes the second category on PostgreSQL
+    cy.get('@deletedId').then((deletedId) => cy.task('queryDB', `DELETE FROM #__categories WHERE id = ${deletedId}`));
+
+    cy.get('@article').then((article) => {
+      cy.task('queryDB', `SELECT version_id FROM #__history WHERE item_id = 'com_content.article.${article.id}'`).then((versions) => {
+        cy.visit(`/administrator/index.php?option=com_content&task=article.loadhistory&version_id=${versions[0].version_id}`);
+      });
+    });
+    cy.checkForSystemMessage('Prior version restored.');
+    cy.checkForSystemMessage('The category of this version no longer exists. The item was kept in its current category.');
+
+    cy.get('@currentId').then((currentId) => {
+      cy.task('queryDB', `SELECT id FROM #__content WHERE title = 'Test article versions' AND catid = ${currentId}`).should('have.length', 1);
+    });
+    // No category with the id of the deleted category as title is created
+    cy.get('@deletedId').then((deletedId) => {
+      cy.task('queryDB', `SELECT id FROM #__categories WHERE title = '${deletedId}'`).should('be.empty');
+    });
+  });
+
+  it('restores the category of the version without a warning when it still exists', () => {
+    cy.db_createCategory({ title: 'Test current category', alias: 'test-current-category', path: 'test-current-category' }).as('currentId');
+    cy.db_createArticle({ title: 'Test article versions', alias: 'test-article-versions' }).as('article');
+
+    // Save the article to create a version in the default category
+    cy.get('@article').then((article) => cy.visit(`/administrator/index.php?option=com_content&task=article.edit&id=${article.id}`));
+    cy.clickToolbarButton('Save');
+    cy.checkForSystemMessage('Article saved.');
+
+    // Move the article to another category
+    cy.get('@currentId').then((currentId) => cy.task('queryDB', `UPDATE #__content SET catid = ${currentId} WHERE title = 'Test article versions'`));
+
+    cy.get('@article').then((article) => {
+      cy.task('queryDB', `SELECT version_id FROM #__history WHERE item_id = 'com_content.article.${article.id}'`).then((versions) => {
+        cy.visit(`/administrator/index.php?option=com_content&task=article.loadhistory&version_id=${versions[0].version_id}`);
+      });
+    });
+    cy.checkForSystemMessage('Prior version restored.');
+    cy.get('#system-message-container joomla-alert[type="warning"]').should('not.exist');
+
+    cy.get('@article').then((article) => {
+      cy.task('queryDB', `SELECT id FROM #__content WHERE title = 'Test article versions' AND catid = ${article.catid}`).should('have.length', 1);
     });
   });
 });

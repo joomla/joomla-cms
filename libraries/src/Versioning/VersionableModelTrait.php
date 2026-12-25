@@ -14,6 +14,7 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\Event\AbstractEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Table\Category;
 use Joomla\CMS\Table\ContentHistory;
 use Joomla\CMS\Table\ContentType;
 use Joomla\CMS\Workflow\WorkflowServiceInterface;
@@ -172,6 +173,22 @@ trait VersionableModelTrait
         // Fix null note when restoring history
         if (\array_key_exists('note', $rowArray) && $rowArray['note'] === null) {
             $rowArray['note'] = '';
+        }
+
+        // Keep the current category when the category of the version does not exist anymore
+        $catidField = $table->getColumnAlias('catid');
+
+        if ($table->hasField('catid') && !empty($rowArray[$catidField])) {
+            $category = new Category($this->getDatabase());
+
+            if (
+                !$category->load(['id' => (int) $rowArray[$catidField], 'extension' => $this->option])
+                && $table->load($rowArray[$table->getKeyName()])
+                && $category->load(['id' => (int) $table->$catidField, 'extension' => $this->option])
+            ) {
+                $rowArray[$catidField] = $table->$catidField;
+                $this->setState('category_kept', true);
+            }
         }
 
         $historyTable = $this->getHistoryTable($historyId);
