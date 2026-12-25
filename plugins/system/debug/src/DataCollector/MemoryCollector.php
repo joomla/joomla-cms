@@ -13,9 +13,7 @@ namespace Joomla\Plugin\System\Debug\DataCollector;
 use Joomla\Plugin\System\Debug\AbstractDataCollector;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Collects info about the request duration as well as providing
@@ -112,7 +110,7 @@ class MemoryCollector extends AbstractDataCollector
      *
      * @since 4.4.0
      */
-    public function collect()
+    public function collect(): array
     {
         $this->updatePeakUsage();
 
@@ -127,7 +125,7 @@ class MemoryCollector extends AbstractDataCollector
      *
      * @since 4.4.0
      */
-    public function getName()
+    public function getName(): string
     {
         return 'memory';
     }
@@ -137,11 +135,11 @@ class MemoryCollector extends AbstractDataCollector
      *
      * @since 4.4.0
      */
-    public function getWidgets()
+    public function getWidgets(): array
     {
         return [
             'memory' => [
-                'icon'    => 'cogs',
+                'icon'    => 'server-cog',
                 'tooltip' => 'Memory Usage',
                 'map'     => 'memory.peak_usage_str',
                 'default' => "'0B'",

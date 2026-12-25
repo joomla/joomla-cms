@@ -18,9 +18,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Template style table class.
@@ -102,6 +100,11 @@ class StyleTable extends Table
             $this->setError(Text::_('COM_TEMPLATES_ERROR_STYLE_REQUIRES_TITLE'));
 
             return false;
+        }
+
+        // The column has no default value, so a style saved without options could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
         }
 
         return true;

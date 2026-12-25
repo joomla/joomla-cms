@@ -15,9 +15,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * File cache storage handler
@@ -131,8 +129,14 @@ class FileStorage extends CacheStorage
                     }
 
                     if ($data !== false) {
-                        // Remove the initial die() statement
-                        return str_replace('<?php die("Access Denied"); ?>#x#', '', $data);
+                        $guard = '<?php die("Access Denied"); ?>#x#';
+
+                        // Only accept files starting with the die() statement and remove only this leading occurrence
+                        if (!str_starts_with($data, $guard)) {
+                            return false;
+                        }
+
+                        return substr($data, \strlen($guard));
                     }
                 }
             }

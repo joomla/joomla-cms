@@ -29,9 +29,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Item Model for Menus.
@@ -1080,7 +1078,7 @@ class ItemModel extends AdminModel
         $clientId = $menutype === 'main' ? 1 : 0;
 
         if ($menutype !== 'main') {
-            $clientQuery = $db->getQuery(true)
+            $clientQuery = $db->createQuery()
                 ->select($db->quoteName('client_id'))
                 ->from($db->quoteName('#__menu_types'))
                 ->where($db->quoteName('menutype') . ' = :menutype')
@@ -1088,7 +1086,7 @@ class ItemModel extends AdminModel
             $clientId = (int) $db->setQuery($clientQuery)->loadResult();
         }
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('id'),

@@ -10,7 +10,7 @@
 namespace Joomla\CMS\Exception;
 
 use Joomla\CMS\Application\CMSApplication;
-use Joomla\CMS\Application\Exception\NotAcceptable;
+use Joomla\CMS\Application\Exception\NotAcceptableException;
 use Joomla\CMS\Error\AbstractRenderer;
 use Joomla\CMS\Event\Application\AfterInitialiseDocumentEvent;
 use Joomla\CMS\Factory;
@@ -18,9 +18,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Exception\RouteNotFoundException;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Displays the custom error page when an uncaught exception occurs.
@@ -233,7 +231,7 @@ class ExceptionHandler
                 $error->getMessage()
             );
             $category = 'client-error';
-        } elseif ($error instanceof NotAcceptable) {
+        } elseif ($error instanceof NotAcceptableException) {
             $level   = Log::NOTICE;
             $message = \sprintf(
                 'Not acceptable (406): %s. Message: "%s"',

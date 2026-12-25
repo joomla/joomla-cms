@@ -9,13 +9,11 @@
 
 namespace Joomla\CMS\Error\JsonApi;
 
-use Joomla\CMS\MVC\Controller\Exception\Save;
+use Joomla\CMS\MVC\Controller\Exception\SaveException;
 use Tobscure\JsonApi\Exception\Handler\ExceptionHandlerInterface;
 use Tobscure\JsonApi\Exception\Handler\ResponseBag;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handler for invalid checkin/checkout exceptions
@@ -36,7 +34,7 @@ class SaveExceptionHandler implements ExceptionHandlerInterface
      */
     public function manages(\Exception $e)
     {
-        return $e instanceof Save;
+        return $e instanceof SaveException;
     }
 
     /**
