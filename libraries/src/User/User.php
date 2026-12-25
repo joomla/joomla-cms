@@ -184,6 +184,22 @@ class User
     public $requireReset = null;
 
     /**
+     * Hashed token of a pending password reset
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    public $resetToken = null;
+
+    /**
+     * Date the pending password reset token was created
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    public $resetTokenTime = null;
+
+    /**
      * The type alias
      *
      * @var    string
@@ -768,6 +784,14 @@ class User
             // A blocked user (pending registration activation) keeps the token.
             if (!$isNew && !empty($this->activation) && !$this->block && ($passwordChanged || $this->email !== $oldUser->email)) {
                 $table->activation = '';
+            }
+
+            // Unset a pending password reset token, if the mail address or the password changes.
+            if (!$isNew && property_exists($table, 'resetToken') && ($passwordChanged || $this->email !== $oldUser->email)) {
+                $table->resetToken     = '';
+                $table->resetTokenTime = null;
+                $this->resetToken      = '';
+                $this->resetTokenTime  = null;
             }
 
             // Fire the onUserBeforeSave event.
