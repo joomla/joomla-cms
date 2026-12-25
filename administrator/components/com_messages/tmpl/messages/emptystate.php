@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var \Joomla\Component\Messages\Administrator\View\Messages\HtmlView $this */
@@ -17,7 +18,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_MESSAGES',
     'formURL'    => 'index.php?option=com_messages&view=messages',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/private-messages/private-messages',
+    'helpURL'    => Help::createUrl('Private_Messages'),
     'icon'       => 'icon-envelope inbox',
 
     'controlFields' => $this->filterForm->renderControlFields(),

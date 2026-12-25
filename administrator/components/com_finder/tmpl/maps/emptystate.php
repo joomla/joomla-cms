@@ -10,13 +10,14 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 $displayData = [
     'textPrefix' => 'COM_FINDER',
     'formURL'    => 'index.php?option=com_finder&view=maps',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/smart-search/smart-search-content-maps',
+    'helpURL'    => Help::createUrl('Smart_Search:_Content_Maps'),
     'icon'       => 'icon-search-plus finder',
     'title'      => Text::_('COM_FINDER_MAPS_TOOLBAR_TITLE'),
 

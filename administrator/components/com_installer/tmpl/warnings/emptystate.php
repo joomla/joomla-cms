@@ -10,11 +10,12 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 $displayData = [
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/information/information-warnings',
+    'helpURL'    => Help::createUrl('Information:_Warnings'),
     'icon'       => 'icon-puzzle-piece install',
     'title'      => Text::_('COM_INSTALLER_MSG_WARNINGS_NONE'),
     'content'    => '',

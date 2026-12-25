@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var \Joomla\Component\Guidedtours\Administrator\View\Steps\HtmlView $this */
@@ -17,7 +18,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_GUIDEDTOURS_STEPS',
     'formURL'    => 'index.php?option=com_guidedtours&view=steps',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/guided-tours/guided-tours-steps',
+    'helpURL'    => Help::createUrl('Guided_Tours:_Steps'),
     'icon'       => 'icon-map-signs',
 
     'controlFields' => $this->filterForm->renderControlFields(),

@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var \Joomla\Component\Scheduler\Administrator\View\Tasks\HtmlView $this */
@@ -17,7 +18,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix'    => 'COM_SCHEDULER',
     'formURL'       => 'index.php?option=com_scheduler&task=task.add',
-    'helpURL'       => 'https://docs.joomla.org/Special:MyLanguage/J4.x:Task_Scheduler',
+    'helpURL'       => Help::createUrl('Scheduled_Tasks'),
     'icon'          => 'icon-clock clock',
     'controlFields' => $this->filterForm->renderControlFields(),
 ];

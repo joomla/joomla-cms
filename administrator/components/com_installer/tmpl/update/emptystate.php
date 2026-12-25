@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Session\Session;
 
@@ -18,7 +19,7 @@ use Joomla\CMS\Session\Session;
 $displayData = [
     'textPrefix' => 'COM_INSTALLER',
     'formURL'    => 'index.php?option=com_installer&view=update',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/extensions/extensions-update',
+    'helpURL'    => Help::createUrl('Extensions:_Update'),
     'icon'       => 'icon-puzzle-piece install',
 
     'controlFields' => $this->filterForm->renderControlFields(),

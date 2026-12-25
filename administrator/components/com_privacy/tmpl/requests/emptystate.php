@@ -11,12 +11,13 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Layout\LayoutHelper;
 
 $displayData = [
     'textPrefix' => 'COM_PRIVACY_REQUESTS',
     'formURL'    => 'index.php?option=com_privacy&view=requests',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/privacy/privacy-information-requests',
+    'helpURL'    => Help::createUrl('Privacy:_Information_Requests'),
     'icon'       => 'icon-lock',
 
     'controlFields' => $this->filterForm->renderControlFields(),

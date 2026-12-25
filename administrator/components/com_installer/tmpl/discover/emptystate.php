@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Session\Session;
@@ -19,7 +20,7 @@ use Joomla\CMS\Session\Session;
 $displayData = [
     'textPrefix' => 'COM_INSTALLER',
     'formURL'    => 'index.php?option=com_installer&task=discover.refresh',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/extensions/extensions-discover',
+    'helpURL'    => Help::createUrl('Extensions:_Discover'),
     'icon'       => 'icon-puzzle-piece install',
     'createURL'  => 'index.php?option=com_installer&task=discover.refresh&' . Session::getFormToken() . '=1',
     'content'    => Text::_('COM_INSTALLER_MSG_DISCOVER_DESCRIPTION'),

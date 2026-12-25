@@ -11,6 +11,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -23,7 +24,7 @@ use Joomla\Component\Redirect\Administrator\Helper\RedirectHelper;
 $displayData = [
     'textPrefix' => 'COM_REDIRECT',
     'formURL'    => 'index.php?option=com_redirect&view=links',
-    'helpURL'    => 'https://guide.joomla.org/help-pages-references/redirects/redirects-links',
+    'helpURL'    => Help::createUrl('Redirects:_Links'),
     'icon'       => 'icon-map-signs redirect',
 
     'controlFields' => $this->filterForm->renderControlFields(),
