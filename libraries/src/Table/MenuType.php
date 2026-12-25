@@ -17,9 +17,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Types table
@@ -229,7 +227,7 @@ class MenuType extends Table implements CurrentUserInterface
             $db->setQuery($query);
 
             if ($db->loadRowList()) {
-                $this->setError(Text::sprintf('JLIB_DATABASE_ERROR_DELETE_FAILED', \get_class($this), Text::_('JLIB_DATABASE_ERROR_MENUTYPE')));
+                $this->setError(Text::_('JLIB_DATABASE_ERROR_MENUTYPE_DEFAULT_HOME'));
 
                 return false;
             }
@@ -246,7 +244,7 @@ class MenuType extends Table implements CurrentUserInterface
             $db->setQuery($query);
 
             if ($db->loadRowList()) {
-                $this->setError(Text::sprintf('JLIB_DATABASE_ERROR_DELETE_FAILED', \get_class($this), Text::_('JLIB_DATABASE_ERROR_MENUTYPE')));
+                $this->setError(Text::_('JLIB_DATABASE_ERROR_MENUTYPE_MODULE_CHECKOUT'));
 
                 return false;
             }
