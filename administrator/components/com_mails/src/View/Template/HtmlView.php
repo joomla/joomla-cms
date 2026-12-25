@@ -140,6 +140,8 @@ class HtmlView extends BaseHtmlView
         $toolbar->divider();
         $toolbar->save('template.save');
         $toolbar->divider();
+        $toolbar->appendButton('Standard', 'mail', 'COM_MAILS_SEND_TEST_MAIL', 'template.sendTest', false);
+        $toolbar->divider();
         $toolbar->cancel('template.cancel', 'JTOOLBAR_CLOSE');
         $toolbar->divider();
         $toolbar->help('Mail_Template:_Edit');

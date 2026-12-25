@@ -10,9 +10,9 @@
 
 namespace Joomla\Module\Banners\Site\Helper;
 
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Environment\Browser;
 use Joomla\Component\Banners\Site\Model\BannersModel;
 use Joomla\Registry\Registry;
 
@@ -55,7 +55,7 @@ class BannersHelper
         $banners = $model->getItems();
 
         if ($banners) {
-            if ($config->get('track_robots_impressions', 1) == 1 || !Browser::getInstance()->isRobot()) {
+            if ($config->get('track_robots_impressions', 1) == 1 || !(new CrawlerDetect())->isCrawler()) {
                 $model->impress();
             }
         }

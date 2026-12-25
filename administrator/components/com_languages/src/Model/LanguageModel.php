@@ -181,8 +181,10 @@ class LanguageModel extends AdminModel
      */
     public function save($data)
     {
-        $langId = (!empty($data['lang_id'])) ? $data['lang_id'] : (int) $this->getState('language.id');
-        $isNew  = true;
+        // Read the state first: populating it later would overwrite the identifier this method stores in it.
+        $stateId = (int) $this->getState('language.id');
+        $langId  = (!empty($data['lang_id'])) ? $data['lang_id'] : $stateId;
+        $isNew   = true;
 
         $dispatcher = $this->getDispatcher();
         PluginHelper::importPlugin($this->events_map['save'], null, true, $dispatcher);

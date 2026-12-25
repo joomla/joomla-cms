@@ -177,7 +177,7 @@ class ProfileCollector extends AbstractDataCollector
      */
     public function measure($label, \Closure $closure, $collector = null)
     {
-        $name = spl_object_hash($closure);
+        $name = spl_object_id($closure);
         $this->startMeasure($name, $label, $collector);
         $result = $closure();
         $params = \is_array($result) ? $result : [];
@@ -324,13 +324,13 @@ class ProfileCollector extends AbstractDataCollector
     {
         return [
             'profileTime' => [
-                'icon'    => 'clock-o',
+                'icon'    => 'clock',
                 'tooltip' => 'Request Duration',
                 'map'     => 'profile.duration_str',
                 'default' => "'0ms'",
             ],
             'profile' => [
-                'icon'    => 'clock-o',
+                'icon'    => 'clock',
                 'widget'  => 'PhpDebugBar.Widgets.TimelineWidget',
                 'map'     => 'profile',
                 'default' => '{}',
