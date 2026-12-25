@@ -52,6 +52,18 @@ class FormattedtextLoggerTest extends UnitTestCase
         return new LogEntry($message, Log::INFO, 'test');
     }
 
+    /**
+     * The entry lines of the written log file, without the header comment lines and the empty lines.
+     *
+     * @return  string[]
+     */
+    private function entryLines(): array
+    {
+        $lines = preg_split('/\R/', file_get_contents($this->dir . '/test.php'));
+
+        return array_values(array_filter($lines, static fn ($line) => $line !== '' && !str_starts_with($line, '#')));
+    }
+
     public function testNewFileStartsWithHeaderAndFolderIsCreated(): void
     {
         $this->createLogger()->addEntry($this->entry('first'));
@@ -102,6 +114,23 @@ class FormattedtextLoggerTest extends UnitTestCase
         $this->createLogger(['text_file_no_php' => true])->addEntry($this->entry('first'));
 
         $this->assertStringNotContainsString('die(', file_get_contents($this->dir . '/test.php'));
+    }
+
+    public function testMultiLineMessageKeepsItsLineBreaks(): void
+    {
+        $this->createLogger()->addEntry($this->entry("first\nsecond"));
+
+        $this->assertStringContainsString("first\nsecond", file_get_contents($this->dir . '/test.php'));
+    }
+
+    public function testTabInTheMessageDoesNotAddAColumn(): void
+    {
+        $this->createLogger()->addEntry($this->entry("before\tafter"));
+
+        $columns = explode("\t", $this->entryLines()[0]);
+
+        $this->assertCount(5, $columns);
+        $this->assertSame('before after', $columns[4]);
     }
 
     public function testDeferredEntriesAreWrittenOnDestruct(): void

@@ -212,7 +212,14 @@ class FormattedtextLogger extends Logger
         $line = $this->format;
 
         foreach ($this->fields as $field) {
-            $line = str_replace('{' . $field . '}', $tmp[$field] ?? '-', $line);
+            $value = $tmp[$field] ?? '-';
+
+            // A tab inside a value would add a column to the tab separated line.
+            if (\is_string($value)) {
+                $value = str_replace("\t", ' ', $value);
+            }
+
+            $line = str_replace('{' . $field . '}', $value, $line);
         }
 
         return $line;
