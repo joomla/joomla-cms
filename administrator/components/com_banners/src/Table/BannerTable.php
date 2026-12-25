@@ -21,9 +21,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Banner table
@@ -112,6 +110,19 @@ class BannerTable extends Table
             $this->setError(Text::_('JLIB_DATABASE_ERROR_CATEGORY_REQUIRED'));
 
             return false;
+        }
+
+        // These columns have no default value, so a banner saved without them could not be stored
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
+        if ($this->custombannercode === null) {
+            $this->custombannercode = '';
+        }
+
+        if (empty($this->params)) {
+            $this->params = '{}';
         }
 
         // Set created date if not set.

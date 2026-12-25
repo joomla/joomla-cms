@@ -13,9 +13,7 @@ namespace Joomla\Component\Content\Site\Helper;
 use Joomla\CMS\Categories\CategoryNode;
 use Joomla\CMS\Language\Multilanguage;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Content Component Route Helper.
@@ -60,10 +58,10 @@ abstract class RouteHelper
      * Get the category route.
      *
      * @param   integer  $catid     The category ID.
-     * @param   string   $language  The language code.
+     * @param   string|null  $language  The language code.
      * @param   string   $layout    The layout value.
      *
-     * @return  string  The article route.
+     * @return  string  The category route.
      *
      * @since   1.5
      */

@@ -15,9 +15,7 @@ use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Plugin to enable loading modules into content (e.g. articles)
@@ -85,7 +83,7 @@ final class LoadModule extends CMSPlugin implements SubscriberInterface
         $regexmod = '/{loadmodule\s(.*?)}/i';
 
         // Expression to search for(id)
-        $regexmodid = '/{loadmoduleid\s([1-9][0-9]*)}/i';
+        $regexmodid = '/{loadmoduleid\s([1-9][0-9]*)(?:[^\}]*)\}/i';
 
         // Remove macros and don't run this plugin when the content is being indexed
         if ($context === 'com_finder.indexer') {

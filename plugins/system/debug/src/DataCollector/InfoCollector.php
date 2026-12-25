@@ -20,9 +20,7 @@ use Joomla\Plugin\System\Debug\AbstractDataCollector;
 use Joomla\Registry\Registry;
 use Psr\Http\Message\ResponseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * InfoDataCollector
@@ -84,7 +82,7 @@ class InfoCollector extends AbstractDataCollector implements AssetProvider
     {
         return [
             'info' => [
-                'icon'    => 'info-circle',
+                'icon'    => 'code',
                 'title'   => 'J! Info',
                 'widget'  => 'PhpDebugBar.Widgets.InfoWidget',
                 'map'     => $this->name,

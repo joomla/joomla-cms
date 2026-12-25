@@ -9,13 +9,11 @@
 
 namespace Joomla\CMS\Error\JsonApi;
 
-use Joomla\CMS\Application\Exception\NotAcceptable;
+use Joomla\CMS\Application\Exception\NotAcceptableException;
 use Tobscure\JsonApi\Exception\Handler\ExceptionHandlerInterface;
 use Tobscure\JsonApi\Exception\Handler\ResponseBag;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handler for routing errors that should give a 406
@@ -36,7 +34,7 @@ class NotAcceptableExceptionHandler implements ExceptionHandlerInterface
      */
     public function manages(\Exception $e)
     {
-        return $e instanceof NotAcceptable;
+        return $e instanceof NotAcceptableException;
     }
 
     /**

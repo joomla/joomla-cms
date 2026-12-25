@@ -26,9 +26,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tags Component Tag Model
@@ -495,7 +493,7 @@ class TagModel extends AdminModel implements VersionableModelInterface
         $parentId  = (int) $value;
         $table     = $this->getTable();
         $db        = $this->getDatabase();
-        $query     = $db->getQuery(true);
+        $query     = $db->createQuery();
         $newIds    = [];
 
         // Check that the parent exists
@@ -573,7 +571,7 @@ class TagModel extends AdminModel implements VersionableModelInterface
             }
 
             // Copy is a bit tricky, because we also need to copy the children
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__tags'))
                 ->where(

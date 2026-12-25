@@ -17,9 +17,7 @@ use Joomla\CMS\MVC\Controller\ApiController;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Component\Menus\Api\View\Items\JsonapiView;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The items controller
@@ -127,6 +125,18 @@ class ItemsController extends ApiController
         isset($data['type']) && $this->input->set('type', $data['type']);
         isset($data['parent_id']) && $this->input->set('parent_id', $data['parent_id']);
         isset($data['link']) && $this->input->set('link', $data['link']);
+
+        // The model needs these values to load the form of the menu item type. A partial update that does not name
+        // them is about the stored item, so take them from there.
+        $table = $this->getModel('item', '', ['ignore_request' => true])->getTable();
+
+        if ($table->load($this->input->getInt('id'))) {
+            foreach (['menutype', 'type', 'parent_id', 'link'] as $name) {
+                if (!isset($data[$name])) {
+                    $this->input->set($name, $table->$name);
+                }
+            }
+        }
 
         return parent::edit();
     }

@@ -27,9 +27,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\Normalise;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Abstract Form Field class for the Joomla Platform.
@@ -980,6 +978,10 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
     {
         $dataAttribute  = '';
         $dataAttributes = $this->getDataAttributes();
+
+        if (!empty($this->validationtext) && trim((string) ($dataAttributes['data-validation-text'] ?? '')) === '') {
+            $dataAttributes['data-validation-text'] = Text::_($this->validationtext);
+        }
 
         if (!empty($dataAttributes)) {
             foreach ($dataAttributes as $key => $attrValue) {
