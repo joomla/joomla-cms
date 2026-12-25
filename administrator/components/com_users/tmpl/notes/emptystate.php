@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var \Joomla\Component\Users\Administrator\View\Notes\HtmlView $this */
@@ -17,7 +18,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_USERS_NOTES',
     'formURL'    => 'index.php?option=com_users&view=notes',
-    'helpURL'    => 'https://docs.joomla.org/Special:MyLanguage/Help5.x:User_Notes',
+    'helpURL'    => Help::createUrl('User_Notes'),
     'icon'       => 'icon-users user',
 
     'controlFields' => $this->filterForm->renderControlFields(),

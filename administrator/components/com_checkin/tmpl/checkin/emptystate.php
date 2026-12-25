@@ -10,12 +10,13 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Help\Help;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 $displayData = [
     'textPrefix' => 'COM_CHECKIN',
-    'helpURL'    => 'https://docs.joomla.org/Special:MyLanguage/Help5.x:Maintenance:_Global_Check-in',
+    'helpURL'    => Help::createUrl('Maintenance:_Global_Check-in'),
     'icon'       => 'icon-check-square',
     'title'      => Text::_('COM_CHECKIN_GLOBAL_CHECK_IN'),
 
