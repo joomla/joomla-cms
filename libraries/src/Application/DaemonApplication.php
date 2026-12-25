@@ -19,9 +19,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Class to turn CliApplication applications into daemons.  It requires CLI and PCNTL support built into PHP.
@@ -670,7 +668,7 @@ abstract class DaemonApplication extends CliApplication
             }
 
             // Attach the signal handler for the signal.
-            if (!$this->pcntlSignal(\constant($signal), ['DaemonApplication', 'signal'])) {
+            if (!$this->pcntlSignal(\constant($signal), [DaemonApplication::class, 'signal'])) {
                 Log::add(\sprintf('Unable to reroute signal handler: %s', $signal), Log::EMERGENCY);
 
                 return false;

@@ -32,9 +32,7 @@ use Joomla\Component\Privacy\Administrator\Helper\PrivacyHelper;
 use Joomla\Component\Privacy\Administrator\Table\RequestTable;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Export model class.
@@ -222,7 +220,8 @@ class ExportModel extends BaseDatabaseModel implements UserFactoryAwareInterface
                 'com_privacy.userdataexport',
                 $app->getLanguage()->getTag(),
                 $this->getMailerFactory()->createMailer(),
-                $this->getLanguageFactory()
+                $this->getLanguageFactory(),
+                $this->getDatabase()
             );
 
             $templateData = [

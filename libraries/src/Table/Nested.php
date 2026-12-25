@@ -11,12 +11,9 @@ namespace Joomla\CMS\Table;
 
 use Joomla\CMS\Event\AbstractEvent;
 use Joomla\Event\Dispatcher;
-use Joomla\Event\Event;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Table class supporting modified pre-order tree traversal behavior.
@@ -521,16 +518,6 @@ class Nested extends Table
         $pk = (\is_null($pk)) ? $this->$k : $pk;
 
         // Pre-processing by observers
-
-        // @deprecated 5.3 will be removed with 7.0 without replacement
-        $oldEvent = new Event(
-            'onBeforeDelete',
-            [
-                'pk' => $pk,
-            ]
-        );
-        $this->getDispatcher()->dispatch('onBeforeDelete', $oldEvent);
-
         $event = AbstractEvent::create(
             'onTableBeforeDelete',
             [
@@ -643,16 +630,6 @@ class Nested extends Table
         $this->_unlock();
 
         // Post-processing by observers
-
-        // @deprecated 5.3 will be removed with 7.0 without replacement
-        $oldEvent = new Event(
-            'onAfterDelete',
-            [
-                'pk' => $pk,
-            ]
-        );
-        $this->getDispatcher()->dispatch('onAfterDelete', $oldEvent);
-
         $event = AbstractEvent::create(
             'onTableAfterDelete',
             [

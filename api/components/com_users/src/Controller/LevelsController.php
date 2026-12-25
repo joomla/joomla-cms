@@ -12,9 +12,7 @@ namespace Joomla\Component\Users\Api\Controller;
 
 use Joomla\CMS\MVC\Controller\ApiController;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The levels controller
@@ -50,10 +48,57 @@ class LevelsController extends ApiController
      */
     protected function preprocessSaveData(array $data): array
     {
-        if ($this->input->getMethod() === 'PATCH') {
+        if ($this->input->getMethod() === 'PATCH' && isset($data['rules']) && \is_string($data['rules'])) {
             $data['rules'] = json_decode($data['rules'], true);
         }
 
         return $data;
+    }
+
+    /**
+     * Method to check if it's allowed to delete a record
+     *
+     * @param array  $data An array of input data.
+     * @param string  $key The name of the key for the primary key; default is id.
+     *
+     * @return  boolean
+     *
+     * @since   6.1.4
+     */
+    protected function allowDelete($data = [], $key = 'id'): bool
+    {
+        // Overrides the default behavior to check the core.admin permission.
+        return $this->app->getIdentity()->authorise('core.admin', $this->option);
+    }
+
+    /**
+     * Method to check if you can add a new record.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  boolean
+     *
+     * @since   6.1.4
+     */
+    protected function allowAdd($data = [])
+    {
+        // Overrides the default behavior to check the core.admin permission.
+        return $this->app->getIdentity()->authorise('core.admin', $this->option);
+    }
+
+    /**
+     * Method to check if you can edit an existing record.
+     *
+     * @param   array   $data  An array of input data.
+     * @param   string  $key   The name of the key for the primary key; default is id.
+     *
+     * @return  boolean
+     *
+     * @since   6.1.4
+     */
+    protected function allowEdit($data = [], $key = 'id')
+    {
+        // Overrides the default behavior to check the core.admin permission.
+        return $this->app->getIdentity()->authorise('core.admin', $this->option);
     }
 }

@@ -28,7 +28,6 @@ use Joomla\CMS\Table\Category;
 use Joomla\CMS\UCM\UCMType;
 use Joomla\CMS\Versioning\VersionableModelInterface;
 use Joomla\CMS\Versioning\VersionableModelTrait;
-use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Joomla\Component\Categories\Administrator\Table\CategoryTable;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Path;
@@ -36,9 +35,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories Component Category Model
@@ -228,10 +225,14 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
         $assoc = $this->getAssoc();
 
         if ($assoc) {
+            $result->associations = [];
+
             if ($result->id != null) {
-                $result->associations = ArrayHelper::toInteger(CategoriesHelper::getAssociations($result->id, $result->extension));
-            } else {
-                $result->associations = [];
+                $associations = Associations::getAssociations($result->extension, '#__categories', 'com_categories.item', $result->id, 'id', 'alias', '');
+
+                foreach ($associations as $tag => $association) {
+                    $result->associations[$tag] = (int) $association->id;
+                }
             }
         }
 
@@ -436,10 +437,8 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
                 \JLoader::register($cName, $path);
 
                 if (class_exists($cName) && \is_callable([$cName, 'onPrepareForm'])) {
-                    $lang->load($component, JPATH_BASE, null, false, false)
-                        || $lang->load($component, JPATH_BASE . '/components/' . $component, null, false, false)
-                        || $lang->load($component, JPATH_BASE, $lang->getDefault(), false, false)
-                        || $lang->load($component, JPATH_BASE . '/components/' . $component, $lang->getDefault(), false, false);
+                    $lang->load($component, JPATH_BASE)
+                        || $lang->load($component, JPATH_BASE . '/components/' . $component);
                     \call_user_func_array([$cName, 'onPrepareForm'], [&$form]);
 
                     // Check for an error.

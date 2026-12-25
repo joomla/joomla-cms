@@ -23,9 +23,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Class for the Joomla Platform.
@@ -656,7 +654,7 @@ class Form implements CurrentUserInterface
                         $olddom->parentNode->replaceChild($addeddom, $olddom);
                         $loadeddom->parentNode->removeChild($loadeddom);
                     } else {
-                        unset($field);
+                        unset($field[0]);
                     }
                 }
             }

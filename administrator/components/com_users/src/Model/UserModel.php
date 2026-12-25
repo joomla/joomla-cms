@@ -35,9 +35,7 @@ use Joomla\CMS\User\UserHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User model.
@@ -191,10 +189,36 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
     protected function loadFormData()
     {
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState('com_users.edit.user.data', []);
+        $app  = Factory::getApplication();
+        $data = $app->getUserState('com_users.edit.user.data', []);
 
         if (empty($data)) {
             $data = $this->getItem();
+
+            // Pre-select the group if one was selected in Users Manager.
+            if (empty($data->id)) {
+                $filters = (array) $app->getUserState('com_users.users.default.filter');
+                $groupId = (int) ($filters['group_id'] ?? 0);
+
+                if ($groupId) {
+                    $groups = $this->getGroups();
+
+                    if ($groups !== null) {
+                        $groupIds = array_map('intval', array_column($groups, 'id'));
+
+                        // Only use the selected group if the current user can assign it.
+                        if (
+                            \in_array($groupId, $groupIds, true)
+                            && (
+                                $this->getCurrentUser()->authorise('core.admin')
+                                || !Access::checkGroup($groupId, 'core.admin')
+                            )
+                        ) {
+                            $data->groups = [$groupId];
+                        }
+                    }
+                }
+            }
         }
 
         $this->preprocessData('com_users.profile', $data, 'user');
@@ -353,7 +377,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                     $dispatcher->dispatch(
                         $this->event_before_delete,
                         new BeforeDeleteEvent($this->event_before_delete, [
-                            'subject' => $table->getProperties(),
+                            'subject' => ArrayHelper::fromObject($table, false),
                         ])
                     );
 
@@ -423,7 +447,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                 unset($pks[$i]);
                 Factory::getApplication()->enqueueMessage(Text::_('COM_USERS_USERS_ERROR_CANNOT_BLOCK_SELF'), 'error');
             } elseif ($table->load($pk)) {
-                $old   = $table->getProperties();
+                $old   = ArrayHelper::fromObject($table, false);
                 $allow = $user->authorise('core.edit.state', 'com_users');
 
                 // Don't allow non-super-admin to delete a super admin
@@ -457,7 +481,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                             new BeforeSaveEvent($this->event_before_save, [
                                 'subject' => $old,
                                 'isNew'   => false,
-                                'data'    => $table->getProperties(),
+                                'data'    => ArrayHelper::fromObject($table, false),
                             ])
                         )->getArgument('result', []);
 
@@ -479,7 +503,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
 
                         // Trigger the after save event
                         $dispatcher->dispatch($this->event_after_save, new AfterSaveEvent($this->event_after_save, [
-                            'subject'      => $table->getProperties(),
+                            'subject'      => ArrayHelper::fromObject($table, false),
                             'isNew'        => false,
                             'savingResult' => true,
                             'errorMessage' => null,
@@ -548,10 +572,12 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                 'com_users.registration.user.admin_activated',
                 $langTag,
                 $this->getMailerFactory()->createMailer(),
-                $this->getLanguageFactory()
+                $this->getLanguageFactory(),
+                $this->getDatabase()
             );
             $mailer->addTemplateData($mailData);
             $mailer->addRecipient($userData['email']);
+            $mailer->addUnsafeTags(['username', 'name']);
 
             try {
                 $return = $mailer->send();
@@ -584,7 +610,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
         // Activate and send the notification email
         foreach ($pks as $i => $pk) {
             if ($table->load($pk)) {
-                $prevUserData = $table->getProperties();
+                $prevUserData = ArrayHelper::fromObject($table, false);
                 $allow        = $user->authorise('core.edit.state', 'com_users');
 
                 // Don't allow non-super-admin to edit the active status of a super admin
@@ -616,7 +642,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                             new BeforeSaveEvent($this->event_before_save, [
                                 'subject' => $prevUserData,
                                 'isNew'   => false,
-                                'data'    => $table->getProperties(),
+                                'data'    => ArrayHelper::fromObject($table, false),
                             ])
                         )->getArgument('result', []);
 
@@ -635,7 +661,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
 
                         // Fire the after save event
                         $dispatcher->dispatch($this->event_after_save, new AfterSaveEvent($this->event_after_save, [
-                            'subject'      => $table->getProperties(),
+                            'subject'      => ArrayHelper::fromObject($table, false),
                             'isNew'        => false,
                             'savingResult' => true,
                             'errorMessage' => null,

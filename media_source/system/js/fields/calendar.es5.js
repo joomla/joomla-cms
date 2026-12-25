@@ -157,6 +157,9 @@
 		this._documentClick = function(event) {
 			return self._handleDocumentClick(event);
 		};
+		this._focusOut = function (event) {
+			return self._handleFocusOut(event);
+		};
 
 		// Set it up
 		this.checkInputs();
@@ -233,7 +236,10 @@
 	JoomlaCalendar.prototype.moveCursorBy = function (step) {
 		var date = new Date(this.date);
 		date.setDate(date.getDate() - step);
-		this.setDate(date);
+		if (!date.equalsTo(this.date)) {
+			this.date = date;
+			this.callHandler();
+		}
 	};
 
 	/** Reset select element */
@@ -282,14 +288,14 @@
 	/** Method to show the calendar. */
 	JoomlaCalendar.prototype.show = function () {
 		this.checkInputs();
-		this.inputField.focus();
+		this.button.focus();
 		this.dropdownElement.classList.add('open');
 		this.dropdownElement.removeAttribute('hidden');
 		this.hidden = false;
 
 		document.addEventListener("keydown", this._calKeyEvent, true);
-		document.addEventListener("keypress", this._calKeyEvent, true);
 		document.addEventListener("mousedown", this._documentClick, true);
+		document.addEventListener("focusout", this._focusOut, true);
 
 		/** Move the calendar to top position if it doesn't fit below. */
 		var containerTmp = this.element.querySelector('.js-calendar');
@@ -306,8 +312,8 @@
 	/** Method to hide the calendar. */
 	JoomlaCalendar.prototype.hide = function () {
 		document.removeEventListener("keydown", this._calKeyEvent, true);
-		document.removeEventListener("keypress", this._calKeyEvent, true);
 		document.removeEventListener("mousedown", this._documentClick, true);
+		document.removeEventListener("focusout", this._focusOut, true);
 
 		this.dropdownElement.classList.remove('open');
 		this.dropdownElement.setAttribute('hidden', '');
@@ -327,6 +333,17 @@
 			this.hide();
 			return stopCalEvent(ev);
 		}
+	};
+
+	JoomlaCalendar.prototype._handleFocusOut = function (ev) {
+		var relatedTarget = ev.relatedTarget;
+
+		// Focus is still somewhere inside the calendar field.
+		if (relatedTarget && this.element.contains(relatedTarget)) {
+			return;
+		}
+
+		this.hide();
 	};
 
 	/** Method to handle mouse click events (menus, buttons) **/
@@ -362,7 +379,12 @@
 		if (typeof el.navtype === "undefined" || el.navtype !== 300) {
 			if (el.navtype === 50) { el._current = el.innerHTML; }
 
-			if (target === el || target.parentNode === el) { self.cellClick(el, ev); }
+			if (target === el || target.parentNode === el) {
+				if (el.caldate && self.params.showsTime) {
+					self.button.focus();
+				}
+				self.cellClick(el, ev);
+			}
 
 			var mon = null;
 			if (typeof el.month !== "undefined") {
@@ -511,17 +533,35 @@
 		var self = this,
 			code = ev.code;
 
-		// Get value from input
-		if (ev.target === this.inputField && (code === 'Enter' || code === 'Tab')) {
+		// Tab from the field or the calendar button moves into the time controls.
+		if ((ev.target === this.inputField || ev.target === this.button) && (code === 'Enter' || code === 'Tab')) {
+			if (code === 'Tab' && !ev.shiftKey && self.params.showsTime) {
+				var hoursEl = this.table.querySelector('.time-hours');
+
+				if (hoursEl) {
+					ev.preventDefault();
+					hoursEl.focus();
+					return;
+				}
+			}
+
+			if (code === 'Enter' && ev.target === this.button) {
+				ev.preventDefault();
+			}
 			this.close();
 		}
 
-		if (self.params.direction === 'rtl') {
-			if (code === 'ArrowLeft') {
-				code = 'ArrowRight';
-			} else if (code === 'ArrowRight') {
-				code = 'ArrowLeft';
-			}
+		// Shift+Tab from Hours returns to day navigation.
+		if (code === 'Tab' && ev.shiftKey && ev.target.matches && ev.target.matches('.time-hours')) {
+			ev.preventDefault();
+			this.button.focus();
+			return;
+		}
+
+		// Select the currently highlighted date.
+		if (code === 'Enter' && self.currentDateEl) {
+			self.cellClick(self.currentDateEl, ev);
+			return;
 		}
 
 		if (ev.shiftKey && code === 'Space') {
@@ -529,20 +569,31 @@
 			this.cellClick(self._nav_now, ev);
 			self.close();
 		}
+
 		if (code === 'Escape') {
 			this.close();
 		}
+
+		// Only the calendar button uses the arrow keys to navigate days.
+		if (ev.target !== this.button || code.indexOf('Arrow') !== 0) {
+			return;
+		}
+
+		ev.preventDefault();
 		if (code === 'ArrowUp') {
 			this.moveCursorBy(7);
 		}
+
 		if (code === 'ArrowDown') {
 			this.moveCursorBy(-7);
 		}
+
 		if (code === 'ArrowLeft') {
-			this.moveCursorBy(1);
+			this.moveCursorBy(self.params.direction === 'rtl' ? -1 : 1);
 		}
+
 		if (code === 'ArrowRight') {
-			this.moveCursorBy(-1);
+			this.moveCursorBy(self.params.direction === 'rtl' ? 1 : -1);
 		}
 	};
 
@@ -908,7 +959,14 @@
 				self.date = Date.parseFieldDate(self.inputField.getAttribute('data-alt-value'), self.params.dateFormat, self.params.dateType, self.strings, false);
 			}
 			self.close();
-		});
+    });
+
+    // Prevent Safari from closing the calendar before its action buttons are clicked.
+    this.wrapper.addEventListener('mousedown', function (event) {
+      if (event.target.closest('[data-action]')) {
+        event.preventDefault();
+      }
+    });
 
 		// Validate the date and time when they are manually entered in the input field.
 		self.inputField.addEventListener('input', function (e) {
@@ -936,7 +994,7 @@
 					// while setMonth() (the Date constructor) expects 0-indexed.
 					// Forgetting either conversion causes an off-by-one day (or month) error.
 					var ndate = Date.localCalToGregorian(date.rawYear, date.rawMonth + 1, date.rawDay);
-	
+
 					// Rebuild the Date atomically (year/month/day in one constructor call) instead of calling
 					// setFullYear()/setMonth()/setDate() in sequence:
 					// mutating month before day meant the OLD day (e.g. 31) could briefly clash with

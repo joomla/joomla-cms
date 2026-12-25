@@ -18,9 +18,7 @@ use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Trait which supports state behavior
@@ -229,6 +227,8 @@ trait WorkflowBehaviorTrait
 
         if (!$user->authorise('core.admin', $this->option)) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EXECUTE_TRANSITION'));
+
+            return false;
         }
 
         // Get workflow stage information

@@ -31,9 +31,7 @@ use Joomla\Session\HandlerInterface;
 use Joomla\Session\SessionEvents;
 use Joomla\Session\Storage\RuntimeStorage;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Service provider for the application's session dependency
@@ -76,9 +74,9 @@ class Session implements ServiceProviderInterface
                     $options['force_ssl'] = true;
                 }
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
@@ -123,9 +121,9 @@ class Session implements ServiceProviderInterface
                     'expire' => $lifetime,
                 ];
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
@@ -164,9 +162,9 @@ class Session implements ServiceProviderInterface
                     $options['force_ssl'] = true;
                 }
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
@@ -205,9 +203,9 @@ class Session implements ServiceProviderInterface
                     $options['force_ssl'] = true;
                 }
 
-                $handler = $container->get('session.factory')->createSessionHandler($options);
+                $handler = $container->get(SessionFactory::class)->createSessionHandler($options);
 
-                if (!$container->has('session.handler')) {
+                if (!$container->has(\SessionHandlerInterface::class)) {
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
@@ -236,13 +234,13 @@ class Session implements ServiceProviderInterface
             ->share(
                 'session.manager',
                 function (Container $container) {
-                    if (!$container->has('session.handler')) {
+                    if (!$container->has(\SessionHandlerInterface::class)) {
                         throw new DependencyResolutionException(
                             'The "session.handler" service has not been created, make sure you have created the "session" service first.'
                         );
                     }
 
-                    return new SessionManager($container->get('session.handler'));
+                    return new SessionManager($container->get(\SessionHandlerInterface::class));
                 },
                 true
             );

@@ -13,9 +13,7 @@ use enshrined\svgSanitize\Sanitizer;
 use Joomla\CMS\String\PunycodeHelper;
 use Joomla\Filter\InputFilter as BaseInputFilter;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * InputFilter is a class for filtering input from any data source
@@ -34,8 +32,8 @@ class InputFilter extends BaseInputFilter
      * @since 4.0.0
      */
     public const FORBIDDEN_FILE_EXTENSIONS = [
-        'asp', 'php', 'phps', 'pht', 'phtml', 'php3', 'php4', 'php5', 'php6', 'php7',  'php8', 'phar',
-        'inc', 'pl', 'cgi', 'fcgi', 'java', 'jar', 'py', 'aspx', 'shtml', 'shtm', 'sht', 'stm',
+        'asp', 'aspx', 'cgi', 'fcgi', 'inc', 'jar', 'java', 'phar', 'php', 'php3', 'php4', 'php5', 'php6', 'php7',
+        'php8', 'php9', 'phps', 'pht', 'phtml', 'pl', 'py', 'sht', 'shtm', 'shtml', 'stm',
     ];
 
     /**
@@ -148,7 +146,9 @@ class InputFilter extends BaseInputFilter
      */
     public function emailToPunycode($text)
     {
-        $pattern = '/(("mailto:)+[\w\.\-\+]+\@[^"?]+\.+[^."?]+("|\?))/';
+        // A single dot (not "\.+") keeps the split between the domain and the last label unambiguous, so matching stays linear.
+        // The lookbehind starts a match only at the first of several repeated prefixes, a later start cannot succeed when the first failed.
+        $pattern = '/((?<!"mailto:)("mailto:)+[\w\.\-\+]+\@[^"?]+\.[^."?]+("|\?))/';
 
         if (preg_match_all($pattern, $text, $matches)) {
             foreach ($matches[0] as $match) {
