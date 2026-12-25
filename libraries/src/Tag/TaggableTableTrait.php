@@ -11,9 +11,7 @@ namespace Joomla\CMS\Tag;
 
 use Joomla\CMS\Helper\TagsHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Defines the trait for a Taggable Table Class.
@@ -28,7 +26,7 @@ trait TaggableTableTrait
      * @var    TagsHelper
      * @since  4.0.0
      * @note   The tags helper property is set to public for backwards compatibility for Joomla 4.0. It will be made a
-     *         protected property in Joomla 6.0
+     *         protected property in Joomla 7.0
      */
     public $tagsHelper;
 

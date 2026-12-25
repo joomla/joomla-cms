@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Languages\Administrator\Model\LanguageModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML View class for the Languages component.
@@ -76,6 +74,10 @@ class HtmlView extends BaseHtmlView
         $this->form  = $model->getForm();
         $this->state = $model->getState();
         $this->canDo = ContentHelper::getActions('com_languages');
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         $this->addToolbar();
         parent::display($tpl);

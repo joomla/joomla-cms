@@ -17,9 +17,7 @@ use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML behavior class for Finder.
@@ -41,7 +39,7 @@ class Finder
     {
         // Load the finder types.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('DISTINCT t.title AS text, t.id AS value')
             ->from($db->quoteName('#__finder_types') . ' AS t')
             ->join('LEFT', $db->quoteName('#__finder_links') . ' AS l ON l.type_id = t.id')
@@ -78,7 +76,7 @@ class Finder
     {
         // Load the finder types.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('title', 'text'))
             ->select($db->quoteName('id', 'value'))
             ->from($db->quoteName('#__finder_taxonomy'))

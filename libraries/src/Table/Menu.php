@@ -20,9 +20,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu table
@@ -215,7 +213,7 @@ class Menu extends Nested
                 } elseif ($this->language === '*' && $this->id != 0) {
                     // When editing an item with All language check if there are more menu items with the same alias in any language.
                     $id    = (int) $this->id;
-                    $query = $db->getQuery(true)
+                    $query = $db->createQuery()
                         ->select('id')
                         ->from($db->quoteName('#__menu'))
                         ->where($db->quoteName('parent_id') . ' = 1')
@@ -244,7 +242,12 @@ class Menu extends Nested
             if ($error) {
                 $menuTypeTable = new MenuType($db, $this->getDispatcher());
                 $menuTypeTable->load(['menutype' => $table->menutype]);
-                $url = Route::_('index.php?option=com_menus&task=item.edit&id=' . (int) $table->id);
+                $url = 'index.php?option=com_menus&task=item.edit&id=' . (int) $table->id;
+
+                // The API application has no router that can build links
+                if (Factory::getApplication()->isClient('administrator')) {
+                    $url = Route::_($url);
+                }
 
                 // Is the existing menu item trashed?
                 $this->setError(Text::sprintf('JLIB_DATABASE_ERROR_MENU_UNIQUE_ALIAS', $this->alias, $table->title, $menuTypeTable->title, $url));

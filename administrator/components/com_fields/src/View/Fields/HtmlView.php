@@ -23,9 +23,7 @@ use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Component\Fields\Administrator\Model\FieldsModel;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Fields View
@@ -109,6 +107,11 @@ class HtmlView extends BaseHtmlView
             }
         }
 
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
+
         parent::display($tpl);
     }
 
@@ -143,7 +146,8 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::title($title, 'puzzle-piece fields ' . substr($component, 4) . ($section ? "-$section" : '') . '-fields');
 
         if ($canDo->get('core.create')) {
-            $toolbar->addNew('field.add');
+            $toolbar->standardButton('new', 'JTOOLBAR_NEW')
+                ->onclick("location.href='index.php?option=com_fields&amp;view=select&amp;context=" . $this->escape($this->state->get('filter.context')) . "'");
         }
 
         if ($canDo->get('core.edit.state') || $this->getCurrentUser()->authorise('core.admin')) {

@@ -10,23 +10,25 @@
 
 namespace Joomla\Component\Modules\Administrator\Extension;
 
+use Joomla\CMS\Association\AssociationServiceInterface;
+use Joomla\CMS\Association\AssociationServiceTrait;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\HTML\HTMLRegistryAwareTrait;
 use Joomla\Component\Modules\Administrator\Service\HTML\Modules;
+use Joomla\Database\DatabaseInterface;
 use Psr\Container\ContainerInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Component class for com_modules
  *
  * @since  4.0.0
  */
-class ModulesComponent extends MVCComponent implements BootableExtensionInterface
+class ModulesComponent extends MVCComponent implements BootableExtensionInterface, AssociationServiceInterface
 {
+    use AssociationServiceTrait;
     use HTMLRegistryAwareTrait;
 
     /**
@@ -44,6 +46,9 @@ class ModulesComponent extends MVCComponent implements BootableExtensionInterfac
      */
     public function boot(ContainerInterface $container)
     {
-        $this->getRegistry()->register('modules', new Modules());
+        $modules = new Modules();
+        $modules->setDatabase($container->get(DatabaseInterface::class));
+
+        $this->getRegistry()->register('modules', $modules);
     }
 }

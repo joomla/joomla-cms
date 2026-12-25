@@ -10,15 +10,14 @@
 namespace Joomla\CMS\Service\Provider;
 
 use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseFactory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Mysql\MysqlDriver;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Service provider for the application's database dependency
@@ -83,7 +82,6 @@ class Database implements ServiceProviderInterface
                     }
 
                     $options = [
-                        'driver'   => $dbtype,
                         'host'     => $conf->get('host'),
                         'user'     => $conf->get('user'),
                         'password' => $conf->get('password'),
@@ -120,7 +118,7 @@ class Database implements ServiceProviderInterface
                     }
 
                     try {
-                        $db = DatabaseDriver::getInstance($options);
+                        $db = (new DatabaseFactory())->getDriver($dbtype, $options);
                     } catch (\RuntimeException $e) {
                         if (!headers_sent()) {
                             header('HTTP/1.1 500 Internal Server Error');

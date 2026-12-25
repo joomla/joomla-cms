@@ -20,9 +20,7 @@ use Joomla\CMS\User\UserHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! System Remember Me Plugin
@@ -132,7 +130,7 @@ final class Remember extends CMSPlugin implements SubscriberInterface
 
         // But now, we need to do something - Delete all tokens for this user!
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__user_keys'))
             ->where($db->quoteName('user_id') . ' = :userid')
             ->bind(':userid', $user['username']);

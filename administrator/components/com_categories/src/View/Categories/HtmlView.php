@@ -23,9 +23,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Categories\Administrator\Model\CategoriesModel;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Categories view class for the Category package.
@@ -156,7 +154,7 @@ class HtmlView extends BaseHtmlView
         // Add form control fields
         $this->filterForm
             ->addControlField('extension', $this->state->get('filter.extension', ''))
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('boxchecked', '0');
 
         parent::display($tpl);

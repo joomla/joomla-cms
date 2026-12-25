@@ -16,9 +16,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of banner records.
@@ -103,7 +101,7 @@ class ClientsModel extends ListModel
     {
         // Create a new query object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $defaultPurchase = (int) ComponentHelper::getParams('com_banners')->get('purchase_type', 3);
 
@@ -227,7 +225,7 @@ class ClientsModel extends ListModel
         $db        = $this->getDatabase();
         $clientIds = array_column($items, 'id');
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('cid'),

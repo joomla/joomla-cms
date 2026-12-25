@@ -10,13 +10,12 @@
 
 namespace Joomla\Component\Media\Administrator\Model;
 
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\CMS\Plugin\PluginHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * File Model
@@ -31,9 +30,10 @@ class FileModel extends FormModel
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  \Joomla\CMS\Form\Form|boolean  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   4.0.0
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
@@ -43,13 +43,7 @@ class FileModel extends FormModel
         FormHelper::addFormPath(JPATH_ADMINISTRATOR . '/components/com_media/forms');
 
         // Get the form.
-        $form = $this->loadForm('com_media.file', 'file', ['control' => 'jform', 'load_data' => $loadData]);
-
-        if (empty($form)) {
-            return false;
-        }
-
-        return $form;
+        return $this->loadForm('com_media.file', 'file', ['control' => 'jform', 'load_data' => $loadData]);
     }
 
     /**

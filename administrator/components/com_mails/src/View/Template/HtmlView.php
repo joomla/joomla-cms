@@ -13,14 +13,11 @@ namespace Joomla\Component\Mails\Administrator\View\Template;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Object\CMSObject;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a mail template.
@@ -60,7 +57,7 @@ class HtmlView extends BaseHtmlView
     /**
      * Master data for the mail template
      *
-     * @var  CMSObject
+     * @var  \stdClass
      */
     protected $master;
 
@@ -112,6 +109,11 @@ class HtmlView extends BaseHtmlView
             }
         }
 
+        // Add form control fields
+        $this->form
+            ->addControlField('task')
+            ->addControlField('return', Factory::getApplication()->getInput()->get('return', '', 'BASE64'));
+
         $this->addToolbar();
 
         parent::display($tpl);
@@ -137,6 +139,8 @@ class HtmlView extends BaseHtmlView
         $toolbar->apply('template.apply');
         $toolbar->divider();
         $toolbar->save('template.save');
+        $toolbar->divider();
+        $toolbar->appendButton('Standard', 'mail', 'COM_MAILS_SEND_TEST_MAIL', 'template.sendTest', false);
         $toolbar->divider();
         $toolbar->cancel('template.cancel', 'JTOOLBAR_CLOSE');
         $toolbar->divider();

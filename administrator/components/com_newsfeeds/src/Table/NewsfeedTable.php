@@ -24,9 +24,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeed Table class.
@@ -126,6 +124,21 @@ class NewsfeedTable extends Table implements VersionableTableInterface, Taggable
             $this->hits = 0;
         }
 
+        // These columns have no default value, so a news feed saved without them could not be stored
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
+        if ($this->metadesc === null) {
+            $this->metadesc = '';
+        }
+
+        foreach (['params', 'metadata', 'images'] as $column) {
+            if (empty($this->$column)) {
+                $this->$column = '{}';
+            }
+        }
+
         return true;
     }
 
@@ -177,7 +190,7 @@ class NewsfeedTable extends Table implements VersionableTableInterface, Taggable
         }
 
         // Verify that the alias is unique
-        $table = Table::getInstance('NewsfeedTable', __NAMESPACE__ . '\\', ['dbo' => $this->getDatabase()]);
+        $table = new self($this->getDatabase());
 
         if ($table->load(['alias' => $this->alias, 'catid' => $this->catid]) && ($table->id != $this->id || $this->id == 0)) {
             // Is the existing newsfeed trashed?

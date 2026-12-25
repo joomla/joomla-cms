@@ -15,9 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the Joomla Platform.
@@ -192,6 +190,14 @@ class CalendarField extends FormField
     public function __set($name, $value)
     {
         switch ($name) {
+            case 'value':
+                if ($value instanceof \DateTimeInterface) {
+                    $this->value = $value->format('Y-m-d H:i:s');
+                } else {
+                    $this->value = (string) $value;
+                }
+                break;
+
             case 'maxlength':
             case 'maxyear':
             case 'minyear':

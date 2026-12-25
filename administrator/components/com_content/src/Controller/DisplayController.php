@@ -14,9 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Component Controller
@@ -59,6 +57,11 @@ class DisplayController extends BaseController
 
             $this->setRedirect(Route::_('index.php?option=com_content&view=articles', false));
 
+            return false;
+        }
+
+        if ($view === 'featured' || $this->input->getInt('featured')) {
+            $this->setRedirect(Route::_('index.php?option=com_content&view=articles&filter[featured]=1', false));
             return false;
         }
 

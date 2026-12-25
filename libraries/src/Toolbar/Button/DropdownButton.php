@@ -11,9 +11,7 @@ namespace Joomla\CMS\Toolbar\Button;
 
 use Joomla\CMS\Toolbar\ToolbarButton;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Render dropdown buttons.
@@ -47,6 +45,9 @@ class DropdownButton extends AbstractGroupButton
      */
     protected function prepareOptions(array &$options)
     {
+        // Preserve the original language string before the parent translates it.
+        $text = $this->getText();
+
         parent::prepareOptions($options);
 
         $childToolbar          = $this->getChildToolbar();
@@ -66,10 +67,11 @@ class DropdownButton extends AbstractGroupButton
             } else {
                 $options['dropdownItems'] = $childToolbar->render(['is_child' => true]);
 
-                $button = new BasicButton($this->getName(), $this->getText(), $options);
+                $button = new BasicButton($this->getName(), $text, $options);
 
                 $options['button'] = $button
                     ->setParent($this->parent)
+                    ->text($text)
                     ->buttonClass($button->getButtonClass() . ' dropdown-toggle')
                     ->attributes(
                         [

@@ -14,9 +14,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_random_image
@@ -87,7 +85,14 @@ class RandomImageHelper
      */
     public function getImagesFromFolder(Registry &$params, string $folder): array
     {
-        $type   = $params->get('type', 'jpg');
+        $type       = $params->get('type', 'jpg');
+        $extensions = array_map('trim', explode(',', $type));
+
+        // Normalize to lowercase and strip leading dots
+        $extensions = array_map(function ($ext) {
+            return ltrim(strtolower($ext), '.');
+        }, $extensions);
+
         $files  = [];
         $images = [];
 
@@ -108,9 +113,14 @@ class RandomImageHelper
             $i = 0;
 
             foreach ($files as $img) {
-                if (!is_dir($dir . '/' . $img) && preg_match('/' . $type . '/', $img)) {
-                    $images[$i] = new \stdClass();
+                if (is_dir($dir . '/' . $img)) {
+                    continue;
+                }
 
+                $ext = pathinfo($img, PATHINFO_EXTENSION);
+
+                if (\in_array(strtolower($ext), $extensions, true)) {
+                    $images[$i]         = new \stdClass();
                     $images[$i]->name   = $img;
                     $images[$i]->folder = $folder;
                     $i++;

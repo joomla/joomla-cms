@@ -22,9 +22,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Finder adapter for Joomla Tag.
@@ -124,15 +122,8 @@ final class Tags extends Adapter implements SubscriberInterface
         $table   = $event->getItem();
 
         if ($context === 'com_tags.tag') {
-            $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
-        } else {
-            return;
+            $this->remove($table->id);
         }
-
-        // Remove the items.
-        $this->remove($id);
     }
 
     /**
@@ -321,7 +312,7 @@ final class Tags extends Adapter implements SubscriberInterface
         $db = $this->getDatabase();
 
         // Check if we can use the supplied SQL query.
-        $query = $query instanceof QueryInterface ? $query : $db->getQuery(true)
+        $query = $query instanceof QueryInterface ? $query : $db->createQuery()
             ->select('a.id, a.title, a.alias, a.description AS summary')
             ->select('a.created_time AS start_date, a.created_user_id AS created_by')
             ->select('a.metakey, a.metadesc, a.metadata, a.language, a.access')
@@ -358,7 +349,7 @@ final class Tags extends Adapter implements SubscriberInterface
      */
     protected function getStateQuery()
     {
-        $query = $this->getDatabase()->getQuery(true);
+        $query = $this->getDatabase()->createQuery();
         $query->select($this->getDatabase()->quoteName('a.id'))
             ->select($this->getDatabase()->quoteName('a.' . $this->state_field, 'state') . ', ' . $this->getDatabase()->quoteName('a.access'))
             ->select('NULL AS cat_state, NULL AS cat_access')
@@ -379,7 +370,7 @@ final class Tags extends Adapter implements SubscriberInterface
     protected function getUpdateQueryByTime($time)
     {
         // Build an SQL query based on the modified time.
-        $query = $this->getDatabase()->getQuery(true)
+        $query = $this->getDatabase()->createQuery()
             ->where('a.date >= ' . $this->getDatabase()->quote($time));
 
         return $query;

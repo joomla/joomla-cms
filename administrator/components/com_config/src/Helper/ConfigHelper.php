@@ -15,9 +15,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Components helper for com_config
@@ -36,7 +34,7 @@ class ConfigHelper extends ContentHelper
     public static function getAllComponents()
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('element')
             ->from('#__extensions')
             ->where('type = ' . $db->quote('component'))

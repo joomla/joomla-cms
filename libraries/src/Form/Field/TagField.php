@@ -16,9 +16,7 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * List of Tags field.
@@ -133,7 +131,7 @@ class TagField extends ListField
         $isRemoteSearch = $this->isRemoteSearch();
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('a.id', 'value'),
@@ -181,7 +179,7 @@ class TagField extends ListField
         // Preload only active values and 30 most used tags or fill up
         if ($isRemoteSearch) {
             // Load the most $prefillLimit used tags
-            $topQuery = $db->getQuery(true)
+            $topQuery = $db->createQuery()
                 ->select($db->quoteName('tag_id'))
                 ->from($db->quoteName('#__contentitem_tag_map'))
                 ->group($db->quoteName('tag_id'))

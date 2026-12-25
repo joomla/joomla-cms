@@ -19,9 +19,7 @@ use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Component\Messages\Administrator\Model\MessageModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML View class for the Messages component
@@ -75,6 +73,10 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
         if ($this->getLayout() !== 'edit' && empty($this->item->message_id)) {
             throw new GenericDataException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         parent::display($tpl);
         $this->addToolbar();

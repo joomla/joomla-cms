@@ -21,9 +21,7 @@ use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Component\Users\Administrator\Helper\Mfa;
 use Joomla\Component\Users\Administrator\Model\UserModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User view class.
@@ -136,6 +134,11 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
             }
         }
 
+        // Add form control fields
+        $this->form
+            ->addControlField('task')
+            ->addControlField('return', Factory::getApplication()->getInput()->getBase64('return', ''));
+
         parent::display($tpl);
 
         $this->addToolbar();
@@ -188,6 +191,26 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
             $toolbar->cancel('user.cancel', 'JTOOLBAR_CANCEL');
         } else {
             $toolbar->cancel('user.cancel');
+        }
+
+        // Check lastvisitDate for allow resend the activation email
+        $userIsNotActive = !empty($this->item->activation) || \is_null($this->item->lastvisitDate);
+
+        if ($this->item->id > 0 && $userIsNotActive) {
+            $buttonText = !empty($this->item->activation)
+                ? Text::_('COM_USERS_USER_ACTIVATE_AND_MAIL')
+                : Text::_('COM_USERS_USER_ACTIVATION_REMINDER');
+
+            $toolbar->standardButton('activate', $buttonText)
+                ->buttonClass('btn activate-send-mail')
+                ->attributes([
+                    'data-option' => 'com_users',
+                    'data-task'   => 'user.active',
+                    'data-format' => 'json',
+                    'data-userid' => $this->item->id,
+                ])
+                ->icon('icon-mail')
+                ->onclick('');
         }
 
         $toolbar->divider();

@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Languages\Administrator\Model\OverrideModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a language override
@@ -95,6 +93,11 @@ class HtmlView extends BaseHtmlView
         // Add strings for translations in \Javascript.
         Text::script('COM_LANGUAGES_VIEW_OVERRIDE_NO_RESULTS');
         Text::script('COM_LANGUAGES_VIEW_OVERRIDE_REQUEST_ERROR');
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task')
+            ->addControlField('id', $this->item->key);
 
         $this->addToolbar();
         parent::display($tpl);

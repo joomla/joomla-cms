@@ -10,6 +10,7 @@
 
 namespace Joomla\Plugin\System\Schemaorg\Extension;
 
+use Joomla\CMS\Document\ErrorDocument;
 use Joomla\CMS\Event\Application\BeforeCompileHeadEvent as BeforeCompileHeadApplicationEvent;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Event\Plugin\System\Schemaorg\BeforeCompileHeadEvent;
@@ -35,9 +36,7 @@ use Joomla\Event\DispatcherAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Schemaorg System Plugin
@@ -85,11 +84,21 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
         $app = $this->getApplication();
 
-        if ($app->isClient('site') || !$this->isSupported($context)) {
+        // The public contact mail form also prepares data as com_contact.contact.
+        if ($app->isClient('site') && $context === 'com_contact.contact' && $app->getInput()->getCmd('view') !== 'form') {
+            return;
+        }
+
+        if (($app->isClient('site') && !$this->params->get('baseType')) || !$this->isSupported($context)) {
             return;
         }
 
         $data = (object) $data;
+
+        if ($app->isClient('site') && isset($data->schema)) {
+            // Keep the submitted values when redisplaying a form after a validation error.
+            return;
+        }
 
         $itemId = $data->id ?? 0;
 
@@ -97,7 +106,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         if ($itemId > 0) {
             $db = $this->getDatabase();
 
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select('*')
                 ->from($db->quoteName('#__schemaorg'))
                 ->where($db->quoteName('itemId') . '= :itemId')
@@ -142,7 +151,25 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $context = $form->getName();
         $app     = $this->getApplication();
 
-        if (!$app->isClient('administrator') || !$this->isSupported($context)) {
+        if ($app->isClient('site')) {
+            if (!$this->params->get('baseType')) {
+                return;
+            }
+
+            // The public contact mail form does not edit the contact.
+            if ($context === 'com_contact.contact') {
+                return;
+            }
+
+            // The contact editor uses a different form name from its registered schema context.
+            if ($context === 'com_contact.form') {
+                $context = 'com_contact.contact';
+            }
+        } elseif (!$app->isClient('administrator')) {
+            return;
+        }
+
+        if (!$this->isSupported($context)) {
             return;
         }
 
@@ -176,6 +203,12 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
+        if ($app->isClient('site')) {
+            // An unavailable saved type must not fall back to "None" and be removed.
+            $form->setFieldAttribute('schemaType', 'header', 'JSELECT', 'schema');
+            $form->setFieldAttribute('schemaType', 'default', '', 'schema');
+        }
+
         $dispatcher = $this->getDispatcher();
         $event      = new PrepareFormEvent('onSchemaPrepareForm', [
             'subject' => $form,
@@ -203,7 +236,22 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $app     = $this->getApplication();
         $db      = $this->getDatabase();
 
-        if (!$app->isClient('administrator') || !$this->isSupported($context)) {
+        if ($app->isClient('site')) {
+            // Site FormModels save under their model name, but share storage with the administrator.
+            $context = match ($context) {
+                'com_content.form' => 'com_content.article',
+                'com_contact.form' => 'com_contact.contact',
+                default            => $context,
+            };
+
+            if (!$this->params->get('baseType') || empty($data['schema']['schemaType'])) {
+                return;
+            }
+        } elseif (!$app->isClient('administrator') && !$app->isClient('api')) {
+            return;
+        }
+
+        if (!$this->isSupported($context)) {
             return;
         }
 
@@ -214,7 +262,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select('*')
             ->from($db->quoteName('#__schemaorg'))
@@ -287,6 +335,11 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
+        // Do not add the item schema when the item is not shown (error page, 403 response)
+        if ($doc instanceof ErrorDocument || $this->getResponseStatus() >= 400) {
+            $itemId = 0;
+        }
+
         $domain = Uri::root();
 
         $isPerson = $baseType === 'person';
@@ -321,14 +374,21 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $siteSchema['url'] = $domain;
 
         // Image
-        $image = $this->params->get('image') ? HTMLHelper::_('cleanimageUrl', $this->params->get('image')) : false;
+        $image = $this->params->get('image') ? HTMLHelper::_('cleanImageUrl', $this->params->get('image')) : false;
 
         if ($image !== false) {
+            $logoUrl = $image->url;
+
+            // Ensure absolute URL for schema logo
+            if (!preg_match('#^(https?:)?//#i', $logoUrl)) {
+                $logoUrl = Uri::root() . ltrim($logoUrl, '/');
+            }
+
             $siteSchema['logo'] = [
                 '@type'      => 'ImageObject',
                 '@id'        => $domain . '#/schema/ImageObject/logo',
-                'url'        => $image->url,
-                'contentUrl' => $image->url,
+                'url'        => $logoUrl,
+                'contentUrl' => $logoUrl,
                 'width'      => $image->attributes['width'] ?? 0,
                 'height'     => $image->attributes['height'] ?? 0,
             ];
@@ -418,7 +478,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         if ($itemId > 0) {
             // Load the table data from the database
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select('*')
                 ->from($db->quoteName('#__schemaorg'))
                 ->where($db->quoteName('itemId') . ' = :itemId')
@@ -468,7 +528,14 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $schema->set('@graph', $data);
 
         $prettyPrint  = JDEBUG ? JSON_PRETTY_PRINT : 0;
-        $schemaString = $schema->toString('JSON', ['bitmask' => JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | $prettyPrint]);
+        $bitmask      = JSON_UNESCAPED_SLASHES
+            | JSON_HEX_TAG
+            | JSON_HEX_AMP
+            | JSON_HEX_APOS
+            | JSON_HEX_QUOT
+            | JSON_UNESCAPED_UNICODE
+            | $prettyPrint;
+        $schemaString = $schema->toString('JSON', ['bitmask' => $bitmask]);
 
         if ($schemaString !== '{}') {
             $wa->addInlineScript($schemaString, ['name' => 'inline.schemaorg'], ['type' => 'application/ld+json']);
@@ -538,6 +605,26 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     }
 
     /**
+     * Returns the HTTP status code set on the application response
+     *
+     * @return  integer
+     *
+     * @since   6.2.1
+     */
+    private function getResponseStatus(): int
+    {
+        $status = 200;
+
+        foreach ($this->getApplication()->getHeaders() as $header) {
+            if (strtolower($header['name']) === 'status') {
+                $status = (int) $header['value'];
+            }
+        }
+
+        return $status;
+    }
+
+    /**
      * Check if the current plugin should execute schemaorg related activities
      *
      * @param   string  $context
@@ -597,7 +684,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
     public function deleteSchemaOrg($itemId, $context)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->delete($db->quoteName('#__schemaorg'))
             ->where($db->quoteName('itemId') . '= :itemId')

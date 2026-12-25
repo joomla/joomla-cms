@@ -20,9 +20,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplatesModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View for the mail templates configuration
@@ -118,6 +116,11 @@ class HtmlView extends BaseHtmlView
         foreach ($extensions as $extension) {
             MailsHelper::loadTranslationFiles($extension, $currentLanguageTag);
         }
+
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         $this->addToolbar();
 

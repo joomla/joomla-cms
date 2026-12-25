@@ -21,10 +21,9 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Modules\Administrator\Controller\ModuleController;
+use Joomla\Input\Input;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Component Controller
@@ -34,12 +33,12 @@ use Joomla\Component\Modules\Administrator\Controller\ModuleController;
 class ModulesController extends BaseController
 {
     /**
-     * @param   array                     $config   An optional associative array of configuration settings.
-     *                                              Recognized key values include 'name', 'default_task', 'model_path', and
-     *                                              'view_path' (this list is not meant to be comprehensive).
-     * @param   ?MVCFactoryInterface      $factory  The factory.
-     * @param   ?CMSApplication           $app      The Application for the dispatcher
-     * @param   ?\Joomla\CMS\Input\Input  $input    The Input object for the request
+     * @param   array                 $config   An optional associative array of configuration settings.
+     *                                          Recognized key values include 'name', 'default_task', 'model_path', and
+     *                                          'view_path' (this list is not meant to be comprehensive).
+     * @param   ?MVCFactoryInterface  $factory  The factory.
+     * @param   ?CMSApplication       $app      The Application for the dispatcher
+     * @param   ?Input                $input    The Input object for the request
      *
      * @since   1.6
      */
@@ -95,6 +94,11 @@ class ModulesController extends BaseController
 
         if (!empty($returnUri)) {
             $redirect = '&return=' . $returnUri;
+        }
+
+        // Keep the component template, e.g. when editing in a modal
+        if ($this->input->getCmd('tmpl') === 'component') {
+            $redirect .= '&tmpl=component';
         }
 
         /** @var AdministratorApplication $app */

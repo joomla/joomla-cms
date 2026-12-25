@@ -18,8 +18,10 @@ use Joomla\CMS\Event\User\AfterSaveEvent;
 use Joomla\CMS\Event\User\LoginEvent;
 use Joomla\CMS\Event\User\LogoutEvent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Log\Log;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
@@ -32,9 +34,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla User plugin
@@ -45,6 +45,8 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
     use UserFactoryAwareTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * Returns an array of events this subscriber will listen to.
@@ -132,7 +134,7 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
 
         try {
             $db->setQuery(
-                $db->getQuery(true)
+                $db->createQuery()
                     ->delete($db->quoteName('#__messages'))
                     ->where($db->quoteName('user_id_from') . ' = :userId')
                     ->bind(':userId', $userId, ParameterType::INTEGER)
@@ -143,7 +145,7 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
 
         // Delete Multi-factor Authentication user profile records
         $profileKey = 'mfa.%';
-        $query      = $db->getQuery(true)
+        $query      = $db->createQuery()
             ->delete($db->quoteName('#__user_profiles'))
             ->where($db->quoteName('user_id') . ' = :userId')
             ->where($db->quoteName('profile_key') . ' LIKE :profileKey')
@@ -157,7 +159,7 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         }
 
         // Delete Multi-factor Authentication records
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__user_mfa'))
             ->where($db->quoteName('user_id') . ' = :userId')
             ->bind(':userId', $userId, ParameterType::INTEGER);
@@ -240,7 +242,13 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
             'email'    => $user['email'],
         ];
 
-        $mailer = new MailTemplate('plg_user_joomla.mail', $userLocale);
+        $mailer = new MailTemplate(
+            'plg_user_joomla.mail',
+            $userLocale,
+            $this->getMailerFactory()->createMailer(),
+            $this->getLanguageFactory(),
+            $this->getDatabase()
+        );
         $mailer->addTemplateData($data);
         $mailer->addUnsafeTags(['username', 'password', 'name', 'email']);
         $mailer->addRecipient($user['email'], $user['name']);
@@ -334,6 +342,12 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         // Register the needed session variables
         $session->set('user', $instance);
 
+        // Reset the MFA check state
+        $session->set('com_users.mfa_checked', 0);
+
+        // Reset any stale deferred Remember Me request from a previous, incomplete login
+        $session->set('com_users.remember_deferred', 0);
+
         // Update the user related fields for the Joomla sessions table if tracking session metadata.
         if ($this->getApplication()->get('session_metadata', true)) {
             $this->getApplication()->checkSession();
@@ -342,7 +356,7 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         $db = $this->getDatabase();
 
         // Purge the old session
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__session'))
             ->where($db->quoteName('session_id') . ' = :sessionid')
             ->bind(':sessionid', $oldSessionId);
@@ -387,7 +401,7 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         $options  = $event->getOptions();
 
         $my      = $this->getApplication()->getIdentity();
-        $session = Factory::getSession();
+        $session = $this->getApplication()->getSession();
 
         $userid = (int) $user['id'];
 
@@ -408,7 +422,8 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         }
 
         // Enable / Disable Forcing logout all users with same userid, but only if session metadata is tracked
-        $forceLogout = $this->params->get('forceLogout', 1) && $this->getApplication()->get('session_metadata', true);
+        // Guests share userid 0, so force logout must only apply to a real user
+        $forceLogout = $userid > 0 && $this->params->get('forceLogout', 1) && $this->getApplication()->get('session_metadata', true);
 
         if ($forceLogout) {
             $clientId = $sharedSessions ? null : (int) $options['clientid'];

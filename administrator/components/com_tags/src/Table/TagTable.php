@@ -17,21 +17,18 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Nested;
 use Joomla\CMS\User\CurrentUserInterface;
 use Joomla\CMS\User\CurrentUserTrait;
-use Joomla\CMS\Versioning\VersionableTableInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tags table
  *
  * @since  3.1
  */
-class TagTable extends Nested implements VersionableTableInterface, CurrentUserInterface
+class TagTable extends Nested implements CurrentUserInterface
 {
     use CurrentUserTrait;
 
@@ -199,7 +196,7 @@ class TagTable extends Nested implements VersionableTableInterface, CurrentUserI
         // Verify that the alias is unique
         $table = new static($this->getDatabase());
 
-        if ($table->load(['alias' => $this->alias]) && ($table->id != $this->id || $this->id == 0)) {
+        if ($table->load(['alias' => $this->alias, 'parent_id' => (int) $this->parent_id]) && ($table->id != $this->id || $this->id == 0)) {
             $this->setError(Text::_('COM_TAGS_ERROR_UNIQUE_ALIAS'));
 
             // Is the existing tag trashed?

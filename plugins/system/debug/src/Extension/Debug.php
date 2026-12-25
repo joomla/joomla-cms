@@ -47,9 +47,7 @@ use Joomla\Plugin\System\Debug\JavascriptRenderer;
 use Joomla\Plugin\System\Debug\JoomlaHttpDriver;
 use Joomla\Plugin\System\Debug\Storage\FileStorage;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Debug plugin.
@@ -240,21 +238,20 @@ final class Debug extends CMSPlugin implements SubscriberInterface
     {
         // Only if debugging or language debug is enabled.
         if ((JDEBUG || $this->debugLang) && $this->isAuthorisedDisplayDebug() && $this->getApplication()->getDocument() instanceof HtmlDocument) {
-            // Use our own jQuery and fontawesome instead of the debug bar shipped version
             $assetManager = $this->getApplication()->getDocument()->getWebAssetManager();
             $assetManager->registerAndUseStyle(
                 'plg.system.debug',
                 'plg_system_debug/debug.css',
                 [],
                 [],
-                ['fontawesome']
+                []
             );
             $assetManager->registerAndUseScript(
                 'plg.system.debug',
                 'plg_system_debug/debug.min.js',
                 [],
                 ['defer' => true],
-                ['jquery']
+                []
             );
         }
 
@@ -343,7 +340,7 @@ final class Debug extends CMSPlugin implements SubscriberInterface
 
         $debugBarRenderer = new JavascriptRenderer($this->debugBar, Uri::root(true) . '/media/vendor/debugbar/');
 
-        if ($this->params->get('track_request_history', false)) {
+        if ($this->params->get('track_request_history', false) && !$this->getApplication()->getIdentity()->guest) {
             $openHandlerUrl   = Uri::base(true) . '/index.php?option=com_ajax&plugin=debug&group=system&format=raw&action=openhandler';
             $openHandlerUrl .= '&' . ($formToken ?? Session::getFormToken()) . '=1';
             $debugBarRenderer->setOpenHandlerUrl($openHandlerUrl);
@@ -486,7 +483,11 @@ final class Debug extends CMSPlugin implements SubscriberInterface
             }
         }
 
-        if ($this->params->get('query_explains') && \in_array($db->getServerType(), ['mysql', 'postgresql'], true)) {
+        if (
+            $this->queryMonitor
+            && $this->params->get('query_explains')
+            && \in_array($db->getServerType(), ['mysql', 'postgresql'], true)
+        ) {
             $logs        = $this->queryMonitor->getLogs();
             $boundParams = $this->queryMonitor->getBoundParams();
 
@@ -500,7 +501,7 @@ final class Debug extends CMSPlugin implements SubscriberInterface
 
                 if ((stripos($query, 'select') === 0) || ($dbVersion56 && ((stripos($query, 'delete') === 0) || (stripos($query, 'update') === 0)))) {
                     try {
-                        $queryInstance = $db->getQuery(true);
+                        $queryInstance = $db->createQuery();
                         $queryInstance->setQuery('EXPLAIN ' . ($dbVersion56 ? 'EXTENDED ' : '') . $query);
 
                         if ($boundParams[$k]) {
@@ -530,7 +531,7 @@ final class Debug extends CMSPlugin implements SubscriberInterface
      *
      * @since   3.1
      *
-     * @deprecated  4.3 will be removed in 6.0
+     * @deprecated  4.3 will be removed in 7.0
      *              Use \Joomla\CMS\Log\Log::add(LogEntry $entry) instead
      */
     public function logger(LogEntry $entry)

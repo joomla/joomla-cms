@@ -72,7 +72,7 @@ $listDirn   = $this->escape($this->state->get('list.direction'));
                                         </div>
                                     </th>
                                     <td>
-                                        <?php echo $item->client_name; ?>
+                                        <?php echo $this->escape($item->client_name); ?>
                                     </td>
                                     <td class="small d-none d-md-table-cell">
                                         <?php echo $item->track_type == 1 ? Text::_('COM_BANNERS_IMPRESSION') : Text::_('COM_BANNERS_CLICK'); ?>
@@ -92,9 +92,8 @@ $listDirn   = $this->escape($this->state->get('list.direction'));
                     <?php echo $this->pagination->getListFooter(); ?>
 
                 <?php endif; ?>
-                <input type="hidden" name="task" value="">
-                <input type="hidden" name="boxchecked" value="0">
-                <?php echo HTMLHelper::_('form.token'); ?>
+
+                <?php echo $this->filterForm->renderControlFields(); ?>
             </div>
         </div>
     </div>

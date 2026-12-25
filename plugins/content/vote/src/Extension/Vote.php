@@ -18,9 +18,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Vote plugin.
@@ -29,16 +27,6 @@ use Joomla\Event\SubscriberInterface;
  */
 final class Vote extends CMSPlugin implements SubscriberInterface
 {
-    /**
-     * @var    \Joomla\CMS\Application\CMSApplication
-     *
-     * @since  3.7.0
-     *
-     * @deprecated 4.4.0 will be removed in 6.0 as it is there only for layout overrides
-     *             Use getApplication() instead
-     */
-    protected $app;
-
     /**
      * Returns an array of events this subscriber will listen to.
      *

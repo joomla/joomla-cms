@@ -16,9 +16,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Module table
@@ -96,7 +94,7 @@ class Module extends Table
         if ($assetId === null) {
             // Build the query to get the asset id of the parent component.
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__assets'))
                 ->where($db->quoteName('name') . ' = ' . $db->quote('com_modules'));
@@ -140,6 +138,11 @@ class Module extends Table
             $this->setError(Text::_('JLIB_DATABASE_ERROR_MUSTCONTAIN_A_TITLE_MODULE'));
 
             return false;
+        }
+
+        // The column has no default value, so a module saved without options could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
         }
 
         // Set publish_up, publish_down to null if not set

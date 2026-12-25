@@ -1,0 +1,53 @@
+table.phpdebugbar-widgets-languageStrings {
+  width: 100%;
+  margin-top: 5px;
+  margin-left: 5px;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  line-height: 1.3em;
+}
+
+table.phpdebugbar-widgets-languageStrings th {
+  border-bottom: 1px solid #000;
+}
+
+table.phpdebugbar-widgets-languageStrings table.phpdebugbar-widgets-callstack {
+  width: 100%;
+  margin: 10px;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  border-collapse: collapse;
+  border: 1px solid #ddd;
+}
+
+table.phpdebugbar-widgets-languageStrings table.phpdebugbar-widgets-callstack tr.caller {
+  background-color: #fff9b6;
+}
+
+table.phpdebugbar-widgets-languageStrings table.phpdebugbar-widgets-callstack tbody tr:hover {
+  background-color: #eee;
+}
+
+table.phpdebugbar-widgets-languageStrings table.phpdebugbar-widgets-callstack th {
+  font-weight: bold;
+}
+
+div.phpdebugbar[data-theme="dark"] table.phpdebugbar-widgets-languageStrings th {
+  border-color: var(--debugbar-border);
+}
+
+div.phpdebugbar[data-theme="dark"] table.phpdebugbar-widgets-languageStrings a {
+  color: var(--debugbar-link);
+}
+
+div.phpdebugbar[data-theme="dark"] table.phpdebugbar-widgets-languageStrings a:hover {
+  color: var(--debugbar-text);
+}
+
+div.phpdebugbar[data-theme="dark"] table.phpdebugbar-widgets-languageStrings table.phpdebugbar-widgets-callstack tr.caller {
+  color: var(--debugbar-text);
+  background-color: var(--debugbar-background-alt);
+}
+
+div.phpdebugbar[data-theme="dark"] table.phpdebugbar-widgets-languageStrings table.phpdebugbar-widgets-callstack tbody tr:hover {
+  color: var(--debugbar-text);
+  background-color: var(--debugbar-hover);
+}

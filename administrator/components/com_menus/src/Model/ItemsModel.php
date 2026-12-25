@@ -21,9 +21,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menu Item List Model for Menus.
@@ -32,6 +30,15 @@ use Joomla\Database\QueryInterface;
  */
 class ItemsModel extends ListModel
 {
+    /**
+     * The menu type and the client are set by populateState() with their own checks, they must not be overridden
+     * by the filter array of the request.
+     *
+     * @var    array
+     * @since  6.2.1
+     */
+    protected $filterForbiddenList = ['menutype', 'client_id'];
+
     /**
      * Constructor.
      *
@@ -107,11 +114,6 @@ class ItemsModel extends ListModel
         $currentClientId = $app->getUserState($this->context . '.client_id', 0);
         $clientId        = $app->getInput()->getInt('client_id', $currentClientId);
 
-        // Load mod_menu.ini file when client is administrator
-        if ($clientId == 1) {
-            Factory::getLanguage()->load('mod_menu', JPATH_ADMINISTRATOR);
-        }
-
         $currentMenuType = $app->getUserState($this->context . '.menutype', '');
         $menuType        = $app->getInput()->getString('menutype', $currentMenuType);
 
@@ -167,6 +169,11 @@ class ItemsModel extends ListModel
         // Use a different filter file when client is administrator
         if ($clientId == 1) {
             $this->filterFormName = 'filter_itemsadmin';
+        }
+
+        // Load mod_menu.ini file when client is administrator
+        if ($clientId == 1) {
+            Factory::getLanguage()->load('mod_menu', JPATH_ADMINISTRATOR);
         }
 
         $this->setState('filter.menutype', $menuType);
@@ -225,7 +232,7 @@ class ItemsModel extends ListModel
     {
         // Create a new query object.
         $db       = $this->getDatabase();
-        $query    = $db->getQuery(true);
+        $query    = $db->createQuery();
         $user     = $this->getCurrentUser();
         $clientId = (int) $this->getState('filter.client_id');
 
@@ -302,7 +309,7 @@ class ItemsModel extends ListModel
 
         // Join over the associations.
         if (Associations::isEnabled()) {
-            $subQuery = $db->getQuery(true)
+            $subQuery = $db->createQuery()
                 ->select('COUNT(' . $db->quoteName('asso1.id') . ') > 1')
                 ->from($db->quoteName('#__associations', 'asso1'))
                 ->join('INNER', $db->quoteName('#__associations', 'asso2'), $db->quoteName('asso1.key') . ' = ' . $db->quoteName('asso2.key'))
@@ -368,7 +375,7 @@ class ItemsModel extends ListModel
 
         if ($parentId) {
             // Create a subquery for the sub-items list
-            $subQuery = $db->getQuery(true)
+            $subQuery = $db->createQuery()
                 ->select($db->quoteName('sub.id'))
                 ->from($db->quoteName('#__menu', 'sub'))
                 ->join(
@@ -406,7 +413,7 @@ class ItemsModel extends ListModel
         // A value "" means all
         if ($menuType == '') {
             // Load all menu types we have manage access
-            $query2 = $db->getQuery(true)
+            $query2 = $db->createQuery()
                 ->select(
                     [
                         $db->quoteName('id'),
@@ -416,7 +423,7 @@ class ItemsModel extends ListModel
                 ->from($db->quoteName('#__menu_types'))
                 ->where($db->quoteName('client_id') . ' = :clientId')
                 ->bind(':clientId', $clientId, ParameterType::INTEGER)
-                ->order($db->quoteName('title'));
+                ->order($db->quoteName('ordering'));
 
             // Show protected items on explicit filter only
             $query->where($db->quoteName('a.menutype') . ' != ' . $db->quote('main'));
@@ -518,7 +525,7 @@ class ItemsModel extends ListModel
     protected function getMenu($menuType, $check = false)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('a') . '.*')
             ->from($db->quoteName('#__menu_types', 'a'))

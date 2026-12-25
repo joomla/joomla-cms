@@ -11,9 +11,7 @@ namespace Joomla\CMS\Cache;
 
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Defines the trait for a CacheControllerFactoryInterface Aware Class.
@@ -45,7 +43,7 @@ trait CacheControllerFactoryAwareTrait
         }
 
         @trigger_error(
-            \sprintf('A cache controller is needed in %s. An UnexpectedValueException will be thrown in 5.0.', __CLASS__),
+            \sprintf('A cache controller is needed in %s. An UnexpectedValueException will be thrown in 7.0.', __CLASS__),
             E_USER_DEPRECATED
         );
 

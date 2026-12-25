@@ -22,9 +22,7 @@ use Joomla\Component\Messages\Administrator\Model\MessageModel;
 use Joomla\Component\Privacy\Administrator\Table\RequestTable;
 use Joomla\Database\Exception\ExecutionFailureException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Request confirmation model class.
@@ -162,18 +160,15 @@ class ConfirmModel extends AdminModel
      * @param   array    $data      Data for the form.
      * @param   boolean  $loadData  True if the form is to load its own data (default case), false if not.
      *
-     * @return  Form|boolean  A Form object on success, false on failure
+     * @return  Form  A Form object
      *
      * @since   3.9.0
+     * @throws  \Exception on failure
      */
     public function getForm($data = [], $loadData = true)
     {
         // Get the form.
         $form = $this->loadForm('com_privacy.confirm', 'confirm', ['control' => 'jform']);
-
-        if (empty($form)) {
-            return false;
-        }
 
         $input = Factory::getApplication()->getInput();
 

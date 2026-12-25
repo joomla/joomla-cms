@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base Model for the installation model classes
@@ -51,6 +49,6 @@ class BaseInstallationModel extends BaseDatabaseModel
      */
     public function getOptions()
     {
-        return Factory::getSession()->get('setup.options', []);
+        return Factory::getApplication()->getSession()->get('setup.options', []);
     }
 }

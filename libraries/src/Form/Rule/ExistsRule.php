@@ -15,9 +15,7 @@ use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form rule class to determine if a value exists in a database table.
@@ -64,7 +62,7 @@ class ExistsRule extends FormRule implements DatabaseAwareInterface
 
         // Set and query the database.
         $exists = $db->setQuery(
-            $db->getQuery(true)
+            $db->createQuery()
                 ->select('COUNT(*)')
                 ->from($db->quoteName($existsTable))
                 ->where($db->quoteName($existsColumn) . ' = ' . $db->quote($value))

@@ -13,14 +13,12 @@ namespace Joomla\Component\Joomlaupdate\Api\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Joomlaupdate\Api\View\Updates\JsonapiView;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The updates controller
  *
- * @since  5.4.0
+ * @since  6.0.0
  */
 class UpdatesController extends BaseController
 {
@@ -28,7 +26,7 @@ class UpdatesController extends BaseController
      * The content type of the item.
      *
      * @var    string
-     * @since  5.4.0
+     * @since  6.0.0
      */
     protected $contentType = 'updates';
 
@@ -36,7 +34,7 @@ class UpdatesController extends BaseController
      * The default view for the display method.
      *
      * @var string
-     * @since  5.4.0
+     * @since  6.0.0
      */
     protected $default_view = 'updates';
 
@@ -61,7 +59,7 @@ class UpdatesController extends BaseController
      *
      * @return UpdatesController
      *
-     * @since  5.4.0
+     * @since  6.0.0
      */
     public function prepareUpdate()
     {
@@ -96,8 +94,11 @@ class UpdatesController extends BaseController
     {
         $this->validateUpdateToken();
 
-        $fromVersion    = $this->input->json->getString('fromVersion', null);
-        $updateFileName = $this->input->json->getString('updateFileName', null);
+        $fromVersion    = $this->input->json->getString('fromVersion', '');
+        $updateFileName = $this->input->json->getString('updateFileName', '');
+
+        // Sanitize provided file name
+        $updateFileName = pathinfo($updateFileName, PATHINFO_BASENAME);
 
         $view = $this->prepareView();
 
@@ -151,7 +152,7 @@ class UpdatesController extends BaseController
      *
      * @return  static  A \JControllerLegacy object to support chaining.
      *
-     * @since   5.4.0
+     * @since   6.0.0
      */
     public function displayItem($id = null)
     {
@@ -163,7 +164,7 @@ class UpdatesController extends BaseController
      *
      * @return  static  A BaseController object to support chaining.
      *
-     * @since   5.4.0
+     * @since   6.0.0
      */
     public function displayList()
     {
@@ -177,7 +178,7 @@ class UpdatesController extends BaseController
      *
      * @return  void
      *
-     * @since   5.4.0
+     * @since   6.0.0
      */
     public function delete($id = null)
     {
@@ -194,7 +195,7 @@ class UpdatesController extends BaseController
      *
      * @return  boolean
      *
-     * @since   5.4.0
+     * @since   6.0.0
      */
     protected function allowEdit($data = [], $key = 'id')
     {
@@ -210,7 +211,7 @@ class UpdatesController extends BaseController
      *
      * @return  boolean
      *
-     * @since   5.4.0
+     * @since   6.0.0
      */
     protected function allowAdd($data = [])
     {

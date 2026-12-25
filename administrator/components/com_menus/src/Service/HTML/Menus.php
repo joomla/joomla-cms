@@ -19,9 +19,7 @@ use Joomla\Component\Menus\Administrator\Helper\MenusHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Menus HTML helper class.
@@ -52,7 +50,7 @@ class Menus
         if ($associations = MenusHelper::getAssociations($itemid)) {
             // Get the associated menu items
             $db    = Factory::getDbo();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select(
                     [
                         $db->quoteName('m.id'),

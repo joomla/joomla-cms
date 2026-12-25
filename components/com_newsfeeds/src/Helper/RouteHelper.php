@@ -13,9 +13,7 @@ namespace Joomla\Component\Newsfeeds\Site\Helper;
 use Joomla\CMS\Categories\CategoryNode;
 use Joomla\CMS\Language\Multilanguage;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeeds Component Route Helper
@@ -27,13 +25,13 @@ abstract class RouteHelper
     /**
      * getNewsfeedRoute
      *
-     * @param   int  $id        menu itemid
-     * @param   int  $catid     category id
-     * @param   int  $language  language
+     * @param   int     $id        menu itemid
+     * @param   int     $catid     category id
+     * @param   string  $language  language
      *
      * @return string
      */
-    public static function getNewsfeedRoute($id, $catid, $language = 0)
+    public static function getNewsfeedRoute($id, $catid, $language = null)
     {
         // Create the link
         $link = 'index.php?option=com_newsfeeds&view=newsfeed&id=' . $id;
@@ -42,7 +40,7 @@ abstract class RouteHelper
             $link .= '&catid=' . $catid;
         }
 
-        if ($language && $language !== '*' && Multilanguage::isEnabled()) {
+        if (!empty($language) && $language !== '*' && Multilanguage::isEnabled()) {
             $link .= '&lang=' . $language;
         }
 
@@ -52,12 +50,12 @@ abstract class RouteHelper
     /**
      * getCategoryRoute
      *
-     * @param   int  $catid     category id
-     * @param   int  $language  language
+     * @param   int     $catid     category id
+     * @param   string  $language  language
      *
      * @return string
      */
-    public static function getCategoryRoute($catid, $language = 0)
+    public static function getCategoryRoute($catid, $language = null)
     {
         if ($catid instanceof CategoryNode) {
             $id = $catid->id;
@@ -71,7 +69,7 @@ abstract class RouteHelper
             // Create the link
             $link = 'index.php?option=com_newsfeeds&view=category&id=' . $id;
 
-            if ($language && $language !== '*' && Multilanguage::isEnabled()) {
+            if (!empty($language) && $language !== '*' && Multilanguage::isEnabled()) {
                 $link .= '&lang=' . $language;
             }
         }

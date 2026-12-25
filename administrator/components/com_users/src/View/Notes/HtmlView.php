@@ -19,9 +19,7 @@ use Joomla\CMS\User\User;
 use Joomla\Component\Users\Administrator\Model\NotesModel;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User notes list view
@@ -118,6 +116,11 @@ class HtmlView extends BaseHtmlView
         foreach ($this->items as $item) {
             $item->cparams = new Registry($item->category_params);
         }
+
+        // Add form control fields
+        $this->filterForm
+            ->addControlField('task')
+            ->addControlField('boxchecked', '0');
 
         $this->addToolbar();
         parent::display($tpl);

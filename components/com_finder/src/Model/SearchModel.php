@@ -20,9 +20,7 @@ use Joomla\Component\Finder\Administrator\Indexer\Query;
 use Joomla\Database\QueryInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Search model class for the Finder package.
@@ -94,6 +92,15 @@ class SearchModel extends ListModel
     protected $requiredTerms = [];
 
     /**
+     * The total number of indexed links, used as the document count when
+     * calculating the inverse document frequency of a term.
+     *
+     * @var    integer
+     * @since  6.3.0
+     */
+    protected $totalIndexedLinks;
+
+    /**
      * Method to get the results of the query.
      *
      * @return  array  An array of Result objects.
@@ -155,7 +162,7 @@ class SearchModel extends ListModel
     {
         // Create a new query object.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         // Select the required fields from the table.
         $query->select(
@@ -214,7 +221,9 @@ class SearchModel extends ListModel
             } elseif ($this->searchquery->when1 === 'after') {
                 $query->where($db->quoteName('l.start_date') . ' >= ' . $date1);
             } else {
-                $query->where($db->quoteName('l.start_date') . ' = ' . $date1);
+                // The date is the beginning of the day, so search until the beginning of the next day.
+                $query->where($db->quoteName('l.start_date') . ' >= ' . $date1)
+                    ->where($db->quoteName('l.start_date') . ' < ' . $db->quote($this->getNextDay($this->searchquery->date1)));
             }
         }
 
@@ -229,7 +238,9 @@ class SearchModel extends ListModel
             } elseif ($this->searchquery->when2 === 'after') {
                 $query->where($db->quoteName('l.start_date') . ' >= ' . $date2);
             } else {
-                $query->where($db->quoteName('l.start_date') . ' = ' . $date2);
+                // The date is the beginning of the day, so search until the beginning of the next day.
+                $query->where($db->quoteName('l.start_date') . ' >= ' . $date2)
+                    ->where($db->quoteName('l.start_date') . ' < ' . $db->quote($this->getNextDay($this->searchquery->date2)));
             }
         }
 
@@ -247,8 +258,20 @@ class SearchModel extends ListModel
          * scores that are contained in the ordering field.
          */
         if ($ordering === 'm.weight') {
-            // Get the base query and add the ordering information.
-            $query->select('SUM(' . $db->escape($ordering) . ') AS ordering');
+            /*
+             * The link counter counts every indexed link regardless of its
+             * publication state, so the document count we divide by has to
+             * be the unfiltered total as well.
+             *
+             * LN() is the natural logarithm on both MySQL and PostgreSQL,
+             * unlike LOG(), which is base 10 on PostgreSQL. The "* 1.0" is
+             * load bearing: both operands are integers, and PostgreSQL would
+             * otherwise perform integer division and truncate the ratio.
+             */
+            $idf = 'LN(1 + (' . (int) $this->getTotalIndexedLinks() . ' * 1.0 / GREATEST(COALESCE('
+                . $db->quoteName('ti.links') . ', 1), 1)))';
+
+            $query->select('SUM(' . $db->quoteName('m.weight') . ' * ' . $idf . ') AS ordering');
         } else {
             /**
              * If we are not ordering by relevance, we just have to add
@@ -300,9 +323,21 @@ class SearchModel extends ListModel
         $query->join('INNER', $db->quoteName('#__finder_links_terms') . ' AS m ON m.link_id = l.link_id')
             ->where('m.term_id IN (' . implode(',', $included) . ')');
 
+        /*
+         * Join the terms table to supply the inverse document frequency used by
+         * the relevance ordering. This has to be added after the mapping join
+         * above, because its ON clause references that alias.
+         */
+        if ($ordering === 'm.weight') {
+            $query->leftJoin(
+                $db->quoteName('#__finder_terms', 'ti'),
+                $db->quoteName('ti.term_id') . ' = ' . $db->quoteName('m.term_id')
+            );
+        }
+
         // Check if there are any excluded terms to deal with.
         if (\count($this->excludedTerms)) {
-            $query2 = $db->getQuery(true);
+            $query2 = $db->createQuery();
             $query2->select('e.link_id')
                 ->from($db->quoteName('#__finder_links_terms', 'e'))
                 ->where('e.term_id IN (' . implode(',', $this->excludedTerms) . ')');
@@ -324,6 +359,53 @@ class SearchModel extends ListModel
         }
 
         return $query;
+    }
+
+    /**
+     * Method to get the same time on the next day in the time zone of the site.
+     *
+     * @param   string  $date  The SQL date in UTC.
+     *
+     * @return  string  The SQL date of the next day in UTC.
+     *
+     * @since   6.3.0
+     */
+    private function getNextDay(string $date): string
+    {
+        // Days don't always have 24 hours, so the day has to be added in the time zone of the site.
+        return Factory::getDate($date, 'UTC')
+            ->setTimezone(new \DateTimeZone(Factory::getApplication()->get('offset')))
+            ->modify('+1 day')
+            ->toSql();
+    }
+
+    /**
+     * Method to get the total number of indexed links, which is the document
+     * count used when calculating the inverse document frequency of a term.
+     *
+     * This deliberately counts every row in the links table, published or not,
+     * because #__finder_terms.links is maintained the same way. Both sides of
+     * the ratio have to be counted over the same set of documents.
+     *
+     * @return  integer  The number of indexed links.
+     *
+     * @since   6.3.0
+     * @throws  \Exception on database error.
+     */
+    protected function getTotalIndexedLinks()
+    {
+        if ($this->totalIndexedLinks === null) {
+            $db    = $this->getDatabase();
+            $query = $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName('#__finder_links'));
+
+            $db->setQuery($query);
+
+            $this->totalIndexedLinks = (int) $db->loadResult();
+        }
+
+        return $this->totalIndexedLinks;
     }
 
     /**

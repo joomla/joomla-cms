@@ -16,9 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Users component debugging helper.
@@ -38,7 +36,7 @@ class DebugHelper
     {
         // Initialise variable.
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('name AS text, element AS value')
             ->from('#__extensions')
             ->where('enabled >= 1')
@@ -136,10 +134,8 @@ class DebugHelper
                 $extension = 'com_config';
                 $source    = JPATH_ADMINISTRATOR . '/components/' . $extension;
 
-                $lang->load($extension, JPATH_ADMINISTRATOR, null, false, false)
-                    || $lang->load($extension, $source, null, false, false)
-                    || $lang->load($extension, JPATH_ADMINISTRATOR, $lang->getDefault(), false, false)
-                    || $lang->load($extension, $source, $lang->getDefault(), false, false);
+                $lang->load($extension, JPATH_ADMINISTRATOR)
+                    || $lang->load($extension, $source);
             }
         }
 

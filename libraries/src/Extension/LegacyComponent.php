@@ -29,9 +29,7 @@ use Joomla\CMS\Tag\TagServiceInterface;
 use Joomla\CMS\Tag\TagServiceTrait;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Access to component specific services.
@@ -242,7 +240,7 @@ class LegacyComponent implements
         if (class_exists($class)) {
             $reflection = new \ReflectionClass($class);
 
-            if (\in_array('Joomla\\CMS\\Component\\Router\\RouterInterface', $reflection->getInterfaceNames())) {
+            if (\in_array(RouterInterface::class, $reflection->getInterfaceNames())) {
                 return new $class($application, $menu);
             }
         }

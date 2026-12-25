@@ -13,9 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Extension table
@@ -105,7 +103,7 @@ class Extension extends Table
     {
         // Get the DatabaseQuery object
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         foreach ($options as $col => $val) {
             $query->where($col . ' = ' . $db->quote($val));

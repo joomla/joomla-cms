@@ -37,7 +37,6 @@ if (!empty($editor)) {
 }
 ?>
 <div class="container-popup">
-
     <form action="<?php echo Route::_($link); ?>" method="post" name="adminForm" id="adminForm">
 
         <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
@@ -96,7 +95,7 @@ if (!empty($editor)) {
                         . ' data-module="' . ((int) $item->id) . '"';
 
                     $attrs1 = $attrs;
-                    $attrs1 .= ' data-html="{loadmoduleid ' . ((int) $item->id) . '}"';
+                    $attrs1 .= ' data-html="{loadmoduleid ' . ((int) $item->id) . ' - ' . $this->escape($item->title) . '}"';
                     $attrs2 = $attrs;
                     $attrs2 .= ' data-html="{loadposition ' . $this->escape($item->position) . '}"';
                     ?>

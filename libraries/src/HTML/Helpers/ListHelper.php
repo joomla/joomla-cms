@@ -15,9 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseQuery;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Utility class for creating different select lists
@@ -179,7 +177,7 @@ abstract class ListHelper
     public static function users($name, $active, $nouser = 0, $javascript = null, $order = 'name')
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select(
                 [
                     $db->quoteName('u.id', 'value'),

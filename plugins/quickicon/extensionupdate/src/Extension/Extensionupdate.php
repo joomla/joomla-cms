@@ -18,9 +18,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Module\Quickicon\Administrator\Event\QuickIconsEvent;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! update notification plugin
@@ -83,11 +81,13 @@ final class Extensionupdate extends CMSPlugin implements SubscriberInterface
 
         Text::script('PLG_QUICKICON_EXTENSIONUPDATE_UPTODATE');
         Text::script('PLG_QUICKICON_EXTENSIONUPDATE_UPDATEFOUND');
+        Text::script('PLG_QUICKICON_EXTENSIONUPDATE_SECURITY_UPDATEFOUND');
         Text::script('PLG_QUICKICON_EXTENSIONUPDATE_ERROR');
         Text::script('MESSAGE');
         Text::script('ERROR');
         Text::script('INFO');
         Text::script('WARNING');
+        Text::script('SUCCESS');
 
         $this->getApplication()->getDocument()->getWebAssetManager()
             ->registerAndUseScript(

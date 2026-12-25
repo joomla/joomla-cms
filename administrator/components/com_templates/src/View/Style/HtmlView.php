@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Templates\Administrator\Model\StyleModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a template style.
@@ -88,6 +86,10 @@ class HtmlView extends BaseHtmlView
         $this->form  = $model->getForm();
         $this->canDo = ContentHelper::getActions('com_templates');
 
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
+
         $this->addToolbar();
 
         parent::display($tpl);
@@ -142,6 +144,8 @@ class HtmlView extends BaseHtmlView
         }
 
         $toolbar->divider();
+
+        $toolbar->inlinehelp();
 
         // Get the help information for the template item.
         $lang = $this->getLanguage();

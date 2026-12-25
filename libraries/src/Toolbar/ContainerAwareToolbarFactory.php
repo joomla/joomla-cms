@@ -16,9 +16,7 @@ use Joomla\DI\ContainerAwareInterface;
 use Joomla\DI\ContainerAwareTrait;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Default factory for creating toolbar objects
@@ -102,7 +100,7 @@ class ContainerAwareToolbarFactory implements ToolbarFactoryInterface, Container
         $buttonClasses = [
             'Joomla\\CMS\\Toolbar\\Button\\' . $type . 'Button',
             /**
-             * @deprecated  4.3 will be removed in 6.0
+             * @deprecated  4.3 will be removed in 7.0
              */
             'JToolbarButton' . $type,
         ];

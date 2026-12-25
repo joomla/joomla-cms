@@ -15,15 +15,13 @@ use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
-use Joomla\CMS\Table\Table;
+use Joomla\CMS\Table\Extension;
 use Joomla\CMS\Table\Update;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Template installer
@@ -140,8 +138,7 @@ class TemplateAdapter extends InstallerAdapter
     protected function finaliseInstall()
     {
         // Clobber any possible pending updates
-        /** @var Update $update */
-        $update = Table::getInstance('update');
+        $update = new Update($this->getDatabase());
 
         $uid = $update->find(
             [
@@ -180,14 +177,14 @@ class TemplateAdapter extends InstallerAdapter
     protected function finaliseUninstall(): bool
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $element     = $this->extension->element;
         $clientId    = $this->extension->client_id;
         $extensionId = $this->extension->extension_id;
 
         // Set menu that assigned to the template back to default template
-        $subQuery = $db->getQuery(true)
+        $subQuery = $db->createQuery()
             ->select($db->quoteName('s.id'))
             ->from($db->quoteName('#__template_styles', 's'))
             ->where(
@@ -208,7 +205,7 @@ class TemplateAdapter extends InstallerAdapter
         $db->execute();
 
         // Remove the template's styles
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__template_styles'))
             ->where(
                 [
@@ -222,7 +219,7 @@ class TemplateAdapter extends InstallerAdapter
         $db->execute();
 
         // Remove the schema version
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__schemas'))
             ->where($db->quoteName('extension_id') . ' = :extension_id')
             ->bind(':extension_id', $extensionId, ParameterType::INTEGER);
@@ -230,7 +227,7 @@ class TemplateAdapter extends InstallerAdapter
         $db->execute();
 
         // Remove any overrides
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__template_overrides'))
             ->where($db->quoteName('template') . ' = :template')
             ->bind(':template', $element);
@@ -238,7 +235,7 @@ class TemplateAdapter extends InstallerAdapter
         $db->execute();
 
         // Clobber any possible pending updates
-        $update = Table::getInstance('update');
+        $update = new Update($db);
         $uid    = $update->find(
             [
                 'element'   => $this->extension->element,
@@ -315,7 +312,7 @@ class TemplateAdapter extends InstallerAdapter
     {
         if (\in_array($this->route, ['install', 'discover_install'])) {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $lang  = Factory::getLanguage();
             $debug = $lang->setDebug(false);
 
@@ -463,7 +460,7 @@ class TemplateAdapter extends InstallerAdapter
         }
 
         // Deny removing a parent template if there are children
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('COUNT(*)')
             ->from($db->quoteName('#__template_styles'))
             ->where(
@@ -481,7 +478,7 @@ class TemplateAdapter extends InstallerAdapter
         }
 
         // Deny remove default template
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('COUNT(*)')
             ->from($db->quoteName('#__template_styles'))
             ->where(
@@ -622,7 +619,7 @@ class TemplateAdapter extends InstallerAdapter
                 }
 
                 $manifest_details          = Installer::parseXMLInstallFile(JPATH_SITE . "/templates/$template/templateDetails.xml");
-                $extension                 = Table::getInstance('extension');
+                $extension                 = new Extension($this->getDatabase());
                 $extension->type           = 'template';
                 $extension->client_id      = $site_info->id;
                 $extension->element        = $template;
@@ -643,7 +640,7 @@ class TemplateAdapter extends InstallerAdapter
                 }
 
                 $manifest_details          = Installer::parseXMLInstallFile(JPATH_ADMINISTRATOR . "/templates/$template/templateDetails.xml");
-                $extension                 = Table::getInstance('extension');
+                $extension                 = new Extension($this->getDatabase());
                 $extension->type           = 'template';
                 $extension->client_id      = $admin_info->id;
                 $extension->element        = $template;

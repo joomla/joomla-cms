@@ -12,7 +12,6 @@ namespace Joomla\Component\Finder\Administrator\Indexer;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Object\CMSObject;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Profiler\Profiler;
 use Joomla\Database\DatabaseInterface;
@@ -21,9 +20,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Filesystem\File;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Main indexer class for the Finder indexer package.
@@ -83,7 +80,7 @@ class Indexer
     /**
      * The indexer state object.
      *
-     * @var    CMSObject
+     * @var    \stdClass
      * @since  2.5
      */
     public static $state;
@@ -122,14 +119,14 @@ class Indexer
     public function __construct(?DatabaseInterface $db = null)
     {
         if ($db === null) {
-            @trigger_error('Database will be mandatory in 5.0.', E_USER_DEPRECATED);
+            @trigger_error('Database will be mandatory in 7.0.', E_USER_DEPRECATED);
             $db = Factory::getContainer()->get(DatabaseInterface::class);
         }
 
         $this->db = $db;
 
         // Set up query template for addTokensToDb
-        $this->addTokensToDbQueryTemplate = $db->getQuery(true)->insert($db->quoteName('#__finder_tokens'))
+        $this->addTokensToDbQueryTemplate = $db->createQuery()->insert($db->quoteName('#__finder_tokens'))
             ->columns(
                 [
                     $db->quoteName('term'),
@@ -146,7 +143,7 @@ class Indexer
     /**
      * Method to get the indexer state.
      *
-     * @return  CMSObject  The indexer state object.
+     * @return  \stdClass  The indexer state object.
      *
      * @since   2.5
      */
@@ -158,12 +155,12 @@ class Indexer
         }
 
         // If we couldn't load from the internal state, try the session.
-        $session = Factory::getSession();
+        $session = Factory::getApplication()->getSession();
         $data    = $session->get('_finder.state', null);
 
         // If the state is empty, load the values for the first time.
         if (empty($data)) {
-            $data        = new CMSObject();
+            $data        = new \stdClass();
             $data->force = false;
 
             // Load the default configuration options.
@@ -228,7 +225,7 @@ class Indexer
     /**
      * Method to set the indexer state.
      *
-     * @param   CMSObject  $data  A new indexer state object.
+     * @param   \stdClass  $data  A new indexer state object.
      *
      * @return  boolean  True on success, false on failure.
      *
@@ -237,7 +234,7 @@ class Indexer
     public static function setState($data)
     {
         // Check the state object.
-        if (empty($data) || !$data instanceof CMSObject) {
+        if (empty($data) || !$data instanceof \stdClass) {
             return false;
         }
 
@@ -245,7 +242,7 @@ class Indexer
         static::$state = $data;
 
         // Set the new session state.
-        Factory::getSession()->set('_finder.state', $data);
+        Factory::getApplication()->getSession()->set('_finder.state', $data);
 
         return true;
     }
@@ -263,7 +260,7 @@ class Indexer
         self::$state = null;
 
         // Reset the session state to null.
-        Factory::getSession()->set('_finder.state', null);
+        Factory::getApplication()->getSession()->set('_finder.state', null);
     }
 
     /**
@@ -285,7 +282,7 @@ class Indexer
         $serverType = strtolower($db->getServerType());
 
         // Check if the item is in the database.
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('link_id') . ', ' . $db->quoteName('md5sum'))
             ->from($db->quoteName('#__finder_links'))
             ->where($db->quoteName('url') . ' = ' . $db->quote($item->url));
@@ -310,20 +307,8 @@ class Indexer
             return $linkId;
         }
 
-        /*
-         * If the link already exists, flush all the term maps for the item.
-         * Maps are stored in 16 tables so we need to iterate through and flush
-         * each table one at a time.
-         */
+        // If the link already exists, remove its taxonomy maps. The term maps are replaced later, together with the counters.
         if (!$isNew) {
-            // Flush the maps for the link.
-            $query->clear()
-                ->delete($db->quoteName('#__finder_links_terms'))
-                ->where($db->quoteName('link_id') . ' = ' . (int) $linkId);
-            $db->setQuery($query);
-            $db->execute();
-
-            // Remove the taxonomy maps.
             Taxonomy::removeMaps($linkId);
         }
 
@@ -437,7 +422,7 @@ class Indexer
                     $count += $this->tokenizeToDb($item->$property, $group, $item->language, $format, $count);
 
                     // Check if we're approaching the memory limit of the token table.
-                    if ($count > static::$state->options->get('memory_table_limit', 30000)) {
+                    if ($count > static::$state->options->get('memory_table_limit', 7500)) {
                         $this->toggleTables(false);
                     }
                 }
@@ -541,7 +526,7 @@ class Indexer
          * so we need to go back and update the aggregate table with all the
          * new term ids.
          */
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->update($db->quoteName('#__finder_tokens_aggregate', 'ta'))
             ->innerJoin($db->quoteName('#__finder_terms', 't'), 't.term = ta.term AND t.language = ta.language')
             ->where('ta.term_id = 0');
@@ -580,6 +565,13 @@ class Indexer
         static::$profiler ? static::$profiler->mark('afterTerms') : null;
 
         /*
+         * If the link already exists, remove its old term maps. The counters of the new terms have been
+         * increased before, so that the counter of a term which is still used is never zero in between
+         * and is not too low if the process is interrupted.
+         */
+        $oldTermIds = $isNew ? [] : $this->removeTermMaps($linkId);
+
+        /*
          * At this point, the aggregate table contains a record for each
          * term in each context. So, we're going to pull down all of that
          * data while grouping the records by term and add all of the
@@ -598,6 +590,9 @@ class Indexer
             ' ORDER BY ' . $db->quoteName('term') . ' DESC'
         );
         $db->execute();
+
+        // Delete the terms which are not used anymore after the update.
+        $this->removeOrphanTerms($oldTermIds);
 
         // Mark afterMapping in the profiler.
         static::$profiler ? static::$profiler->mark('afterMapping') : null;
@@ -651,33 +646,13 @@ class Indexer
     public function remove($linkId, $removeTaxonomies = true)
     {
         $db     = $this->db;
-        $query  = $db->getQuery(true);
         $linkId = (int) $linkId;
 
-        // Update the link counts for the terms.
-        $query->clear()
-            ->update($db->quoteName('#__finder_terms', 't'))
-            ->join('INNER', $db->quoteName('#__finder_links_terms', 'm'), $db->quoteName('m.term_id') . ' = ' . $db->quoteName('t.term_id'))
-            ->set($db->quoteName('links') . ' = ' . $db->quoteName('links') . ' - 1')
-            ->where($db->quoteName('m.link_id') . ' = :linkid')
-            ->bind(':linkid', $linkId, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
-
-        // Remove all records from the mapping tables.
-        $query->clear()
-            ->delete($db->quoteName('#__finder_links_terms'))
-            ->where($db->quoteName('link_id') . ' = :linkid')
-            ->bind(':linkid', $linkId, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
-
-        // Delete all orphaned terms.
-        $query->clear()
-            ->delete($db->quoteName('#__finder_terms'))
-            ->where($db->quoteName('links') . ' <= 0');
-        $db->setQuery($query)->execute();
+        // Remove the term maps and the terms which are not used anymore.
+        $this->removeOrphanTerms($this->removeTermMaps($linkId));
 
         // Delete the link from the index.
-        $query->clear()
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__finder_links'))
             ->where($db->quoteName('link_id') . ' = :linkid')
             ->bind(':linkid', $linkId, ParameterType::INTEGER);
@@ -698,6 +673,82 @@ class Indexer
     }
 
     /**
+     * Method to remove the term maps of a link and to decrease the link counters of these terms.
+     *
+     * @param   integer  $linkId  The id of the link.
+     *
+     * @return  integer[]  The ids of the terms the link was mapped to.
+     *
+     * @since   6.3.0
+     * @throws  \Exception on database error.
+     */
+    private function removeTermMaps(int $linkId): array
+    {
+        $db = $this->db;
+
+        // Get the terms of the link.
+        $query = $db->createQuery()
+            ->select($db->quoteName('term_id'))
+            ->from($db->quoteName('#__finder_links_terms'))
+            ->where($db->quoteName('link_id') . ' = :linkid')
+            ->bind(':linkid', $linkId, ParameterType::INTEGER);
+        $termIds = array_map('intval', $db->setQuery($query)->loadColumn());
+
+        // Remove the maps before the counters are updated, so that a counter can't get too low if the process is interrupted.
+        $query = $db->createQuery()
+            ->delete($db->quoteName('#__finder_links_terms'))
+            ->where($db->quoteName('link_id') . ' = :linkid')
+            ->bind(':linkid', $linkId, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+
+        // Nothing to count if another request has removed the maps in the meantime.
+        if (!$db->getAffectedRows()) {
+            return [];
+        }
+
+        // Update the link counts for the terms.
+        foreach (array_chunk($termIds, 1000) as $ids) {
+            $query = $db->createQuery()
+                ->update($db->quoteName('#__finder_terms'))
+                ->set($db->quoteName('links') . ' = ' . $db->quoteName('links') . ' - 1')
+                ->where($db->quoteName('term_id') . ' IN (' . implode(',', $ids) . ')');
+            $db->setQuery($query)->execute();
+        }
+
+        return $termIds;
+    }
+
+    /**
+     * Method to delete those of the given terms which are not used by any link anymore.
+     *
+     * @param   integer[]  $termIds  The ids of the terms to check.
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     * @throws  \Exception on database error.
+     */
+    private function removeOrphanTerms(array $termIds): void
+    {
+        $db = $this->db;
+
+        // Check the maps as well, so that a wrong counter can't delete a term which is still used.
+        $maps = $db->createQuery()
+            ->select('1')
+            ->from($db->quoteName('#__finder_links_terms', 'm'))
+            ->where($db->quoteName('m.term_id') . ' = ' . $db->quoteName('#__finder_terms.term_id'));
+
+        foreach (array_chunk($termIds, 1000) as $ids) {
+            $query = $db->createQuery()
+                ->delete($db->quoteName('#__finder_terms'))
+                ->where($db->quoteName('term_id') . ' IN (' . implode(',', $ids) . ')')
+                ->where($db->quoteName('links') . ' <= 0')
+                ->where('NOT EXISTS (' . $maps . ')');
+            $db->setQuery($query)->execute();
+        }
+    }
+
+    /**
      * Method to optimize the index. We use this method to remove unused terms
      * and any other optimizations that might be necessary.
      *
@@ -713,35 +764,40 @@ class Indexer
         $serverType = strtolower($db->getServerType());
 
         // Delete all broken links. (Links missing the object)
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete('#__finder_links')
             ->where($db->quoteName('object') . ' = ' . $db->quote(''));
         $db->setQuery($query);
         $db->execute();
 
         // Delete all orphaned mappings of terms to links
-        $query2 = $db->getQuery(true)
+        $query2 = $db->createQuery()
             ->select($db->quoteName('link_id'))
             ->from($db->quoteName('#__finder_links'));
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__finder_links_terms'))
             ->where($db->quoteName('link_id') . ' NOT IN (' . $query2 . ')');
         $db->setQuery($query);
         $db->execute();
 
         // Update count of links in terms table
-        $query  = $db->getQuery(true);
-        $query2 = $db->getQuery(true);
+        $query  = $db->createQuery();
+        $query2 = $db->createQuery();
         $query2->select('COUNT(lt.link_id)')
             ->from($db->quoteName('#__finder_links_terms', 'lt'))
             ->where($db->quoteName('lt.term_id') . ' = ' . $db->quoteName('t.term_id'));
-        $query->update($db->quoteName('#__finder_terms', 't'))
-            ->set($db->quoteName('t.links') . ' = (' . $query2 . ')');
+        if ($serverType === 'mysql') {
+            $query->update($db->quoteName('#__finder_terms', 't'))
+                ->set($db->quoteName('t.links') . ' = (' . $query2 . ')');
+        } else {
+            $query->update($db->quoteName('#__finder_terms', 't'))
+                ->set($db->quoteName('links') . ' = (' . $query2 . ')');
+        }
         $db->setQuery($query);
         $db->execute();
 
         // Delete all orphaned terms.
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__finder_terms'))
             ->where($db->quoteName('links') . ' <= 0');
         $db->setQuery($query);
@@ -749,10 +805,10 @@ class Indexer
 
 
         // Delete all orphaned terms
-        $query2 = $db->getQuery(true)
+        $query2 = $db->createQuery()
             ->select($db->quoteName('term_id'))
             ->from($db->quoteName('#__finder_links_terms'));
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__finder_terms'))
             ->where($db->quoteName('term_id') . ' NOT IN (' . $query2 . ')');
         $db->setQuery($query);

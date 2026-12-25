@@ -19,9 +19,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\Input\Input;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Administrator Controller
@@ -159,13 +157,7 @@ class AdminController extends BaseController
             $this->postDeleteHook($model, $cid);
         }
 
-        $this->setRedirect(
-            Route::_(
-                'index.php?option=' . $this->option . '&view=' . $this->view_list
-                . $this->getRedirectToListAppend(),
-                false
-            )
-        );
+        $this->setRedirect($this->getRedirectUrlToList());
     }
 
     /**
@@ -241,13 +233,7 @@ class AdminController extends BaseController
             }
         }
 
-        $this->setRedirect(
-            Route::_(
-                'index.php?option=' . $this->option . '&view=' . $this->view_list
-                . $this->getRedirectToListAppend(),
-                false
-            )
-        );
+        $this->setRedirect($this->getRedirectUrlToList());
     }
 
     /**
@@ -271,7 +257,7 @@ class AdminController extends BaseController
         $model  = $this->getModel();
         $return = $model->reorder($ids, $inc);
 
-        $redirect = Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list . $this->getRedirectToListAppend(), false);
+        $redirect = $this->getRedirectUrlToList();
 
         if ($return === false) {
             // Reorder failed.
@@ -317,7 +303,7 @@ class AdminController extends BaseController
         // Save the ordering
         $return = $model->saveorder($pks, $order);
 
-        $redirect = Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list . $this->getRedirectToListAppend(), false);
+        $redirect = $this->getRedirectUrlToList();
 
         if ($return === false) {
             // Reorder failed
@@ -358,10 +344,7 @@ class AdminController extends BaseController
             // Checkin failed.
             $message = Text::sprintf('JLIB_APPLICATION_ERROR_CHECKIN_FAILED', $model->getError());
             $this->setRedirect(
-                Route::_(
-                    'index.php?option=' . $this->option . '&view=' . $this->view_list . $this->getRedirectToListAppend(),
-                    false
-                ),
+                $this->getRedirectUrlToList(),
                 $message,
                 'error'
             );
@@ -371,13 +354,7 @@ class AdminController extends BaseController
 
         // Checkin succeeded.
         $message = Text::plural($this->text_prefix . '_N_ITEMS_CHECKED_IN', \count($ids));
-        $this->setRedirect(
-            Route::_(
-                'index.php?option=' . $this->option . '&view=' . $this->view_list . $this->getRedirectToListAppend(),
-                false
-            ),
-            $message
-        );
+        $this->setRedirect($this->getRedirectUrlToList(), $message);
 
         return true;
     }
@@ -452,7 +429,7 @@ class AdminController extends BaseController
 
         $return = $model->executeTransition($pks, $transitionId);
 
-        $redirect = Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list . $this->getRedirectToListAppend(), false);
+        $redirect = $this->getRedirectUrlToList();
 
         if ($return === false) {
             // Transition change failed.
@@ -467,6 +444,21 @@ class AdminController extends BaseController
         $this->setRedirect($redirect, $message);
 
         return true;
+    }
+
+    /**
+     * Gets the URL to redirect to the list view.
+     *
+     * @return  string  The redirect URL.
+     *
+     * @since   6.1.0
+     */
+    protected function getRedirectUrlToList(): string
+    {
+        return Route::_(
+            'index.php?option=' . $this->option . '&view=' . $this->view_list . $this->getRedirectToListAppend(),
+            false
+        );
     }
 
     /**

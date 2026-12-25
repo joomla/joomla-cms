@@ -16,9 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Finder\Administrator\Helper\LanguageHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Supports a select grouped list of finder content map.
@@ -50,7 +48,7 @@ class ContentmapField extends GroupedlistField
         $db = $this->getDatabase();
 
         // Main query.
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('a.title', 'text'))
             ->select($db->quoteName('a.id', 'value'))
             ->select($db->quoteName('a.parent_id'))

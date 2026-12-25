@@ -17,9 +17,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Template style table class.
@@ -91,6 +89,11 @@ class StyleTable extends Table
             return false;
         }
 
+        // The column has no default value, so a style saved without options could not be stored
+        if (empty($this->params)) {
+            $this->params = '{}';
+        }
+
         return true;
     }
 
@@ -108,7 +111,7 @@ class StyleTable extends Table
         if ($this->home != '0') {
             $clientId = (int)$this->client_id;
             $db       = $this->getDatabase();
-            $query    = $db->getQuery(true)
+            $query    = $db->createQuery()
                 ->update($db->quoteName('#__template_styles'))
                 ->set($db->quoteName('home') . ' = ' . $db->quote('0'))
                 ->where($db->quoteName('client_id') . ' = :clientid')
@@ -139,7 +142,7 @@ class StyleTable extends Table
         if (!\is_null($pk)) {
             $clientId = (int)$this->client_id;
             $db       = $this->getDatabase();
-            $query    = $db->getQuery(true)
+            $query    = $db->createQuery()
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__template_styles'))
                 ->where($db->quoteName('client_id') . ' = :clientid')

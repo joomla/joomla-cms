@@ -23,9 +23,7 @@ use Tuf\Exception\MetadataException;
 use Tuf\Exception\TufException;
 use Tuf\Loader\SizeCheckingLoader;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * @since  5.1.0
@@ -153,7 +151,7 @@ class TufFetcher
     {
         $db = $this->db;
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->update($db->quoteName('#__tuf_metadata'))
             ->set($db->quoteName('snapshot') . ' = NULL')
             ->set($db->quoteName('targets') . ' = NULL')

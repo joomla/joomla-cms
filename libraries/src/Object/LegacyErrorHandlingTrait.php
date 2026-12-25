@@ -9,9 +9,7 @@
 
 namespace Joomla\CMS\Object;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Trait which contains the legacy methods that formerly were inherited from \Joomla\CMS\Object\CMSObject to set and
@@ -30,7 +28,7 @@ trait LegacyErrorHandlingTrait
      *
      * @var    array
      * @since  1.7.0
-     * @deprecated  3.1.4  JError has been deprecated
+     * @deprecated  3.7.0  JError has been deprecated
      */
     // phpcs:disable PSR2.Classes.PropertyDeclaration
     protected $_errors = [];

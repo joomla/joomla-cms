@@ -19,6 +19,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\Component\Actionlogs\Administrator\Helper\ActionlogsHelper;
 use Joomla\Database\ParameterType;
 
+\defined('_JEXEC') or die;
+
 /**
  * Field to load a list of all users that have logged actions
  *
@@ -45,7 +47,7 @@ class UserlogtypeField extends ListField
     {
         $db    = $this->getDatabase();
         $user  = Factory::getApplication()->getIdentity();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('extensions'))
             ->from($db->quoteName('#__action_logs_users'))
             ->where($db->quoteName('user_id') . ' = :userid')

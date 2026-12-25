@@ -20,9 +20,7 @@ use Joomla\Component\Installer\Administrator\Helper\InstallerHelper;
 use Joomla\Component\Installer\Administrator\Model\UpdatesiteModel;
 use Joomla\Component\Installer\Administrator\View\Installer\HtmlView as InstallerViewDefault;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit an update site.
@@ -71,11 +69,15 @@ class HtmlView extends InstallerViewDefault
 
         // Remove the extra_query field if it's a free download extension
         $dlidSupportingSites = InstallerHelper::getDownloadKeySupportedSites(false);
-        $update_site_id      = $this->item->get('update_site_id');
+        $update_site_id      = $this->item->update_site_id;
 
         if (!\in_array($update_site_id, $dlidSupportingSites)) {
             $this->form->removeField('extra_query');
         }
+
+        // Add form control fields
+        $this->form
+            ->addControlField('task');
 
         parent::display($tpl);
     }
@@ -109,14 +111,8 @@ class HtmlView extends InstallerViewDefault
 
         // Can't save the record if it's checked out and editable
         if (!$checkedOut && $itemEditable && $this->form->getField('extra_query')) {
-            $saveGroup = $toolbar->dropdownButton('save-group');
-
-            $saveGroup->configure(
-                function (Toolbar $childBar) {
-                    $childBar->apply('updatesite.apply');
-                    $childBar->save('updatesite.save');
-                }
-            );
+            $toolbar->apply('updatesite.apply');
+            $toolbar->save('updatesite.save');
         }
 
         $toolbar->cancel('updatesite.cancel');

@@ -17,9 +17,7 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Link Table for Redirect.
@@ -99,7 +97,7 @@ class LinkTable extends Table
         $db = $this->getDatabase();
 
         // Check for existing name
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('id'))
             ->select($db->quoteName('old_url'))
             ->from($db->quoteName('#__redirect_links'))

@@ -21,9 +21,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\QueryTypeAlreadyDefinedException;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Table class for tasks scheduled through `com_scheduler`.
@@ -106,8 +104,6 @@ class TaskTable extends Table implements CurrentUserInterface
 
             return false;
         }
-
-        $this->title = htmlspecialchars_decode($this->title, ENT_QUOTES);
 
         // Set created date if not set.
         // ? Might not need since the constructor already sets this
@@ -289,7 +285,7 @@ class TaskTable extends Table implements CurrentUserInterface
 
         foreach ($pks as $pk) {
             // Update the publishing state for rows with the given primary keys.
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->update($this->_tbl)
                 ->set($db->quoteName($lockedField) . ' = NULL');
 

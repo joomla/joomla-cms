@@ -16,9 +16,7 @@ use Joomla\CMS\MVC\Model\ItemModel;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeeds Component Newsfeed Model
@@ -87,7 +85,7 @@ class NewsfeedModel extends ItemModel
         if (!isset($this->_item[$pk])) {
             try {
                 $db    = $this->getDatabase();
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->select(
                         [
                             $this->getState('item.select', $db->quoteName('a') . '.*'),

@@ -17,12 +17,11 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Menus\Administrator\Model\ItemsModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The HTML Menus Menu Items View.
@@ -276,11 +275,20 @@ class HtmlView extends BaseHtmlView
             }
 
             $this->filterForm->addControlField('forcedLanguage', $forcedLanguage);
+
+            /*
+            * When loaded from the frontend, the modal template requires a valid CSRF token on every request.
+            * Pagination links are plain GET anchor tags that bypass form submission,
+            * so the token must be threaded into all pagination URLs via additionalUrlParams.
+            */
+            if (Factory::getApplication()->isClient('site')) {
+                $this->pagination->setAdditionalUrlParam(Session::getFormToken(), '1');
+            }
         }
 
         // Add form control fields
         $this->filterForm
-            ->addControlField('task', '')
+            ->addControlField('task')
             ->addControlField('boxchecked', '0');
 
         // Allow a system plugin to insert dynamic menu types to the list shown in menus:

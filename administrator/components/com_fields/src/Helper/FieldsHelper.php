@@ -27,9 +27,7 @@ use Joomla\Component\Fields\Administrator\Model\FieldsModel;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * FieldsHelper
@@ -361,6 +359,16 @@ class FieldsHelper
             $form->setFieldAttribute('catid', 'refresh-section', $section);
         }
 
+        /*
+         * Getting the fields
+         * For categories (or any context where no catid can be determined),
+         * pass fieldscatid = 0 so getFields only returns globally unassigned fields,
+         * instead of all fields regardless of category assignment.
+         */
+        if (!$assignedCatids && !isset($data->catid) && !isset($data->fieldscatid)) {
+            $data->fieldscatid = 0;
+        }
+
         // Getting the fields
         $fields = self::getFields($parts[0] . '.' . $parts[1], $data);
 
@@ -591,7 +599,7 @@ class FieldsHelper
         }
 
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('a.category_id'))
             ->from($db->quoteName('#__fields_categories', 'a'))
@@ -620,7 +628,7 @@ class FieldsHelper
         }
 
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('c.title'))
             ->from($db->quoteName('#__fields_categories', 'a'))
@@ -643,7 +651,7 @@ class FieldsHelper
     public static function getFieldsPluginId()
     {
         $db    = Factory::getDbo();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName('extension_id'))
             ->from($db->quoteName('#__extensions'))
             ->where($db->quoteName('folder') . ' = ' . $db->quote('system'))
@@ -664,9 +672,10 @@ class FieldsHelper
      * Loads the fields plugins and returns an array of field types from the plugins.
      *
      * The returned array contains arrays with the following keys:
-     * - label: The label of the field
-     * - type:  The type of the field
-     * - path:  The path of the folder where the field can be found
+     * - label:       The label of the field
+     * - type:        The type of the field
+     * - path:        The path of the folder where the field can be found
+     * - description: The description of the field type
      *
      * @return  array
      *
@@ -689,6 +698,10 @@ class FieldsHelper
 
                 if (!\array_key_exists('rules', $fieldDescription)) {
                     $fieldDescription['rules'] = null;
+                }
+
+                if (!\array_key_exists('description', $fieldDescription)) {
+                    $fieldDescription['description'] = '';
                 }
 
                 $data[$fieldDescription['type']] = $fieldDescription;

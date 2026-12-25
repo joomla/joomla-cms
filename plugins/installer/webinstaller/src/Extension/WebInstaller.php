@@ -10,7 +10,6 @@
 
 namespace Joomla\Plugin\Installer\Web\Extension;
 
-use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Event\Installer\AddInstallationTabEvent;
 use Joomla\CMS\Form\Rule\UrlRule;
 use Joomla\CMS\Language\Text;
@@ -21,9 +20,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Support for the "Install from Web" tab
@@ -39,15 +36,6 @@ final class WebInstaller extends CMSPlugin implements SubscriberInterface
      * @since  4.0.0
      */
     public const REMOTE_URL = 'https://appscdn.joomla.org/webapps/';
-
-    /**
-     * The application object.
-     *
-     * @var    CMSApplication
-     * @since  4.0.0
-     * @deprecated 6.0 Is needed for template overrides, use getApplication instead
-     */
-    protected $app;
 
     /**
      * The URL to install from
