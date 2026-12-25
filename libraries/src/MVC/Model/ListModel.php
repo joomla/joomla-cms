@@ -17,6 +17,7 @@ use Joomla\CMS\Form\FormFactoryAwareTrait;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\Database\QueryInterface;
+use Joomla\Utilities\ArrayHelper;
 
 \defined('_JEXEC') or die;
 
@@ -412,18 +413,18 @@ class ListModel extends BaseDatabaseModel implements FormFactoryAwareInterface, 
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed   The data for the form.
+     * @return  array   The data for the form.
      *
      * @since   3.2
      */
     protected function loadFormData()
     {
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState($this->context, new \stdClass());
+        $data = ArrayHelper::fromObject(Factory::getApplication()->getUserState($this->context, []));
 
         // Pre-fill the list options
-        if (!property_exists($data, 'list')) {
-            $data->list = [
+        if (!\array_key_exists('list', $data)) {
+            $data['list'] = [
                 'direction' => $this->getState('list.direction'),
                 'limit'     => $this->getState('list.limit'),
                 'ordering'  => $this->getState('list.ordering'),

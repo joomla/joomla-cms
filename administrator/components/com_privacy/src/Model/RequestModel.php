@@ -31,6 +31,7 @@ use Joomla\CMS\User\UserHelper;
 use Joomla\Component\Actionlogs\Administrator\Model\ActionlogModel;
 use Joomla\Component\Privacy\Administrator\Table\RequestTable;
 use Joomla\Database\Exception\ExecutionFailureException;
+use Joomla\Utilities\ArrayHelper;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 
 \defined('_JEXEC') or die;
@@ -106,7 +107,7 @@ class RequestModel extends AdminModel implements UserFactoryAwareInterface, Mail
         $data = Factory::getApplication()->getUserState('com_privacy.edit.request.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         return $data;

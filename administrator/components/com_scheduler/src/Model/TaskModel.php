@@ -28,6 +28,7 @@ use Joomla\Component\Scheduler\Administrator\Table\TaskTable;
 use Joomla\Component\Scheduler\Administrator\Task\TaskOption;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Joomla\Utilities\ArrayHelper;
 use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
@@ -256,7 +257,7 @@ class TaskModel extends AdminModel
     /**
      * Fetches the data to be injected into the form
      *
-     * @return object  Associative array of form data.
+     * @return array  Associative array of form data.
      *
      * @since  4.1.0
      * @throws \Exception
@@ -267,26 +268,26 @@ class TaskModel extends AdminModel
 
         // If the data from UserState is empty, we fetch it with getItem()
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // @todo : further data processing goes here
 
             // For a fresh object, set exec-day and exec-time
-            if (!($data->id ?? 0)) {
-                $data->execution_rules['exec-day']  = gmdate('d');
-                $data->execution_rules['exec-time'] = gmdate('H:i');
+            if (!($data['id'] ?? 0)) {
+                $data['execution_rules']['exec-day']  = gmdate('d');
+                $data['execution_rules']['exec-time'] = gmdate('H:i');
             }
 
-            if ($data->next_execution) {
-                $data->next_execution = Factory::getDate($data->next_execution);
-                $data->next_execution->setTimezone(new \DateTimeZone($this->app->get('offset', 'UTC')));
-                $data->next_execution = $data->next_execution->toSql(true);
+            if ($data['next_execution']) {
+                $data['next_execution'] = Factory::getDate($data['next_execution']);
+                $data['next_execution']->setTimezone(new \DateTimeZone($this->app->get('offset', 'UTC')));
+                $data['next_execution'] = $data['next_execution']->toSql(true);
             }
 
-            if ($data->last_execution) {
-                $data->last_execution = Factory::getDate($data->last_execution);
-                $data->last_execution->setTimezone(new \DateTimeZone($this->app->get('offset', 'UTC')));
-                $data->last_execution = $data->last_execution->toSql(true);
+            if ($data['last_execution']) {
+                $data['last_execution'] = Factory::getDate($data['last_execution']);
+                $data['last_execution']->setTimezone(new \DateTimeZone($this->app->get('offset', 'UTC')));
+                $data['last_execution'] = $data['last_execution']->toSql(true);
             }
         }
 

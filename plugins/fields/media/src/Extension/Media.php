@@ -58,7 +58,9 @@ final class Media extends FieldsPlugin implements SubscriberInterface
             return;
         }
 
-        if (!empty($data->type) && $data->type !== 'media') {
+        $type = \is_array($data) ? ($data['type'] ?? '') : ($data->type ?? '');
+
+        if (!empty($type) && $type !== 'media') {
             return;
         }
 

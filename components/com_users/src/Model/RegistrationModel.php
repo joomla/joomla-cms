@@ -370,16 +370,16 @@ class RegistrationModel extends FormModel implements UserFactoryAwareInterface, 
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
     protected function loadFormData()
     {
-        $data = $this->getData();
+        $data = ArrayHelper::fromObject($this->getData(), false);
 
-        if (Multilanguage::isEnabled() && empty($data->language)) {
-            $data->language = Factory::getLanguage()->getTag();
+        if (Multilanguage::isEnabled() && empty($data['language'])) {
+            $data['language'] = Factory::getLanguage()->getTag();
         }
 
         $this->preprocessData('com_users.registration', $data);

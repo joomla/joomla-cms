@@ -157,7 +157,7 @@ final class Publishing extends CMSPlugin implements SubscriberInterface
 
         $options = $form->getField($fieldname)->options;
 
-        $value = $data->$fieldname ?? $form->getValue($fieldname, null, 0);
+        $value = ((object) $data)->$fieldname ?? $form->getValue($fieldname, null, 0);
 
         $text = '-';
 

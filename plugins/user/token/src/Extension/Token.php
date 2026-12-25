@@ -105,10 +105,13 @@ final class Token extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        // $data must be an object
-        if (!\is_object($data)) {
+        // $data must be an array or an object
+        if (!\is_array($data) && !\is_object($data)) {
             return;
         }
+
+        $isArray = \is_array($data);
+        $data    = (object) $data;
 
         // We expect the numeric user ID in $data->id
         if (!isset($data->id)) {
@@ -183,6 +186,11 @@ final class Token extends CMSPlugin implements SubscriberInterface
             }
 
             $data->{$this->profileKeyPrefix} = $pluginData;
+        }
+
+        // Form data is an array, so the changes have to be handed back to the event
+        if ($isArray) {
+            $event->updateData((array) $data);
         }
     }
 

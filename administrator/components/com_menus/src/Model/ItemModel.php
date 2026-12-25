@@ -559,14 +559,14 @@ class ItemModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
     protected function loadFormData()
     {
         // Check the session for previously entered form data, providing it has an ID and it is the same.
-        $itemData = (array) $this->getItem();
+        $itemData = ArrayHelper::fromObject($this->getItem(), false);
 
         // When a new item is requested, unset the access as it will be set later from the filter
         if (empty($itemData['id'])) {
@@ -600,8 +600,6 @@ class ItemModel extends AdminModel
 
             $this->setState('item.menutypeid', $menuTypeId);
         }
-
-        $data = (object) $data;
 
         $this->preprocessData('com_menus.item', $data);
 

@@ -1061,31 +1061,31 @@ class FieldModel extends AdminModel
         $data  = $app->getUserState('com_fields.edit.field.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // Pre-select some filters (Status, Language, Access) in edit form
             // if those have been selected in Category Manager
-            if (!$data->id) {
+            if (!$data['id']) {
                 // Check for which context the Category Manager is used and
                 // get selected fields
                 $filters = (array) $app->getUserState('com_fields.fields.filter');
 
-                $data->state            = $input->getInt('state', ((isset($filters['state']) && $filters['state'] !== '') ? $filters['state'] : null));
-                $data->language         = $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
-                $data->group_id         = $input->getString('group_id', (!empty($filters['group_id']) ? $filters['group_id'] : null));
-                $data->assigned_cat_ids = $input->get(
+                $data['state']            = $input->getInt('state', ((isset($filters['state']) && $filters['state'] !== '') ? $filters['state'] : null));
+                $data['language']         = $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
+                $data['group_id']         = $input->getString('group_id', (!empty($filters['group_id']) ? $filters['group_id'] : null));
+                $data['assigned_cat_ids'] = $input->get(
                     'assigned_cat_ids',
                     (!empty($filters['assigned_cat_ids']) ? (array)$filters['assigned_cat_ids'] : [0]),
                     'array'
                 );
-                $data->access = $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
+                $data['access'] = $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
 
                 // Set the type if available from the request
-                $data->type = $input->getWord('type', $this->state->get('field.type', $data->type));
+                $data['type'] = $input->getWord('type', $this->state->get('field.type', $data['type']));
             }
 
-            if ($data->label && !isset($data->params['label'])) {
-                $data->params['label'] = $data->label;
+            if ($data['label'] && !isset($data['params']['label'])) {
+                $data['params']['label'] = $data['label'];
             }
         }
 

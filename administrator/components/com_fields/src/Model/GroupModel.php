@@ -421,17 +421,17 @@ class GroupModel extends AdminModel
         $data  = $app->getUserState('com_fields.edit.group.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // Pre-select some filters (Status, Language, Access) in edit form if those have been selected in Field Group Manager
-            if (!$data->id) {
+            if (!$data['id']) {
                 // Check for which context the Field Group Manager is used and get selected fields
                 $context = substr($app->getUserState('com_fields.groups.filter.context', ''), 4);
                 $filters = (array) $app->getUserState('com_fields.groups.' . $context . '.filter');
 
-                $data->state    = $input->getInt('state', (!empty($filters['state']) ? $filters['state'] : null));
-                $data->language = $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
-                $data->access   = $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
+                $data['state']    = $input->getInt('state', (!empty($filters['state']) ? $filters['state'] : null));
+                $data['language'] = $input->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
+                $data['access']   = $input->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
         }
 

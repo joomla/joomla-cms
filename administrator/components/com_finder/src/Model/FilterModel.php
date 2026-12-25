@@ -14,6 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Component\Finder\Administrator\Table\FilterTable;
+use Joomla\Utilities\ArrayHelper;
 
 \defined('_JEXEC') or die;
 
@@ -107,7 +108,7 @@ class FilterModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   2.5
      */
@@ -117,7 +118,7 @@ class FilterModel extends AdminModel
         $data = Factory::getApplication()->getUserState('com_finder.edit.filter.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_finder.filter', $data);

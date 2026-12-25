@@ -238,7 +238,7 @@ class TemplateModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   4.0.0
      */
@@ -249,7 +249,7 @@ class TemplateModel extends AdminModel
         $data = $app->getUserState('com_mails.edit.template.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_mails.template', $data);

@@ -31,6 +31,7 @@ use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\Database\ParameterType;
+use Joomla\Utilities\ArrayHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
 \defined('_JEXEC') or die;
@@ -220,7 +221,7 @@ class MessageModel extends AdminModel implements UserFactoryAwareInterface, Mail
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -230,7 +231,7 @@ class MessageModel extends AdminModel implements UserFactoryAwareInterface, Mail
         $data = Factory::getApplication()->getUserState('com_messages.edit.message.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_messages.message', $data);

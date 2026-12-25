@@ -81,8 +81,8 @@ final class PrivacyConsent extends CMSPlugin implements SubscriberInterface
         $this->loadLanguage();
 
         // We only display this if user has not consented before
-        if (\is_object($data)) {
-            $userId = $data->id ?? 0;
+        if (\is_array($data) || \is_object($data)) {
+            $userId = ((object) $data)->id ?? 0;
 
             if ($userId > 0 && $this->isUserConsented($userId)) {
                 return;

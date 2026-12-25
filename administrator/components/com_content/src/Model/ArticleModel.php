@@ -575,7 +575,7 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -586,12 +586,12 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
         $data = $app->getUserState('com_content.edit.article.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // Pre-select some filters (Status, Category, Language, Access) in edit form if those have been selected in Article Manager: Articles
             if ($this->getState('article.id') == 0) {
-                $filters     = (array) $app->getUserState('com_content.articles.filter');
-                $data->state = $app->getInput()->getInt(
+                $filters       = (array) $app->getUserState('com_content.articles.filter');
+                $data['state'] = $app->getInput()->getInt(
                     'state',
                     ((isset($filters['published']) && $filters['published'] !== '') ? $filters['published'] : null)
                 );
@@ -606,19 +606,19 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
                     $selectedCatId = (int) $filteredCategories;
                 }
 
-                $data->catid = $app->getInput()->getInt('catid', $selectedCatId);
+                $data['catid'] = $app->getInput()->getInt('catid', $selectedCatId);
 
                 if ($app->isClient('administrator')) {
-                    $data->language = $app->getInput()->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
+                    $data['language'] = $app->getInput()->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
                 }
 
-                $data->access = $app->getInput()->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
+                $data['access'] = $app->getInput()->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
         }
 
         // If there are params fieldsets in the form it will fail with a registry object
-        if (isset($data->params) && $data->params instanceof Registry) {
-            $data->params = $data->params->toArray();
+        if (isset($data['params']) && $data['params'] instanceof Registry) {
+            $data['params'] = $data['params']->toArray();
         }
 
         $this->preprocessData('com_content.article', $data);

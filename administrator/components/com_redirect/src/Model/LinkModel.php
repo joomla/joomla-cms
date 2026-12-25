@@ -90,7 +90,7 @@ class LinkModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -100,7 +100,7 @@ class LinkModel extends AdminModel
         $data = Factory::getApplication()->getUserState('com_redirect.edit.link.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_redirect.link', $data);

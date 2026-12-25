@@ -272,7 +272,7 @@ class PluginsModel extends ListModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed   The data for the form.
+     * @return  array   The data for the form.
      *
      * @since   3.5
      */
@@ -281,8 +281,8 @@ class PluginsModel extends ListModel
         $data = parent::loadFormData();
 
         // Set the selected filter values for pages that use the Layouts for filtering
-        $data->list['sortTable']      = $this->state->get('list.ordering');
-        $data->list['directionTable'] = $this->state->get('list.direction');
+        $data['list']['sortTable']      = $this->state->get('list.ordering');
+        $data['list']['directionTable'] = $this->state->get('list.direction');
 
         return $data;
     }

@@ -32,7 +32,7 @@ trait WorkflowPluginTrait
      */
     protected function enhanceWorkflowTransitionForm(Form $form, $data)
     {
-        $workflow_id = (int) ($data->workflow_id ?? $form->getValue('workflow_id'));
+        $workflow_id = (int) (((object) $data)->workflow_id ?? $form->getValue('workflow_id'));
 
         $workflow = $this->getWorkflow($workflow_id);
 

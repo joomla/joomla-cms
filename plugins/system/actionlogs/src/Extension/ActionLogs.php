@@ -159,11 +159,9 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $data = $event->getData();
-
-        if (\is_array($data)) {
-            $data = (object) $data;
-        }
+        $data    = $event->getData();
+        $isArray = \is_array($data);
+        $data    = (object) $data;
 
         if (empty($data->id) || !$this->getUserFactory()->loadUserById($data->id)->authorise('core.admin')) {
             return;
@@ -201,6 +199,11 @@ final class ActionLogs extends CMSPlugin implements SubscriberInterface
 
         if (!HTMLHelper::isRegistered('users.actionlogsExtensions')) {
             HTMLHelper::register('users.actionlogsExtensions', [__CLASS__, 'renderActionlogsExtensions']);
+        }
+
+        // Form data is an array, so the changes have to be handed back to the event
+        if ($isArray) {
+            $event->updateData((array) $data);
         }
     }
 

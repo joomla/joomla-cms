@@ -289,7 +289,7 @@ class StyleModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -299,7 +299,7 @@ class StyleModel extends AdminModel
         $data = Factory::getApplication()->getUserState('com_templates.edit.style.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_templates.style', $data);

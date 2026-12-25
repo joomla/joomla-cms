@@ -318,7 +318,7 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
@@ -329,20 +329,20 @@ class CategoryModel extends AdminModel implements VersionableModelInterface
         $data = $app->getUserState('com_categories.edit.' . $this->getName() . '.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // Pre-select some filters (Status, Language, Access) in edit form if those have been selected in Category Manager
-            if (!$data->id) {
+            if (!$data['id']) {
                 // Check for which extension the Category Manager is used and get selected fields
                 $extension = substr($app->getUserState('com_categories.categories.filter.extension', ''), 4);
                 $filters   = (array) $app->getUserState('com_categories.categories.' . $extension . '.filter');
 
-                $data->published = $app->getInput()->getInt(
+                $data['published'] = $app->getInput()->getInt(
                     'published',
                     ((isset($filters['published']) && $filters['published'] !== '') ? $filters['published'] : null)
                 );
-                $data->language = $app->getInput()->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
-                $data->access   = $app->getInput()->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
+                $data['language'] = $app->getInput()->getString('language', (!empty($filters['language']) ? $filters['language'] : null));
+                $data['access']   = $app->getInput()->getInt('access', (!empty($filters['access']) ? $filters['access'] : $app->get('access')));
             }
         }
 

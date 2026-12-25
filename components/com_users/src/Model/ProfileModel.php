@@ -23,6 +23,7 @@ use Joomla\CMS\String\PunycodeHelper;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserHelper;
 use Joomla\Registry\Registry;
+use Joomla\Utilities\ArrayHelper;
 
 \defined('_JEXEC') or die;
 
@@ -121,7 +122,7 @@ class ProfileModel extends FormModel
 
         // Check for username compliance and parameter set
         $isUsernameCompliant = true;
-        $username            = $loadData ? $form->getValue('username') : $this->loadFormData()->username;
+        $username            = $loadData ? $form->getValue('username') : ($this->loadFormData()['username'] ?? '');
 
         if ($username) {
             $isUsernameCompliant  = !(preg_match('#[<>"\'%;()&\\\\]|\\.\\./#', $username)
@@ -158,13 +159,13 @@ class ProfileModel extends FormModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      */
     protected function loadFormData()
     {
-        $data = $this->getData();
+        $data = ArrayHelper::fromObject($this->getData(), false);
 
         $this->preprocessData('com_users.profile', $data, 'user');
 

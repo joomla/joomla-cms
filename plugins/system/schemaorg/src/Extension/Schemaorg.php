@@ -88,7 +88,8 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
-        $data = (object) $data;
+        $isArray = \is_array($data);
+        $data    = (object) $data;
 
         $itemId = $data->id ?? 0;
 
@@ -118,14 +119,19 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             $data->schema[$schemaType] = $schema->toArray();
         }
 
-        $dispatcher = $this->getDispatcher();
-        $event      = new PrepareDataEvent('onSchemaPrepareData', [
+        $dispatcher  = $this->getDispatcher();
+        $schemaEvent = new PrepareDataEvent('onSchemaPrepareData', [
             'subject' => $data,
             'context' => $context,
         ]);
 
         PluginHelper::importPlugin('schemaorg', null, true, $dispatcher);
-        $dispatcher->dispatch('onSchemaPrepareData', $event);
+        $dispatcher->dispatch('onSchemaPrepareData', $schemaEvent);
+
+        // Form data is an array, so the changes have to be handed back to the event
+        if ($isArray) {
+            $event->updateData((array) $data);
+        }
     }
 
     /**

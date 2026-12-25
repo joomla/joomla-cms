@@ -181,7 +181,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      * @throws  \Exception
@@ -193,10 +193,10 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
         $data = $app->getUserState('com_users.edit.user.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
 
             // Pre-select the group if one was selected in Users Manager.
-            if (empty($data->id)) {
+            if (empty($data['id'])) {
                 $filters = (array) $app->getUserState('com_users.users.default.filter');
                 $groupId = (int) ($filters['group_id'] ?? 0);
 
@@ -214,7 +214,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                                 || !Access::checkGroup($groupId, 'core.admin')
                             )
                         ) {
-                            $data->groups = [$groupId];
+                            $data['groups'] = [$groupId];
                         }
                     }
                 }

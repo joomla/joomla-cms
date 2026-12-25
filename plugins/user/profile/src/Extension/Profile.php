@@ -86,8 +86,10 @@ final class Profile extends CMSPlugin implements SubscriberInterface
         // Load plugin language files
         $this->loadLanguage();
 
-        if (\is_object($data)) {
-            $userId = $data->id ?? 0;
+        if (\is_array($data) || \is_object($data)) {
+            $isArray = \is_array($data);
+            $data    = (object) $data;
+            $userId  = $data->id ?? 0;
 
             if (!isset($data->profile) && $userId > 0) {
                 // Load the profile data from the database.
@@ -135,6 +137,11 @@ final class Profile extends CMSPlugin implements SubscriberInterface
 
             if (!HTMLHelper::isRegistered('users.dob')) {
                 HTMLHelper::register('users.dob', [__CLASS__, 'dob']);
+            }
+
+            // Form data is an array, so the changes have to be handed back to the event
+            if ($isArray) {
+                $event->updateData((array) $data);
             }
         }
     }

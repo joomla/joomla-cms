@@ -201,7 +201,7 @@ class LevelModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   1.6
      * @throws  \Exception
@@ -212,7 +212,7 @@ class LevelModel extends AdminModel
         $data = Factory::getApplication()->getUserState('com_users.edit.level.data', []);
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
         $this->preprocessData('com_users.level', $data);

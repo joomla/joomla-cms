@@ -14,6 +14,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Component\Installer\Administrator\Helper\InstallerHelper;
 use Joomla\Database\ParameterType;
+use Joomla\Utilities\ArrayHelper;
 
 \defined('_JEXEC') or die;
 
@@ -51,13 +52,13 @@ class UpdatesiteModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  array  The data for the form.
      *
      * @since   4.0.0
      */
     protected function loadFormData()
     {
-        $data = $this->getItem();
+        $data = ArrayHelper::fromObject($this->getItem(), false);
         $this->preprocessData('com_installer.updatesite', $data);
 
         return $data;

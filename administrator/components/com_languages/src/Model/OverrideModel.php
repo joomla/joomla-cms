@@ -17,6 +17,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Filesystem\Path;
+use Joomla\Utilities\ArrayHelper;
 
 \defined('_JEXEC') or die;
 
@@ -63,7 +64,7 @@ class OverrideModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed The data for the form.
+     * @return  array The data for the form.
      *
      * @since   2.5
      */
@@ -74,21 +75,17 @@ class OverrideModel extends AdminModel
         $input = Factory::getApplication()->getInput();
 
         if (empty($data)) {
-            $data = $this->getItem();
+            $data = ArrayHelper::fromObject($this->getItem(), false);
         }
 
-        $currentKey      = \is_object($data) ? ($data->key ?? '') : ($data['key'] ?? '');
-        $currentOverride = \is_object($data) ? ($data->override ?? '') : ($data['override'] ?? '');
+        $currentKey      = $data['key'] ?? '';
+        $currentOverride = $data['override'] ?? '';
 
         if ($currentKey === '') {
             $sourceKey = $input->get('source_key', '', 'cmd');
 
             if ($sourceKey !== '') {
-                if (\is_object($data)) {
-                    $data->key = $sourceKey;
-                } else {
-                    $data['key'] = $sourceKey;
-                }
+                $data['key'] = $sourceKey;
             }
         }
 
@@ -96,11 +93,7 @@ class OverrideModel extends AdminModel
             $sourceText = $input->getString('source_text', '');
 
             if ($sourceText !== '') {
-                if (\is_object($data)) {
-                    $data->override = $sourceText;
-                } else {
-                    $data['override'] = $sourceText;
-                }
+                $data['override'] = $sourceText;
             }
         }
 
