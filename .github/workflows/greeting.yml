@@ -1,34 +1,49 @@
-name: Greeting first time contributors
+name: Greet first-time contributors
 
 on:
-  pull_request:
+  # pull_request_target is needed to comment on pull requests from forks.
+  # The workflow doesn't check out or run any code of the pull request.
+  pull_request_target:
     types:
       - opened
 
 permissions:
+  issues: write
   pull-requests: write
 
 jobs:
   greeting:
-    name: Greet First-Time Contributors
+    name: Greet first-time contributors
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/first-interaction@v3
+      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
         with:
-          issue_message: |
-            blank
+          # Required by the action, but never posted: the workflow only reacts to pull requests
+          issue_message: Welcome to Joomla!
           pr_message: |
-            Hello {{ github.event.pull_request.user.login }},
-            thank you for proposing your code change in this PR. We have a process how contributions are handled and would like to inform you what to expect:
-              1. We suggest starting your PR in draft mode, to give you the chance to fix things before our testers and maintainers 
-                start working on your PR. Make sure that your PR is ready before switching its status!
-              2. Does your PR need additional documentation? Does it adhere to our AI policy?
-              3. At the bottom of each PR you can find the status of our automated tests. Please check that all of these successfully passed. 
-                This makes sure that your contribution doesn't directly break anything and adheres to our quality standards.
-              4. When you've done all changes to your PR and all tests pass, please switch the status away from draft mode.
-              5. Now we will try to have a first look at your code as soon as possible to give you feedback and also to
-                assess if your contribution is a good fit for Joomla. This might take some time, but we will eventually 
-                get to you. Please refrain from using mentions to raise attention for your PR.
-              6. Besides a good review by a maintainer, your PR also needs two successfull tests by two separate testers to be accepted.
-              7. When we have the passing tests, two testers and a favourable review by at least one maintainer, your PR is ready to be accepted.
+            👋 Hello @${{ github.event.pull_request.user.login }}, and welcome to Joomla!
+
+            Thank you for your first pull request. We're really happy that you want to help make Joomla better! 🎉
+
+            Here's a short guide to what happens next and how you can help your PR along:
+
+            **1. Look at your changes here on GitHub** 🔍
+            Open the "Files changed" tab and check that it only contains the changes you intended. Editor settings can sneak in unwanted changes, such as different indentation, changed line endings or files that don't belong to your change.
+
+            **2. Check the title and the target branch** 🎯
+            Please start the title with the Joomla version your PR is meant for, for example `[6.2] Fix the date filter`. Bug fixes and new features go into different branches. Our README explains [which branch your PR should target](https://github.com/joomla/joomla-cms#which-branch-should-my-pull-request-target). Don't worry if you picked the wrong one, a maintainer will help you change it.
+
+            **3. Fill in the description** 📝
+            Testers rely on it. Tell them what your PR changes, how they can test it, and what happens before and after your change. Please also confirm that you read our [Generative AI policy](https://developer.joomla.org/generative-ai-policy.html), and tell us whether the documentation needs an update.
+
+            **4. Keep an eye on the automated checks** ✅
+            At the bottom of this page you'll find our automated tests and code style checks. If one of them fails, open its details to see what went wrong, and push a fix to your branch. The PR updates automatically.
+
+            **5. Testing and review** 🧪
+            Before a PR can be merged, it needs two successful tests by two different people and a review by a maintainer. Testers report their results on the [Joomla Issue Tracker](https://issues.joomla.org/). If you'd like to speed things up, help test other people's PRs. That's also a great way to get to know the code!
+
+            **6. Please be patient with us** 🕐
+            Joomla is made by volunteers in their spare time, so it may take a while until someone gets to your PR, but we will! There's no need to mention people to get attention: everyone sees new PRs. If you have questions in the meantime, just ask here in the PR.
+
+            Thanks again, and happy coding! 💙
