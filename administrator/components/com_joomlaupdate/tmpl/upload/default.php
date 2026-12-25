@@ -10,7 +10,6 @@
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Help\Help;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Updater\Update;
@@ -61,7 +60,7 @@ $currentJoomlaVersion = $this->updateInfo['installed'] ?? JVERSION;
             <span class="visually-hidden"><?php echo Text::_('INFO'); ?></span>
             <?php echo Text::_('COM_INSTALLER_MSG_WARNINGFURTHERINFO'); ?>
         </h4>
-        <p class="mb-0"><?php echo Text::sprintf('COM_INSTALLER_MSG_WARNINGFURTHERINFODESC', $this->escape(Help::createUrl('Information:_Warnings'))); ?></p>
+        <p class="mb-0"><?php echo Text::_('COM_INSTALLER_MSG_WARNINGFURTHERINFODESC'); ?></p>
     </div>
 <?php endif; ?>
 
