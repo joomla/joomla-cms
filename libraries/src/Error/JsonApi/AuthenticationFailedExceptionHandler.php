@@ -9,13 +9,11 @@
 
 namespace Joomla\CMS\Error\JsonApi;
 
-use Joomla\CMS\Access\Exception\AuthenticationFailed;
+use Joomla\CMS\Access\Exception\AuthenticationFailedException;
 use Tobscure\JsonApi\Exception\Handler\ExceptionHandlerInterface;
 use Tobscure\JsonApi\Exception\Handler\ResponseBag;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handler for permission errors that should give a 401
@@ -36,7 +34,7 @@ class AuthenticationFailedExceptionHandler implements ExceptionHandlerInterface
      */
     public function manages(\Exception $e)
     {
-        return $e instanceof AuthenticationFailed;
+        return $e instanceof AuthenticationFailedException;
     }
 
     /**

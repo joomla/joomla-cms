@@ -4,7 +4,7 @@
  * @package     Joomla.Api
  * @subpackage  com_categories
  *
- * @copyright   (C) 2019 Open Source Matters, Inc. <https://www.joomla.org>
+ * @copyright   (C) 2026 Open Source Matters, Inc. <https://www.joomla.org>
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -15,9 +15,7 @@ use Joomla\CMS\Application\ApiApplication;
 use Joomla\CMS\Dispatcher\ApiDispatcher;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * ComponentDispatcher class for com_categories

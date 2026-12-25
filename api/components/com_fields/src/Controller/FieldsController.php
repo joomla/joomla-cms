@@ -13,9 +13,7 @@ namespace Joomla\Component\Fields\Api\Controller;
 use Doctrine\Inflector\InflectorFactory;
 use Joomla\CMS\MVC\Controller\ApiController;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The fields controller
@@ -68,6 +66,25 @@ class FieldsController extends ApiController
         $this->modelState->set('filter.context', $this->getContextFromInput());
 
         return parent::displayList();
+    }
+
+    /**
+     * Method to allow extended classes to manipulate the data to be saved for an extension.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function preprocessSaveData(array $data): array
+    {
+        // The route names the context, without it in the data a new field would belong to none
+        if (empty($data['context'])) {
+            $data['context'] = $this->getContextFromInput();
+        }
+
+        return $data;
     }
 
     /**
