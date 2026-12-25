@@ -19,6 +19,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Component\Finder\Administrator\Indexer\Indexer;
+use Joomla\Component\Finder\Administrator\Indexer\Taxonomy;
 use Joomla\Database\QueryInterface;
 
 \defined('_JEXEC') or die;
@@ -120,8 +122,9 @@ class IndexModel extends ListModel
      */
     public function delete(&$pks)
     {
-        $pks   = (array) $pks;
-        $table = $this->getTable();
+        $pks     = (array) $pks;
+        $table   = $this->getTable();
+        $indexer = new Indexer($this->getDatabase());
 
         // Include the content plugins for the on delete events.
         $dispatcher = $this->getDispatcher();
@@ -154,6 +157,9 @@ class IndexModel extends ListModel
                         return false;
                     }
 
+                    // Remove the maps of the link and update the counters of its terms.
+                    $indexer->remove($pk, false);
+
                     // Trigger the onContentAfterDelete event.
                     $dispatcher->dispatch(
                         $this->event_after_delete,
@@ -179,6 +185,9 @@ class IndexModel extends ListModel
                 return false;
             }
         }
+
+        // Remove the taxonomy nodes which are not used anymore.
+        Taxonomy::removeOrphanNodes();
 
         // Clear the component's cache
         $this->cleanCache();

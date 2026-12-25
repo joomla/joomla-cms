@@ -48,7 +48,7 @@ class MenusController extends ApiController
      */
     public function displayItem($id = null)
     {
-        $this->modelState->set('filter.client_id', $this->getClientIdFromInput());
+        $this->modelState->set('client_id', $this->getClientIdFromInput());
 
         return parent::displayItem($id);
     }
@@ -62,7 +62,7 @@ class MenusController extends ApiController
      */
     public function displayList()
     {
-        $this->modelState->set('filter.client_id', $this->getClientIdFromInput());
+        $this->modelState->set('client_id', $this->getClientIdFromInput());
 
         return parent::displayList();
     }
