@@ -181,7 +181,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  object  The data for the form.
      *
      * @since   1.6
      * @throws  \Exception
@@ -219,6 +219,9 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerF
                     }
                 }
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_users.profile', $data, 'user');

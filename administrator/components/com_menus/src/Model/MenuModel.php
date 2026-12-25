@@ -175,14 +175,14 @@ class MenuModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  object  The data for the form.
      *
      * @since   1.6
      */
     protected function loadFormData()
     {
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState('com_menus.edit.menu.data', []);
+        $data = Factory::getApplication()->getUserState('com_menus.edit.menu.data');
 
         if (empty($data)) {
             $data = $this->getItem();
@@ -191,7 +191,10 @@ class MenuModel extends AdminModel
                 $data->client_id = $this->state->get('client_id', 0);
             }
         } else {
-            unset($data['preset']);
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
+
+            unset($data->preset);
         }
 
         $this->preprocessData('com_menus.menu', $data);

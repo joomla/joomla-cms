@@ -242,7 +242,7 @@ class ContactModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  object  The data for the form.
      *
      * @since   1.6
      */
@@ -251,7 +251,7 @@ class ContactModel extends AdminModel implements VersionableModelInterface
         $app = Factory::getApplication();
 
         // Check the session for previously entered form data.
-        $data = $app->getUserState('com_contact.edit.contact.data', []);
+        $data = $app->getUserState('com_contact.edit.contact.data');
 
         if (empty($data)) {
             $data = $this->getItem();
@@ -260,6 +260,9 @@ class ContactModel extends AdminModel implements VersionableModelInterface
             if ($this->getState('contact.id') == 0) {
                 $data->catid = $app->getInput()->get('catid', $app->getUserState('com_contact.contacts.filter.category_id'), 'int');
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_contact.contact', $data);

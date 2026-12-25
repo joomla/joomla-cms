@@ -13,6 +13,7 @@ namespace Joomla\Component\Config\Administrator\Model;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Component\ComponentRecord;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Factory;
@@ -102,7 +103,7 @@ class ComponentModel extends FormModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  array  The default data is an empty array.
+     * @return  object  The default data is an empty object.
      *
      * @since   4.0.0
      */
@@ -111,19 +112,20 @@ class ComponentModel extends FormModel
         $option = $this->getState()->get('component.option');
 
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState('com_config.edit.component.' . $option . '.data', []);
+        $data = Factory::getApplication()->getUserState('com_config.edit.component.' . $option . '.data');
 
         if (empty($data)) {
-            return $this->getComponent()->getParams()->toArray();
+            return $this->getComponent()->getParams()->toObject();
         }
 
-        return $data;
+        // Data from a failed save is stored as an array in the session
+        return (object) $data;
     }
 
     /**
      * Get the component information.
      *
-     * @return  object
+     * @return  ComponentRecord
      *
      * @since   3.2
      */
@@ -137,9 +139,7 @@ class ComponentModel extends FormModel
         $lang->load($option, JPATH_BASE)
         || $lang->load($option, JPATH_BASE . "/components/$option");
 
-        $result = ComponentHelper::getComponent($option);
-
-        return $result;
+        return ComponentHelper::getComponent($option);
     }
 
     /**

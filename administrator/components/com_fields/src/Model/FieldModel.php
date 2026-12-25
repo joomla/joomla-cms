@@ -1049,7 +1049,7 @@ class FieldModel extends AdminModel
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  array  The default data is an empty array.
+     * @return  object  The default data is an empty object.
      *
      * @since   3.7.0
      */
@@ -1058,7 +1058,7 @@ class FieldModel extends AdminModel
         // Check the session for previously entered form data.
         $app   = Factory::getApplication();
         $input = $app->getInput();
-        $data  = $app->getUserState('com_fields.edit.field.data', []);
+        $data  = $app->getUserState('com_fields.edit.field.data');
 
         if (empty($data)) {
             $data = $this->getItem();
@@ -1087,6 +1087,9 @@ class FieldModel extends AdminModel
             if ($data->label && !isset($data->params['label'])) {
                 $data->params['label'] = $data->label;
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_fields.field', $data);

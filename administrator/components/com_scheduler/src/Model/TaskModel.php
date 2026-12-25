@@ -263,7 +263,7 @@ class TaskModel extends AdminModel
      */
     protected function loadFormData()
     {
-        $data = $this->app->getUserState('com_scheduler.edit.task.data', []);
+        $data = $this->app->getUserState('com_scheduler.edit.task.data');
 
         // If the data from UserState is empty, we fetch it with getItem()
         if (empty($data)) {
@@ -288,6 +288,9 @@ class TaskModel extends AdminModel
                 $data->last_execution->setTimezone(new \DateTimeZone($this->app->get('offset', 'UTC')));
                 $data->last_execution = $data->last_execution->toSql(true);
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         // Let plugins manipulate the data

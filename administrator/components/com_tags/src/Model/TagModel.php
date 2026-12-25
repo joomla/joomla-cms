@@ -209,17 +209,20 @@ class TagModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  object  The data for the form.
      *
      * @since   3.1
      */
     protected function loadFormData()
     {
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState('com_tags.edit.tag.data', []);
+        $data = Factory::getApplication()->getUserState('com_tags.edit.tag.data');
 
         if (empty($data)) {
             $data = $this->getItem();
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_tags.tag', $data);

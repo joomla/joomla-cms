@@ -242,7 +242,7 @@ class BannerModel extends AdminModel implements VersionableModelInterface
     /**
      * Method to get the data that should be injected in the form.
      *
-     * @return  mixed  The data for the form.
+     * @return  object  The data for the form.
      *
      * @since   1.6
      */
@@ -250,7 +250,7 @@ class BannerModel extends AdminModel implements VersionableModelInterface
     {
         // Check the session for previously entered form data.
         $app  = Factory::getApplication();
-        $data = $app->getUserState('com_banners.edit.banner.data', []);
+        $data = $app->getUserState('com_banners.edit.banner.data');
 
         if (empty($data)) {
             $data = $this->getItem();
@@ -262,6 +262,9 @@ class BannerModel extends AdminModel implements VersionableModelInterface
 
                 $data->catid = $app->getInput()->getInt('catid', $filterCatId);
             }
+        } else {
+            // Data from a failed save is stored as an array in the session
+            $data = (object) $data;
         }
 
         $this->preprocessData('com_banners.banner', $data);
