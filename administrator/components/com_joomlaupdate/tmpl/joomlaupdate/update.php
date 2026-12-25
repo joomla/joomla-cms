@@ -29,7 +29,7 @@ $displayData = [
     'title'      => Text::sprintf('COM_JOOMLAUPDATE_UPDATE_EMPTYSTATE_TITLE', $this->escape($this->updateInfo['latest'])),
     'content'    => Text::sprintf($this->langKey, $this->updateSourceKey),
     'formURL'    => 'index.php?option=com_joomlaupdate&view=joomlaupdate',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/migration',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/migration',
     'icon'       => 'icon-loop joomlaupdate',
     'createURL'  => '#'
 ];

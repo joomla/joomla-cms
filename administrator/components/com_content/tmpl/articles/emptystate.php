@@ -17,7 +17,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_CONTENT',
     'formURL'    => 'index.php?option=com_content&view=articles',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/articles',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/articles',
     'icon'       => 'icon-copy article',
 
     'controlFields' => $this->filterForm->renderControlFields(),

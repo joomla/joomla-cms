@@ -28,7 +28,7 @@ $displayData = [
     'textPrefix' => 'COM_JOOMLAUPDATE_REINSTALL',
     'content'    => Text::sprintf($this->langKey, $this->updateSourceKey),
     'formURL'    => 'index.php?option=com_joomlaupdate&view=joomlaupdate',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/migration',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/migration',
     'icon'       => 'icon-loop joomlaupdate',
     'createURL'  => '#'
 ];

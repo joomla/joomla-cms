@@ -17,7 +17,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_NEWSFEEDS',
     'formURL'    => 'index.php?option=com_newsfeeds&view=newsfeeds',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/news-feeds/news-feeds-news-feeds',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/news-feeds/news-feeds-news-feeds',
     'icon'       => 'icon-rss newsfeeds',
 
     'controlFields' => $this->filterForm->renderControlFields(),

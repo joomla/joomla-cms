@@ -17,7 +17,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_TAGS',
     'formURL'    => 'index.php?option=com_tags&task=tag.add',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/tags',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/tags',
     'icon'       => 'icon-tags tags',
 
     'controlFields' => $this->filterForm->renderControlFields(),

@@ -17,7 +17,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 $displayData = [
     'textPrefix' => 'COM_CONTACT',
     'formURL'    => 'index.php?option=com_contact',
-    'helpURL'    => 'https://guide.joomla.org/user-manual/contacts',
+    'helpURL'    => 'https://guide.joomla.org/user-guide/contacts',
     'icon'       => 'icon-address-book contact',
 
     'controlFields' => $this->filterForm->renderControlFields(),
