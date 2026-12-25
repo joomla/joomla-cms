@@ -163,7 +163,10 @@ class Rtf extends Parser
 
         $flush = function () use (&$bytes, &$output, &$state, &$fonts, &$defaultFont, &$codepage) {
             if ($bytes !== '') {
-                $output .= $this->decode($bytes, $fonts[$state['font'] ?? $defaultFont] ?? $codepage);
+                // Without a current or default font the codepage of the document applies
+                $font = $state['font'] ?? $defaultFont;
+
+                $output .= $this->decode($bytes, $font === null ? $codepage : ($fonts[$font] ?? $codepage));
                 $bytes = '';
             }
         };
