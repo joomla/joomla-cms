@@ -187,6 +187,7 @@ trait VersionableModelTrait
                 && $category->load(['id' => (int) $table->$catidField, 'extension' => $this->option])
             ) {
                 $rowArray[$catidField] = $table->$catidField;
+                $this->setState('category_kept', true);
             }
         }
 

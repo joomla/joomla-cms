@@ -102,6 +102,11 @@ trait VersionableControllerTrait
             )
         );
 
+        // The category of the version does not exist anymore
+        if ($model->getState('category_kept')) {
+            $this->app->enqueueMessage(Text::_('JLIB_APPLICATION_WARNING_LOAD_HISTORY_CATEGORY'), 'warning');
+        }
+
         // Invoke the postSave method to allow for the child class to access the model.
         $this->postSaveHook($model);
 
