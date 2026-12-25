@@ -26,9 +26,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Newsfeed Table class.
@@ -142,6 +140,21 @@ class NewsfeedTable extends Table implements VersionableTableInterface, Taggable
 
         if (!$this->hits) {
             $this->hits = 0;
+        }
+
+        // These columns have no default value, so a news feed saved without them could not be stored
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
+        if ($this->metadesc === null) {
+            $this->metadesc = '';
+        }
+
+        foreach (['params', 'metadata', 'images'] as $column) {
+            if (empty($this->$column)) {
+                $this->$column = '{}';
+            }
         }
 
         return true;

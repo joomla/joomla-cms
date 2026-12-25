@@ -34,9 +34,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla User plugin
@@ -424,7 +422,8 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
         }
 
         // Enable / Disable Forcing logout all users with same userid, but only if session metadata is tracked
-        $forceLogout = $this->params->get('forceLogout', 1) && $this->getApplication()->get('session_metadata', true);
+        // Guests share userid 0, so force logout must only apply to a real user
+        $forceLogout = $userid > 0 && $this->params->get('forceLogout', 1) && $this->getApplication()->get('session_metadata', true);
 
         if ($forceLogout) {
             $clientId = $sharedSessions ? null : (int) $options['clientid'];
