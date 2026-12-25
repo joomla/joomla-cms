@@ -86,7 +86,7 @@ class RssRenderer extends DocumentRenderer
         $feed = "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">\n";
         $feed .= "	<channel>\n";
         $feed .= "		<title>" . $feed_title . "</title>\n";
-        $feed .= "		<description><![CDATA[" . $data->getDescription() . "]]></description>\n";
+        $feed .= "		<description><![CDATA[" . $this->escapeCdata($data->getDescription()) . "]]></description>\n";
         $feed .= "		<link>" . str_replace(' ', '%20', $url . $datalink) . "</link>\n";
         $feed .= "		<lastBuildDate>" . htmlspecialchars($data->lastBuildDate->toRFC822(true), ENT_COMPAT, 'UTF-8') . "</lastBuildDate>\n";
         $feed .= "		<generator>" . $data->getGenerator() . "</generator>\n";
@@ -107,7 +107,7 @@ class RssRenderer extends DocumentRenderer
             }
 
             if ($data->image->description != '') {
-                $feed .= "			<description><![CDATA[" . $data->image->description . "]]></description>\n";
+                $feed .= "			<description><![CDATA[" . $this->escapeCdata($data->image->description) . "]]></description>\n";
             }
 
             $feed .= "		</image>\n";
@@ -187,7 +187,7 @@ class RssRenderer extends DocumentRenderer
                 $feed .= "			<guid isPermaLink=\"false\">" . htmlspecialchars($item->guid, ENT_COMPAT, 'UTF-8') . "</guid>\n";
             }
 
-            $feed .= "			<description><![CDATA[" . $this->_relToAbs($item->description) . "]]></description>\n";
+            $feed .= "			<description><![CDATA[" . $this->escapeCdata($this->_relToAbs($item->description)) . "]]></description>\n";
 
             if ($item->authorEmail != '') {
                 $feed .= '			<author>'
@@ -239,5 +239,20 @@ class RssRenderer extends DocumentRenderer
         $feed .= "</rss>\n";
 
         return $feed;
+    }
+
+    /**
+     * Keep a value from closing the CDATA section it is written into.
+     *
+     * @param   string  $text  The value that goes inside a CDATA section
+     *
+     * @return  string
+     *
+     * @since   6.2.3
+     */
+    protected function escapeCdata($text)
+    {
+        // Split the terminator between two sections, so it stays in the parsed text
+        return str_replace(']]>', ']]]]><![CDATA[>', (string) $text);
     }
 }
