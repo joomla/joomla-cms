@@ -12,6 +12,7 @@ namespace Joomla\Plugin\User\ContactCreator\Extension;
 
 use Joomla\CMS\Event\User\AfterSaveEvent;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Joomla\Component\Contact\Administrator\Table\ContactTable;
 use Joomla\Event\SubscriberInterface;
 use Joomla\String\StringHelper;
@@ -79,10 +80,17 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
         // Load plugin language files
         $this->loadLanguage();
 
-        $categoryId = $this->params->get('category', 0);
+        $categoryId = (int) $this->params->get('category', 0);
 
-        if (empty($categoryId)) {
+        if (!$categoryId) {
             $this->getApplication()->enqueueMessage($this->getApplication()->getLanguage()->_('PLG_CONTACTCREATOR_ERR_NO_CATEGORY'), 'error');
+
+            return;
+        }
+
+        // The contact model would create a category for an ID that does not exist
+        if (!CategoriesHelper::validateCategoryId($categoryId, 'com_contact')) {
+            $this->getApplication()->enqueueMessage($this->getApplication()->getLanguage()->_('PLG_CONTACTCREATOR_ERR_CATEGORY_NOT_FOUND'), 'error');
 
             return;
         }
@@ -125,7 +133,24 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
                 $contact->webpage = str_replace($search_array, $replace_array, $autowebpage);
             }
 
-            if ($contact->check() && $contact->store()) {
+            // Save through the model, so events, action logs, versions and Smart Search work as for other contacts
+            $data = [
+                'id'        => (int) $contact->id,
+                'name'      => $contact->name,
+                'alias'     => $contact->alias,
+                'user_id'   => $user_id,
+                'email_to'  => $contact->email_to,
+                'catid'     => $categoryId,
+                'access'    => $contact->access,
+                'language'  => $contact->language,
+                'published' => $contact->published,
+                'webpage'   => (string) $contact->webpage,
+            ];
+
+            $model = $this->getApplication()->bootComponent('com_contact')->getMVCFactory()
+                ->createModel('Contact', 'Administrator', ['ignore_request' => true]);
+
+            if ($model->save($data)) {
                 return;
             }
         }
