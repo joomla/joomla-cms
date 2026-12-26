@@ -17,6 +17,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Finder\Administrator\Indexer\Query;
+use Joomla\Database\DatabaseQuery;
 use Joomla\Database\QueryInterface;
 use Joomla\String\StringHelper;
 
@@ -324,6 +325,58 @@ class SearchModel extends ListModel
         }
 
         return $query;
+    }
+
+
+    /**
+     * Method to get the total number of items for the data set.
+     *
+     * The list query selects the serialized result object for every match and
+     * groups by link, so the default implementation would load every matching
+     * row (including the object blob) into memory just to count it. Count the
+     * grouped link ids in the database instead, without selecting the object.
+     *
+     * @param   mixed  $query  The query.
+     *
+     * @return  integer  The total number of items available in the data set.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function _getListCount($query)
+    {
+        if (!$query instanceof DatabaseQuery) {
+            return parent::_getListCount($query);
+        }
+
+        $db = $this->getDatabase();
+
+        $countSub = clone $query;
+        $countSub->clear('select')
+            ->clear('order')
+            ->clear('limit')
+            ->clear('offset')
+            ->clear('group')
+            ->select($db->quoteName('l.link_id'))
+            ->group($db->quoteName('l.link_id'));
+
+        $countQuery = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from('(' . $countSub . ') AS ' . $db->quoteName('finder_count'));
+
+        // The bound values of the list query (e.g. the view levels) are part of
+        // the subquery, so they have to be bound to the count query as well.
+        $bounded = $countSub->getBounded();
+
+        if (!empty($bounded)) {
+            // bind() takes the value by reference, so the extracted arrays
+            // must be held in variables first.
+            $boundedKeys   = array_keys($bounded);
+            $boundedValues = array_column($bounded, 'value');
+            $boundedTypes  = array_column($bounded, 'dataType');
+            $countQuery->bind($boundedKeys, $boundedValues, $boundedTypes);
+        }
+
+        return (int) $db->setQuery($countQuery)->loadResult();
     }
 
     /**
