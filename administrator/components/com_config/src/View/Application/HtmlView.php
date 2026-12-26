@@ -84,7 +84,7 @@ class HtmlView extends BaseHtmlView
      *
      * @var integer
      *
-     * @since __DEPLOY_VERSION__
+     * @since 6.3.0
      */
     public $sefPluginId;
 

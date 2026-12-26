@@ -874,7 +874,7 @@ class LocalAdapter implements AdapterInterface
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      * @throws  \Exception
      */
     private function getSafeDestinationName(string $name, bool $isDir): string

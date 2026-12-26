@@ -153,7 +153,7 @@ class MediaHelperTest extends UnitTestCase
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public static function sanitizeFileNameProvider(): array
     {
@@ -205,7 +205,7 @@ class MediaHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[DataProvider('sanitizeFileNameProvider')]
     #[TestDox('sanitizes the file name "$fileName"')]
@@ -229,7 +229,7 @@ class MediaHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('shortens a name that is too long for the file system and keeps the extension')]
     public function testSanitizeFileNameShortensLongNames()
@@ -252,7 +252,7 @@ class MediaHelperTest extends UnitTestCase
     /**
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('treats an unknown file name format as As Uploaded')]
     public function testSanitizeFileNameWithUnknownFormat()
@@ -263,7 +263,7 @@ class MediaHelperTest extends UnitTestCase
     /**
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('transliterates other scripts when Unicode file names are disabled')]
     public function testSanitizeFileNameTransliteratesOtherScripts()
@@ -281,7 +281,7 @@ class MediaHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('transliterates like before and independent of the language of the user')]
     public function testSanitizeFileNameTransliteratesLikeBefore()
@@ -317,7 +317,7 @@ class MediaHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('keeps the previous behaviour in the Media options form when no value is stored, as on an updated site')]
     public function testOptionsFormDefaultsKeepPreviousBehaviour()
@@ -331,7 +331,7 @@ class MediaHelperTest extends UnitTestCase
     /**
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public static function installationSqlProvider(): array
     {
@@ -346,7 +346,7 @@ class MediaHelperTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[DataProvider('installationSqlProvider')]
     #[TestDox('uses URL-friendly Unicode file names for a new installation in $file')]

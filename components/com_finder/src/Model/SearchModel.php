@@ -96,7 +96,7 @@ class SearchModel extends ListModel
      * calculating the inverse document frequency of a term.
      *
      * @var    integer
-     * @since  __DEPLOY_VERSION__
+     * @since  6.3.0
      */
     protected $totalIndexedLinks;
 
@@ -221,7 +221,9 @@ class SearchModel extends ListModel
             } elseif ($this->searchquery->when1 === 'after') {
                 $query->where($db->quoteName('l.start_date') . ' >= ' . $date1);
             } else {
-                $query->where($db->quoteName('l.start_date') . ' = ' . $date1);
+                // The date is the beginning of the day, so search until the beginning of the next day.
+                $query->where($db->quoteName('l.start_date') . ' >= ' . $date1)
+                    ->where($db->quoteName('l.start_date') . ' < ' . $db->quote($this->getNextDay($this->searchquery->date1)));
             }
         }
 
@@ -236,7 +238,9 @@ class SearchModel extends ListModel
             } elseif ($this->searchquery->when2 === 'after') {
                 $query->where($db->quoteName('l.start_date') . ' >= ' . $date2);
             } else {
-                $query->where($db->quoteName('l.start_date') . ' = ' . $date2);
+                // The date is the beginning of the day, so search until the beginning of the next day.
+                $query->where($db->quoteName('l.start_date') . ' >= ' . $date2)
+                    ->where($db->quoteName('l.start_date') . ' < ' . $db->quote($this->getNextDay($this->searchquery->date2)));
             }
         }
 
@@ -358,6 +362,24 @@ class SearchModel extends ListModel
     }
 
     /**
+     * Method to get the same time on the next day in the time zone of the site.
+     *
+     * @param   string  $date  The SQL date in UTC.
+     *
+     * @return  string  The SQL date of the next day in UTC.
+     *
+     * @since   6.3.0
+     */
+    private function getNextDay(string $date): string
+    {
+        // Days don't always have 24 hours, so the day has to be added in the time zone of the site.
+        return Factory::getDate($date, 'UTC')
+            ->setTimezone(new \DateTimeZone(Factory::getApplication()->get('offset')))
+            ->modify('+1 day')
+            ->toSql();
+    }
+
+    /**
      * Method to get the total number of indexed links, which is the document
      * count used when calculating the inverse document frequency of a term.
      *
@@ -367,7 +389,7 @@ class SearchModel extends ListModel
      *
      * @return  integer  The number of indexed links.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      * @throws  \Exception on database error.
      */
     protected function getTotalIndexedLinks()

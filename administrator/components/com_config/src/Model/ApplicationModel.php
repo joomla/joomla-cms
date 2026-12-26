@@ -311,7 +311,7 @@ class ApplicationModel extends FormModel implements MailerFactoryAwareInterface,
      *
      * @return integer The plugin extension ID.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 6.3.0
      */
     public function getSefPluginId(): int
     {

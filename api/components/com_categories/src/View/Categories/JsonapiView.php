@@ -166,7 +166,7 @@ class JsonapiView extends BaseApiView
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     private function getFieldsContext(): string
     {
