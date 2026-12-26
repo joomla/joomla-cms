@@ -367,10 +367,10 @@ final class Fields extends CMSPlugin implements SubscriberInterface
     /**
      * Performs the display event.
      *
-     * @param   string    $context      The context
+     * @param   string     $context      The context
      * @param   \stdClass  $item         The item
-     * @param   Registry  $params       The params
-     * @param   integer   $displayType  The type
+     * @param   Registry   $params       The params
+     * @param   integer    $displayType  The type
      *
      * @return  string
      *
@@ -403,7 +403,11 @@ final class Fields extends CMSPlugin implements SubscriberInterface
             $params = new Registry($params);
         }
 
-        $fields = FieldsHelper::getFields($context, $item, $displayType);
+        /*
+         * Reuse the fields which have already been prepared in onContentPrepare, so that the fields aren't prepared
+         * (and their layouts rendered) a second time. Prepare them here only if onContentPrepare didn't run.
+         */
+        $fields = $item->jcfields ?? FieldsHelper::getFields($context, $item, $displayType);
 
         if ($fields) {
             if ($this->getApplication()->isClient('site') && Multilanguage::isEnabled() && isset($item->language) && $item->language === '*') {
