@@ -31,6 +31,7 @@ $menu = [
         ],
         "WORKFLOWS" => [
             "Workflows_List" => "WORKFLOWS_LIST",
+            "Workflow" => "WORKFLOW",
             "Stages_List:_Basic_Workflow" => "STAGES_LIST:_BASIC_WORKFLOW",
             "Transitions_List:_Basic_Workflow" => "TRANSITIONS_LIST:_BASIC_WORKFLOW",
         ],
