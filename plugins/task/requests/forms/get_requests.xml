@@ -48,6 +48,7 @@
 				type="text"
 				label="PLG_TASK_REQUESTS_LABEL_AUTH_KEY"
 				showon="auth:1"
+				autosave="false"
 			/>
 		</fieldset>
 	</fields>

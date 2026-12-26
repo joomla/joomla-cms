@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Scheduler\Administrator\Extension;
 
+use Joomla\CMS\Autosave\AutosaveServiceInterface;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\HTML\HTMLRegistryAwareTrait;
@@ -23,9 +24,27 @@ use Psr\Container\ContainerInterface;
  * @since  4.1.0
  * @todo   Set up logger(s) here.
  */
-class SchedulerComponent extends MVCComponent implements BootableExtensionInterface
+class SchedulerComponent extends MVCComponent implements BootableExtensionInterface, AutosaveServiceInterface
 {
     use HTMLRegistryAwareTrait;
+
+    /**
+     * Returns the contexts whose edit forms keep drafts.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAutosaveContexts(): array
+    {
+        return [
+            // The scheduler records each run of a task without saving it.
+            'com_scheduler.task' => [
+                'scope'  => ['type'],
+                'ignore' => ['last_exit_code', 'last_execution', 'next_execution', 'times_executed', 'times_failed', 'locked'],
+            ],
+        ];
+    }
 
     /**
      * Booting the extension. This is the function to set up the environment of the extension like

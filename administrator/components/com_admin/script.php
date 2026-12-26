@@ -16,6 +16,7 @@ use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Asset;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
@@ -1619,6 +1620,10 @@ class JoomlaInstallerScript
             return true;
         }
 
+        if (!empty($this->fromVersion) && version_compare($this->fromVersion, '6.3.0', 'lt')) {
+            $this->addAutosaveCleanupTask();
+        }
+
         if (empty($this->fromVersion) || version_compare($this->fromVersion, '6.0.0', 'ge')) {
             return true;
         }
@@ -1627,6 +1632,71 @@ class JoomlaInstallerScript
 
         // Refresh versionable assets cache.
         Factory::getApplication()->flushAssets();
+
+        return true;
+    }
+
+    /**
+     * Add the task that deletes expired autosave drafts, unless it exists already.
+     *
+     * @return  boolean  True on success
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function addAutosaveCleanupTask(): bool
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+        try {
+            $exists = (int) $db->setQuery(
+                $db->createQuery()
+                    ->select('COUNT(*)')
+                    ->from($db->quoteName('#__scheduler_tasks'))
+                    ->where($db->quoteName('type') . ' = ' . $db->quote('autosave.cleanup'))
+            )->loadResult();
+        } catch (Exception $e) {
+            $this->collectError(__METHOD__, $e);
+
+            return false;
+        }
+
+        // Keep an existing task with the administrator's choices
+        if ($exists) {
+            return true;
+        }
+
+        /** @var \Joomla\Component\Scheduler\Administrator\Extension\SchedulerComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_scheduler');
+
+        /** @var \Joomla\Component\Scheduler\Administrator\Model\TaskModel $model */
+        $model = $component->getMVCFactory()->createModel('Task', 'Administrator', ['ignore_request' => true]);
+        $task  = [
+            'title'           => 'Delete Expired Autosave Drafts',
+            'type'            => 'autosave.cleanup',
+            'execution_rules' => [
+                'rule-type'      => 'interval-hours',
+                'interval-hours' => 24,
+                'exec-time'      => gmdate('H:i'),
+                'exec-day'       => gmdate('d'),
+            ],
+            'state'  => 1,
+            'params' => [],
+        ];
+
+        try {
+            $saved = $model->save($task);
+        } catch (Exception $e) {
+            $this->collectError(__METHOD__, $e);
+
+            return false;
+        }
+
+        // The model returns false for a task that it could not save, e.g. an invalid one, instead of throwing
+        if (!$saved) {
+            $this->collectError(__METHOD__, new RuntimeException('The scheduled task "Delete Expired Autosave Drafts" could not be created.'));
+
+            return false;
+        }
 
         return true;
     }

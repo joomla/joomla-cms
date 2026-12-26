@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Languages\Administrator\Extension;
 
+use Joomla\CMS\Autosave\AutosaveServiceInterface;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\HTML\HTMLRegistryAwareTrait;
@@ -23,9 +24,23 @@ use Psr\Container\ContainerInterface;
  *
  * @since  4.0.0
  */
-class LanguagesComponent extends MVCComponent implements BootableExtensionInterface
+class LanguagesComponent extends MVCComponent implements BootableExtensionInterface, AutosaveServiceInterface
 {
     use HTMLRegistryAwareTrait;
+
+    /**
+     * Returns the contexts whose edit forms keep drafts.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAutosaveContexts(): array
+    {
+        return [
+            'com_languages.language' => [],
+        ];
+    }
 
     /**
      * Booting the extension. This is the function to set up the environment of the extension like

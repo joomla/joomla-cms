@@ -14064,6 +14064,12 @@ parameters:
 			path: plugins/system/webauthn/src/Extension/Webauthn.php
 
 		-
+			message: '#^Access to an undefined property Joomla\\Plugin\\Task\\Autosave\\Extension\\Autosave\:\:\$app\.$#'
+			identifier: property.notFound
+			count: 2
+			path: plugins/task/autosave/src/Extension/Autosave.php
+
+		-
 			message: '#^Access to an undefined property Joomla\\Plugin\\Task\\Checkfiles\\Extension\\Checkfiles\:\:\$app\.$#'
 			identifier: property.notFound
 			count: 2

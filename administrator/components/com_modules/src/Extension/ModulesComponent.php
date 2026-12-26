@@ -12,6 +12,7 @@ namespace Joomla\Component\Modules\Administrator\Extension;
 
 use Joomla\CMS\Association\AssociationServiceInterface;
 use Joomla\CMS\Association\AssociationServiceTrait;
+use Joomla\CMS\Autosave\AutosaveServiceInterface;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\HTML\HTMLRegistryAwareTrait;
@@ -26,10 +27,26 @@ use Psr\Container\ContainerInterface;
  *
  * @since  4.0.0
  */
-class ModulesComponent extends MVCComponent implements BootableExtensionInterface, AssociationServiceInterface
+class ModulesComponent extends MVCComponent implements BootableExtensionInterface, AssociationServiceInterface, AutosaveServiceInterface
 {
     use AssociationServiceTrait;
     use HTMLRegistryAwareTrait;
+
+    /**
+     * Returns the contexts whose edit forms keep drafts.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAutosaveContexts(): array
+    {
+        return [
+            // The menu assignment is shown as saved, not from the form data. A new translation, created from the
+            // associations of a module, belongs to the language that it is created for.
+            'com_modules.module' => ['scope' => ['client_id', 'module', 'forcedLanguage'], 'exclude' => ['assignment', 'assigned']],
+        ];
+    }
 
     /**
      * Booting the extension. This is the function to set up the environment of the extension like
