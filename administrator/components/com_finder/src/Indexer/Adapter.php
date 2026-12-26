@@ -14,6 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Utilities\ArrayHelper;
@@ -125,6 +126,38 @@ abstract class Adapter extends CMSPlugin
      * @since  2.5
      */
     protected $state_field = 'state';
+
+    /**
+     * The rules of the view levels, keyed by the id of the view level.
+     *
+     * @var    ?array<int, int[]>
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?array $viewLevelRules = null;
+
+    /**
+     * The nested set values of the user groups, keyed by the id of the user group.
+     *
+     * @var    ?array<int, \stdClass>
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?array $userGroups = null;
+
+    /**
+     * The access levels of the categories and their parent categories, keyed by the id of the category.
+     *
+     * @var    array<int, int[]>
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $categoryAccessLevels = [];
+
+    /**
+     * The parent of a category before save.
+     *
+     * @var    ?integer
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?int $oldCategoryParent = null;
 
     /**
      * Method to instantiate the indexer adapter.
@@ -440,20 +473,24 @@ abstract class Adapter extends CMSPlugin
      */
     protected function categoryAccessChange($row)
     {
+        // The access levels of the category apply to the items of its subcategories as well.
         $query = clone $this->getStateQuery();
-        $query->where('c.id = ' . (int) $row->id);
+        $query->select('c.id AS finder_catid')
+            ->join('INNER', '#__categories AS finder_parent ON c.lft >= finder_parent.lft AND c.rgt <= finder_parent.rgt')
+            ->where('finder_parent.id = ' . (int) $row->id);
 
         // Get the access level.
         $this->db->setQuery($query);
         $items = $this->db->loadObjectList();
 
+        // The access levels of the categories have changed.
+        $this->resetCategoryAccessLevels();
+
         // Adjust the access level for each item within the category.
         foreach ($items as $item) {
-            // Set the access level.
-            $temp = max($item->access, $row->access);
+            $levels = array_merge([(int) $item->access], $this->getCategoryAccessLevels((int) $item->finder_catid));
 
-            // Update the item.
-            $this->change((int) $item->id, 'access', $temp);
+            $this->changeAccess((int) $item->id, $levels, $this->translateState($item->state, $item->cat_state));
         }
     }
 
@@ -494,6 +531,258 @@ abstract class Adapter extends CMSPlugin
     }
 
     /**
+     * Method to update the access level of an item in the index.
+     *
+     * The item is only visible to users who have all the given view levels. If no
+     * existing view level grants exactly that, the item is unpublished in the index.
+     *
+     * @param   integer   $id      The id of the item.
+     * @param   int[]     $levels  The view levels that apply to the item, its own level first.
+     * @param   ?integer  $state   The translated state of the item, to restore it when it was hidden before. [optional]
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function changeAccess(int $id, array $levels, ?int $state = null): void
+    {
+        $access = $this->getCombinedAccess($levels);
+
+        if ($access === null) {
+            // Rather hide the item from everybody than show it to the wrong users.
+            $state  = 0;
+            $access = (int) reset($levels);
+        }
+
+        if ($state !== null) {
+            $this->change($id, 'state', $state);
+        }
+
+        $this->change($id, 'access', $access);
+    }
+
+    /**
+     * Method to apply the combined access level of the given view levels to an item before it is indexed.
+     *
+     * If no existing view level grants access to exactly the users who have all the
+     * given view levels, the item is unpublished in the index.
+     *
+     * @param   Result  $item    The item to index.
+     * @param   int[]   $levels  The view levels that apply to the item in addition to its own level.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function applyCombinedAccess(Result $item, array $levels): void
+    {
+        $access = $this->getCombinedAccess(array_merge([(int) $item->access], $levels));
+
+        if ($access === null) {
+            // Rather hide the item from everybody than show it to the wrong users.
+            $item->state = 0;
+        } else {
+            $item->access = $access;
+        }
+    }
+
+    /**
+     * Method to get the access levels of a category and of all its parent categories.
+     *
+     * @param   integer  $id  The id of the category.
+     *
+     * @return  int[]  The distinct view levels.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getCategoryAccessLevels(int $id): array
+    {
+        if (isset($this->categoryAccessLevels[$id])) {
+            return $this->categoryAccessLevels[$id];
+        }
+
+        $db    = $this->db;
+        $query = $db->createQuery()
+            ->select('DISTINCT ' . $db->quoteName('p.access'))
+            ->from($db->quoteName('#__categories', 'c'))
+            ->join(
+                'INNER',
+                $db->quoteName('#__categories', 'p'),
+                $db->quoteName('p.lft') . ' <= ' . $db->quoteName('c.lft')
+                . ' AND ' . $db->quoteName('p.rgt') . ' >= ' . $db->quoteName('c.rgt')
+            )
+            ->where($db->quoteName('c.id') . ' = :id')
+            ->where($db->quoteName('p.parent_id') . ' > 0')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $this->categoryAccessLevels[$id] = array_map('intval', $db->setQuery($query)->loadColumn());
+
+        return $this->categoryAccessLevels[$id];
+    }
+
+    /**
+     * Method to forget the cached access levels of the categories, after a category was saved or moved.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function resetCategoryAccessLevels(): void
+    {
+        $this->categoryAccessLevels = [];
+    }
+
+    /**
+     * Method to get the view level that grants access to exactly the users who have all the given view levels.
+     *
+     * View levels are not ordered by their id. A view level is chosen when every user who has it
+     * also has all the other view levels, based on the user groups in the rules of the view levels.
+     *
+     * @param   int[]  $levels  The view levels.
+     *
+     * @return  ?integer  The view level, or null if no given view level is contained in all the others.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function getCombinedAccess(array $levels): ?int
+    {
+        $levels = array_values(array_unique(array_map('intval', $levels)));
+
+        foreach ($levels as $candidate) {
+            foreach ($levels as $level) {
+                if (!$this->isViewLevelContained($candidate, $level)) {
+                    continue 2;
+                }
+            }
+
+            return $candidate;
+        }
+
+        return null;
+    }
+
+    /**
+     * Method to check if every user who has a view level also has another view level.
+     *
+     * @param   integer  $level  The view level.
+     * @param   integer  $other  The other view level.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function isViewLevelContained(int $level, int $other): bool
+    {
+        // Every user has the public view level.
+        if ($level === $other || $other === 1) {
+            return true;
+        }
+
+        $rules      = $this->getViewLevelRules();
+        $groups     = $this->getUserGroups();
+        $otherRules = $rules[$other] ?? [];
+
+        if ($level === 1) {
+            // Everybody has the public view level, so the other level needs a root user group.
+            $levelRules = array_keys(array_filter($groups, static fn ($group) => (int) $group->parent_id === 0));
+        } else {
+            // A view level that doesn't exist or has no rules is granted to nobody.
+            $levelRules = $rules[$level] ?? [];
+        }
+
+        foreach ($levelRules as $rule) {
+            // A negative rule is a single user. Their groups are unknown here, so only the same rule counts.
+            if ($rule < 0) {
+                if (!\in_array($rule, $otherRules, true)) {
+                    return false;
+                }
+
+                continue;
+            }
+
+            // Nobody is in a user group that doesn't exist.
+            if (!isset($groups[$rule])) {
+                continue;
+            }
+
+            // The users of a group also have the view levels of its parent groups.
+            $group   = $groups[$rule];
+            $granted = false;
+
+            foreach ($otherRules as $otherRule) {
+                if (
+                    $otherRule >= 0 && isset($groups[$otherRule])
+                    && $groups[$otherRule]->lft <= $group->lft
+                    && $groups[$otherRule]->rgt >= $group->rgt
+                ) {
+                    $granted = true;
+                    break;
+                }
+            }
+
+            if (!$granted) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Method to get the rules of all view levels.
+     *
+     * @return  array<int, int[]>  The user groups (positive) and users (negative), keyed by the view level.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getViewLevelRules(): array
+    {
+        if ($this->viewLevelRules === null) {
+            $db    = $this->db;
+            $query = $db->createQuery()
+                ->select($db->quoteName(['id', 'rules']))
+                ->from($db->quoteName('#__viewlevels'));
+
+            $this->viewLevelRules = [];
+
+            foreach ($db->setQuery($query)->loadObjectList() as $level) {
+                $this->viewLevelRules[(int) $level->id] = array_map('intval', (array) json_decode((string) $level->rules));
+            }
+        }
+
+        return $this->viewLevelRules;
+    }
+
+    /**
+     * Method to get the nested set values of all user groups.
+     *
+     * @return  array<int, \stdClass>  Objects with parent_id, lft and rgt, keyed by the user group.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getUserGroups(): array
+    {
+        if ($this->userGroups === null) {
+            $db    = $this->db;
+            $query = $db->createQuery()
+                ->select($db->quoteName(['id', 'parent_id', 'lft', 'rgt']))
+                ->from($db->quoteName('#__usergroups'));
+
+            $this->userGroups = [];
+
+            foreach ($db->setQuery($query)->loadObjectList() as $group) {
+                $this->userGroups[(int) $group->id] = (object) [
+                    'parent_id' => (int) $group->parent_id,
+                    'lft'       => (int) $group->lft,
+                    'rgt'       => (int) $group->rgt,
+                ];
+            }
+        }
+
+        return $this->userGroups;
+    }
+
+    /**
      * Method to check the existing access level for categories
      *
      * @param   Table  $row  A Table object
@@ -505,13 +794,33 @@ abstract class Adapter extends CMSPlugin
     protected function checkCategoryAccess($row)
     {
         $query = $this->db->createQuery()
-            ->select($this->db->quoteName('access'))
+            ->select($this->db->quoteName(['access', 'parent_id']))
             ->from($this->db->quoteName('#__categories'))
             ->where($this->db->quoteName('id') . ' = ' . (int) $row->id);
         $this->db->setQuery($query);
+        $category = $this->db->loadObject();
 
-        // Store the access level to determine if it changes
-        $this->old_cataccess = $this->db->loadResult();
+        // Store the access level and the parent to determine if they change
+        $this->old_cataccess     = $category->access ?? null;
+        $this->oldCategoryParent = $category ? (int) $category->parent_id : null;
+    }
+
+    /**
+     * Method to check if the access levels that apply to the items of a category have changed on save.
+     *
+     * This is the case if the access level of the category changed, or if the category was moved
+     * to another parent category. Call checkCategoryAccess() before the category is saved.
+     *
+     * @param   Table  $row  The category table.
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function hasCategoryAccessChanged($row): bool
+    {
+        return $this->old_cataccess != $row->access
+            || ($this->oldCategoryParent !== null && $this->oldCategoryParent !== (int) $row->parent_id);
     }
 
     /**
@@ -836,11 +1145,16 @@ abstract class Adapter extends CMSPlugin
         $this->db->setQuery($query);
         $item = $this->db->loadObject();
 
-        // Set the access level.
-        $temp = max($row->access, $item->cat_access);
+        $levels = [(int) $row->access];
 
-        // Update the item.
-        $this->change((int) $row->id, 'access', $temp);
+        // The access levels of the category and of all its parent categories apply as well.
+        if (!empty($row->catid)) {
+            $levels = array_merge($levels, $this->getCategoryAccessLevels((int) $row->catid));
+        } elseif ($item && $item->cat_access !== null) {
+            $levels[] = (int) $item->cat_access;
+        }
+
+        $this->changeAccess((int) $row->id, $levels, $item ? $this->translateState($item->state, $item->cat_state) : null);
     }
 
     /**

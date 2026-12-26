@@ -184,7 +184,7 @@ final class Content extends Adapter implements SubscriberInterface
         // Check for access changes in the category.
         if ($context === 'com_categories.category') {
             // Check if the access levels are different.
-            if (!$isNew && $this->old_cataccess != $row->access) {
+            if (!$isNew && $this->hasCategoryAccessChanged($row)) {
                 $this->categoryAccessChange($row);
             }
         }
@@ -321,6 +321,9 @@ final class Content extends Adapter implements SubscriberInterface
 
         // Translate the state. Articles should only be published if the category is published.
         $item->state = $this->translateState($item->state, $item->cat_state);
+
+        // The access levels of the category and of its parent categories apply as well.
+        $this->applyCombinedAccess($item, $this->getCategoryAccessLevels((int) $item->catid));
 
         // Get taxonomies to display
         $taxonomies = $this->params->get('taxonomies', ['type', 'author', 'category', 'language']);

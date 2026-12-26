@@ -90,6 +90,14 @@ final class Categories extends Adapter implements SubscriberInterface
     protected $autoloadLanguage = true;
 
     /**
+     * The state, access and parent of a category before it is saved.
+     *
+     * @var    ?\stdClass
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?\stdClass $oldCategory = null;
+
+    /**
      * Returns an array of events this subscriber will listen to.
      *
      * @return  array
@@ -158,6 +166,9 @@ final class Categories extends Adapter implements SubscriberInterface
 
         // We only want to handle categories here.
         if ($context === 'com_categories.category') {
+            // The access levels of the parent categories may have changed.
+            $this->resetCategoryAccessLevels();
+
             // Check if the access levels are different.
             if (!$isNew && $this->old_access != $row->access) {
                 // Process the change.
@@ -167,9 +178,14 @@ final class Categories extends Adapter implements SubscriberInterface
             // Reindex the category item.
             $this->reindex($row->id);
 
-            // Check if the parent access level is different.
-            if (!$isNew && $this->old_cataccess != $row->access) {
-                $this->categoryAccessChange($row);
+            // The state and access of the subcategories depend on this category.
+            if (
+                !$isNew && $this->oldCategory !== null
+                && ($this->oldCategory->published != $row->published
+                || $this->oldCategory->access != $row->access
+                || $this->oldCategory->parent_id != $row->parent_id)
+            ) {
+                $this->reindexDescendants($row->id);
             }
         }
     }
@@ -196,7 +212,16 @@ final class Categories extends Adapter implements SubscriberInterface
             // Query the database for the old access level and the parent if the item isn't new.
             if (!$isNew) {
                 $this->checkItemAccess($row);
-                $this->checkCategoryAccess($row);
+
+                $db    = $this->getDatabase();
+                $id    = (int) $row->id;
+                $query = $db->createQuery()
+                    ->select($db->quoteName(['published', 'access', 'parent_id']))
+                    ->from($db->quoteName('#__categories'))
+                    ->where($db->quoteName('id') . ' = :id')
+                    ->bind(':id', $id, ParameterType::INTEGER);
+
+                $this->oldCategory = $db->setQuery($query)->loadObject();
             }
         }
     }
@@ -221,34 +246,12 @@ final class Categories extends Adapter implements SubscriberInterface
         // We only want to handle categories here.
         if ($context === 'com_categories.category') {
             /*
-             * The category published state is tied to the parent category
-             * published state so we need to look up all published states
-             * before we change anything.
+             * The published state of a category is tied to the state of its parent categories,
+             * so the category and all its subcategories are reindexed.
              */
             foreach ($pks as $pk) {
-                $pk    = (int) $pk;
-                $query = clone $this->getStateQuery();
-
-                $query->where($this->getDatabase()->quoteName('a.id') . ' = :plgFinderCategoriesId')
-                    ->bind(':plgFinderCategoriesId', $pk, ParameterType::INTEGER);
-
-                $this->getDatabase()->setQuery($query);
-                $item = $this->getDatabase()->loadObject();
-
-                // Translate the state.
-                $state = null;
-
-                if ($item->parent_id != 1) {
-                    $state = $item->cat_state;
-                }
-
-                $temp = $this->translateState($value, $state);
-
-                // Update the item.
-                $this->change($pk, 'state', $temp);
-
-                // Reindex the item.
-                $this->reindex($pk);
+                $this->reindex((int) $pk);
+                $this->reindexDescendants((int) $pk);
             }
         }
 
@@ -347,8 +350,11 @@ final class Categories extends Adapter implements SubscriberInterface
             $item->title = $title;
         }
 
-        // Translate the state. Categories should only be published if the parent category is published.
-        $item->state = $this->translateState($item->state);
+        // Translate the state. Categories should only be published if all parent categories are published.
+        $item->state = $this->translateState($item->state, $item->cat_state);
+
+        // The access levels of the parent categories apply as well.
+        $this->applyCombinedAccess($item, $this->getCategoryAccessLevels((int) $item->parent_id));
 
         // Get taxonomies to display
         $taxonomies = $this->params->get('taxonomies', ['type', 'language']);
@@ -435,11 +441,188 @@ final class Categories extends Adapter implements SubscriberInterface
         $case_when_item_alias .= ' ELSE ';
         $case_when_item_alias .= $a_id . ' END AS slug';
 
+        // The state of the parent categories, NULL for top level categories.
+        $ancestorState = $db->createQuery()
+            ->select('MIN(CASE WHEN ' . $db->quoteName('p.published') . ' IN (1, 2) THEN 1 ELSE 0 END)')
+            ->from($db->quoteName('#__categories', 'p'))
+            ->where($db->quoteName('p.lft') . ' < ' . $db->quoteName('a.lft'))
+            ->where($db->quoteName('p.rgt') . ' > ' . $db->quoteName('a.rgt'))
+            ->where($db->quoteName('p.id') . ' > 1');
+
         $query->select($case_when_item_alias)
+            ->select('(' . $ancestorState . ') AS ' . $db->quoteName('cat_state'))
             ->from($db->quoteName('#__categories', 'a'))
             ->where($db->quoteName('a.id') . ' > 1');
 
         return $query;
+    }
+
+    /**
+     * Method to remove a category from the index.
+     *
+     * The URL of an indexed category contains the component the category belongs to
+     * and not com_categories, so the link is found by its type and id.
+     *
+     * @param   string   $id                The id of the category.
+     * @param   boolean  $removeTaxonomies  Remove empty taxonomies.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception on database error.
+     */
+    protected function remove($id, $removeTaxonomies = true)
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('link_id'))
+            ->from($db->quoteName('#__finder_links'));
+        $query = $this->whereLink($query, (int) $id);
+        $items = $db->setQuery($query)->loadColumn();
+
+        foreach ($items as $item) {
+            $this->indexer->remove($item, $removeTaxonomies);
+        }
+
+        return true;
+    }
+
+    /**
+     * Method to change the value of a category in the index.
+     *
+     * @param   string   $id        The id of the category.
+     * @param   string   $property  The property that is being changed.
+     * @param   integer  $value     The new value of that property.
+     *
+     * @return  boolean  True on success.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception on database error.
+     */
+    protected function change($id, $property, $value)
+    {
+        if ($property !== 'state' && $property !== 'access') {
+            return true;
+        }
+
+        $db    = $this->getDatabase();
+        $value = (int) $value;
+        $query = $db->createQuery()
+            ->update($db->quoteName('#__finder_links'))
+            ->set($db->quoteName($property) . ' = :value')
+            ->bind(':value', $value, ParameterType::INTEGER);
+        $query = $this->whereLink($query, (int) $id);
+
+        $db->setQuery($query)->execute();
+
+        return true;
+    }
+
+    /**
+     * Method to remove the index entries of categories that don't exist anymore.
+     *
+     * @return  integer
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onFinderGarbageCollection()
+    {
+        $db     = $this->getDatabase();
+        $typeId = $this->getTypeId();
+
+        $subquery = $db->createQuery()
+            ->select(
+                'CONCAT(' . $db->quote('index.php?option=') . ', ' . $db->quoteName('extension') . ', '
+                . $db->quote('&view=' . $this->layout . '&id=') . ', ' . $db->quoteName('id') . ')'
+            )
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('id') . ' > 1');
+
+        $query = $db->createQuery()
+            ->select($db->quoteName('link_id'))
+            ->from($db->quoteName('#__finder_links'))
+            ->where($db->quoteName('type_id') . ' = :typeId')
+            ->where($db->quoteName('url') . ' NOT IN (' . $subquery . ')')
+            ->bind(':typeId', $typeId, ParameterType::INTEGER);
+
+        $items = $db->setQuery($query)->loadColumn();
+
+        foreach ($items as $item) {
+            $this->indexer->remove($item);
+        }
+
+        return \count($items);
+    }
+
+    /**
+     * Method to update the index data on access level changes of a category.
+     *
+     * The access levels of the parent categories apply to the category as well.
+     *
+     * @param   \Joomla\CMS\Table\Table  $row  The category table.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function itemAccessChange($row)
+    {
+        $this->changeAccess(
+            (int) $row->id,
+            array_merge([(int) $row->access], $this->getCategoryAccessLevels((int) $row->parent_id))
+        );
+    }
+
+    /**
+     * Method to restrict a query on the links table to the index entries of a category.
+     *
+     * @param   QueryInterface  $query  The query.
+     * @param   integer         $id     The id of the category.
+     *
+     * @return  QueryInterface
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function whereLink(QueryInterface $query, int $id): QueryInterface
+    {
+        $db     = $this->getDatabase();
+        $typeId = $this->getTypeId();
+        $url    = 'index.php?option=%&view=' . $this->layout . '&id=' . $id;
+
+        return $query
+            ->where($db->quoteName('type_id') . ' = :typeId')
+            ->where($db->quoteName('url') . ' LIKE :url')
+            ->bind(':typeId', $typeId, ParameterType::INTEGER)
+            ->bind(':url', $url);
+    }
+
+    /**
+     * Method to reindex all subcategories of a category.
+     *
+     * @param   integer  $id  The id of the category.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function reindexDescendants(int $id): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('c.id'))
+            ->from($db->quoteName('#__categories', 'c'))
+            ->join(
+                'INNER',
+                $db->quoteName('#__categories', 'p'),
+                $db->quoteName('c.lft') . ' > ' . $db->quoteName('p.lft') . ' AND ' . $db->quoteName('c.rgt') . ' < ' . $db->quoteName('p.rgt')
+            )
+            ->where($db->quoteName('p.id') . ' = :id')
+            ->order($db->quoteName('c.lft'))
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        foreach ($db->setQuery($query)->loadColumn() as $childId) {
+            $this->reindex((int) $childId);
+        }
     }
 
     /**

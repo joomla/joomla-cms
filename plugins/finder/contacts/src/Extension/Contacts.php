@@ -179,7 +179,7 @@ final class Contacts extends Adapter implements SubscriberInterface
         // Check for access changes in the category
         if ($context === 'com_categories.category') {
             // Check if the access levels are different
-            if (!$isNew && $this->old_cataccess != $row->access) {
+            if (!$isNew && $this->hasCategoryAccessChanged($row)) {
                 $this->categoryAccessChange($row);
             }
         }
@@ -352,6 +352,9 @@ final class Contacts extends Adapter implements SubscriberInterface
 
         // Handle the contact user name.
         $item->addInstruction(Indexer::META_CONTEXT, 'user');
+
+        // The access levels of the category and of its parent categories apply as well.
+        $this->applyCombinedAccess($item, $this->getCategoryAccessLevels((int) $item->catid));
 
         // Get taxonomies to display
         $taxonomies = $this->params->get('taxonomies', ['type', 'category', 'language', 'region', 'country']);
