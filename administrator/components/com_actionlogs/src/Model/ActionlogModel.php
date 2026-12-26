@@ -13,8 +13,12 @@ namespace Joomla\Component\Actionlogs\Administrator\Model;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\LanguageFactoryAwareInterface;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
+use Joomla\CMS\Mail\MailerFactoryAwareInterface;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\User\UserFactoryAwareInterface;
@@ -23,18 +27,18 @@ use Joomla\Component\Actionlogs\Administrator\Helper\ActionlogsHelper;
 use Joomla\Utilities\IpHelper;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Methods supporting a list of Actionlog records.
  *
  * @since  3.9.0
  */
-class ActionlogModel extends BaseDatabaseModel implements UserFactoryAwareInterface
+class ActionlogModel extends BaseDatabaseModel implements UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
 {
     use UserFactoryAwareTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * Function to add logs to the database
@@ -182,7 +186,13 @@ class ActionlogModel extends BaseDatabaseModel implements UserFactoryAwareInterf
             'messages' => $tempPlain,
         ];
 
-        $mailer = new MailTemplate('com_actionlogs.notification', $app->getLanguage()->getTag());
+        $mailer = new MailTemplate(
+            'com_actionlogs.notification',
+            $app->getLanguage()->getTag(),
+            $this->getMailerFactory()->createMailer(),
+            $this->getLanguageFactory(),
+            $this->getDatabase()
+        );
         $mailer->addTemplateData($templateData);
         $mailer->addTemplateData($templateDataPlain, true);
 

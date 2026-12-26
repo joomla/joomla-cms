@@ -22,9 +22,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The MVC Model for TasksView.
@@ -56,6 +54,7 @@ class TasksModel extends ListModel
                 'type', 'a.type',
                 'type_title', 'j.type_title',
                 'state', 'a.state',
+                'orphaned', 'a.orphaned',
                 'last_exit_code', 'a.last_exit_code',
                 'last_execution', 'a.last_execution',
                 'next_execution', 'a.next_execution',

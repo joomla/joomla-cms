@@ -21,9 +21,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Plugin model.
@@ -174,7 +172,7 @@ class PluginModel extends AdminModel
             }
 
             // Convert to an object before adding other data.
-            $properties             = $table->getProperties(1);
+            $properties             = ArrayHelper::fromObject($table, false);
             $this->_cache[$cacheId] = ArrayHelper::toObject($properties);
 
             // Convert the params field to an array.

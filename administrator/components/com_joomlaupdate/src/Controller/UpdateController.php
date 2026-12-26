@@ -21,9 +21,7 @@ use Joomla\CMS\Updater\Updater;
 use Joomla\Component\Joomlaupdate\Administrator\Enum\AutoupdateRegisterState;
 use Joomla\Component\Joomlaupdate\Administrator\Model\UpdateModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The Joomla! update controller for the Update view
@@ -516,7 +514,10 @@ class UpdateController extends BaseController
                 $currentUpdateVersion = end($currentCompatibilityStatus->compatibleVersions);
             }
 
-            if ($upgradeUpdateVersion !== false) {
+            if ($upgradeCompatibilityStatus->state === 3 || $currentCompatibilityStatus->state === 3) {
+                // One of the update servers could not be checked.
+                $resultGroup = 4;
+            } elseif ($upgradeUpdateVersion !== false) {
                 $upgradeOldestVersion = $upgradeCompatibilityStatus->compatibleVersions[0];
 
                 if ($currentUpdateVersion !== false) {

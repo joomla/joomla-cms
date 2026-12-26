@@ -13,7 +13,9 @@ namespace Joomla\Plugin\Task\UpdateNotification\Extension;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Extension\ExtensionHelper;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Table\Asset;
@@ -29,9 +31,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use PHPMailer\PHPMailer\Exception as phpMailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * A task plugin. Offers 2 task routines Invalidate Expired Consents and Remind Expired Consents
@@ -43,6 +43,8 @@ final class UpdateNotification extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
     use TaskPluginTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * @var string[]
@@ -208,7 +210,13 @@ final class UpdateNotification extends CMSPlugin implements SubscriberInterface
         // Send the emails to the Super Users
         foreach ($superUsers as $superUser) {
             try {
-                $mailer = new MailTemplate('plg_task_updatenotification.mail', $jLanguage->getTag());
+                $mailer = new MailTemplate(
+                    'plg_task_updatenotification.mail',
+                    $jLanguage->getTag(),
+                    $this->getMailerFactory()->createMailer(),
+                    $this->getLanguageFactory(),
+                    $this->getDatabase()
+                );
                 $mailer->addRecipient($superUser->email);
                 $mailer->addTemplateData($substitutions);
                 $mailer->send();

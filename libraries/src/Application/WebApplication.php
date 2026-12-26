@@ -30,9 +30,7 @@ use Joomla\Registry\Registry;
 use Joomla\Session\SessionEvent;
 use Psr\Http\Message\ResponseInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla! Web application.
@@ -316,29 +314,6 @@ abstract class WebApplication extends AbstractWebApplication
     {
         $this->language = $language ?? Factory::getLanguage();
         OutputFilter::setLanguage($this->language);
-
-        return $this;
-    }
-
-    /**
-     * Allows the application to load a custom or default session.
-     *
-     * The logic and options for creating this object are adequately generic for default cases
-     * but for many applications it will make sense to override this method and create a session,
-     * if required, based on more specific needs.
-     *
-     * @param   ?Session  $session  An optional session object. If omitted, the session is created.
-     *
-     * @return  WebApplication This method is chainable.
-     *
-     * @since   1.7.3
-     *
-     * @deprecated  4.3 will be removed in 7.0
-     *              The session should be injected as a service.
-     */
-    public function loadSession(?Session $session = null)
-    {
-        $this->getLogger()->warning(__METHOD__ . '() is deprecated.  Inject the session as a service instead.', ['category' => 'deprecated']);
 
         return $this;
     }

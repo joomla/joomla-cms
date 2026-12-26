@@ -21,9 +21,7 @@ use Joomla\CMS\Table\Category;
 use Joomla\Component\Content\Site\Helper\QueryHelper;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * This models supports retrieving a category, the articles associated with the category,
@@ -360,10 +358,11 @@ class CategoryModel extends ListModel
     {
         if (!\is_object($this->_item)) {
             if (isset($this->state) && !empty($this->state->get('params'))) {
-                $params                = $this->state->get('params');
-                $options               = [];
-                $options['countItems'] = $params->get('show_cat_num_articles', 1) || !$params->get('show_empty_categories_cat', 0);
-                $options['access']     = $params->get('check_access_rights', 1);
+                $params                   = $this->state->get('params');
+                $options                  = [];
+                $options['countItems']    = $params->get('show_cat_num_articles', 1) || !$params->get('show_empty_categories', 0);
+                $options['access']        = $params->get('check_access_rights', 1);
+                $options['accessOnItems'] = !$params->get('show_noauth', 0);
             } else {
                 $options['countItems'] = 0;
             }

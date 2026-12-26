@@ -84,6 +84,7 @@ Joomla = window.Joomla || {};
 
         // Extra
         clearListOptions: false,
+        fieldsToPreserveOnClear: [],
 
         listSelectAutoSubmit: 'js-select-submit-on-change',
         listSelectAutoReset: 'js-select-reset-on-change',
@@ -165,6 +166,13 @@ Joomla = window.Joomla || {};
       this.updateFieldValue = this.updateFieldValue.bind(this);
       this.findOption = this.findOption.bind(this);
 
+      if (this.filterButton && this.filterContainer) {
+        if (!this.filterContainer.id) {
+          this.filterContainer.id = 'js-stools-container-filters';
+        }
+        this.filterButton.setAttribute('aria-controls', this.filterContainer.id);
+      }
+
       if (this.filterContainer && this.filterContainer.classList.contains('js-stools-container-filters-visible')) {
         this.showFilters();
         this.showList();
@@ -176,6 +184,17 @@ Joomla = window.Joomla || {};
       if (this.filterButton) {
         this.filterButton.addEventListener('click', (e) => {
           self.toggleFilters();
+
+          // Move focus to the first filter control when the filters are opened
+          if (self.filterContainer.classList.contains('js-stools-container-filters-visible')) {
+            const firstField = [...self.filterContainer.querySelectorAll('input:not([type="hidden"]), select, textarea, button, [tabindex]:not([tabindex="-1"])')]
+              .find((field) => !field.disabled && field.getClientRects().length);
+
+            if (firstField) {
+              firstField.focus();
+            }
+          }
+
           e.stopPropagation();
           e.preventDefault();
         });
@@ -281,7 +300,9 @@ Joomla = window.Joomla || {};
       }
 
       self.getFilterFields().forEach((i) => {
-        if ((exceptElement && i === exceptElement) || !i.closest(`${this.options.filterContainerSelector}, .js-stools-container-selector`)) {
+        if ((exceptElement && i === exceptElement)
+          || self.options.fieldsToPreserveOnClear.includes(i.name)
+          || !i.closest(`${this.options.filterContainerSelector}, .js-stools-container-selector`)) {
           return;
         }
 
@@ -380,7 +401,6 @@ Joomla = window.Joomla || {};
       }
     }
 
-
     deactiveFilter(element) {
       element.classList.remove('active');
       const chosenId = `#${element.getAttribute('id')}`;
@@ -410,12 +430,20 @@ Joomla = window.Joomla || {};
       if (container) {
         container.classList.remove('js-stools-container-filters-visible');
         document.body.classList.remove('filters-shown');
+
+        if (this.filterButton && container === this.filterContainer) {
+          this.filterButton.setAttribute('aria-expanded', 'false');
+        }
       }
     }
 
     showContainer(container) {
       container.classList.add('js-stools-container-filters-visible');
       document.body.classList.add('filters-shown');
+
+      if (this.filterButton && container === this.filterContainer) {
+        this.filterButton.setAttribute('aria-expanded', 'true');
+      }
     }
 
     toggleContainer(container) {

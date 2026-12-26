@@ -11,12 +11,9 @@ namespace Joomla\CMS\MVC\Model;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Object\LegacyErrorHandlingTrait;
-use Joomla\CMS\Object\LegacyPropertyManagementTrait;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Base class for a Joomla Model
@@ -29,8 +26,6 @@ abstract class BaseModel implements ModelInterface, StatefulModelInterface
     use StateBehaviorTrait;
     use LegacyModelLoaderTrait;
     use LegacyErrorHandlingTrait;
-    use LegacyPropertyManagementTrait;
-
 
     /**
      * The model (base) name

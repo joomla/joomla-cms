@@ -11,9 +11,7 @@ namespace Joomla\CMS\Event;
 
 use Joomla\Event\Event;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Returns the most suitable event class for a Joomla core event name
@@ -154,6 +152,7 @@ trait CoreEventAware
         'onExtensionAfterUpdate'     => Extension\AfterUpdateEvent::class,
         'onExtensionBeforeSave'      => Model\BeforeSaveEvent::class,
         'onExtensionAfterSave'       => Model\AfterSaveEvent::class,
+        'onExtensionBeforeDelete'    => Model\BeforeDeleteEvent::class,
         'onExtensionAfterDelete'     => Model\AfterDeleteEvent::class,
         'onExtensionChangeState'     => Model\BeforeChangeStateEvent::class,
         'onJoomlaBeforeAutoupdate'   => Extension\BeforeJoomlaAutoupdateEvent::class,

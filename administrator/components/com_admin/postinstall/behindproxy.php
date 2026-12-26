@@ -15,9 +15,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Notifies users of the new Behind Load Balancer option in Global Config, if we detect they might be behind a proxy
@@ -38,11 +36,7 @@ function admin_postinstall_behindproxy_condition()
         return true;
     }
 
-    if (\array_key_exists('HTTP_CLIENT_IP', $_SERVER) && !empty($_SERVER['HTTP_CLIENT_IP'])) {
-        return true;
-    }
-
-    return false;
+    return !empty($_SERVER['HTTP_CLIENT_IP']);
 }
 
 

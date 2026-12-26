@@ -13,6 +13,8 @@ namespace Joomla\Component\Config\Administrator\Model;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
@@ -22,9 +24,7 @@ use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Extension;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Model for component configuration
@@ -156,7 +156,8 @@ class ComponentModel extends FormModel
     {
         $table      = new Extension($this->getDatabase());
         $context    = $this->option . '.' . $this->name;
-        PluginHelper::importPlugin('extension');
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin('extension', null, true, $dispatcher);
 
         // Check super user group.
         if (isset($data['params']) && !$this->getCurrentUser()->authorise('core.admin')) {
@@ -219,14 +220,24 @@ class ComponentModel extends FormModel
             throw new \RuntimeException($table->getError());
         }
 
-        $result = Factory::getApplication()->triggerEvent('onExtensionBeforeSave', [$context, $table, false]);
+        $result = $dispatcher->dispatch('onExtensionBeforeSave', new BeforeSaveEvent('onExtensionBeforeSave', [
+            'context' => $context,
+            'subject' => $table,
+            'isNew'   => false,
+            'data'    => $data,
+        ]))->getArgument('result', []);
 
         // Store the data.
         if (\in_array(false, $result, true) || !$table->store()) {
             throw new \RuntimeException($table->getError());
         }
 
-        Factory::getApplication()->triggerEvent('onExtensionAfterSave', [$context, $table, false]);
+        $dispatcher->dispatch('onExtensionAfterSave', new AfterSaveEvent('onExtensionAfterSave', [
+            'context' => $context,
+            'subject' => $table,
+            'isNew'   => false,
+            'data'    => $data,
+        ]));
 
         // Clean the component cache.
         $this->cleanCache('_system');

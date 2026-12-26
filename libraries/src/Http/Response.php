@@ -11,9 +11,7 @@ namespace Joomla\CMS\Http;
 
 use Joomla\Http\Response as FrameworkResponse;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTTP response data object class.
@@ -33,7 +31,7 @@ class Response extends FrameworkResponse
      * @return  mixed
      *
      * @since   6.0.0
-     * @deprecated  6.0.0 will be removed in 7.0
+     * @deprecated  6.0 will be removed in 8.0
      *              Access data via the PSR-7 ResponseInterface instead
      */
     public function __get($name)

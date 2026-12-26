@@ -26,9 +26,7 @@ use Joomla\DI\Container;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Administrator Application class
@@ -336,25 +334,6 @@ class AdministratorApplication extends CMSApplication
     }
 
     /**
-     * Purge the jos_messages table of old messages
-     *
-     * @return  void
-     *
-     * @since   3.2
-     *
-     * @deprecated  4.3 will be removed in 7.0
-     *              Purge the messages through the messages model
-     *              Example:
-     *              Factory::getApplication()->bootComponent('messages')->getMVCFactory()
-     *                ->createModel('Messages', 'Administrator')->purge(Factory::getApplication()->getIdentity()->id);
-     */
-    public static function purgeMessages()
-    {
-        Factory::getApplication()->bootComponent('messages')->getMVCFactory()
-            ->createModel('Messages', 'Administrator')->purge(Factory::getApplication()->getIdentity()->id);
-    }
-
-    /**
      * Rendering is the process of pushing the document buffers into the template
      * placeholders, retrieving data from the document and pushing it into
      * the application response buffer.
@@ -381,7 +360,13 @@ class AdministratorApplication extends CMSApplication
         $rootUser = $this->get('root_user');
 
         if (property_exists('\JConfig', 'root_user')) {
-            if ($this->getIdentity()->username === $rootUser || $this->getIdentity()->id === (string) $rootUser) {
+            // The root_user variable is a user ID (integer) or a username (string)
+            $identity = $this->getIdentity();
+
+            if (
+                (\is_int($rootUser) && $identity->id > 0 && $identity->id === $rootUser)
+                || (\is_string($rootUser) && $identity->username === $rootUser)
+            ) {
                 $this->enqueueMessage(
                     Text::sprintf(
                         'JWARNING_REMOVE_ROOT_USER',

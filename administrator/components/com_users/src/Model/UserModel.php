@@ -12,10 +12,18 @@ namespace Joomla\Component\Users\Administrator\Model;
 
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\User\AfterDeleteEvent;
+use Joomla\CMS\Event\User\AfterSaveEvent;
+use Joomla\CMS\Event\User\BeforeDeleteEvent;
+use Joomla\CMS\Event\User\BeforeSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\LanguageFactoryAwareInterface;
+use Joomla\CMS\Language\LanguageFactoryAwareTrait;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Mail\MailerFactoryAwareInterface;
+use Joomla\CMS\Mail\MailerFactoryAwareTrait;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -27,18 +35,18 @@ use Joomla\CMS\User\UserHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User model.
  *
  * @since  1.6
  */
-class UserModel extends AdminModel implements UserFactoryAwareInterface
+class UserModel extends AdminModel implements UserFactoryAwareInterface, MailerFactoryAwareInterface, LanguageFactoryAwareInterface
 {
     use UserFactoryAwareTrait;
+    use MailerFactoryAwareTrait;
+    use LanguageFactoryAwareTrait;
 
     /**
      * An item.
@@ -181,10 +189,36 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
     protected function loadFormData()
     {
         // Check the session for previously entered form data.
-        $data = Factory::getApplication()->getUserState('com_users.edit.user.data', []);
+        $app  = Factory::getApplication();
+        $data = $app->getUserState('com_users.edit.user.data', []);
 
         if (empty($data)) {
             $data = $this->getItem();
+
+            // Pre-select the group if one was selected in Users Manager.
+            if (empty($data->id)) {
+                $filters = (array) $app->getUserState('com_users.users.default.filter');
+                $groupId = (int) ($filters['group_id'] ?? 0);
+
+                if ($groupId) {
+                    $groups = $this->getGroups();
+
+                    if ($groups !== null) {
+                        $groupIds = array_map('intval', array_column($groups, 'id'));
+
+                        // Only use the selected group if the current user can assign it.
+                        if (
+                            \in_array($groupId, $groupIds, true)
+                            && (
+                                $this->getCurrentUser()->authorise('core.admin')
+                                || !Access::checkGroup($groupId, 'core.admin')
+                            )
+                        ) {
+                            $data->groups = [$groupId];
+                        }
+                    }
+                }
+            }
         }
 
         $this->preprocessData('com_users.profile', $data, 'user');
@@ -317,7 +351,8 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
         // Check if I am a Super Admin
         $iAmSuperAdmin = $user->authorise('core.admin');
 
-        PluginHelper::importPlugin($this->events_map['delete']);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin($this->events_map['delete'], null, true, $dispatcher);
 
         if (\in_array($user->id, $pks)) {
             $this->setError(Text::_('COM_USERS_USERS_ERROR_CANNOT_DELETE_SELF'));
@@ -339,7 +374,12 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                     $user_to_delete = $this->getUserFactory()->loadUserById($pk);
 
                     // Fire the before delete event.
-                    Factory::getApplication()->triggerEvent($this->event_before_delete, [$table->getProperties()]);
+                    $dispatcher->dispatch(
+                        $this->event_before_delete,
+                        new BeforeDeleteEvent($this->event_before_delete, [
+                            'subject' => ArrayHelper::fromObject($table, false),
+                        ])
+                    );
 
                     if (!$table->delete($pk)) {
                         $this->setError($table->getError());
@@ -348,7 +388,14 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                     }
 
                     // Trigger the after delete event.
-                    Factory::getApplication()->triggerEvent($this->event_after_delete, [ArrayHelper::fromObject($user_to_delete, false), true, $this->getError()]);
+                    $dispatcher->dispatch(
+                        $this->event_after_delete,
+                        new AfterDeleteEvent($this->event_after_delete, [
+                            'subject'        => ArrayHelper::fromObject($user_to_delete, false),
+                            'deletingResult' => true,
+                            'errorMessage'   => $this->getError(),
+                        ])
+                    );
                 } else {
                     // Prune items that you can't change.
                     unset($pks[$i]);
@@ -385,7 +432,8 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
         $table         = $this->getTable();
         $pks           = (array) $pks;
 
-        PluginHelper::importPlugin($this->events_map['save']);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin($this->events_map['save'], null, true, $dispatcher);
 
         // Prepare the logout options.
         $options = [
@@ -399,7 +447,7 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                 unset($pks[$i]);
                 Factory::getApplication()->enqueueMessage(Text::_('COM_USERS_USERS_ERROR_CANNOT_BLOCK_SELF'), 'error');
             } elseif ($table->load($pk)) {
-                $old   = $table->getProperties();
+                $old   = ArrayHelper::fromObject($table, false);
                 $allow = $user->authorise('core.edit.state', 'com_users');
 
                 // Don't allow non-super-admin to delete a super admin
@@ -428,7 +476,14 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                         }
 
                         // Trigger the before save event.
-                        $result = Factory::getApplication()->triggerEvent($this->event_before_save, [$old, false, $table->getProperties()]);
+                        $result = $dispatcher->dispatch(
+                            $this->event_before_save,
+                            new BeforeSaveEvent($this->event_before_save, [
+                                'subject' => $old,
+                                'isNew'   => false,
+                                'data'    => ArrayHelper::fromObject($table, false),
+                            ])
+                        )->getArgument('result', []);
 
                         if (\in_array(false, $result, true)) {
                             // Plugin will have to raise its own error or throw an exception.
@@ -447,7 +502,12 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                         }
 
                         // Trigger the after save event
-                        Factory::getApplication()->triggerEvent($this->event_after_save, [$table->getProperties(), false, true, null]);
+                        $dispatcher->dispatch($this->event_after_save, new AfterSaveEvent($this->event_after_save, [
+                            'subject'      => ArrayHelper::fromObject($table, false),
+                            'isNew'        => false,
+                            'savingResult' => true,
+                            'errorMessage' => null,
+                        ]));
                     } catch (\Exception $e) {
                         $this->setError($e->getMessage());
 
@@ -508,9 +568,16 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
             // Use the default language
             $langTag = ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
 
-            $mailer = new MailTemplate('com_users.registration.user.admin_activated', $langTag);
+            $mailer = new MailTemplate(
+                'com_users.registration.user.admin_activated',
+                $langTag,
+                $this->getMailerFactory()->createMailer(),
+                $this->getLanguageFactory(),
+                $this->getDatabase()
+            );
             $mailer->addTemplateData($mailData);
             $mailer->addRecipient($userData['email']);
+            $mailer->addUnsafeTags(['username', 'name']);
 
             try {
                 $return = $mailer->send();
@@ -537,12 +604,13 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
             return true;
         };
 
-        PluginHelper::importPlugin($this->events_map['save']);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin($this->events_map['save'], null, true, $dispatcher);
 
         // Activate and send the notification email
         foreach ($pks as $i => $pk) {
             if ($table->load($pk)) {
-                $prevUserData = $table->getProperties();
+                $prevUserData = ArrayHelper::fromObject($table, false);
                 $allow        = $user->authorise('core.edit.state', 'com_users');
 
                 // Don't allow non-super-admin to edit the active status of a super admin
@@ -569,7 +637,15 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                         }
 
                         // Trigger the before save event.
-                        $result = Factory::getApplication()->triggerEvent($this->event_before_save, [$prevUserData, false, $table->getProperties()]);
+                        $result = $dispatcher->dispatch(
+                            $this->event_before_save,
+                            new BeforeSaveEvent($this->event_before_save, [
+                                'subject' => $prevUserData,
+                                'isNew'   => false,
+                                'data'    => ArrayHelper::fromObject($table, false),
+                            ])
+                        )->getArgument('result', []);
+
 
                         if (\in_array(false, $result, true)) {
                             // Plugin will have to raise it's own error or throw an exception.
@@ -584,7 +660,12 @@ class UserModel extends AdminModel implements UserFactoryAwareInterface
                         }
 
                         // Fire the after save event
-                        Factory::getApplication()->triggerEvent($this->event_after_save, [$table->getProperties(), false, true, null]);
+                        $dispatcher->dispatch($this->event_after_save, new AfterSaveEvent($this->event_after_save, [
+                            'subject'      => ArrayHelper::fromObject($table, false),
+                            'isNew'        => false,
+                            'savingResult' => true,
+                            'errorMessage' => null,
+                        ]));
 
                         // Send the email
                         if (!$sendMailTo($prevUserData)) {

@@ -20,9 +20,7 @@ use Joomla\Component\Tags\Site\Helper\RouteHelper;
 use Joomla\Database\QueryInterface;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Tags Component Tag Model
@@ -294,7 +292,7 @@ class TagModel extends ListModel
                     }
 
                     // Convert the Table to a clean object.
-                    $properties   = $table->getProperties(1);
+                    $properties   = ArrayHelper::fromObject($table, false);
                     $this->item[] = ArrayHelper::toObject($properties);
                 } catch (\RuntimeException $e) {
                     $this->setError($e->getMessage());

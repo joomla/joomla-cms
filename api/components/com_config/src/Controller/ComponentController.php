@@ -21,9 +21,7 @@ use Joomla\Component\Config\Administrator\Model\ComponentModel;
 use Joomla\Component\Config\Api\View\Component\JsonapiView;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The component controller
@@ -86,7 +84,7 @@ class ComponentController extends ApiController
 
         // Push the model into the view (as default)
         $view->setModel($model, true);
-        $view->set('component_name', $this->input->get('component_name'));
+        $view->component_name = $this->input->get('component_name');
 
         $view->document = $this->app->getDocument();
         $view->displayList();

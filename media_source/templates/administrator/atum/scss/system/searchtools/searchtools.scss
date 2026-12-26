@@ -27,6 +27,10 @@
       }
     }
 
+    .js-stools-btn-filter[aria-expanded="true"] .icon-angle-down {
+      transform: rotate(180deg);
+    }
+
     .js-stools-btn-clear {
       background-color: $js-stools-btn-clear-bg;
       &[disabled],
@@ -42,10 +46,25 @@
         }
       }
     }
+
+    @media (max-width: 575.98px) {
+      >.ordering-select {
+        margin-inline: 0;
+        inline-size: 100%;
+      }
+    }
   }
 
   .ordering-select {
     display: flex;
+
+    @media (max-width: 575.98px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      inline-size: 100%;
+      margin-inline-start: 0;
+    }
   }
 }
 
@@ -65,6 +84,19 @@
 .js-stools-field-list {
   + .js-stools-field-list {
     margin-inline-start: 8px;
+  }
+
+  @media (max-width: 575.98px) {
+    inline-size: 100%;
+    max-inline-size: 100%;
+
+    + .js-stools-field-list {
+      margin-inline-start: 0;
+    }
+
+    select {
+      inline-size: 100%;
+    }
   }
 }
 

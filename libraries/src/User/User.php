@@ -18,15 +18,12 @@ use Joomla\CMS\Event\User\BeforeSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Object\LegacyErrorHandlingTrait;
-use Joomla\CMS\Object\LegacyPropertyManagementTrait;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Table\Table;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * User class.  Handles all application interaction with a user
@@ -37,7 +34,6 @@ use Joomla\Utilities\ArrayHelper;
 class User
 {
     use LegacyErrorHandlingTrait;
-    use LegacyPropertyManagementTrait;
 
     /**
      * A cached switch for if this user has root access rights.
@@ -393,10 +389,10 @@ class User
             // Check for the configuration file failsafe.
             $rootUser = Factory::getApplication()->get('root_user');
 
-            // The root_user variable can be a numeric user ID or a username.
-            if (is_numeric($rootUser) && $this->id > 0 && $this->id == $rootUser) {
+            // The root_user variable can be a user ID (integer) or a username (string).
+            if (\is_int($rootUser) && $this->id > 0 && $this->id === $rootUser) {
                 $this->isRoot = true;
-            } elseif ($this->username && $this->username == $rootUser) {
+            } elseif (\is_string($rootUser) && $this->username && $this->username === $rootUser) {
                 $this->isRoot = true;
             } elseif ($this->id > 0) {
                 // Get all groups against which the user is mapped.
@@ -730,7 +726,8 @@ class User
             }
 
             // Get the old user
-            $oldUser = new User($this->id);
+            $oldUser         = new User($this->id);
+            $passwordChanged = !$isNew && $this->password !== $oldUser->password;
 
             // Access Checks
 
@@ -763,8 +760,9 @@ class User
                 }
             }
 
-            // Unset the activation token, if the mail address changes - that affects both, activation and PW resets
-            if ($this->email !== $oldUser->email && $this->id !== 0 && !empty($this->activation) && !$this->block) {
+            // Unset the activation token, if the mail address or the password changes - that affects both, activation and PW resets.
+            // A blocked user (pending registration activation) keeps the token.
+            if (!$isNew && !empty($this->activation) && !$this->block && ($passwordChanged || $this->email !== $oldUser->email)) {
                 $table->activation = '';
             }
 
@@ -881,7 +879,7 @@ class User
         }
 
         // Assuming all is well at this point let's bind the data
-        foreach ($table->getProperties() as $key => $value) {
+        foreach (ArrayHelper::fromObject($table, false) as $key => $value) {
             $this->$key = $value;
         }
 
@@ -929,5 +927,42 @@ class User
             $this->sendEmail = 0;
             $this->guest     = 1;
         }
+    }
+
+    /**
+     * Returns a property of the user or the default value if the property is not set.
+     *
+     * @param   string  $property  The name of the property.
+     * @param   mixed   $default   The default value.
+     *
+     * @return  mixed    The value of the property.
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @deprecated 4.3.0 will be removed in 8.0 (is backported from LegacyPropertyManagementTrait)
+     *             Create a proper getter function for the property
+     */
+    public function get($property, $default = null)
+    {
+        if (!\defined('COMPAT_JOOMLA_7')) {
+            throw new \BadMethodCallException(\sprintf(
+                '%1$s() is only available in compatibility mode (compatibility plugin enabled). Access directly the property from the user object.',
+                __METHOD__
+            ));
+        }
+
+        @trigger_error(
+            \sprintf(
+                '%1$s() is deprecated. Access directly the property from the user object.',
+                __METHOD__
+            ),
+            E_USER_DEPRECATED
+        );
+
+        if (isset($this->$property)) {
+            return $this->$property;
+        }
+
+        return $default;
     }
 }

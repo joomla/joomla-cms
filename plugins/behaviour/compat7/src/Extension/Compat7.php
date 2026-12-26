@@ -15,9 +15,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Compat7 Plugin.
@@ -79,6 +77,12 @@ final class Compat7 extends CMSPlugin implements SubscriberInterface
         if ($this->params->get('legacy_classes', '1')) {
             \JLoader::registerNamespace('\\Joomla\\CMS', JPATH_PLUGINS . '/behaviour/compat7/classes');
         }
+
+        /**
+         * Compatibility switch for deprecated function.
+         * @deprecated __DEPLOY_VERSION__ will be removed with 8.0
+         */
+        \define('COMPAT_JOOMLA_7', true);
     }
 
     /**

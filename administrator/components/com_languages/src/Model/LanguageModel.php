@@ -12,6 +12,8 @@ namespace Joomla\Component\Languages\Administrator\Model;
 
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
@@ -22,9 +24,7 @@ use Joomla\CMS\Table\Language;
 use Joomla\CMS\Table\Table;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Languages Component Language Model
@@ -127,7 +127,7 @@ class LanguageModel extends AdminModel
             $table->access = (int) Factory::getApplication()->get('access');
         }
 
-        $properties = $table->getProperties(1);
+        $properties = ArrayHelper::fromObject($table, false);
         $value      = ArrayHelper::toObject($properties);
 
         return $value;
@@ -181,10 +181,13 @@ class LanguageModel extends AdminModel
      */
     public function save($data)
     {
-        $langId = (!empty($data['lang_id'])) ? $data['lang_id'] : (int) $this->getState('language.id');
-        $isNew  = true;
+        // Read the state first: populating it later would overwrite the identifier this method stores in it.
+        $stateId = (int) $this->getState('language.id');
+        $langId  = (!empty($data['lang_id'])) ? $data['lang_id'] : $stateId;
+        $isNew   = true;
 
-        PluginHelper::importPlugin($this->events_map['save']);
+        $dispatcher = $this->getDispatcher();
+        PluginHelper::importPlugin($this->events_map['save'], null, true, $dispatcher);
 
         $table   = $this->getTable();
         $context = $this->option . '.' . $this->name;
@@ -232,7 +235,15 @@ class LanguageModel extends AdminModel
         }
 
         // Trigger the before save event.
-        $result = Factory::getApplication()->triggerEvent($this->event_before_save, [$context, &$table, $isNew]);
+        $result = $dispatcher->dispatch(
+            $this->event_before_save,
+            new BeforeSaveEvent($this->event_before_save, [
+                'context' => $context,
+                'subject' => $table,
+                'isNew'   => $isNew,
+                'data'    => $data,
+            ])
+        )->getArgument('result', []);
 
         // Check the event responses.
         if (\in_array(false, $result, true)) {
@@ -249,7 +260,15 @@ class LanguageModel extends AdminModel
         }
 
         // Trigger the after save event.
-        Factory::getApplication()->triggerEvent($this->event_after_save, [$context, &$table, $isNew]);
+        $dispatcher->dispatch(
+            $this->event_after_save,
+            new AfterSaveEvent($this->event_after_save, [
+                'context' => $context,
+                'subject' => $table,
+                'isNew'   => $isNew,
+                'data'    => $data,
+            ])
+        );
 
         $this->setState('language.id', $table->lang_id);
 
