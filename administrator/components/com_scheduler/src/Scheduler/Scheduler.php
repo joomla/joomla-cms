@@ -20,6 +20,7 @@ use Joomla\Component\Scheduler\Administrator\Model\TaskModel;
 use Joomla\Component\Scheduler\Administrator\Model\TasksModel;
 use Joomla\Component\Scheduler\Administrator\Task\Status;
 use Joomla\Component\Scheduler\Administrator\Task\Task;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
@@ -67,6 +68,26 @@ class Scheduler
     public const TASK_QUEUE_LIST_CONFIG = [
         'multi_ordering' => ['a.priority DESC ', 'a.next_execution ASC'],
     ];
+
+    /**
+     * The logger passed to the tasks.
+     *
+     * @var    ?LoggerInterface
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?LoggerInterface $logger;
+
+    /**
+     * Constructor.
+     *
+     * @param   ?LoggerInterface  $logger  The logger passed to the tasks. Defaults to the logger of the container.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function __construct(?LoggerInterface $logger = null)
+    {
+        $this->logger = $logger;
+    }
 
     /**
      * Run a scheduled task.
@@ -121,9 +142,13 @@ class Scheduler
 
         $app->getLanguage()->load('com_scheduler', JPATH_ADMINISTRATOR);
 
-        $options['text_entry_format'] = "{DATE}\t{TIME}\t{PRIORITY}\t{MESSAGE}";
-        $options['text_file']         = 'joomla_scheduler.php';
-        Log::addLogger($options, Log::ALL, $task->logCategory);
+        // The log file of the scheduler can only be set up through the static Log class.
+        $loggerOptions = [
+            'text_entry_format' => "{DATE}\t{TIME}\t{PRIORITY}\t{MESSAGE}",
+            'text_file'         => 'joomla_scheduler.php',
+        ];
+
+        Log::addLogger($loggerOptions, Log::ALL, $task->logCategory);
 
         $taskId    = $task->get('id');
         $taskTitle = $task->get('title');
@@ -232,7 +257,9 @@ class Scheduler
             return null;
         }
 
-        return new Task($task);
+        $this->logger ??= Factory::getContainer()->get(LoggerInterface::class);
+
+        return new Task($task, $this->logger);
     }
 
     /**
