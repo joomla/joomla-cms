@@ -58,7 +58,7 @@ $wa->useScript('keepalive')
                     <div class="controls">
                         <div class="input-group">
                             <?php echo $this->form->getInput('searchstring'); ?>
-                            <button type="submit" class="btn btn-primary" onclick="Joomla.overrider.searchStrings();return false;" formnovalidate>
+                            <button type="submit" class="btn btn-primary" id="override-search-button" formnovalidate>
                                 <?php echo Text::_('COM_LANGUAGES_VIEW_OVERRIDE_SEARCH_BUTTON'); ?>
                             </button>
                             <span id="refresh-status" class="form-text">

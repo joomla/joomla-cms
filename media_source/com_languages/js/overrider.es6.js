@@ -166,18 +166,19 @@
       // Create some elements for each result and insert it into the container
       results.forEach((item, index) => {
         const a = document.createElement('a');
-        a.setAttribute('onclick', `Joomla.overrider.selectString(${this.states.counter}${index});`);
+        const id = `${this.states.counter}${index}`;
+        a.addEventListener('click', () => this.selectString(id));
         a.setAttribute('href', '#');
         a.classList.add('list-group-item', 'list-group-item-action', 'flex-column', 'align-items-start');
 
         const key = document.createElement('div');
-        key.setAttribute('id', `override_key${this.states.counter}${index}`);
+        key.setAttribute('id', `override_key${id}`);
         key.setAttribute('title', item.file);
         key.classList.add('result-key');
         key.innerHTML = Joomla.sanitizeHtml(item.constant);
 
         const string = document.createElement('div');
-        string.setAttribute('id', `override_string${this.states.counter}${index}`);
+        string.setAttribute('id', `override_string${id}`);
         string.classList.add('result-string');
         string.innerHTML = Joomla.sanitizeHtml(item.string);
 

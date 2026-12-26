@@ -15,6 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
     srcElement.classList.remove('invalid');
   }, false);
 
+  document.getElementById('override-search-button')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    Joomla.overrider.searchStrings();
+  });
+
   document.getElementById('more-results-button').addEventListener('click', () => {
     Joomla.overrider.searchStrings(Joomla.overrider.states.more);
   }, false);
