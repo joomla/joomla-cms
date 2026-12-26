@@ -14,9 +14,7 @@ use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Installation\Model\SetupModel;
 use Joomla\CMS\Language\LanguageHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Installation Language field.
@@ -66,13 +64,6 @@ class LanguageField extends ListField
 
         // Get the list of available languages.
         $options = LanguageHelper::createLanguageListInstall($native);
-
-        // Fix wrongly set parentheses in RTL languages
-        if (Factory::getLanguage()->isRtl()) {
-            foreach ($options as &$option) {
-                $option['text'] .= '&#x200E;';
-            }
-        }
 
         if (!$options || $options instanceof \Exception) {
             $options = [];

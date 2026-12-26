@@ -17,9 +17,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Helper for mod_login
@@ -51,13 +49,6 @@ class LoginHelper
                 return strcmp($a['value'], $b['value']);
             }
         );
-
-        // Fix wrongly set parentheses in RTL languages
-        if ($app->getLanguage()->isRtl()) {
-            foreach ($languages as &$language) {
-                $language['text'] .= '&#x200E;';
-            }
-        }
 
         array_unshift($languages, HTMLHelper::_('select.option', '', Text::_('JDEFAULTLANGUAGE')));
 

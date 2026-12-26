@@ -10,6 +10,7 @@
 
 namespace Joomla\Plugin\Filesystem\Local\Adapter;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\MediaHelper;
@@ -26,9 +27,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Local file adapter.
@@ -253,7 +252,8 @@ class LocalAdapter implements AdapterInterface
      */
     public function createFile(string $name, string $path, $data): string
     {
-        $name      = $this->getSafeName($name);
+        // Uploads use the sanitizing of the Media Manager options, which can keep letters of any script
+        $name      = MediaHelper::sanitizeFileName($name);
         $localPath = $this->getLocalPath($path . '/' . $name);
 
         $this->checkContent($localPath, $data);
@@ -489,7 +489,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         $name     = $this->getFileName($destinationPath);
-        $safeName = $this->getSafeName($name);
+        $safeName = $this->getSafeDestinationName($name, is_dir($sourcePath));
 
         // If the safe name is different normalise the file name
         if ($safeName != $name) {
@@ -529,7 +529,7 @@ class LocalAdapter implements AdapterInterface
             $destinationPath .= '/' . $this->getFileName($sourcePath);
         }
 
-        if (!MediaHelper::checkFileExtension(pathinfo($destinationPath, PATHINFO_EXTENSION))) {
+        if (!MediaHelper::checkFileName($this->getFileName($destinationPath))) {
             throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_EXTENSION_INVALID'));
         }
 
@@ -601,7 +601,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         $name     = $this->getFileName($destinationPath);
-        $safeName = $this->getSafeName($name);
+        $safeName = $this->getSafeDestinationName($name, is_dir($sourcePath));
 
         // If transliterating could not happen, and all characters except of the file extension are filtered out, then throw an error.
         if ($safeName === pathinfo($sourcePath, PATHINFO_EXTENSION)) {
@@ -609,7 +609,7 @@ class LocalAdapter implements AdapterInterface
         }
 
         // Check for special characters that would be sanitized (except for case differences in extensions)
-        if (strtolower($name) !== strtolower($safeName)) {
+        if (mb_strtolower($name, 'UTF-8') !== mb_strtolower($safeName, 'UTF-8')) {
             // There are differences other than case in the extension
             throw new \Exception(Text::_('JLIB_MEDIA_ERROR_WARNFILENAME'));
         }
@@ -650,7 +650,7 @@ class LocalAdapter implements AdapterInterface
             $destinationPath .= '/' . $this->getFileName($sourcePath);
         }
 
-        if (!MediaHelper::checkFileExtension(pathinfo($destinationPath, PATHINFO_EXTENSION))) {
+        if (!MediaHelper::checkFileName($this->getFileName($destinationPath))) {
             throw new \Exception(Text::_('COM_MEDIA_MOVE_FILE_EXTENSION_INVALID'));
         }
 
@@ -757,14 +757,15 @@ class LocalAdapter implements AdapterInterface
         }
 
         // Escape glob metacharacters so the term is matched literally
-        $needle = addcslashes($needle, '*?[]{}\\');
+        $needle = $this->escapeGlob($needle);
 
-        $pattern = Path::clean($this->getLocalPath($path) . '/*' . $needle . '*');
+        // The path is a literal directory, not a pattern: a segment like ".*" must not expand to "." and ".."
+        $localPath = rtrim(Path::clean($this->getLocalPath($path), '/'), '/');
 
         if ($recursive) {
-            $results = $this->rglob($pattern);
+            $results = $this->rglob($localPath, '*' . $needle . '*');
         } else {
-            $results = glob($pattern);
+            $results = glob($this->escapeGlob($localPath) . '/*' . $needle . '*');
         }
 
         $searchResults = [];
@@ -779,22 +780,42 @@ class LocalAdapter implements AdapterInterface
     /**
      * Do a recursive search on a given path
      *
-     * @param   string  $pattern  The pattern for search
+     * @param   string  $path     The directory to search in, taken literally
+     * @param   string  $pattern  The glob pattern for the file names
      * @param   int     $flags    Flags for search
      *
      * @return  array
      *
      * @since   4.0.0
      */
-    private function rglob(string $pattern, int $flags = 0): array
+    private function rglob(string $path, string $pattern, int $flags = 0): array
     {
-        $files = glob($pattern, $flags);
+        $files = glob($this->escapeGlob($path) . '/' . $pattern, $flags);
 
-        foreach (glob(\dirname($pattern) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $dir) {
-            $files = array_merge($files, $this->rglob($dir . '/' . $this->getFileName($pattern), $flags));
+        foreach (glob($this->escapeGlob($path) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $dir) {
+            $files = array_merge($files, $this->rglob($dir, $pattern, $flags));
         }
 
         return $files;
+    }
+
+    /**
+     * Escape the glob metacharacters of a string, so that glob() matches it literally
+     *
+     * @param   string  $value  The string to escape
+     *
+     * @return  string
+     *
+     * @since   6.2.1
+     */
+    private function escapeGlob(string $value): string
+    {
+        // The backslash is a directory separator on Windows and can't escape there, so wrap metacharacters in a character class
+        if (DIRECTORY_SEPARATOR !== '\\') {
+            $value = str_replace('\\', '\\\\', $value);
+        }
+
+        return preg_replace('/[*?\[]/', '[$0]', $value);
     }
 
     /**
@@ -843,6 +864,40 @@ class LocalAdapter implements AdapterInterface
     }
 
     /**
+     * Returns the safe name for the destination of a copy or move. Only unsafe characters are removed, the
+     * File Name Format of the Media Manager is for uploads: an existing file like "_MG_1234.jpg" must be able
+     * to keep its name. With Unicode File Names enabled, letters and numbers of any script are safe in a file name.
+     * Folder names keep the sanitizing used when a folder is created.
+     *
+     * @param   string  $name   The file or folder name
+     * @param   bool    $isDir  True when the name is a folder name
+     *
+     * @return  string
+     *
+     * @since   6.3.0
+     * @throws  \Exception
+     */
+    private function getSafeDestinationName(string $name, bool $isDir): string
+    {
+        if ($isDir || !ComponentHelper::getParams('com_media')->get('unicode_filenames', 0)) {
+            return $this->getSafeName($name);
+        }
+
+        // The same rules as File::makeSafe(), but without the limitation to ASCII
+        $name = (string) preg_replace(['#(\.){2,}#', '#[^\p{L}\p{M}\p{N}._\- ]#u', '#^\.#'], '', $name);
+        $name = trim(rtrim($name, '.'));
+
+        if ($name === '') {
+            throw new \Exception(Text::_('COM_MEDIA_ERROR_MAKESAFE'));
+        }
+
+        // Normalise extension, always lower case
+        $extension = File::getExt($name);
+
+        return substr($name, 0, \strlen($name) - \strlen($extension)) . strtolower($extension);
+    }
+
+    /**
      * Performs various check if it is allowed to save the content with the given name.
      *
      * @param   string  $localPath     The local path
@@ -872,9 +927,11 @@ class LocalAdapter implements AdapterInterface
         /*
          * Pass the normalised name so the size, MIME and executable-extension
          * checks still run without re-validating the existing filename, which may
-         * contain non-ASCII characters preserved from earlier uploads.
+         * contain non-ASCII characters preserved from earlier uploads. The prefix makes
+         * sure there is always a name part: makeSafe() removes letters which can't be
+         * transliterated, so without it the first extension would be taken for the name.
          */
-        $safeName = File::makeSafe($name) ?: $name;
+        $safeName = File::makeSafe('x' . $name);
 
         $can = $helper->canUpload(['name' => $safeName, 'size' => \strlen($mediaContent), 'tmp_name' => $tmpFile], 'com_media');
 

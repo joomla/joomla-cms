@@ -14,9 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\Language\Language as BaseLanguage;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Languages/translation handler class
@@ -125,7 +123,7 @@ class Language extends BaseLanguage
     {
         $this->strings = [];
 
-        if ($lang == null) {
+        if ($lang == null || !LanguageHelper::isValidTag($lang)) {
             $lang = $this->default;
         }
 

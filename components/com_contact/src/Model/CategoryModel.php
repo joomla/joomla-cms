@@ -22,9 +22,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Single item model for a contact
@@ -177,7 +175,8 @@ class CategoryModel extends ListModel
          */
             ->from($db->quoteName('#__contact_details', 'a'))
             ->leftJoin($db->quoteName('#__categories', 'c') . ' ON c.id = a.catid')
-            ->whereIn($db->quoteName('a.access'), $groups);
+            ->whereIn($db->quoteName('a.access'), $groups)
+            ->whereIn($db->quoteName('c.access'), $groups);
 
         // Filter by category.
         $categoryId           = (int) $this->getState('category.id');
@@ -211,8 +210,7 @@ class CategoryModel extends ListModel
             );
             $query->bind(':categoryId', $categoryId, ParameterType::INTEGER);
         } else {
-            $query->where($db->quoteName('a.catid') . ' = :acatid')
-                ->whereIn($db->quoteName('c.access'), $groups);
+            $query->where($db->quoteName('a.catid') . ' = :acatid');
             $query->bind(':acatid', $categoryId, ParameterType::INTEGER);
         }
 

@@ -20,9 +20,7 @@ use Joomla\Component\Media\Administrator\Exception\ProviderAccountNotFoundExcept
 use Joomla\Component\Media\Administrator\Provider\ProviderManagerHelperTrait;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Handles the onDisplay event for the TinyMCE editor.
@@ -258,9 +256,11 @@ trait DisplayTrait
             'quickbars',
             'jxtdbuttons',
             'jfilepicker',
+            'pasteword',
         ];
         $wa->useScript('plg_editors_tinymce.jxtdbuttons');
         $wa->useScript('plg_editors_tinymce.jfilepicker');
+        $wa->useScript('plg_editors_tinymce.pasteword');
 
         // The link picker for the native Link dialog (registers the 'file' picker)
         $wa->useStyle('plg_editors_tinymce.linkpicker');

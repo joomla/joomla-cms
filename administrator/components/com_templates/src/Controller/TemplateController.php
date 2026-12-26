@@ -23,9 +23,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Input\Input;
 use Joomla\Utilities\ArrayHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Template style controller class.
@@ -797,8 +795,10 @@ class TemplateController extends BaseController
         )
             ->clean(base64_decode($this->input->getBase64('address', '')), 'path');
 
+        $destinationIsMedia = $this->input->getInt('destinationIsMedia', 0);
+
         /** @var \Joomla\Component\Templates\Administrator\Model\TemplateModel $model */
-        $model    = $this->getModel();
+        $model = $this->getModel();
 
         // Access check.
         if (!$this->allowEdit()) {
@@ -809,14 +809,14 @@ class TemplateController extends BaseController
 
         if (!preg_match('/^[a-zA-Z0-9-_]+$/', $newName)) {
             $this->setMessage(Text::_('COM_TEMPLATES_INVALID_FILE_NAME'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file  . '&isMedia=' . $this->input->getInt('isMedia', 0);
+            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
             $this->setRedirect(Route::_($url, false));
-        } elseif ($model->copyFile($newName, $location, $file)) {
+        } elseif ($model->copyFile($newName, $location, $file, $destinationIsMedia)) {
             $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
             $this->setRedirect(Route::_($url, false));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_COPY_FAIL'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file  . '&isMedia=' . $this->input->getInt('isMedia', 0);
+            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
             $this->setRedirect(Route::_($url, false));
         }
     }

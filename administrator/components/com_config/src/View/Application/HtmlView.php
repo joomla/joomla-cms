@@ -18,9 +18,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Config\Administrator\Helper\ConfigHelper;
 use Joomla\Component\Config\Administrator\Model\ApplicationModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View for the global configuration
@@ -82,6 +80,15 @@ class HtmlView extends BaseHtmlView
     public $description;
 
     /**
+     * The System - SEF plugin ID.
+     *
+     * @var integer
+     *
+     * @since 6.3.0
+     */
+    public $sefPluginId;
+
+    /**
      * Execute and display a template script.
      *
      * @param   string  $tpl  The name of the template file to parse; automatically searches through the template paths.
@@ -98,9 +105,10 @@ class HtmlView extends BaseHtmlView
             $model = $this->getModel();
 
             // Load Form and Data
-            $this->form = $model->getForm();
-            $this->data = $model->getData();
-            $this->user = $this->getCurrentUser();
+            $this->form        = $model->getForm();
+            $this->data        = $model->getData();
+            $this->user        = $this->getCurrentUser();
+            $this->sefPluginId = $model->getSefPluginId();
         } catch (\Exception $e) {
             Factory::getApplication()->enqueueMessage($e->getMessage(), 'error');
 

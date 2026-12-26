@@ -21,9 +21,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Form Field class for the Joomla Platform.
@@ -154,7 +152,8 @@ class ListField extends FormField
 
             if ((string) $option['showon']) {
                 $encodedConditions = json_encode(
-                    FormHelper::parseShowOnConditions((string) $option['showon'], $this->formControl, $this->group)
+                    FormHelper::parseShowOnConditions((string) $option['showon'], $this->formControl, $this->group),
+                    JSON_HEX_APOS | JSON_HEX_AMP
                 );
 
                 $tmp['optionattr'] = " data-showon='" . $encodedConditions . "'";

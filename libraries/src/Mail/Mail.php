@@ -16,9 +16,7 @@ use Joomla\CMS\Mail\Exception\MailDisabledException;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Email Class.  Provides a common interface to send email from the Joomla! Platform
@@ -568,6 +566,10 @@ class Mail extends PHPMailer implements MailerInterface, TransportConfigurableMa
         if ($oauthTokenProvider) {
             $this->AuthType = 'XOAUTH2';
             $this->setOAuth($oauthTokenProvider);
+        } elseif ($this->AuthType === 'XOAUTH2') {
+            // The mailer was configured for OAuth2 before, the token must not be used for another SMTP configuration
+            $this->AuthType = '';
+            $this->oauth    = null;
         }
 
         if (

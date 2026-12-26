@@ -27,9 +27,7 @@ use Joomla\Registry\Registry;
 use Joomla\String\Normalise;
 use Joomla\String\StringHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Abstract Form Field class for the Joomla Platform.
@@ -981,6 +979,10 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
         $dataAttribute  = '';
         $dataAttributes = $this->getDataAttributes();
 
+        if (!empty($this->validationtext) && trim((string) ($dataAttributes['data-validation-text'] ?? '')) === '') {
+            $dataAttributes['data-validation-text'] = Text::_($this->validationtext);
+        }
+
         if (!empty($dataAttributes)) {
             foreach ($dataAttributes as $key => $attrValue) {
                 $dataAttribute .= ' ' . $key . '="' . htmlspecialchars($attrValue, ENT_COMPAT, 'UTF-8') . '"';
@@ -1063,7 +1065,7 @@ abstract class FormField implements DatabaseAwareInterface, CurrentUserInterface
 
         if ($this->showon || $hasOptionShowOn) {
             $options['rel']           = ' data-showon=\'' .
-                json_encode(FormHelper::parseShowOnConditions($this->showon, $this->formControl, $this->group)) . '\'';
+                json_encode(FormHelper::parseShowOnConditions($this->showon, $this->formControl, $this->group), JSON_HEX_APOS | JSON_HEX_AMP) . '\'';
             $options['showonEnabled'] = true;
         }
 

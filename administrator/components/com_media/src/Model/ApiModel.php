@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\CMS\Event\Model\BeforeDeleteEvent;
 use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -28,9 +29,7 @@ use Joomla\Component\Media\Administrator\Exception\InvalidPathException;
 use Joomla\Component\Media\Administrator\Provider\ProviderManagerHelperTrait;
 use Joomla\Filesystem\File;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Api Model
@@ -231,6 +230,10 @@ class ApiModel extends BaseDatabaseModel
      */
     public function createFile($adapter, $name, $path, $data, $override)
     {
+        // Sanitize the name before anything else, so the check for an existing file, the plugins
+        // and the adapter all use the name the file is stored under.
+        $name = MediaHelper::sanitizeFileName($name);
+
         try {
             $file = $this->getFile($adapter, $path . '/' . $name);
         } catch (FileNotFoundException) {

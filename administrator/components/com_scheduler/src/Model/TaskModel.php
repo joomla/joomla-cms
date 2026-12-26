@@ -33,9 +33,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * MVC Model to interact with the Scheduler DB.
@@ -450,6 +448,8 @@ class TaskModel extends AdminModel
      */
     private function buildLockQuery($db, $now, $options)
     {
+        $timeout   = ComponentHelper::getParams('com_scheduler')->get('timeout', 300);
+        $threshold = Factory::getDate($now, 'UTC')->modify("-$timeout seconds")->toSql();
         $lockQuery = $db->createQuery()
             ->update($db->quoteName(self::TASK_TABLE))
             ->set($db->quoteName('locked') . ' = :now1')
@@ -475,6 +475,14 @@ class TaskModel extends AdminModel
 
         $stateCondition = $options['allowDisabled'] ? [0, 1] : [1];
         $lockQuery->whereIn($db->quoteName('state'), $stateCondition);
+        $lockQuery->extendWhere(
+            'AND',
+            [
+                $db->quoteName('locked') . ' IS NULL',
+                $db->quoteName('locked') . ' < :lockThreshold',
+            ],
+            'OR'
+        )->bind(':lockThreshold', $threshold);
 
         return $lockQuery;
     }
@@ -495,7 +503,9 @@ class TaskModel extends AdminModel
      */
     private function getNextTaskId($db, $now, $options)
     {
-        $idQuery = $db->createQuery()
+        $timeout   = ComponentHelper::getParams('com_scheduler')->get('timeout', 300);
+        $threshold = Factory::getDate($now, 'UTC')->modify("-$timeout seconds")->toSql();
+        $idQuery   = $db->createQuery()
             ->from($db->quoteName(self::TASK_TABLE))
             ->select($db->quoteName('id'));
 
@@ -519,6 +529,14 @@ class TaskModel extends AdminModel
 
         $stateCondition = $options['allowDisabled'] ? [0, 1] : [1];
         $idQuery->whereIn($db->quoteName('state'), $stateCondition);
+        $idQuery->extendWhere(
+            'AND',
+            [
+                $db->quoteName('locked') . ' IS NULL',
+                $db->quoteName('locked') . ' < :lockThreshold',
+            ],
+            'OR'
+        )->bind(':lockThreshold', $threshold);
 
         $idQuery->where($db->quoteName('next_execution') . ' IS NOT NULL')
             ->order($db->quoteName('priority') . ' DESC')
