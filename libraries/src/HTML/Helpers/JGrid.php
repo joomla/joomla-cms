@@ -92,6 +92,16 @@ abstract class JGrid
             $html[] = ' data-item-id="' . htmlspecialchars($checkbox . $i, ENT_QUOTES, 'UTF-8') . '"'
                 . ' data-item-task="' . htmlspecialchars($prefix . $task, ENT_QUOTES, 'UTF-8') . '"'
                 . ' data-item-form-id="' . htmlspecialchars((string) $formId, ENT_QUOTES, 'UTF-8') . '"';
+
+            // Support for custom data attribute (string or array).
+            if (isset($options) && \array_key_exists('custom', $options) && $options['custom'] !== '' && $options['custom'] !== []) {
+                $custom = \is_array($options['custom'])
+                    ? htmlspecialchars(json_encode($options['custom'], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8')
+                    : htmlspecialchars($options['custom'], ENT_QUOTES, 'UTF-8');
+
+                $html[] = ' data-item-custom="' . $custom . '"';
+            }
+
             $html[] = $tip ? ' aria-labelledby="' . $ariaid . '"' : '';
             $html[] = '>';
             $html[] = LayoutHelper::render('joomla.icon.iconclass', ['icon' => $activeClass]);
