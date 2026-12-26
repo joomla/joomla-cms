@@ -368,7 +368,12 @@ class SearchModel extends ListModel
         $bounded = $countSub->getBounded();
 
         if (!empty($bounded)) {
-            $countQuery->bind(array_keys($bounded), array_column($bounded, 'value'), array_column($bounded, 'dataType'));
+            // bind() takes the value by reference, so the extracted arrays
+            // must be held in variables first.
+            $boundedKeys   = array_keys($bounded);
+            $boundedValues = array_column($bounded, 'value');
+            $boundedTypes  = array_column($bounded, 'dataType');
+            $countQuery->bind($boundedKeys, $boundedValues, $boundedTypes);
         }
 
         return (int) $db->setQuery($countQuery)->loadResult();
