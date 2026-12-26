@@ -43,7 +43,10 @@ class SearchModelTest extends UnitTestCase
         $db->method('quoteName')->willReturnCallback(
             static fn ($name, $as = null) => '`' . str_replace('.', '`.`', $name) . '`'
         );
-        $db->method('createQuery')->willReturnCallback(static fn () => new DatabaseQuery($db));
+        // DatabaseQuery is abstract; mock only its abstract methods so the
+        // real query building and string conversion still run.
+        $makeQuery = fn () => $this->getMockForAbstractClass(DatabaseQuery::class, [$db]);
+        $db->method('createQuery')->willReturnCallback($makeQuery);
         $db->method('setQuery')->willReturnCallback(
             static function ($query) use (&$capturedQuery, $db) {
                 $capturedQuery = $query;
@@ -54,7 +57,7 @@ class SearchModelTest extends UnitTestCase
         $db->method('loadResult')->willReturn('3');
 
         // A list query shaped like the one built by SearchModel::getListQuery().
-        $listQuery = new DatabaseQuery($db);
+        $listQuery = $makeQuery();
         $listQuery->select('l.link_id, l.object')
             ->select('SUM(m.weight) AS ordering')
             ->from('#__finder_links AS l')
