@@ -12,6 +12,7 @@ namespace Joomla\Component\Finder\Administrator\Indexer;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Tree\ImmutableNodeInterface;
+use Joomla\String\StringHelper;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -402,9 +403,9 @@ class Result implements \Serializable
         // Filter the input.
         $branch = preg_replace('#[^\pL\pM\pN\p{Pi}\p{Pf}\'+-.,_]+#mui', ' ', $branch);
 
-        // Create the taxonomy node.
+        // Create the taxonomy node. The title column holds 255 characters, a custom field value can be longer.
         $node           = new \stdClass();
-        $node->title    = $title;
+        $node->title    = StringHelper::substr($title, 0, 255);
         $node->state    = (int) $state;
         $node->access   = (int) $access;
         $node->language = $language;
