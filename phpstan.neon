@@ -50,3 +50,5 @@ parameters:
 				- administrator/components/*
 		-
 			message: '#Call to deprecated method \_\(\) of class Joomla\\CMS\\Language\\Language.*#'
+		-
+			message: '#Call to deprecated method setUseExceptions\(\) of class .*#'
