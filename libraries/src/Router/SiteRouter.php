@@ -15,6 +15,7 @@ use Joomla\CMS\Component\Router\RouterInterface;
 use Joomla\CMS\Component\Router\RouterLegacy;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\CMS\Uri\Uri;
 
@@ -175,11 +176,31 @@ class SiteRouter extends Router
     {
         $route = $uri->getPath();
 
-        // Identify format
-        if (!(str_ends_with($route, 'index.php') || str_ends_with($route, '/')) && $suffix = pathinfo($route, PATHINFO_EXTENSION)) {
+        // The homepage, non-SEF URLs and URLs ending in index.php or with a / don't have a suffix
+        if ($route === '' || str_ends_with($route, 'index.php') || str_ends_with($route, '/')) {
+            return;
+        }
+
+        // The homepage of a language doesn't have a suffix either
+        if ($this->app->getLanguageFilter() && isset(LanguageHelper::getLanguages('sef')[$route])) {
+            return;
+        }
+
+        $suffix = pathinfo($route, PATHINFO_EXTENSION);
+        $format = $uri->getVar('format');
+
+        if ($suffix) {
+            $uri->setPath(substr($route, 0, -(\strlen($suffix) + 1)));
+        }
+
+        if ($format) {
+            // A format given as URL query parameter wins, the URL is built again with it as suffix
+            $router->setTainted();
+        } elseif ($suffix) {
             $uri->setVar('format', $suffix);
-            $route = str_replace('.' . $suffix, '', $route);
-            $uri->setPath($route);
+        } else {
+            // There is no suffix, the URL is built again with the default suffix
+            $router->setTainted();
         }
     }
 

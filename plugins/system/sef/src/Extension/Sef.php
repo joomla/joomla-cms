@@ -16,7 +16,6 @@ use Joomla\CMS\Event\Application\AfterInitialiseEvent;
 use Joomla\CMS\Event\Application\AfterRenderEvent;
 use Joomla\CMS\Event\Application\AfterRouteEvent;
 use Joomla\CMS\Event\Application\BeforeRespondEvent;
-use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Router\Router;
@@ -151,11 +150,6 @@ final class Sef extends CMSPlugin implements SubscriberInterface
         // Check for trailing slash
         if ($app->get('sef') && !$app->get('sef_suffix') && $this->params->get('trailingslash', '-1') != '-1') {
             $this->enforceTrailingSlash();
-        }
-
-        // Enforce adding a suffix with a redirect
-        if ($app->get('sef') && $app->get('sef_suffix') && $this->params->get('enforcesuffix')) {
-            $this->enforceSuffix();
         }
 
         // Enforce SEF URLs
@@ -375,57 +369,6 @@ final class Sef extends CMSPlugin implements SubscriberInterface
 
         // Use the replaced HTML body.
         $app->setBody($buffer);
-    }
-
-    /**
-     * Enforce the URL suffix with a redirect
-     *
-     * @return  void
-     *
-     * @since   5.2.0
-     */
-    public function enforceSuffix()
-    {
-        $origUri = Uri::getInstance();
-        $route   = $origUri->getPath();
-
-        if (str_ends_with($route, 'index.php') || str_ends_with($route, '/')) {
-            // We don't want suffixes when the URL ends in index.php or with a /
-            return;
-        }
-
-        // We don't force a suffix for the language homepage
-        $segments = explode('/', $route);
-        $last     = array_pop($segments);
-        $sefs     = LanguageHelper::getLanguages('sef');
-
-        if ($this->getApplication()->getLanguageFilter() && isset($sefs[$last])) {
-            return;
-        }
-
-        $suffix       = pathinfo($route, PATHINFO_EXTENSION);
-        $nonSEFSuffix = $origUri->getVar('format');
-
-        if ($nonSEFSuffix && $suffix !== $nonSEFSuffix) {
-            // There is a URL query parameter named "format", which isn't the same to the suffix
-            $pathWithoutSuffix = ($suffix !== '') ? substr($route, 0, -(\strlen($suffix) + 1)) : $route;
-
-            $origUri->delVar('format');
-            $origUri->setPath($pathWithoutSuffix . '.' . $nonSEFSuffix);
-            $this->getApplication()->redirect($origUri->toString(), 301);
-        }
-
-        if ($suffix && $suffix == $nonSEFSuffix) {
-            // There is a URL query parameter named "format", which is identical to the suffix
-            $origUri->delVar('format');
-            $this->getApplication()->redirect($origUri->toString(), 301);
-        }
-
-        if (!$suffix) {
-            // We don't have a suffix, so we default to .html at the end
-            $origUri->setPath($route . '.html');
-            $this->getApplication()->redirect($origUri->toString(), 301);
-        }
     }
 
     /**
