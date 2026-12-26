@@ -32,6 +32,34 @@ class ModulesComponent extends MVCComponent implements BootableExtensionInterfac
     use HTMLRegistryAwareTrait;
 
     /**
+     * Module menu row assigned by the admin, which doesn't pass the module on
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const INHERIT_NONE = 0;
+
+    /**
+     * Module menu row assigned by the admin, which passes the module on to the direct sub-items
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const INHERIT_DIRECT = 1;
+
+    /**
+     * Module menu row assigned by the admin, which passes the module on to all sub-items
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const INHERIT_ALL = 2;
+
+    /**
+     * Module menu row added because a parent passes the module on, removed again when no parent does
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const INHERIT_ADDED = 3;
+
+    /**
      * Booting the extension. This is the function to set up the environment of the extension like
      * registering new class loaders, etc.
      *
