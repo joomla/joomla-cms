@@ -11,6 +11,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 
 extract($displayData);
 
@@ -57,7 +58,7 @@ if ($validate !== 'color' && in_array($format, ['rgb', 'rgba'], true)) {
 }
 
 $inputclass   = ($keywords && ! in_array($format, ['rgb', 'rgba'], true)) ? ' keywords' : ' ' . $format;
-$class        = ' class="form-control ' . trim('minicolors ' . $class) . ($validate === 'color' ? '' : $inputclass) . '"';
+$class        = ' class="form-control ' . trim('coloris ' . $class) . ($validate === 'color' ? '' : $inputclass) . '"';
 $control      = $control ? ' data-control="' . $control . '"' : '';
 $format       = $format ? ' data-format="' . $format . '"' : '';
 $keywords     = $keywords ? ' data-keywords="' . $keywords . '"' : '';
@@ -70,12 +71,21 @@ $onchange     = $onchange ? ' onchange="' . $onchange . '"' : '';
 $required     = $required ? ' required' : '';
 $autocomplete = !empty($autocomplete) ? ' autocomplete="' . $autocomplete . '"' : '';
 
-// Force LTR input value in RTL, due to display issues with rgba/hex colors
-$direction = $lang->isRtl() ? ' dir="ltr" style="text-align:right"' : '';
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
-$wa->usePreset('minicolors')
+
+Text::script('JFIELD_COLOR_OPEN');
+Text::script('JFIELD_COLOR_CLOSE');
+Text::script('JFIELD_COLOR_CLEAR');
+Text::script('JFIELD_COLOR_MARKER');
+Text::script('JFIELD_COLOR_HUE_SLIDER');
+Text::script('JFIELD_COLOR_ALPHA_SLIDER');
+Text::script('JFIELD_COLOR_INPUT');
+Text::script('JFIELD_COLOR_FORMAT');
+Text::script('JFIELD_COLOR_SWATCH');
+Text::script('JFIELD_COLOR_INSTRUCTION');
+$wa->usePreset('coloris')
     ->useScript('field.color-adv');
 ?>
 <input type="text" name="<?php echo $name; ?>" id="<?php echo $id; ?>" value="<?php echo $this->escape($color); ?>"<?php
@@ -91,7 +101,6 @@ $wa->usePreset('minicolors')
         $autofocus,
         $format,
         $keywords,
-        $direction,
         $validate,
         $dataAttribute;
 ?>/>
