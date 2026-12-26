@@ -593,6 +593,11 @@ abstract class UserHelper
      */
     public static function destroyUserSessions($userId, $keepCurrent = false, $clientId = null)
     {
+        // Guests share userid 0; never destroy sessions for a non-positive user id
+        if ((int) $userId <= 0) {
+            return false;
+        }
+
         // Destroy all sessions for the user account if able
         if (!Factory::getApplication()->get('session_metadata', true)) {
             return false;
