@@ -10,7 +10,7 @@
 				type="subform"
 				showon="schemaType:Event"
 			>
-				<form>
+				<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 					<field
 						name="@type"
@@ -54,7 +54,7 @@
 						type="subform"
 						label="PLG_SCHEMAORG_EVENT_FIELD_AGGREGATE_RATING_LABEL"
 					>
-						<form>
+						<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 							<field
 								name="@type"
@@ -88,11 +88,41 @@
 					/>
 
 					<field
+						name="endDate"
+						type="calendar"
+						label="PLG_SCHEMAORG_EVENT_FIELD_END_DATE_LABEL"
+						validate="EventEndDate"
+						message="PLG_SCHEMAORG_EVENT_FIELD_END_DATE_INVALID"
+						format="%Y-%m-%d"
+						showtime="false"
+						translateformat="false"
+					/>
+					<field
+						name="endTime"
+						type="time"
+						label="PLG_SCHEMAORG_EVENT_FIELD_END_TIME_LABEL"
+						filter="string"
+						step="60"
+					/>
+					<field
+						name="eventStatus"
+						type="list"
+						label="PLG_SCHEMAORG_EVENT_FIELD_STATUS_LABEL"
+					>
+						<option value="">JNONE</option>
+						<option value="https://schema.org/EventScheduled">PLG_SCHEMAORG_EVENT_FIELD_SCHEDULED_LABEL</option>
+						<option value="https://schema.org/EventCancelled">PLG_SCHEMAORG_EVENT_FIELD_CANCELLED_LABEL</option>
+						<option value="https://schema.org/EventPostponed">PLG_SCHEMAORG_EVENT_FIELD_POSTPONED_LABEL</option>
+						<option value="https://schema.org/EventRescheduled">PLG_SCHEMAORG_EVENT_FIELD_RESCHEDULED_LABEL</option>
+						<option value="https://schema.org/EventMovedOnline">PLG_SCHEMAORG_EVENT_FIELD_MOVED_ONLINE_LABEL</option>
+					</field>
+
+					<field
 						name="location"
 						type="subform"
 						label="PLG_SCHEMAORG_EVENT_FIELD_LOCATION_LABEL"
 					>
-						<form>
+						<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 							<field
 								name="@type"
@@ -111,7 +141,7 @@
 								type="subform"
 								label="PLG_SCHEMAORG_EVENT_FIELD_ADDRESS_LABEL"
 							>
-								<form>
+								<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 									<field
 										name="@type"
@@ -148,7 +178,7 @@
 						type="subform"
 						label="PLG_SCHEMAORG_EVENT_FIELD_ORGANIZER_LABEL"
 						>
-						<form>
+						<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 							<field
 								name="@type"
@@ -182,7 +212,7 @@
 								label="PLG_SCHEMAORG_EVENT_FIELD_LOGO_LABEL"
 								showon="@type:organization"
 							>
-								<form>
+								<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 									<field
 										name="@type"
@@ -214,7 +244,7 @@
 								type="subform"
 								label="PLG_SCHEMAORG_EVENT_FIELD_ADDRESS_LABEL"
 							>
-								<form>
+								<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 
 									<field
 										name="@type"
@@ -247,12 +277,87 @@
 					</field>
 
 					<field
+						name="offers"
+						type="subform"
+						label="PLG_SCHEMAORG_EVENT_FIELD_OFFERS_LABEL"
+						multiple="true"
+					>
+						<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
+							<field
+								name="url"
+								type="url"
+								label="PLG_SCHEMAORG_EVENT_FIELD_URL_LABEL"
+								filter="url"
+								validate="url"
+								schemes="http,https"
+							/>
+							<field
+								name="price"
+								type="number"
+								label="PLG_SCHEMAORG_EVENT_FIELD_PRICE_LABEL"
+								min="0"
+								step="any"
+								filter="string"
+							/>
+							<field
+								name="priceCurrency"
+								type="text"
+								label="PLG_SCHEMAORG_EVENT_FIELD_CURRENCY_LABEL"
+								filter="string"
+								maxlength="3"
+							/>
+							<field
+								name="availability"
+								type="list"
+								label="PLG_SCHEMAORG_EVENT_FIELD_AVAILABILITY_LABEL"
+							>
+								<option value="">JNONE</option>
+								<option value="https://schema.org/InStock">PLG_SCHEMAORG_EVENT_FIELD_IN_STOCK_LABEL</option>
+								<option value="https://schema.org/SoldOut">PLG_SCHEMAORG_EVENT_FIELD_SOLD_OUT_LABEL</option>
+								<option value="https://schema.org/PreOrder">PLG_SCHEMAORG_EVENT_FIELD_PRE_ORDER_LABEL</option>
+							</field>
+							<field
+								name="validFrom"
+								type="calendar"
+								label="PLG_SCHEMAORG_EVENT_FIELD_VALID_FROM_LABEL"
+								format="%Y-%m-%d"
+								showtime="false"
+								translateformat="false"
+							/>
+						</form>
+					</field>
+
+					<field
+						name="performer"
+						type="subform"
+						label="PLG_SCHEMAORG_EVENT_FIELD_PERFORMERS_LABEL"
+						multiple="true"
+					>
+						<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
+							<field
+								name="@type"
+								type="list"
+								label="PLG_SCHEMAORG_EVENT_FIELD_TYPE_LABEL"
+							>
+								<option value="Person">PLG_SCHEMAORG_EVENT_FIELD_PERSON_LABEL</option>
+								<option value="PerformingGroup">PLG_SCHEMAORG_EVENT_FIELD_PERFORMING_GROUP_LABEL</option>
+							</field>
+							<field
+								name="name"
+								type="text"
+								label="PLG_SCHEMAORG_EVENT_FIELD_NAME_LABEL"
+								filter="string"
+							/>
+						</form>
+					</field>
+
+					<field
 						name="genericField"
 						type="subform"
 						label="PLG_SCHEMAORG_EVENT_FIELD_GENERIC_FIELD_LABEL"
 						multiple="true"
 					>
-						<form>
+						<form addruleprefix="Joomla\Plugin\Schemaorg\Event\Rule">
 							<field
 								name="genericTitle"
 								type="text"
