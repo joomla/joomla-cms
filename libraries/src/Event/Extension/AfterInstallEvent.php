@@ -58,8 +58,6 @@ class AfterInstallEvent extends AbstractExtensionEvent
      *
      * @param   Installer  $value  The value to set
      *
-     * @return  Installer
-     *
      * @since  5.0.0
      */
     protected function onSetInstaller(Installer $value): Installer
@@ -72,8 +70,6 @@ class AfterInstallEvent extends AbstractExtensionEvent
      *
      * @param   int|bool  $value  The value to set
      *
-     * @return  int|bool
-     *
      * @since  5.0.0
      */
     protected function onSetEid(int|bool $value): int|bool
@@ -84,8 +80,6 @@ class AfterInstallEvent extends AbstractExtensionEvent
     /**
      * Getter for the installer.
      *
-     * @return  Installer
-     *
      * @since  5.0.0
      */
     public function getInstaller(): Installer
@@ -95,8 +89,6 @@ class AfterInstallEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the eid.
-     *
-     * @return  int|bool
      *
      * @since  5.0.0
      */

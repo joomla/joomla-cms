@@ -29,8 +29,6 @@ class WebAssetRegistryTest extends UnitTestCase
     /**
      * Test asset add
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     public function testAddGet(): void
@@ -49,8 +47,6 @@ class WebAssetRegistryTest extends UnitTestCase
     /**
      * Test asset exists
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     public function testExists(): void
@@ -66,8 +62,6 @@ class WebAssetRegistryTest extends UnitTestCase
 
     /**
      * Test asset removing
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -88,8 +82,6 @@ class WebAssetRegistryTest extends UnitTestCase
 
     /**
      * Test asset events
-     *
-     * @return  void
      *
      * @since   5.1.0
      */
@@ -151,8 +143,6 @@ class WebAssetRegistryTest extends UnitTestCase
     /**
      * Test asset createAsset
      *
-     * @return  void
-     *
      * @since   5.1.0
      */
     public function testCreateAsset(): void
@@ -180,8 +170,6 @@ class WebAssetRegistryTest extends UnitTestCase
 
     /**
      * Test asset parseRegistryFiles
-     *
-     * @return  void
      *
      * @since   5.1.0
      */

@@ -264,8 +264,6 @@ class MenusModel extends ListModel
     /**
      * Returns the missing module languages.
      *
-     * @return  array
-     *
      * @since   4.2.0
      */
     public function getMissingModuleLanguages(): array

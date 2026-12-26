@@ -44,8 +44,6 @@ final class FetchMediaItemsEvent extends AbstractMediaItemValidationEvent
      *
      * @param   array  $items  The value to set
      *
-     * @return array
-     *
      * @since   4.1.0
      */
     protected function setItems(array $items): array
@@ -67,8 +65,6 @@ final class FetchMediaItemsEvent extends AbstractMediaItemValidationEvent
      * Returns the items.
      *
      * @param   array  $items  The value to set
-     *
-     * @return array
      *
      * @since   4.1.0
      */

@@ -42,8 +42,6 @@ class LevelsController extends ApiController
      *
      * @param   array  $data  An array of input data.
      *
-     * @return  array
-     *
      * @since   6.2.0
      */
     protected function preprocessSaveData(array $data): array
@@ -60,8 +58,6 @@ class LevelsController extends ApiController
      *
      * @param array  $data An array of input data.
      * @param string  $key The name of the key for the primary key; default is id.
-     *
-     * @return  boolean
      *
      * @since   6.1.4
      */

@@ -49,8 +49,6 @@ final class Custom extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.1.0
      */
     public static function getSubscribedEvents(): array
@@ -95,8 +93,6 @@ final class Custom extends CMSPlugin implements SubscriberInterface
      * Cleanup all Custom types
      *
      * @param   BeforeCompileHeadEvent  $event  The given event
-     *
-     * @return  void
      *
      * @since   5.1.0
      */

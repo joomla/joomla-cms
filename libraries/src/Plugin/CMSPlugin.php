@@ -236,8 +236,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
     /**
      * Method to handle language autoload feature in safe way, only when the language is initialised.
      *
-     * @return void
-     *
      * @internal  The method does not expect to be called outside the CMSPlugin class.
      *
      * @since   6.0.0
@@ -420,10 +418,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
     /**
      * Checks if parameter is typehinted to accept \Joomla\Event\EventInterface.
      *
-     * @param   \ReflectionParameter  $parameter
-     *
-     * @return  boolean
-     *
      * @since   4.0.0
      *
      * @deprecated  5.4.0 will be removed in 7.0
@@ -465,8 +459,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
     /**
      * Returns the internal application or null when not set.
      *
-     * @return  CMSApplicationInterface|null
-     *
      * @since   4.2.0
      */
     protected function getApplication(): ?CMSApplicationInterface
@@ -478,8 +470,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
      * Sets the application to use.
      *
      * @param   CMSApplicationInterface  $application  The application
-     *
-     * @return  void
      *
      * @since   4.2.0
      */
@@ -497,8 +487,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
      *
      * @param   Language  $language  The language to use
      *
-     * @return  void
-     *
      * @since   5.3.0
      *
      * @deprecated  5.2 will be removed in 7.0
@@ -511,8 +499,6 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
 
     /**
      * Get the Language.
-     *
-     * @return  Language
      *
      * @throws  \UnexpectedValueException May be thrown if the language has not been set.
      *

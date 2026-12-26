@@ -80,8 +80,6 @@ class ValidateContactEvent extends AbstractImmutableEvent implements ResultAware
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -94,8 +92,6 @@ class ValidateContactEvent extends AbstractImmutableEvent implements ResultAware
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetData(array $value): array
@@ -106,8 +102,6 @@ class ValidateContactEvent extends AbstractImmutableEvent implements ResultAware
     /**
      * Getter for the contact.
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     public function getContact(): object
@@ -117,8 +111,6 @@ class ValidateContactEvent extends AbstractImmutableEvent implements ResultAware
 
     /**
      * Getter for the data.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

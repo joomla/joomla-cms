@@ -41,8 +41,6 @@ class AuthorisationEvent extends UserEvent implements ResultAwareInterface
      *
      * @param   AuthenticationResponse  $value  The value to set
      *
-     * @return  AuthenticationResponse
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(AuthenticationResponse $value): AuthenticationResponse
@@ -54,8 +52,6 @@ class AuthorisationEvent extends UserEvent implements ResultAwareInterface
      * Setter for the options argument.
      *
      * @param   array  $value  The value to set
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -69,7 +65,6 @@ class AuthorisationEvent extends UserEvent implements ResultAwareInterface
      *
      * @param   mixed  $data  The data to type check
      *
-     * @return  void
      * @throws  \InvalidArgumentException
      *
      * @internal
@@ -85,8 +80,6 @@ class AuthorisationEvent extends UserEvent implements ResultAwareInterface
     /**
      * Getter for the response.
      *
-     * @return  AuthenticationResponse
-     *
      * @since  5.0.0
      */
     public function getAuthenticationResponse(): AuthenticationResponse
@@ -96,8 +89,6 @@ class AuthorisationEvent extends UserEvent implements ResultAwareInterface
 
     /**
      * Getter for the options.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

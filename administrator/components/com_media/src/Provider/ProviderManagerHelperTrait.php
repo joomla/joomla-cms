@@ -49,8 +49,6 @@ trait ProviderManagerHelperTrait
     /**
      * Return a provider manager.
      *
-     * @return  ProviderManager
-     *
      * @since   4.1.0
      */
     public function getProviderManager(): ProviderManager
@@ -70,10 +68,6 @@ trait ProviderManagerHelperTrait
     /**
      * Returns a provider for the given id.
      *
-     * @param   string  $id
-     *
-     * @return  ProviderInterface
-     *
      * @throws \Exception
      * @since   4.1.0
      */
@@ -85,10 +79,6 @@ trait ProviderManagerHelperTrait
     /**
      * Return an adapter for the given name.
      *
-     * @param   string  $name
-     *
-     * @return  AdapterInterface
-     *
      * @throws \Exception
      * @since   4.1.0
      */
@@ -99,10 +89,6 @@ trait ProviderManagerHelperTrait
 
     /**
      * Returns an array with the adapter name as key and the path of the file.
-     *
-     * @param   string  $path
-     *
-     * @return  array
      *
      * @throws \Exception
      * @since   4.1.0
@@ -135,8 +121,6 @@ trait ProviderManagerHelperTrait
 
     /**
      * Returns the default adapter name.
-     *
-     * @return  string|null
      *
      * @throws  \Exception
      *

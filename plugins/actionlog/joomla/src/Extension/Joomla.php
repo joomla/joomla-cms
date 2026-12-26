@@ -95,8 +95,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -138,8 +136,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called right after the content is saved
      *
      * @param   Model\AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -199,8 +195,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   Model\AfterDeleteEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onContentAfterDelete(Model\AfterDeleteEvent $event): void
@@ -245,8 +239,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called when the status of the article is changed
      *
      * @param   Model\AfterChangeStateEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -339,8 +331,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   Application\AfterSaveConfigurationEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onApplicationAfterSave(Application\AfterSaveConfigurationEvent $event): void
@@ -370,8 +360,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called when an extension is installed
      *
      * @param   Extension\AfterInstallEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -417,8 +405,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called when an extension is uninstalled
      *
      * @param   Extension\AfterUninstallEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -471,8 +457,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   Extension\AfterUpdateEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onExtensionAfterUpdate(Extension\AfterUpdateEvent $event): void
@@ -516,8 +500,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called when an extension is being saved
      *
      * @param   Model\AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -575,8 +557,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   Model\AfterDeleteEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onExtensionAfterDelete(Model\AfterDeleteEvent $event): void
@@ -614,8 +594,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * This method logs who created/edited any user's data
      *
      * @param   User\AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -707,8 +685,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   User\AfterDeleteEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onUserAfterDelete(User\AfterDeleteEvent $event): void
@@ -738,8 +714,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called after user group is stored into the database
      *
      * @param   Model\AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -781,8 +755,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   Model\AfterDeleteEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onUserAfterDeleteGroup(Model\AfterDeleteEvent $event): void
@@ -810,8 +782,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method to log user login success action
      *
      * @param   User\AfterLoginEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -847,8 +817,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method to log user login failed action
      *
      * @param   User\LoginFailureEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -899,8 +867,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method to log user's logout action
      *
      * @param   User\LogoutEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -954,8 +920,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   User\AfterRemindEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   3.9.0
      */
     public function onUserAfterRemind(User\AfterRemindEvent $event): void
@@ -987,8 +951,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called after user request to check-in items.
      *
      * @param   Checkin\AfterCheckinEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.3
      */
@@ -1022,8 +984,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * Method is called after user request to clean action log items.
      *
-     * @return  void
-     *
      * @since   3.9.4
      */
     public function onAfterLogPurge(): void
@@ -1047,8 +1007,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * On after log export
      *
      * Method is called after user request to export action log items.
-     *
-     * @return  void
      *
      * @since   3.9.4
      */
@@ -1075,8 +1033,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called after user request to clean cached items.
      *
      * @param   Cache\AfterPurgeEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.4
      */
@@ -1108,8 +1064,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * On after Api dispatched
      *
      * Method is called after user perform an API request better on onAfterDispatch.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -1152,8 +1106,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called after user update the CMS.
      *
      * @param   Event $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.9.21
      *
@@ -1215,8 +1167,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called after user request to reset their password.
      *
      * @param   User\AfterResetRequestEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   4.2.9
      */
@@ -1282,8 +1232,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      *
      * @param   User\BeforeSaveEvent $event  The event instance.
      *
-     * @return  void
-     *
      * @since   5.0.0
      */
     public function onUserBeforeSave(User\BeforeSaveEvent $event): void
@@ -1304,8 +1252,6 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
      * Method is called when a user cancels, completes or skips a tour
      *
      * @param   AbstractEvent $event The event instance.
-     *
-     * @return  void
      *
      * @since  5.2.0
      */

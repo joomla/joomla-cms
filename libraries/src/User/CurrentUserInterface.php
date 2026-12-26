@@ -23,8 +23,6 @@ interface CurrentUserInterface
      *
      * @param   User  $currentUser  The current user object
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     public function setCurrentUser(User $currentUser): void;

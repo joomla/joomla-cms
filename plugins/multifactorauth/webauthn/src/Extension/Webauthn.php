@@ -60,8 +60,6 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since  4.2.0
      */
     public static function getSubscribedEvents(): array
@@ -80,7 +78,6 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
      *
      * @param   GetMethod  $event  The event we are handling
      *
-     * @return  void
      * @since   4.2.0
      */
     public function onUserMultifactorGetMethod(GetMethod $event): void
@@ -106,7 +103,6 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
      *
      * @param   GetSetup  $event  The event we are handling
      *
-     * @return  void
      * @throws  \Exception
      * @since   4.2.0
      */
@@ -260,7 +256,6 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
      *
      * @param   Captive  $event  The event we are handling
      *
-     * @return  void
      * @throws \Exception
      * @since   4.2.0
      */
@@ -380,7 +375,6 @@ class Webauthn extends CMSPlugin implements SubscriberInterface
      *
      * @param   Validate  $event  The event we are handling
      *
-     * @return  void
      * @since   4.2.0
      */
     public function onUserMultifactorValidate(Validate $event): void

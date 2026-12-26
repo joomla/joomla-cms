@@ -29,7 +29,6 @@ class AjaxChallenge extends AbstractImmutableEvent implements ResultAwareInterfa
      *
      * @param   mixed  $data  The data to check
      *
-     * @return  void
      * @since   4.2.0
      */
     public function typeCheckResult($data): void

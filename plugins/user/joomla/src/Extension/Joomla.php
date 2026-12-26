@@ -51,8 +51,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -109,8 +107,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      * Method is called after user data is deleted from the database
      *
      * @param   AfterDeleteEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   1.6
      */
@@ -177,8 +173,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      * This method sends a registration email to new users created in the backend.
      *
      * @param   AfterSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   1.6
      */
@@ -455,7 +449,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterLoginEvent $event  The event instance.
      *
-     * @return void
      * @since  4.2.0
      */
     public function onUserAfterLogin(AfterLoginEvent $event): void
@@ -472,7 +465,6 @@ final class Joomla extends CMSPlugin implements SubscriberInterface
      *
      * @param   array  $options  The array of login options and login result
      *
-     * @return  void
      * @since   4.2.0
      */
     private function disableMfaOnSilentLogin(array $options): void

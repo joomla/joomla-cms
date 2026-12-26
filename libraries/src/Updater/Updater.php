@@ -217,10 +217,7 @@ class Updater implements DatabaseAwareInterface
      * Returns available updates
      *
      * @param integer $eid
-     * @param string $minimumStability
      * @param boolean $includeCurrent
-     *
-     * @return array
      */
     public function getAvailableUpdates(int $eid, string $minimumStability = self::STABILITY_STABLE): array
     {
@@ -431,8 +428,6 @@ class Updater implements DatabaseAwareInterface
      * @param   string       $installedVersion  The installed version
      * @param   UpdateTable  $update            The latest compatible update
      * @param   array        $securityUpdates   The found security updates
-     *
-     * @return  int|null
      *
      * @since   6.2.0
      */

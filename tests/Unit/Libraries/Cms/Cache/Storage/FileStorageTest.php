@@ -43,8 +43,6 @@ class FileStorageTest extends UnitTestCase
     /**
      * Sets up the test environment.
      *
-     * @return  void
-     *
      * @since   6.2.2
      */
     protected function setUp(): void
@@ -60,8 +58,6 @@ class FileStorageTest extends UnitTestCase
 
     /**
      * Cleans up the test environment.
-     *
-     * @return  void
      *
      * @since   6.2.2
      */
@@ -79,8 +75,6 @@ class FileStorageTest extends UnitTestCase
     /**
      * Returns a storage object writing into the temporary folder
      *
-     * @return  FileStorage
-     *
      * @since   6.2.2
      */
     private function getStorage(): FileStorage
@@ -90,8 +84,6 @@ class FileStorageTest extends UnitTestCase
 
     /**
      * Data containing the die() statement is returned unchanged
-     *
-     * @return  void
      *
      * @since   6.2.2
      */
@@ -107,8 +99,6 @@ class FileStorageTest extends UnitTestCase
 
     /**
      * Files not starting with the die() statement are rejected
-     *
-     * @return  void
      *
      * @since   6.2.2
      */

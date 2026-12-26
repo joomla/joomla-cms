@@ -44,8 +44,6 @@ class SiteStatusPluginTest extends UnitTestCase
     /**
      * Setup
      *
-     * @return  void
-     *
      * @since   4.2.0
      */
     public function setUp(): void
@@ -62,8 +60,6 @@ class SiteStatusPluginTest extends UnitTestCase
 
     /**
      * Cleanup
-     *
-     * @return  void
      *
      * @since   4.2.0
      */

@@ -24,8 +24,6 @@ interface CacheControllerFactoryInterface
      * @param   string  $type     The cache object type to instantiate
      * @param   array   $options  Array of options
      *
-     * @return  CacheController
-     *
      * @since   4.0.0
      * @throws  \RuntimeException
      */

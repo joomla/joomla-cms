@@ -50,8 +50,6 @@ class PrepareDataEvent extends AbstractImmutableEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since   5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -64,8 +62,6 @@ class PrepareDataEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since   5.0.0
      */
     protected function onSetContext(string $value): string
@@ -76,8 +72,6 @@ class PrepareDataEvent extends AbstractImmutableEvent
     /**
      * Getter for the data argument.
      *
-     * @return  object
-     *
      * @since   5.0.0
      */
     public function getData(): object
@@ -87,8 +81,6 @@ class PrepareDataEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the context argument.
-     *
-     * @return  string
      *
      * @since   5.0.0
      */

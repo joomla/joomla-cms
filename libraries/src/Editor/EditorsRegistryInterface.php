@@ -25,7 +25,6 @@ interface EditorsRegistryInterface
      *
      * @param   string  $name  Element name
      *
-     * @return  bool
      * @since    5.0.0
      */
     public function has(string $name): bool;
@@ -35,7 +34,6 @@ interface EditorsRegistryInterface
      *
      * @param   string  $name  Element name
      *
-     * @return  EditorProviderInterface
      * @throws  EditorNotFoundException
      * @since    5.0.0
      */
@@ -44,9 +42,6 @@ interface EditorsRegistryInterface
     /**
      * Register element in registry, add new or override existing.
      *
-     * @param   EditorProviderInterface $instance
-     *
-     * @return  EditorsRegistryInterface
      * @since    5.0.0
      */
     public function add(EditorProviderInterface $instance): EditorsRegistryInterface;
@@ -62,7 +57,6 @@ interface EditorsRegistryInterface
     /**
      * Initial set up of the registry elements through plugins etc.
      *
-     * @return  EditorsRegistryInterface
      * @since   5.0.0
      */
     public function initRegistry(): EditorsRegistryInterface;

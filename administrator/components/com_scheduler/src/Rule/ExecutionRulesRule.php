@@ -48,8 +48,6 @@ class ExecutionRulesRule extends FormRule
      *                                       the entire form.
      * @param   ?Form              $form     The form object for which the field is being tested.
      *
-     * @return boolean
-     *
      * @since  4.1.0
      */
     public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null): bool

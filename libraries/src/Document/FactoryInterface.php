@@ -24,8 +24,6 @@ interface FactoryInterface
      * @param   string  $type        The document type to instantiate
      * @param   array   $attributes  Array of attributes
      *
-     * @return  Document
-     *
      * @since   4.0.0
      */
     public function createDocument(string $type = 'html', array $attributes = []): Document;
@@ -36,8 +34,6 @@ interface FactoryInterface
      * @param   Document  $document  The Document instance to attach to the renderer
      * @param   string    $type      The renderer type to instantiate
      * @param   string    $docType   The document type the renderer is part of
-     *
-     * @return  RendererInterface
      *
      * @since   4.0.0
      */

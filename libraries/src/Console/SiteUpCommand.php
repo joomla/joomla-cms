@@ -70,8 +70,6 @@ class SiteUpCommand extends AbstractCommand
     /**
      * Initialise the command.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function configure(): void

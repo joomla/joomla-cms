@@ -48,8 +48,6 @@ class AutomatedUpdatesRegisterCommand extends AbstractCommand
     /**
      * Initialise the command.
      *
-     * @return  void
-     *
      * @since 5.4.0
      */
     protected function configure(): void

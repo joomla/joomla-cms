@@ -31,8 +31,6 @@ final class SQL extends FieldsListPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.3.0
      */
     public static function getSubscribedEvents(): array
@@ -71,8 +69,6 @@ final class SQL extends FieldsListPlugin implements SubscriberInterface
      * The save event.
      *
      * @param   BeforeSaveEvent $event  The event instance.
-     *
-     * @return  void
      *
      * @since   3.7.0
      */

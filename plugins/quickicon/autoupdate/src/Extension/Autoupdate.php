@@ -47,8 +47,6 @@ class Autoupdate extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.4.0
      */
     public static function getSubscribedEvents(): array

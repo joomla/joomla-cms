@@ -29,8 +29,6 @@ class ConstraintChecker
      * This property holds information about failed environment constraints.
      * It b/c reasons to make sure the TUF implementation mirrors the XML update behaviors
      *
-     * @var \stdClass
-     *
      * @since   5.1.0
      */
     protected \stdClass $failedEnvironmentConstraints;
@@ -123,8 +121,6 @@ class ConstraintChecker
     /**
      * Gets the failed constraints for further processing
      *
-     * @return  \stdClass
-     *
      * @since   5.1.0
      */
     public function getFailedEnvironmentConstraints(): \stdClass
@@ -134,8 +130,6 @@ class ConstraintChecker
 
     /**
      * Check the targetPlatform
-     *
-     * @param array $targetPlatform
      *
      * @return  boolean
      *

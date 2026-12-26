@@ -91,8 +91,6 @@ final class ScheduleRunner extends CMSPlugin implements SubscriberInterface
      *
      * @param   EventInterface  $event  The onBeforeCompileHead event.
      *
-     * @return void
-     *
      * @since 4.1.0
      */
     public function injectLazyJS(EventInterface $event): void
@@ -280,8 +278,6 @@ final class ScheduleRunner extends CMSPlugin implements SubscriberInterface
      *
      * @param   integer  $id  The optional ID of the task to run
      *
-     * @return ?Task
-     *
      * @since 4.1.0
      * @throws \RuntimeException
      */
@@ -294,8 +290,6 @@ final class ScheduleRunner extends CMSPlugin implements SubscriberInterface
      * Enhance the scheduler config form by dynamically populating or removing display fields.
      *
      * @param   Model\PrepareFormEvent  $event  The onContentPrepareForm event.
-     *
-     * @return void
      *
      * @since 4.1.0
      * @throws \UnexpectedValueException|\RuntimeException
@@ -332,8 +326,6 @@ final class ScheduleRunner extends CMSPlugin implements SubscriberInterface
      * @todo Move to another plugin?
      *
      * @param   EventInterface  $event The onExtensionBeforeSave event.
-     *
-     * @return void
      *
      * @since 4.1.0
      */

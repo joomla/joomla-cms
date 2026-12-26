@@ -23,8 +23,6 @@ interface MailerFactoryAwareInterface
      *
      * @param   ?MailerFactoryInterface  $mailerFactory  The mailer factory to use.
      *
-     * @return  void
-     *
      * @since   4.4.0
      */
     public function setMailerFactory(?MailerFactoryInterface $mailerFactory = null): void;

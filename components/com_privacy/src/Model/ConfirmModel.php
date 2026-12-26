@@ -217,8 +217,6 @@ class ConfirmModel extends AdminModel
     /**
      * Method to fetch an instance of the action log model.
      *
-     * @return  ActionlogModel
-     *
      * @since   4.0.0
      */
     private function getActionlogModel(): ActionlogModel

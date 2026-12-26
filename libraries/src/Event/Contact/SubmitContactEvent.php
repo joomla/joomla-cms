@@ -75,8 +75,6 @@ class SubmitContactEvent extends AbstractImmutableEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -89,8 +87,6 @@ class SubmitContactEvent extends AbstractImmutableEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetData(array $value): array
@@ -101,8 +97,6 @@ class SubmitContactEvent extends AbstractImmutableEvent
     /**
      * Getter for the contact.
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     public function getContact(): object
@@ -112,8 +106,6 @@ class SubmitContactEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the data.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */
@@ -126,8 +118,6 @@ class SubmitContactEvent extends AbstractImmutableEvent
      * Update the data.
      *
      * @param   array  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

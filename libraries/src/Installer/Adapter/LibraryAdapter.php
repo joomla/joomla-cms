@@ -154,8 +154,6 @@ class LibraryAdapter extends InstallerAdapter
     /**
      * Method to finalise the uninstallation processing
      *
-     * @return  boolean
-     *
      * @since   4.0.0
      * @throws  \RuntimeException
      */

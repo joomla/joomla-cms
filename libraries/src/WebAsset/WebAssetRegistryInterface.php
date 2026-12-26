@@ -40,8 +40,6 @@ interface WebAssetRegistryInterface
      * @param   string                 $type   Asset type, script or style etc
      * @param   WebAssetItemInterface  $asset  Asset instance
      *
-     * @return  self
-     *
      * @since   4.0.0
      */
     public function add(string $type, WebAssetItemInterface $asset): self;
@@ -52,8 +50,6 @@ interface WebAssetRegistryInterface
      * @param   string  $type  Asset type, script or style etc
      * @param   string  $name  Asset name
      *
-     * @return  self
-     *
      * @since   4.0.0
      */
     public function remove(string $type, string $name): self;
@@ -63,8 +59,6 @@ interface WebAssetRegistryInterface
      *
      * @param   string  $type  Asset type, script or style etc
      * @param   string  $name  Asset name
-     *
-     * @return  boolean
      *
      * @since   4.0.0
      */

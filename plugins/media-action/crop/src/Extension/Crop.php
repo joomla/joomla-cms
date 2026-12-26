@@ -31,8 +31,6 @@ final class Crop extends MediaActionPlugin implements SubscriberInterface
      * @param   Form       $form  The form
      * @param   \stdClass  $data  The data (required by the event interface, not used in this implementation)
      *
-     * @return  void
-     *
      * @since   6.1.0
      * @note    The $data parameter is required by the Joomla event interface but is not used in this method.
      */
@@ -73,8 +71,6 @@ final class Crop extends MediaActionPlugin implements SubscriberInterface
      *
      * @param   Form   $form          The form object
      * @param   array  $aspectRatios  The aspect ratios from plugin settings
-     *
-     * @return  void
      *
      * @since   6.1.0
      */
@@ -180,8 +176,6 @@ final class Crop extends MediaActionPlugin implements SubscriberInterface
     /**
      * Load the javascript files of the plugin.
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     protected function loadJs(): void
@@ -197,8 +191,6 @@ final class Crop extends MediaActionPlugin implements SubscriberInterface
 
     /**
      * Load the CSS files of the plugin.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

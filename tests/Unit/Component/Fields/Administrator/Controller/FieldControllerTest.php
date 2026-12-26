@@ -28,8 +28,6 @@ class FieldControllerTest extends UnitTestCase
     /**
      * Data provider for testAllowSave
      *
-     * @return  array
-     *
      * @since   6.2.1
      */
     public static function allowSaveProvider(): array
@@ -64,8 +62,6 @@ class FieldControllerTest extends UnitTestCase
      * @param   array   $data      The posted form data
      * @param   bool    $expected  The expected result
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     #[TestDox('allowSave rejects a posted context of another component: $_dataName')]
@@ -84,8 +80,6 @@ class FieldControllerTest extends UnitTestCase
      * Creates the controller without the constructor, the add and edit checks grant access
      *
      * @param   string  $class  The controller class
-     *
-     * @return  object
      *
      * @since   6.2.1
      */

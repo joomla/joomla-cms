@@ -142,8 +142,6 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   4.0.0
      */
     public static function getSubscribedEvents(): array
@@ -156,10 +154,6 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
 
     /**
      * The `applyHashesToCspRule` method makes sure the csp hashes are added to the csp header when enabled
-     *
-     * @param   Event  $event
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -234,10 +228,6 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
     /**
      * The `setHttpHeaders` method handle the setting of the configured HTTP Headers
      *
-     * @param   Event  $event
-     *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function setHttpHeaders(Event $event): void
@@ -257,8 +247,6 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
 
     /**
      * Set the CSP header when enabled
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
@@ -425,8 +413,6 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
 
     /**
      * Set the static headers when enabled
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

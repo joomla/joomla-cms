@@ -32,8 +32,6 @@ trait UserDeletion
      *
      * @param   AfterDeleteEvent  $event  The event we are handling
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onUserAfterDelete(AfterDeleteEvent $event): void

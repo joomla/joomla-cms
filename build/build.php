@@ -219,8 +219,6 @@ function clean_composer(string $dir)
  *
  * @param string $packageName Name of the package file to be created.
  * @param string $command The full system command to execute.
- *
- * @return void
  */
 function build_and_check(string $packageName, string $command): void
 {
@@ -233,8 +231,6 @@ function build_and_check(string $packageName, string $command): void
  * Executes a system command and exits the script if the command fails.
  *
  * @param string $command The full system command to execute.
- *
- * @return void
  */
 function run_and_check(string $command): void
 {
@@ -253,7 +249,6 @@ function run_and_check(string $command): void
 /**
  * Executes a command, returns output, and exits the script if the command fails.
  *
- * @param string $command
  * @return string Output from the command
  */
 function capture_or_fail(string $command): string

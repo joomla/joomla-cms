@@ -487,8 +487,6 @@ class UpdateModel extends BaseDatabaseModel
     /**
      * Get the latest version for the automated update
      *
-     * @return string|null
-     *
      * @since 5.4.0
      */
     public function getAutoUpdateVersion(): ?string
@@ -502,8 +500,6 @@ class UpdateModel extends BaseDatabaseModel
 
     /**
      * Check if the hard conditions for an update are met
-     *
-     * @return boolean
      *
      * @since 5.4.0
      */
@@ -528,10 +524,6 @@ class UpdateModel extends BaseDatabaseModel
 
     /**
      * Download file and request password/filesize information
-     *
-     * @param string $targetVersion
-     *
-     * @return array
      *
      * @since 5.4.0
      */
@@ -580,8 +572,6 @@ class UpdateModel extends BaseDatabaseModel
 
     /**
      * Change the registration state of a site in the update service
-     *
-     * @return AutoupdateRegisterResultState
      *
      * @since 5.4.0
      */
@@ -693,8 +683,6 @@ class UpdateModel extends BaseDatabaseModel
 
     /**
      * Get the current autoupdate token, set one if none is set
-     *
-     * @return string
      *
      * @since 5.4.0
      */
@@ -818,7 +806,6 @@ class UpdateModel extends BaseDatabaseModel
      *
      * @param   null  $basename The basename of the file to create
      *
-     * @return  boolean
      * @since   2.5.1
      *
      * @deprecated  4.3 will be removed in 7.0
@@ -1997,8 +1984,6 @@ ENDDATA;
      *
      * @param   array       $updateSiteInfo  The update site and extension information record.
      * @param   \Throwable  $exception       The caught failure.
-     *
-     * @return  void
      *
      * @since   6.1.3
      */

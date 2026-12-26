@@ -44,8 +44,6 @@ class EmailCloakTest extends UnitTestCase
     private $backupServer;
 
     /**
-     * @return  void
-     *
      * @since   6.2.1
      */
     protected function setUp(): void
@@ -79,8 +77,6 @@ class EmailCloakTest extends UnitTestCase
     }
 
     /**
-     * @return  void
-     *
      * @since   6.2.1
      */
     protected function tearDown(): void
@@ -95,8 +91,6 @@ class EmailCloakTest extends UnitTestCase
     /**
      * Drops the cached URI instances, so the changed server variables are used and do not leak into other tests.
      *
-     * @return  void
-     *
      * @since   6.2.1
      */
     private function resetUri(): void
@@ -110,8 +104,6 @@ class EmailCloakTest extends UnitTestCase
      * Runs the plugin on a text.
      *
      * @param   string  $text  The text to prepare
-     *
-     * @return  string
      *
      * @since   6.2.1
      */

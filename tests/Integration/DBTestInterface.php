@@ -29,15 +29,11 @@ interface DBTestInterface
     public function setDBDriver(DatabaseDriver $driver);
 
     /**
-     * @return DatabaseDriver
-     *
      * @since   4.0.0
      */
     public function getDBDriver(): DatabaseDriver;
 
     /**
-     * @return array
-     *
      * @since   4.0.0
      */
     public function getSchemasToLoad(): array;

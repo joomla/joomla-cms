@@ -43,8 +43,6 @@ final class Cookie extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -59,8 +57,6 @@ final class Cookie extends CMSPlugin implements SubscriberInterface
 
     /**
      * Reports the privacy related capabilities for this plugin to site administrators.
-     *
-     * @return  void
      *
      * @since   3.9.0
      */
@@ -79,8 +75,6 @@ final class Cookie extends CMSPlugin implements SubscriberInterface
      * This method should handle any authentication and report back to the subject
      *
      * @param   AuthenticationEvent  $event    Authentication event
-     *
-     * @return  void
      *
      * @since   3.2
      */
@@ -270,8 +264,6 @@ final class Cookie extends CMSPlugin implements SubscriberInterface
      *
      * @param   AfterLoginEvent  $event  Login event
      *
-     * @return  void
-     *
      * @since   3.2
      */
     public function onUserAfterLogin(AfterLoginEvent $event): void
@@ -347,8 +339,6 @@ final class Cookie extends CMSPlugin implements SubscriberInterface
      * This is where we delete any authentication cookie when a user logs out
      *
      * @param   AfterLogoutEvent  $event  Logout event
-     *
-     * @return  void
      *
      * @since   3.2
      */

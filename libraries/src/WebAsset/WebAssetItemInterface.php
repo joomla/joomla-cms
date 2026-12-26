@@ -25,8 +25,6 @@ interface WebAssetItemInterface
     /**
      * Return Asset name
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getName(): string;
@@ -34,16 +32,12 @@ interface WebAssetItemInterface
     /**
      * Return Asset version
      *
-     * @return  string
-     *
      * @since   4.0.0
      */
     public function getVersion(): string;
 
     /**
      * Return dependencies list
-     *
-     * @return  array
      *
      * @since   4.0.0
      */
@@ -53,8 +47,6 @@ interface WebAssetItemInterface
      * Get the URI of the asset
      *
      * @param   boolean  $resolvePath  Whether need to search for a real paths
-     *
-     * @return string
      *
      * @since   4.0.0
      */
@@ -87,8 +79,6 @@ interface WebAssetItemInterface
     /**
      * Get all options of the asset
      *
-     * @return array
-     *
      * @since   4.0.0
      */
     public function getOptions(): array;
@@ -119,8 +109,6 @@ interface WebAssetItemInterface
 
     /**
      * Get all attributes
-     *
-     * @return array
      *
      * @since   4.0.0
      */

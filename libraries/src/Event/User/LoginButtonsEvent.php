@@ -42,8 +42,6 @@ class LoginButtonsEvent extends UserEvent implements ResultAwareInterface
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(string $value): string
@@ -53,8 +51,6 @@ class LoginButtonsEvent extends UserEvent implements ResultAwareInterface
 
     /**
      * Getter for the formId.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */

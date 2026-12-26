@@ -37,8 +37,6 @@ class ContentPrepareEvent extends ContentEvent
      *
      * @param   object  $value  The value to set
      *
-     * @return  object
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(object $value): object
@@ -50,8 +48,6 @@ class ContentPrepareEvent extends ContentEvent
      * Setter for the params argument.
      *
      * @param   Registry  $value  The value to set
-     *
-     * @return  Registry
      *
      * @since  5.0.0
      */
@@ -76,8 +72,6 @@ class ContentPrepareEvent extends ContentEvent
      *
      * @param   ?int  $value  The value to set
      *
-     * @return  ?int
-     *
      * @since  5.0.0
      */
     protected function onSetPage(?int $value): ?int
@@ -87,8 +81,6 @@ class ContentPrepareEvent extends ContentEvent
 
     /**
      * Getter for the item argument.
-     *
-     * @return  object
      *
      * @since  5.0.0
      */
@@ -100,8 +92,6 @@ class ContentPrepareEvent extends ContentEvent
     /**
      * Getter for the item argument.
      *
-     * @return  Registry
-     *
      * @since  5.0.0
      */
     public function getParams(): Registry
@@ -111,8 +101,6 @@ class ContentPrepareEvent extends ContentEvent
 
     /**
      * Getter for the page argument.
-     *
-     * @return  ?int
      *
      * @since  5.0.0
      */

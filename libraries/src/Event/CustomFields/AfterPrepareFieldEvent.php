@@ -59,8 +59,6 @@ class AfterPrepareFieldEvent extends AbstractPrepareFieldEvent
     /**
      * Getter for the value.
      *
-     * @return  mixed
-     *
      * @since  5.0.0
      */
     public function getValue(): mixed
@@ -70,8 +68,6 @@ class AfterPrepareFieldEvent extends AbstractPrepareFieldEvent
 
     /**
      * Update the value.
-     *
-     * @return  mixed
      *
      * @since  5.0.0
      */

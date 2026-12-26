@@ -487,8 +487,6 @@ class AdministratorApplication extends CMSApplication
     /**
      * Initialise the template.
      *
-     * @return  void
-     *
      * @throws  \InvalidArgumentException
      * @since   6.1.0
      */

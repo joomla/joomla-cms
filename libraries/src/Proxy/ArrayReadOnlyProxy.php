@@ -24,8 +24,6 @@ class ArrayReadOnlyProxy extends ArrayProxy implements ReadOnlyProxyInterface
      *
      * @param mixed $offset The key to get
      *
-     * @return mixed
-     *
      * @since  5.0.0
      */
     public function offsetGet(mixed $offset): mixed
@@ -51,8 +49,6 @@ class ArrayReadOnlyProxy extends ArrayProxy implements ReadOnlyProxyInterface
      *
      * @param  mixed   $offset The key to set
      * @param  mixed   $value  The value to set
-     *
-     * @return void
      *
      * @throws \RuntimeException
      *

@@ -62,8 +62,6 @@ class AfterUninstallEvent extends AbstractExtensionEvent
      *
      * @param   Installer  $value  The value to set
      *
-     * @return  Installer
-     *
      * @since  5.0.0
      */
     protected function onSetInstaller(Installer $value): Installer
@@ -75,8 +73,6 @@ class AfterUninstallEvent extends AbstractExtensionEvent
      * Setter for the eid argument.
      *
      * @param   integer  $value  The value to set
-     *
-     * @return  integer
      *
      * @since  5.0.0
      */
@@ -90,8 +86,6 @@ class AfterUninstallEvent extends AbstractExtensionEvent
      *
      * @param   bool  $value  The value to set
      *
-     * @return  bool
-     *
      * @since  5.0.0
      */
     protected function onSetRemoved(bool $value): bool
@@ -101,8 +95,6 @@ class AfterUninstallEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the installer.
-     *
-     * @return  Installer
      *
      * @since  5.0.0
      */
@@ -114,8 +106,6 @@ class AfterUninstallEvent extends AbstractExtensionEvent
     /**
      * Getter for the eid.
      *
-     * @return  integer
-     *
      * @since  5.0.0
      */
     public function getEid(): int
@@ -125,8 +115,6 @@ class AfterUninstallEvent extends AbstractExtensionEvent
 
     /**
      * Getter for the removed.
-     *
-     * @return  bool
      *
      * @since  5.0.0
      */

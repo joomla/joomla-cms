@@ -29,8 +29,6 @@ final class Module extends CMSPlugin implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.2.0
      */
     public static function getSubscribedEvents(): array
@@ -39,9 +37,6 @@ final class Module extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param  EditorButtonsSetupEvent $event
-     * @return void
-     *
      * @since   5.2.0
      */
     public function onEditorButtonsSetup(EditorButtonsSetupEvent $event): void

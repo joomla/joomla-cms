@@ -196,8 +196,6 @@ class Feed implements \ArrayAccess, \Countable
      *
      * @param   mixed  $offset  An offset to check for.
      *
-     * @return  boolean
-     *
      * @see     ArrayAccess::offsetExists()
      * @since   3.1.4
      */
@@ -227,8 +225,6 @@ class Feed implements \ArrayAccess, \Countable
      * @param   mixed      $offset  The offset to assign the value to.
      * @param   FeedEntry  $value   The JFeedEntry to set.
      *
-     * @return  void
-     *
      * @see     ArrayAccess::offsetSet()
      * @since   3.1.4
      * @throws  \InvalidArgumentException
@@ -252,8 +248,6 @@ class Feed implements \ArrayAccess, \Countable
      * Unsets an offset.
      *
      * @param   mixed  $offset  The offset to unset.
-     *
-     * @return  void
      *
      * @see     ArrayAccess::offsetUnset()
      * @since   3.1.4

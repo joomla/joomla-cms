@@ -29,8 +29,6 @@ trait AjaxHandlerSaveLabel
      *
      * @param   AjaxSaveLabel  $event  The event we are handling
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function onAjaxWebauthnSavelabel(AjaxSaveLabel $event): void

@@ -67,8 +67,6 @@ class HtmlView extends BaseHtmlView
      *
      * @param   string  $tpl  The name of the template file to parse; automatically searches through the template paths.
      *
-     * @return  void
-     *
      * @since   1.5
      *
      * @throws  \Exception
@@ -98,8 +96,6 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Add the page title and toolbar.
-     *
-     * @return  void
      *
      * @since   1.6
      *

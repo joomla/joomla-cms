@@ -35,8 +35,6 @@ class TufFetcher
 {
     /**
      * The table object holding the metadata
-     *
-     * @var MetadataTable
      */
     private MetadataTable $metadataTable;
 
@@ -49,22 +47,16 @@ class TufFetcher
 
     /**
      * The database driver
-     *
-     * @var DatabaseInterface
      */
     protected DatabaseInterface $db;
 
     /**
      * The web application object
-     *
-     * @var CMSApplicationInterface
      */
     protected CMSApplicationInterface $app;
 
     /**
      * The http client
-     *
-     * @var Http
      */
     protected Http $httpClient;
 

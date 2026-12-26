@@ -33,8 +33,6 @@ class MediaProviderEvent extends AbstractEvent
     /**
      * Return the ProviderManager
      *
-     * @return  ProviderManager
-     *
      * @since  4.0.0
      */
     public function getProviderManager(): ProviderManager

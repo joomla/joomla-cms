@@ -119,7 +119,6 @@ class InstallerHelper
     /**
      * Get a list of filter options for extensions of the "package" type.
      *
-     * @return  array
      * @since   4.2.0
      */
     public static function getPackageOptions(): array
@@ -285,8 +284,6 @@ class InstallerHelper
      * @param   string       $type      The type of the extension, e.g. component
      * @param   int          $clientId  [optional] Joomla client for the extension, see the #__extensions table
      * @param   string|null  $folder    Extension folder, only applies for 'plugin' type
-     *
-     * @return  array
      *
      * @since   4.0.0
      */

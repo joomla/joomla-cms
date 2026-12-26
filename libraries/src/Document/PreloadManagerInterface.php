@@ -23,8 +23,6 @@ interface PreloadManagerInterface
     /**
      * Get the link provider
      *
-     * @return  EvolvableLinkProviderInterface
-     *
      * @since   4.0.0
      */
     public function getLinkProvider(): EvolvableLinkProviderInterface;

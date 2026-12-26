@@ -56,7 +56,6 @@ final class ApiApplication extends CMSApplication
     /**
      * The active route
      *
-     * @var    ?Registry
      * @since  6.2.1
      */
     private ?Registry $activeRoute = null;
@@ -444,8 +443,6 @@ final class ApiApplication extends CMSApplication
 
     /**
      * Returns the active route.
-     *
-     * @return  Registry|null
      *
      * @since   6.2.1
      */

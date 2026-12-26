@@ -42,8 +42,6 @@ trait DBTestTrait
     }
 
     /**
-     * @return mixed
-     *
      * @since   4.0.0
      */
     public function getDBDriver(): DatabaseDriver
@@ -52,8 +50,6 @@ trait DBTestTrait
     }
 
     /**
-     * @return array
-     *
      * @since   4.0.0
      */
     public function getSchemasToLoad(): array

@@ -24,8 +24,6 @@ return new class () implements ServiceProviderInterface {
      *
      * @param   Container  $container  The DI container.
      *
-     * @return  void
-     *
      * @since  4.4.0
      *
      * @throws Exception

@@ -80,8 +80,6 @@ class CheckUpdatesCommand extends AbstractCommand
      *
      * @param   array  $extensions  Array of extensions
      *
-     * @return array
-     *
      * @since 5.1.0
      */
     protected function getExtensionInfo($extensions): array
@@ -105,8 +103,6 @@ class CheckUpdatesCommand extends AbstractCommand
 
     /**
      * Configure the command.
-     *
-     * @return  void
      *
      * @since   4.0.0
      */

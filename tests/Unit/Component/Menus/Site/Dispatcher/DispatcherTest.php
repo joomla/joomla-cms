@@ -31,8 +31,6 @@ use PHPUnit\Framework\Attributes\TestDox;
 class DispatcherTest extends UnitTestCase
 {
     /**
-     * @return  array
-     *
      * @since   6.2.0
      */
     public static function accessProvider(): array

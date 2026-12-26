@@ -77,8 +77,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
      *
      * @param   string  $value  The value to set
      *
-     * @return  string
-     *
      * @since  5.0.0
      */
     protected function onSetContext(string $value): string
@@ -114,8 +112,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
      *
      * @param   ?Registry  $value  The value to set
      *
-     * @return  ?Registry
-     *
      * @since  5.0.0
      */
     protected function onSetParams(?Registry $value): ?Registry
@@ -128,8 +124,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
      *
      * @param   ?bool  $value  The value to set
      *
-     * @return  ?bool
-     *
      * @since  5.0.0
      */
     protected function onSetEnabled(?bool $value): ?bool
@@ -139,8 +133,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the context.
-     *
-     * @return  string
      *
      * @since  5.0.0
      */
@@ -164,8 +156,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
     /**
      * Getter for the params.
      *
-     * @return  ?Registry
-     *
      * @since  5.0.0
      */
     public function getParams(): ?Registry
@@ -175,8 +165,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
 
     /**
      * Getter for the enabled.
-     *
-     * @return  ?bool
      *
      * @since  5.0.0
      */
@@ -189,8 +177,6 @@ class PreprocessMenuItemsEvent extends AbstractImmutableEvent
      * Update the items.
      *
      * @param   MenuItem[]  $value  The value to set
-     *
-     * @return  static
      *
      * @since  5.0.0
      */

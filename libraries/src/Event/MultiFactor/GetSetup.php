@@ -50,7 +50,6 @@ class GetSetup extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   MfaTable  $value  The value to validate
      *
-     * @return  MfaTable
      * @since   4.2.0
      *
      * @deprecated 4.4.0 will be removed in 7.0
@@ -70,7 +69,6 @@ class GetSetup extends AbstractImmutableEvent implements ResultAwareInterface
      *
      * @param   MfaTable  $value  The value to validate
      *
-     * @return  MfaTable
      * @since   4.4.0
      */
     protected function onSetRecord(MfaTable $value): MfaTable

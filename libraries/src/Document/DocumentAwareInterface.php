@@ -23,8 +23,6 @@ interface DocumentAwareInterface
      *
      * @param   Document  $document  The document to use.
      *
-     * @return  void
-     *
      * @since   4.4.0
      */
     public function setDocument(Document $document): void;

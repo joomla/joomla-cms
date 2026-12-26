@@ -33,8 +33,6 @@ abstract class AbstractDeleteEvent extends UserEvent
      *
      * @param   array  $value  The value to set
      *
-     * @return  array
-     *
      * @since  5.0.0
      */
     protected function onSetSubject(array $value): array
@@ -44,8 +42,6 @@ abstract class AbstractDeleteEvent extends UserEvent
 
     /**
      * Getter for the user.
-     *
-     * @return  array
      *
      * @since  5.0.0
      */

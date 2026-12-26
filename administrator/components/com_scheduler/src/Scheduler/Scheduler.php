@@ -166,8 +166,6 @@ class Scheduler
      *
      * @param   OptionsResolver  $resolver  The {@see OptionsResolver} instance to set up.
      *
-     * @return void
-     *
      * @since 4.1.0
      * @throws AccessException
      */
@@ -274,8 +272,6 @@ class Scheduler
     /**
      * @param   array  $filters     The filters to set to the model
      * @param   array  $listConfig  The list config (ordering, etc.) to set to the model
-     *
-     * @return array
      *
      * @since 4.1.0
      * @throws \RunTimeException

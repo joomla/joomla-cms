@@ -164,8 +164,6 @@ class LegacyInstallerScript implements InstallerScriptInterface, DatabaseAwareIn
      * @param   string $name       The name of the function
      * @param   array  $arguments  The arguments
      *
-     * @return  bool
-     *
      * @since   4.2.0
      */
     private function callOnScript(string $name, array $arguments): bool

@@ -44,8 +44,6 @@ final class TinyMCE extends CMSPlugin implements SubscriberInterface, Dispatcher
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return array
-     *
      * @since   5.0.0
      */
     public static function getSubscribedEvents(): array
@@ -58,8 +56,6 @@ final class TinyMCE extends CMSPlugin implements SubscriberInterface, Dispatcher
 
     /**
      * Register Editor instance
-     *
-     * @param EditorSetupEvent $event
      *
      * @return void
      *

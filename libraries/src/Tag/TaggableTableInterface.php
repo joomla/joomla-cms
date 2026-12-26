@@ -47,16 +47,12 @@ interface TaggableTableInterface extends TableInterface
      *
      * @param   TagsHelper  $tagsHelper  The tags helper object
      *
-     * @return  void
-     *
      * @since   4.0.0
      */
     public function setTagsHelper(TagsHelper $tagsHelper): void;
 
     /**
      * Clears a set tags helper
-     *
-     * @return  void
      *
      * @since   4.0.0
      */
