@@ -10,6 +10,7 @@
 namespace Joomla\CMS\Service\Provider;
 
 use Joomla\CMS\Application\AdministratorApplication;
+use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Application\ConsoleApplication;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
@@ -80,8 +81,9 @@ class Session implements ServiceProviderInterface
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
-                $options['cookie_domain'] = $config->get('cookie_domain', '');
-                $options['cookie_path']   = $config->get('cookie_path', '/');
+                $options['cookie_domain']   = $config->get('cookie_domain', '');
+                $options['cookie_path']     = $config->get('cookie_path', '/');
+                $options['cookie_samesite'] = $this->getCookieSameSite($config, false);
 
                 return new \Joomla\CMS\Session\Session(
                     new JoomlaStorage($input, $handler, $options),
@@ -168,8 +170,9 @@ class Session implements ServiceProviderInterface
                     $this->registerSessionHandlerAsService($container, $handler);
                 }
 
-                $options['cookie_domain'] = $config->get('cookie_domain', '');
-                $options['cookie_path']   = $config->get('cookie_path', '/');
+                $options['cookie_domain']   = $config->get('cookie_domain', '');
+                $options['cookie_path']     = $config->get('cookie_path', '/');
+                $options['cookie_samesite'] = $this->getCookieSameSite($config, true);
 
                 return new \Joomla\CMS\Session\Session(
                     new JoomlaStorage($input, $handler, $options),
@@ -299,6 +302,32 @@ class Session implements ServiceProviderInterface
     private function generateSessionName(Registry $config, string $seedDefault): string
     {
         return md5($config->get('secret') . $config->get('session_name', $seedDefault));
+    }
+
+    /**
+     * Get the SameSite attribute for the session cookie
+     *
+     * @param   Registry  $config  The application configuration.
+     * @param   boolean   $isSite  True for the site application.
+     *
+     * @return  string  Lax, None or an empty string to use the PHP configuration
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getCookieSameSite(Registry $config, bool $isSite): string
+    {
+        $sameSite = ApplicationHelper::getCookieSameSite($config, $isSite);
+
+        // The session cookie of the backend never uses None, also not from the PHP configuration
+        if (
+            $sameSite === ''
+            && (!$isSite || $config->get('shared_session'))
+            && strcasecmp((string) \ini_get('session.cookie_samesite'), 'None') === 0
+        ) {
+            return 'Lax';
+        }
+
+        return $sameSite;
     }
 
     /**
