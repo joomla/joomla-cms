@@ -3,7 +3,6 @@ describe('Test that the sef system plugin', () => {
     .then(() => cy.config_setParameter('sef', true))
     .then(() => cy.config_setParameter('sef_suffix', false))
     .then(() => cy.config_setParameter('sef_rewrite', false))
-    .then(() => cy.db_updateExtensionParameter('enforcesuffix', '1', 'plg_system_sef'))
     .then(() => cy.db_updateExtensionParameter('indexphp', '1', 'plg_system_sef'))
     .then(() => cy.db_updateExtensionParameter('trailingslash', '0', 'plg_system_sef'))
     .then(() => cy.db_updateExtensionParameter('strictrouting', '1', 'plg_system_sef'));
@@ -28,7 +27,7 @@ describe('Test that the sef system plugin', () => {
       });
   });
 
-  it('can process if option \'enforcesuffix\' enabled', () => {
+  it('can enforce the suffix if option \'sef_suffix\' enabled', () => {
     cy.config_setParameter('sef_suffix', true)
       .then(() => {
         cy.request({ url: '/index.php/component/users/login', followRedirect: false })
@@ -43,16 +42,17 @@ describe('Test that the sef system plugin', () => {
       });
   });
 
-  it('can process if option \'enforcesuffix\' disabled', () => {
+  it('can redirect a format query parameter to the suffix if option \'sef_suffix\' enabled', () => {
     cy.config_setParameter('sef_suffix', true)
-      .then(() => cy.db_updateExtensionParameter('enforcesuffix', '0', 'plg_system_sef'))
-      .then(() => cy.request({ url: '/index.php/component/users/login', followRedirect: false }))
+      .then(() => cy.request({ url: '/index.php/component/users/login?format=html', followRedirect: false }))
       .then((response) => {
-        expect(response.status).to.eq(200);
+        expect(response.status).to.eq(301);
+        expect(response.redirectedToUrl).to.match(/\/index\.php\/component\/users\/login\.html$/);
       })
-      .then(() => cy.request({ url: '/index.php/component/users/login.html', followRedirect: false }))
+      .then(() => cy.request({ url: '/index.php/component/users/login.html?format=html', followRedirect: false }))
       .then((response) => {
-        expect(response.status).to.eq(200);
+        expect(response.status).to.eq(301);
+        expect(response.redirectedToUrl).to.match(/\/index\.php\/component\/users\/login\.html$/);
       });
   });
 
