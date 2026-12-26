@@ -25,9 +25,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use PHPMailer\PHPMailer\Exception as phpmailerException;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Email Templating Class
@@ -104,6 +102,14 @@ class MailTemplate
      * @since  4.0.0
      */
     protected $replyto;
+
+    /**
+     * Whether this mail is being sent as a test.
+     *
+     * @var    bool
+     * @since 6.3.0
+     */
+    protected $isTest = false;
 
     /**
      * Layout mailtemplate options of the email
@@ -281,6 +287,47 @@ class MailTemplate
     }
 
     /**
+     * Configure the test email recipient.
+     *
+     * @param   string  $recipient  Recipient email address.
+     * @param   string  $name       Recipient name.
+     *
+     * @return  void
+     *
+     * @since 6.3.0
+     */
+    public function setTestRecipient(string $recipient, string $name = ''): void
+    {
+        $this->isTest        = true;
+        $this->recipients    = [];
+        $this->testRecipient = ['email' => $recipient, 'name' => $name];
+    }
+
+    /**
+     * Recipient used for test emails.
+     *
+     * @var    array|null
+     * @since 6.3.0
+     */
+    protected $testRecipient;
+
+    /**
+     * Send the test email.
+     *
+     * @return  bool
+     *
+     * @since 6.3.0
+     */
+    public function sendTest(): bool
+    {
+        if (!$this->isTest || !$this->testRecipient) {
+            throw new \LogicException('A test recipient must be set before sending a test email.');
+        }
+
+        return $this->send();
+    }
+
+    /**
      * Render and send the mail
      *
      * @return  boolean  True on success
@@ -316,9 +363,10 @@ class MailTemplate
         if ((int) $config->get('alternative_mailconfig', 0) === 1 && (int) $params->get('alternative_mailconfig', 0) === 1) {
             if ($this->mailer instanceof TransportConfigurableMailerInterface && $params->get('mailer') === 'smtp') {
                 $smtpauth   = ($params->get('smtpauth', $app->get('smtpauth')) == 0) ? null : 1;
-                $smtpuser   = $params->get('smtpuser', $app->get('smtpuser'));
-                $smtppass   = $params->get('smtppass', $app->get('smtppass'));
-                $smtphost   = $params->get('smtphost', $app->get('smtphost'));
+                // Host and credentials are never taken from the global configuration, they must not be sent to another host
+                $smtpuser   = $params->get('smtpuser', '');
+                $smtppass   = $params->get('smtppass', '');
+                $smtphost   = $params->get('smtphost', '');
                 $smtpsecure = $params->get('smtpsecure', $app->get('smtpsecure'));
                 $smtpport   = $params->get('smtpport', $app->get('smtpport'));
                 $this->mailer->useSmtp($smtpauth, $smtphost, $smtpuser, $smtppass, $smtpsecure, $smtpport);
@@ -441,21 +489,25 @@ class MailTemplate
             $this->mailer->setBody($htmlBody);
         }
 
-        if ($config->get('copy_mails') && $params->get('copyto')) {
+        if (!$this->isTest && $config->get('copy_mails') && $params->get('copyto')) {
             $this->mailer->addBcc($params->get('copyto'));
         }
 
-        foreach ($this->recipients as $recipient) {
-            switch ($recipient->type) {
-                case 'cc':
-                    $this->mailer->addCc($recipient->mail, $recipient->name);
-                    break;
-                case 'bcc':
-                    $this->mailer->addBcc($recipient->mail, $recipient->name);
-                    break;
-                case 'to':
-                default:
-                    $this->mailer->addRecipient($recipient->mail, $recipient->name);
+        if ($this->isTest) {
+            $this->mailer->addRecipient($this->testRecipient['email'], $this->testRecipient['name']);
+        } else {
+            foreach ($this->recipients as $recipient) {
+                switch ($recipient->type) {
+                    case 'cc':
+                        $this->mailer->addCc($recipient->mail, $recipient->name);
+                        break;
+                    case 'bcc':
+                        $this->mailer->addBcc($recipient->mail, $recipient->name);
+                        break;
+                    case 'to':
+                    default:
+                        $this->mailer->addRecipient($recipient->mail, $recipient->name);
+                }
             }
         }
 

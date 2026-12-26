@@ -22,9 +22,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Smart Search adapter for Joomla Newsfeeds.
@@ -144,15 +142,8 @@ final class Newsfeeds extends Adapter implements SubscriberInterface
         $table   = $event->getItem();
 
         if ($context === 'com_newsfeeds.newsfeed') {
-            $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
-        } else {
-            return;
+            $this->remove($table->id);
         }
-
-        // Remove the item from the index.
-        $this->remove($id);
     }
 
     /**

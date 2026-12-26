@@ -22,9 +22,7 @@ use Joomla\Database\QueryInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Finder adapter for Joomla Tag.
@@ -124,15 +122,8 @@ final class Tags extends Adapter implements SubscriberInterface
         $table   = $event->getItem();
 
         if ($context === 'com_tags.tag') {
-            $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
-        } else {
-            return;
+            $this->remove($table->id);
         }
-
-        // Remove the items.
-        $this->remove($id);
     }
 
     /**

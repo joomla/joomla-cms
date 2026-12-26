@@ -14,9 +14,7 @@ use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Date\Date;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Version information class for the Joomla CMS.
@@ -66,7 +64,7 @@ final class Version
      * @var    string
      * @since  3.8.0
      */
-    public const EXTRA_VERSION = 'alpha1-dev';
+    public const EXTRA_VERSION = 'alpha3-dev';
 
     /**
      * Development status.
@@ -82,7 +80,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const CODENAME = 'TBD';
+    public const CODENAME = 'Zuhura';
 
     /**
      * Release date.
@@ -90,7 +88,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const RELDATE = '1-September-2026';
+    public const RELDATE = '22-December-2026';
 
     /**
      * Release time.
@@ -98,7 +96,7 @@ final class Version
      * @var    string
      * @since  3.5
      */
-    public const RELTIME = '21:22';
+    public const RELTIME = '16:01';
 
     /**
      * Release timezone.
