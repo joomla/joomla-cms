@@ -52,7 +52,7 @@ class JConfig
 	public $dbsslcipher = '';
 
 	/* Server Settings */
-	public $secret = '';     // Use something very secure. For example on linux the following command `cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w ${1:-16} | head -n 1`
+	public $secret = '';                      // Use something very secure. For example on linux the following command `cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w ${1:-16} | head -n 1`
 	public $gzip = false;
 	public $error_reporting = 'default';
 	public $helpurl = 'https://help.joomla.org/proxy?keyref=Help{major}{minor}:{keyref}&lang={langcode}';
@@ -72,6 +72,7 @@ class JConfig
 	public $session_memcached_server_host = 'localhost';
 	public $session_memcached_server_port = 11211;
 	public $session_metadata = true;
+	public $session_metadata_for_guest = true;
 	public $session_redis_persist = 1;
 	public $session_redis_server_auth = '';
 	public $session_redis_server_db = 0;
@@ -93,6 +94,14 @@ class JConfig
 	public $smtphost    = 'localhost';
 	public $smtpsecure  = 'none';
 	public $smtpport    = 25;
+	public $smtp_oauth2_client_id = '';
+	public $smtp_oauth2_client_secret = '';
+	public $smtp_oauth2_scope = '';
+	public $smtp_oauth2_authorize_url = '';
+	public $smtp_oauth2_token_url = '';
+	public $smtp_oauth2_token_issued_at = '';
+	public $smtp_oauth2_refresh_token = '';
+
 
 	/* Cache Settings */
 	public $caching = 0;
