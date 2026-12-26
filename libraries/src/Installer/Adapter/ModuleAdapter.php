@@ -80,7 +80,7 @@ class ModuleAdapter extends InstallerAdapter
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_ROLLBACK',
-                    Text::_('JLIB_INSTALLER_' . $this->route),
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                     $e->getMessage()
                 ),
                 $e->getCode(),
@@ -475,7 +475,7 @@ class ModuleAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_MOD_UNKNOWN_CLIENT',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $client->name
                     )
                 );
@@ -494,7 +494,7 @@ class ModuleAdapter extends InstallerAdapter
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_MOD_INSTALL_NOFILE',
-                    Text::_('JLIB_INSTALLER_' . $this->route)
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                 )
             );
         }
@@ -595,7 +595,7 @@ class ModuleAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_ALREADY_EXISTS',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->name
                     )
                 );
@@ -621,7 +621,7 @@ class ModuleAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_MOD_ROLLBACK',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->extension->getError()
                     )
                 );
@@ -649,7 +649,7 @@ class ModuleAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_MOD_ROLLBACK',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->extension->getError()
                     )
                 );

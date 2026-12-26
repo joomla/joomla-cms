@@ -72,7 +72,7 @@ class PluginAdapter extends InstallerAdapter
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_ROLLBACK',
-                    Text::_('JLIB_INSTALLER_' . $this->route),
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                     $e->getMessage()
                 ),
                 $e->getCode(),
@@ -96,7 +96,7 @@ class PluginAdapter extends InstallerAdapter
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_PLG_COPY_FILES',
-                    Text::_('JLIB_INSTALLER_' . $this->route)
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                 )
             );
         }
@@ -113,7 +113,7 @@ class PluginAdapter extends InstallerAdapter
                     throw new \RuntimeException(
                         Text::sprintf(
                             'JLIB_INSTALLER_ABORT_MANIFEST',
-                            Text::_('JLIB_INSTALLER_' . $this->route)
+                            Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                         )
                     );
                 }
@@ -380,7 +380,7 @@ class PluginAdapter extends InstallerAdapter
             throw new \RuntimeException(
                 Text::sprintf(
                     'JLIB_INSTALLER_ABORT_PLG_INSTALL_NO_FILE',
-                    Text::_('JLIB_INSTALLER_' . $this->route)
+                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                 )
             );
         }
@@ -454,7 +454,7 @@ class PluginAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_ALREADY_EXISTS',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->name
                     )
                 );
@@ -504,7 +504,7 @@ class PluginAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_PLG_INSTALL_ROLLBACK',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->extension->getError()
                     )
                 );
