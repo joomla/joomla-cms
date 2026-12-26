@@ -6,6 +6,8 @@ export default {
   workflowId: null,
   workflow: null,
   stages: [],
+  // true when none of the stages has a stored position yet: the editor arranges them
+  unarranged: false,
   transitions: [],
   loading: false,
   error: null,
