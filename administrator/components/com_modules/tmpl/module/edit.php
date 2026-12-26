@@ -102,11 +102,7 @@ $tmpl    = $isModal || $input->get('tmpl', '', 'cmd') === 'component' ? '&tmpl=c
                             ?>
                             <p><?php echo $short_description; ?></p>
                             <?php if ($long_description) : ?>
-                                <p class="readmore">
-                                    <a href="#" onclick="document.getElementById('myTab').activateTab(document.getElementById('description'));">
-                                        <?php echo Text::_('JGLOBAL_SHOW_FULL_DESCRIPTION'); ?>
-                                    </a>
-                                </p>
+                                <?php echo LayoutHelper::render('joomla.edit.description', ['document' => $this->getDocument()]); ?>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>

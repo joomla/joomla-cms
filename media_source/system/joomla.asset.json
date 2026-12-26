@@ -12,6 +12,17 @@
       "uri": "system/core.min.js"
     },
     {
+      "name": "joomla.edit-description",
+      "type": "script",
+      "uri": "system/edit-description.min.js",
+      "dependencies": [
+        "webcomponent.joomla-tab"
+      ],
+      "attributes": {
+        "type": "module"
+      }
+    },
+    {
       "name": "keepalive",
       "type": "script",
       "class": "KeepaliveAssetItem",
