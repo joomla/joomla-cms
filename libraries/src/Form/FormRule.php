@@ -16,7 +16,12 @@ use Joomla\Registry\Registry;
 /**
  * Form Rule class for the Joomla Platform.
  *
- * @since  1.6
+ * @since       1.6
+ * @deprecated  7.0  If you are using the test method for regex validation extend from
+ *                   {@link \Joomla\CMS\Form\Rule\AbstractRegexRule} or if you are creating a basic rule then implement
+ *                   {@link \Joomla\CMS\Form\Rule\FormRuleInterface}. The method signatures and designs have been
+ *                   slightly modified in order to allow the inclusion of extra constraints in the form package. View
+ *                   the developer documentation for full information.
  */
 class FormRule
 {
