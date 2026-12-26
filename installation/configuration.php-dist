@@ -101,8 +101,6 @@ class JConfig
 	public $smtp_oauth2_token_url = '';
 	public $smtp_oauth2_token_issued_at = '';
 	public $smtp_oauth2_refresh_token = '';
-
-
 	/* Cache Settings */
 	public $caching = 0;
 	public $cachetime = 15;
