@@ -13,9 +13,6 @@ namespace Joomla\Component\Users\Administrator\Helper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Helper\UserGroupsHelper;
-use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Object\CMSObject;
 
 \defined('_JEXEC') or die;
 
@@ -26,51 +23,6 @@ use Joomla\CMS\Object\CMSObject;
  */
 class UsersHelper extends ContentHelper
 {
-    /**
-     * @var    CMSObject  A cache for the available actions.
-     * @since  1.6
-     * @deprecated 5.3 will be removed in 7.0 without replacement
-     */
-    protected static $actions;
-
-    /**
-     * Get a list of filter options for the blocked state of a user.
-     *
-     * @return  array  An array of \JHtmlOption elements.
-     *
-     * @since   1.6
-     * @deprecated 5.3 will be removed in 7.0
-     *             Use Form Fields instead
-     */
-    public static function getStateOptions()
-    {
-        // Build the filter options.
-        $options   = [];
-        $options[] = HTMLHelper::_('select.option', '0', Text::_('JENABLED'));
-        $options[] = HTMLHelper::_('select.option', '1', Text::_('JDISABLED'));
-
-        return $options;
-    }
-
-    /**
-     * Get a list of filter options for the activated state of a user.
-     *
-     * @return  array  An array of \JHtmlOption elements.
-     *
-     * @since   1.6
-     * @deprecated 5.3 will be removed in 7.0
-     *             Use Form Fields instead
-     */
-    public static function getActiveOptions()
-    {
-        // Build the filter options.
-        $options   = [];
-        $options[] = HTMLHelper::_('select.option', '0', Text::_('COM_USERS_ACTIVATED'));
-        $options[] = HTMLHelper::_('select.option', '1', Text::_('COM_USERS_UNACTIVATED'));
-
-        return $options;
-    }
-
     /**
      * Get a list of the user groups for filtering.
      *
@@ -86,31 +38,6 @@ class UsersHelper extends ContentHelper
             $option->value = $option->id;
             $option->text  = str_repeat('- ', $option->level) . $option->title;
         }
-
-        return $options;
-    }
-
-    /**
-     * Creates a list of range options used in filter select list
-     * used in com_users on users view
-     *
-     * @return  array
-     *
-     * @since   2.5
-     * @deprecated 5.3 will be removed in 7.0
-     *             Use Form Fields instead
-     */
-    public static function getRangeOptions()
-    {
-        $options = [
-            HTMLHelper::_('select.option', 'today', Text::_('COM_USERS_OPTION_RANGE_TODAY')),
-            HTMLHelper::_('select.option', 'past_week', Text::_('COM_USERS_OPTION_RANGE_PAST_WEEK')),
-            HTMLHelper::_('select.option', 'past_1month', Text::_('COM_USERS_OPTION_RANGE_PAST_1MONTH')),
-            HTMLHelper::_('select.option', 'past_3month', Text::_('COM_USERS_OPTION_RANGE_PAST_3MONTH')),
-            HTMLHelper::_('select.option', 'past_6month', Text::_('COM_USERS_OPTION_RANGE_PAST_6MONTH')),
-            HTMLHelper::_('select.option', 'past_year', Text::_('COM_USERS_OPTION_RANGE_PAST_YEAR')),
-            HTMLHelper::_('select.option', 'post_year', Text::_('COM_USERS_OPTION_RANGE_POST_YEAR')),
-        ];
 
         return $options;
     }
