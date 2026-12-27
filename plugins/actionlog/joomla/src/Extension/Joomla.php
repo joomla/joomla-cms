@@ -111,6 +111,9 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'onExtensionAfterUpdate'    => 'onExtensionAfterUpdate',
             'onExtensionAfterSave'      => 'onExtensionAfterSave',
             'onExtensionAfterDelete'    => 'onExtensionAfterDelete',
+            'onExtensionChangeState'    => 'onExtensionChangeState',
+            'onUpdateSiteChangeState'   => 'onUpdateSiteChangeState',
+            'onUpdateSiteAfterDelete'   => 'onUpdateSiteAfterDelete',
             'onUserAfterSave'           => 'onUserAfterSave',
             'onUserAfterDelete'         => 'onUserAfterDelete',
             'onUserAfterSaveGroup'      => 'onUserAfterSaveGroup',
@@ -1350,5 +1353,198 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
         ];
 
         $this->addLog([$message], $messageLanguageKey, 'com_guidedtours.state');
+    }
+
+    /**
+     * On extension change status logging method
+     * This method adds a record to #__action_logs contains (message, date, context, user)
+     * Method is called when the status of the extension is changed
+     *
+     * @param   Model\BeforeChangeStateEvent $event  The event instance.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onExtensionChangeState(Model\BeforeChangeStateEvent $event): void
+    {
+        $context = $event->getContext();
+        $pks     = $event->getPks();
+        $value   = $event->getValue();
+        $option  = $this->getApplication()->getInput()->getCmd('option');
+
+        if (!$this->checkLoggable($option)) {
+            return;
+        }
+
+        $params = $this->getActionLogParams($context);
+
+        // Not found a valid content type, don't process further
+        if ($params === null) {
+            return;
+        }
+
+        [, $contentType] = explode('.', $params->type_alias);
+
+        switch ($value) {
+            case 0:
+                $messageLanguageKey = $params->text_prefix . '_' . $params->type_title . '_UNPUBLISHED';
+                $defaultLanguageKey = 'PLG_SYSTEM_ACTIONLOGS_EXTENSION_UNPUBLISHED';
+                $action             = 'unpublish';
+                break;
+            case 1:
+                $messageLanguageKey = $params->text_prefix . '_' . $params->type_title . '_PUBLISHED';
+                $defaultLanguageKey = 'PLG_SYSTEM_ACTIONLOGS_EXTENSION_PUBLISHED';
+                $action             = 'publish';
+                break;
+            default:
+                $messageLanguageKey = '';
+                $defaultLanguageKey = '';
+                $action             = '';
+                break;
+        }
+
+        // If the content type doesn't have its own language key, use default language key
+        if (!$this->getApplication()->getLanguage()->hasKey($messageLanguageKey)) {
+            $messageLanguageKey = $defaultLanguageKey;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName([$params->title_holder, $params->id_holder]))
+            ->from($db->quoteName($params->table_name))
+            ->whereIn($db->quoteName($params->id_holder), ArrayHelper::toInteger($pks));
+        $db->setQuery($query);
+
+        try {
+            $items = $db->loadObjectList($params->id_holder);
+        } catch (\RuntimeException) {
+            $items = [];
+        }
+
+        $messages = [];
+
+        foreach ($pks as $pk) {
+            $message = [
+                'action'   => $action,
+                'type'     => $params->text_prefix . '_TYPE_' . $params->type_title,
+                'id'       => $pk,
+                'title'    => $items[$pk]->{$params->title_holder},
+                'itemlink' => ActionlogsHelper::getContentTypeLink($option, $contentType, $pk, $params->id_holder, null),
+            ];
+
+            $messages[] = $message;
+        }
+
+        $this->addLog($messages, $messageLanguageKey, $context);
+    }
+
+    /**
+     * Log deletion of an update site.
+     *
+     * @param   Model\AfterDeleteEvent $event  The event instance.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onUpdateSiteAfterDelete(Model\AfterDeleteEvent $event): void
+    {
+        if (!$this->checkLoggable($this->getApplication()->getInput()->get('option'))) {
+            return;
+        }
+
+        $updateSite = $event->getItem();
+        $message    = [
+            'action' => 'delete',
+            'type'   => 'PLG_ACTIONLOG_JOOMLA_TYPE_UPDATESITE',
+            'title'  => $updateSite->name,
+        ];
+
+        $this->addLog([$message], 'PLG_SYSTEM_ACTIONLOGS_CONTENT_DELETED', $event->getContext());
+    }
+
+    /**
+     * On Extension update site change status logging method
+     * This method adds a record to #__action_logs contains (message, date, context, user)
+     * Method is called when the status of the extension update site is changed
+     *
+     * @param   Model\BeforeChangeStateEvent $event  The event instance.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onUpdateSiteChangeState(Model\BeforeChangeStateEvent $event): void
+    {
+        $context = $event->getContext();
+        $pks     = $event->getPks();
+        $value   = $event->getValue();
+        $option  = $this->getApplication()->getInput()->getCmd('option');
+
+        if (!$this->checkLoggable($option)) {
+            return;
+        }
+
+        $params = $this->getActionLogParams($context);
+
+        // Not found a valid content type, don't process further
+        if ($params === null) {
+            return;
+        }
+
+        [, $contentType] = explode('.', $params->type_alias);
+
+        switch ($value) {
+            case 0:
+                $messageLanguageKey = $params->text_prefix . '_' . $params->type_title . '_UNPUBLISHED';
+                $defaultLanguageKey = 'PLG_SYSTEM_ACTIONLOGS_EXTENSION_UNPUBLISHED';
+                $action             = 'unpublish';
+                break;
+            case 1:
+                $messageLanguageKey = $params->text_prefix . '_' . $params->type_title . '_PUBLISHED';
+                $defaultLanguageKey = 'PLG_SYSTEM_ACTIONLOGS_EXTENSION_PUBLISHED';
+                $action             = 'publish';
+                break;
+            default:
+                $messageLanguageKey = '';
+                $defaultLanguageKey = '';
+                $action             = '';
+                break;
+        }
+
+        // If the content type doesn't have its own language key, use default language key
+        if (!$this->getApplication()->getLanguage()->hasKey($messageLanguageKey)) {
+            $messageLanguageKey = $defaultLanguageKey;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName([$params->title_holder, $params->id_holder]))
+            ->from($db->quoteName($params->table_name))
+            ->whereIn($db->quoteName($params->id_holder), ArrayHelper::toInteger($pks));
+        $db->setQuery($query);
+
+        try {
+            $items = $db->loadObjectList($params->id_holder);
+        } catch (\RuntimeException) {
+            $items = [];
+        }
+
+        $messages = [];
+
+        foreach ($pks as $pk) {
+            $message = [
+                'action'   => $action,
+                'type'     => $params->text_prefix . '_TYPE_' . $params->type_title,
+                'id'       => $pk,
+                'title'    => $items[$pk]->{$params->title_holder},
+                'itemlink' => ActionlogsHelper::getContentTypeLink($option, $contentType, $pk, $params->id_holder, null),
+            ];
+
+            $messages[] = $message;
+        }
+
+        $this->addLog($messages, $messageLanguageKey, $context);
     }
 }

@@ -11,6 +11,8 @@
 namespace Joomla\Component\Installer\Administrator\Model;
 
 use Joomla\CMS\Event\Extension\AfterUpdateEvent;
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
+use Joomla\CMS\Event\Model\BeforeChangeStateEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
@@ -90,12 +92,21 @@ class UpdatesitesModel extends InstallerModel
         }
 
         // Get a table object for the extension type
-        $table = new UpdateSiteTable($this->getDatabase());
+        $table      = new UpdateSiteTable($this->getDatabase());
+        $context    = $this->option . '.' . $this->name;
+        $dispatcher = $this->getDispatcher();
 
         // Enable the update site in the table and store it in the database
         foreach ($eid as $i => $id) {
             $table->load($id);
             $table->enabled = $value;
+
+            // Trigger the before change state event.
+            $dispatcher->dispatch('onUpdateSiteChangeState', new BeforeChangeStateEvent('onUpdateSiteChangeState', [
+                'context' => $context,
+                'subject' => $eid,
+                'value'   => $value,
+            ]));
 
             if (!$table->store()) {
                 $this->setError($table->getError());
@@ -128,8 +139,9 @@ class UpdatesitesModel extends InstallerModel
             $ids = [$ids];
         }
 
-        $db  = $this->getDatabase();
-        $app = Factory::getApplication();
+        $db         = $this->getDatabase();
+        $app        = Factory::getApplication();
+        $dispatcher = $this->getDispatcher();
 
         $count = 0;
 
@@ -186,6 +198,15 @@ class UpdatesitesModel extends InstallerModel
                     ),
                     'error'
                 );
+
+                continue;
+            }
+
+            if (isset($updateSitesNames[$id])) {
+                $dispatcher->dispatch('onUpdateSiteAfterDelete', new AfterDeleteEvent('onUpdateSiteAfterDelete', [
+                    'context' => $this->option . '.' . $this->name,
+                    'subject' => $updateSitesNames[$id],
+                ]));
             }
         }
 
