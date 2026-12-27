@@ -793,7 +793,13 @@ class ArticlesModel extends ListModel
         }
 
         // Load the large columns for the current page only.
-        $this->loadHeavyFields($items);
+        try {
+            $this->loadHeavyFields($items);
+        } catch (\RuntimeException $e) {
+            $this->setError($e->getMessage());
+
+            return false;
+        }
 
         foreach ($items as $item) {
             $item->typeAlias = 'com_content.article';
@@ -816,6 +822,8 @@ class ArticlesModel extends ListModel
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
      */
     protected function loadHeavyFields(array $items)
     {
@@ -828,9 +836,13 @@ class ArticlesModel extends ListModel
         $byId   = [];
 
         foreach ($items as $item) {
-            // Already loaded (getItems() can run several times on the same cached objects).
-            if (!property_exists($item, 'introtext')) {
-                $byId[(int) $item->id] = $item;
+            // getItems() can run several times on the same cached objects: skip an item only when every column is there.
+            foreach ($fields as $field) {
+                if (!property_exists($item, $field)) {
+                    $byId[(int) $item->id][] = $item;
+
+                    break;
+                }
             }
         }
 
@@ -840,22 +852,19 @@ class ArticlesModel extends ListModel
 
         $db = $this->getDatabase();
 
-        try {
-            foreach (array_chunk(array_keys($byId), 200) as $ids) {
-                $query = $db->createQuery()
-                    ->select($db->quoteName(array_merge(['id'], $fields)))
-                    ->from($db->quoteName('#__content'))
-                    ->whereIn($db->quoteName('id'), $ids);
+        foreach (array_chunk(array_keys($byId), 200) as $ids) {
+            $query = $db->createQuery()
+                ->select($db->quoteName(array_merge(['id'], $fields)))
+                ->from($db->quoteName('#__content'))
+                ->whereIn($db->quoteName('id'), $ids);
 
-                foreach ($db->setQuery($query)->loadObjectList() as $row) {
+            foreach ($db->setQuery($query)->loadObjectList() as $row) {
+                foreach ($byId[(int) $row->id] as $item) {
                     foreach ($fields as $field) {
-                        $byId[(int) $row->id]->$field = $row->$field;
+                        $item->$field = $row->$field;
                     }
                 }
             }
-        } catch (\RuntimeException $e) {
-            // Keep the list usable even if this secondary query fails.
-            Factory::getApplication()->enqueueMessage($e->getMessage(), 'warning');
         }
     }
 }

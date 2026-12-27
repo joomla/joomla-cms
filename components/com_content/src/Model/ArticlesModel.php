@@ -15,7 +15,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\Multilanguage;
-use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -210,8 +209,8 @@ class ArticlesModel extends ListModel
                     $db->quoteName('a.title'),
                     $db->quoteName('a.alias'),
                     // Large columns (introtext, fulltext, images, urls, attribs, metadata, metakey, metadesc)
-                    // and readmore (LENGTH(fulltext)) are not selected here: carrying them through the sort
-                    // forces the database to build on-disk temporary tables on large sites.
+                    // are not selected here: carrying them through the sort forces the database to build
+                    // on-disk temporary tables on large sites.
                     // They are loaded for the current page only in getItems() via loadHeavyFields().
                     $db->quoteName('a.checked_out'),
                     $db->quoteName('a.checked_out_time'),
@@ -229,6 +228,7 @@ class ArticlesModel extends ListModel
                     $db->quoteName('a.hits'),
                     $db->quoteName('a.featured'),
                     $db->quoteName('a.language'),
+                    $query->length($db->quoteName('a.fulltext')) . ' AS ' . $db->quoteName('readmore'),
                     $db->quoteName('a.ordering'),
                 ]
             )
@@ -672,7 +672,13 @@ class ArticlesModel extends ListModel
         }
 
         // Load the large columns for the current page only (attribs is needed below).
-        $this->loadHeavyFields($items);
+        try {
+            $this->loadHeavyFields($items);
+        } catch (\RuntimeException $e) {
+            $this->setError($e->getMessage());
+
+            return false;
+        }
 
         $user   = $this->getCurrentUser();
         $userId = $user->id;
@@ -817,7 +823,7 @@ class ArticlesModel extends ListModel
     }
 
     /**
-     * Load introtext, fulltext, images, urls, attribs, metadata, metakey, metadesc and readmore
+     * Load introtext, fulltext, images, urls, attribs, metadata, metakey and metadesc
      * for the given items by primary key (no sort, no temporary table).
      *
      * @param   array  $items  The items of the current page.
@@ -825,6 +831,8 @@ class ArticlesModel extends ListModel
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
      */
     protected function loadHeavyFields(array $items)
     {
@@ -837,9 +845,13 @@ class ArticlesModel extends ListModel
         $byId   = [];
 
         foreach ($items as $item) {
-            // Already loaded (getItems() can run several times on the same cached objects).
-            if (!property_exists($item, 'attribs')) {
-                $byId[(int) $item->id] = $item;
+            // getItems() can run several times on the same cached objects: skip an item only when every column is there.
+            foreach ($fields as $field) {
+                if (!property_exists($item, $field)) {
+                    $byId[(int) $item->id][] = $item;
+
+                    break;
+                }
             }
         }
 
@@ -849,27 +861,19 @@ class ArticlesModel extends ListModel
 
         $db = $this->getDatabase();
 
-        try {
-            foreach (array_chunk(array_keys($byId), 200) as $ids) {
-                $query = $db->createQuery();
-                $query->select($db->quoteName(array_merge(['id'], $fields)))
-                    ->select($query->length($db->quoteName('fulltext')) . ' AS ' . $db->quoteName('readmore'))
-                    ->from($db->quoteName('#__content'))
-                    ->whereIn($db->quoteName('id'), $ids);
+        foreach (array_chunk(array_keys($byId), 200) as $ids) {
+            $query = $db->createQuery()
+                ->select($db->quoteName(array_merge(['id'], $fields)))
+                ->from($db->quoteName('#__content'))
+                ->whereIn($db->quoteName('id'), $ids);
 
-                foreach ($db->setQuery($query)->loadObjectList() as $row) {
-                    $item = $byId[(int) $row->id];
-
+            foreach ($db->setQuery($query)->loadObjectList() as $row) {
+                foreach ($byId[(int) $row->id] as $item) {
                     foreach ($fields as $field) {
                         $item->$field = $row->$field;
                     }
-
-                    $item->readmore = $row->readmore;
                 }
             }
-        } catch (\RuntimeException $e) {
-            // Keep the page usable even if this secondary query fails.
-            Log::add($e->getMessage(), Log::WARNING, 'jerror');
         }
     }
 
