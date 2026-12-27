@@ -282,8 +282,8 @@ if ($this->type == 'font') {
                             $overrideLinkUrl = 'index.php?option=com_templates&view=template&task=template.overrides&folder=' . $module->path
                                 . '&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . '&' . $token;
                             ?>
-                            <a href="<?php echo Route::_($overrideLinkUrl); ?>" aria-label="<?php echo $this->escape(Text::sprintf('COM_TEMPLATES_CREATE_OVERRIDE_FOR', $module->name)); ?>">
-                                <span class="icon-copy" aria-hidden="true"></span>&nbsp;<?php echo $module->name; ?>
+                            <a href="<?php echo Route::_($overrideLinkUrl); ?>">
+                                <span class="icon-copy" aria-hidden="true"></span>&nbsp;<span class="visually-hidden"><?php echo Text::_('COM_TEMPLATES_CREATE_OVERRIDE_FOR'); ?> </span><?php echo $module->name; ?>
                             </a>
                         </li>
                     <?php endforeach; ?>
@@ -307,8 +307,8 @@ if ($this->type == 'font') {
                                         $overrideLinkUrl = 'index.php?option=com_templates&view=template&task=template.overrides&folder=' . $view->path
                                             . '&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . '&' . $token;
                                         ?>
-                                        <a role="treeitem" class="component-file-url" href="<?php echo Route::_($overrideLinkUrl); ?>" aria-label="<?php echo $this->escape(Text::sprintf('COM_TEMPLATES_CREATE_OVERRIDE_FOR', $view->name)); ?>">
-                                            <span class="icon-copy" aria-hidden="true"></span>&nbsp;<?php echo $view->name; ?>
+                                        <a role="treeitem" class="component-file-url" href="<?php echo Route::_($overrideLinkUrl); ?>">
+                                            <span class="icon-copy" aria-hidden="true"></span>&nbsp;<span class="visually-hidden"><?php echo Text::_('COM_TEMPLATES_CREATE_OVERRIDE_FOR'); ?> </span><?php echo $view->name; ?>
                                         </a>
                                     </li>
                                 <?php endforeach; ?>
@@ -335,8 +335,8 @@ if ($this->type == 'font') {
                                         $overrideLinkUrl = 'index.php?option=com_templates&view=template&task=template.overrides&folder=' . $plugin->path
                                             . '&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . '&' . $token;
                                         ?>
-                                        <a role="treeitem" class="plugin-file-url" href="<?php echo Route::_($overrideLinkUrl); ?>" aria-label="<?php echo $this->escape(Text::sprintf('COM_TEMPLATES_CREATE_OVERRIDE_FOR', $plugin->name)); ?>">
-                                            <span class="icon-copy" aria-hidden="true"></span> <?php echo $plugin->name; ?>
+                                        <a role="treeitem" class="plugin-file-url" href="<?php echo Route::_($overrideLinkUrl); ?>">
+                                            <span class="icon-copy" aria-hidden="true"></span> <span class="visually-hidden"><?php echo Text::_('COM_TEMPLATES_CREATE_OVERRIDE_FOR'); ?> </span><?php echo $plugin->name; ?>
                                         </a>
                                     </li>
                                 <?php endforeach; ?>
@@ -363,8 +363,8 @@ if ($this->type == 'font') {
                                         $overrideLinkUrl = 'index.php?option=com_templates&view=template&task=template.overrides&folder=' . $layout->path
                                             . '&id=' . $input->getInt('id') . '&file=' . $this->file . '&' . $token . '&isMedia=' . $input->get('isMedia', 0);
                                         ?>
-                                        <a role="treeitem" href="<?php echo Route::_($overrideLinkUrl); ?>" aria-label="<?php echo $this->escape(Text::sprintf('COM_TEMPLATES_CREATE_OVERRIDE_FOR', $layout->name)); ?>">
-                                            <span class="icon-copy" aria-hidden="true"></span>&nbsp;<?php echo $layout->name; ?>
+                                        <a role="treeitem" href="<?php echo Route::_($overrideLinkUrl); ?>">
+                                            <span class="icon-copy" aria-hidden="true"></span>&nbsp;<span class="visually-hidden"><?php echo Text::_('COM_TEMPLATES_CREATE_OVERRIDE_FOR'); ?> </span><?php echo $layout->name; ?>
                                         </a>
                                     </li>
                                 <?php endforeach; ?>
