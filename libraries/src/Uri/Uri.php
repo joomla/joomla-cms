@@ -262,7 +262,7 @@ class Uri extends \Joomla\Uri\Uri
             empty($host) && str_starts_with($uri->path, 'index.php')
             || !empty($host) && preg_match('#^' . preg_quote(static::base(), '#') . '#', $base)
             || !empty($host) && $host === static::getInstance(static::base())->host && str_contains($uri->path, 'index.php')
-            || !empty($host) && $base === $host && preg_match('#^' . preg_quote($base, '#') . '#', static::base())
+            || !empty($host) && $base === $host && str_starts_with(static::base(), $base . '/')
         ) {
             return true;
         }
