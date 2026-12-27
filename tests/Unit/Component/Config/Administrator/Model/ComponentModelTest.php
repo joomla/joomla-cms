@@ -48,4 +48,17 @@ class ComponentModelTest extends UnitTestCase
 
         $model->save(['id' => 123, 'option' => 'com_content']);
     }
+
+    #[TestDox('Save rejects a record when no authorised component is named')]
+    public function testSaveRejectsMissingOption()
+    {
+        $db = $this->createStub(DatabaseInterface::class);
+
+        $model = new ComponentModel(['dbo' => $db], $this->createStub(MVCFactoryInterface::class));
+        $model->setDispatcher(new Dispatcher());
+
+        $this->expectException(\RuntimeException::class);
+
+        $model->save(['id' => 123]);
+    }
 }

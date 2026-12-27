@@ -66,7 +66,7 @@ class ComponentController extends FormController
         $this->checkToken();
 
         $data    = $this->input->get('jform', [], 'ARRAY');
-        $option  = $this->input->get('component');
+        $option  = strtolower((string) $this->input->get('component'));
         $user    = $this->app->getIdentity();
         $context = "$this->option.edit.$this->context.$option";
 
@@ -76,13 +76,26 @@ class ComponentController extends FormController
         $form  = $model->getForm();
 
         // Make sure com_joomlaupdate and com_privacy can only be accessed by SuperUser
-        if (\in_array(strtolower($option), ['com_joomlaupdate', 'com_privacy'], true) && !$user->authorise('core.admin')) {
+        if (\in_array($option, ['com_joomlaupdate', 'com_privacy'], true) && !$user->authorise('core.admin')) {
             $this->setRedirect(Route::_('index.php', false), Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return false;
         }
 
         // Check if the user is authorised to do this.
         if (!$user->authorise('core.admin', $option) && !$user->authorise('core.options', $option)) {
             $this->setRedirect(Route::_('index.php', false), Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return false;
+        }
+
+        // The authorised component must have an extension record to save to.
+        $component = ExtensionHelper::getExtensionRecord($option, 'component');
+
+        if ($component === null) {
+            $this->setRedirect(Route::_('index.php', false), Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return false;
         }
 
         // Remove the permissions rules data if user isn't allowed to edit them.
@@ -119,7 +132,7 @@ class ComponentController extends FormController
         // Attempt to save the configuration.
         $data = [
             'params' => $return,
-            'id'     => ExtensionHelper::getExtensionRecord($option, 'component')->extension_id,
+            'id'     => $component->extension_id,
             'option' => $option,
         ];
 

@@ -115,7 +115,7 @@ class ComponentController extends ApiController
             throw new NotAllowed('JLIB_APPLICATION_ERROR_CREATE_RECORD_NOT_PERMITTED', 403);
         }
 
-        $option = $this->input->get('component_name');
+        $option = strtolower((string) $this->input->get('component_name'));
 
         // @todo: Not the cleanest thing ever but it works...
         Form::addFormPath(JPATH_ADMINISTRATOR . '/components/' . $option);
@@ -147,10 +147,17 @@ class ComponentController extends ApiController
             throw new InvalidParameterException(implode("\n", $messages));
         }
 
+        // The authorised component must have an extension record to save to.
+        $component = ExtensionHelper::getExtensionRecord($option, 'component');
+
+        if ($component === null) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SERVER'), 500);
+        }
+
         // Attempt to save the configuration.
         $data = [
             'params' => $validData,
-            'id'     => ExtensionHelper::getExtensionRecord($option, 'component')->extension_id,
+            'id'     => $component->extension_id,
             'option' => $option,
         ];
 

@@ -156,6 +156,11 @@ class ComponentModel extends FormModel
      */
     public function save($data)
     {
+        // The component that was authorised must be named, so the record can be checked against it.
+        if (empty($data['option'])) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_NOT_PERMITTED'));
+        }
+
         $table      = new Extension($this->getDatabase());
         $context    = $this->option . '.' . $this->name;
         $dispatcher = $this->getDispatcher();
@@ -211,7 +216,7 @@ class ComponentModel extends FormModel
         }
 
         // The record being saved must be the component that was authorised.
-        if (isset($data['option']) && ($table->type !== 'component' || $table->element !== $data['option'])) {
+        if ($table->type !== 'component' || strtolower((string) $table->element) !== strtolower((string) $data['option'])) {
             throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_NOT_PERMITTED'));
         }
 
