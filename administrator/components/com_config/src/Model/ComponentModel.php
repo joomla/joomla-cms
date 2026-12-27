@@ -202,7 +202,7 @@ class ComponentModel extends FormModel
             }
 
             // We don't need this anymore
-            unset($data['option'], $data['params']['rules']);
+            unset($data['params']['rules']);
         }
 
         // Load the previous Data
@@ -210,7 +210,12 @@ class ComponentModel extends FormModel
             throw new \RuntimeException($table->getError());
         }
 
-        unset($data['id']);
+        // The record being saved must be the component that was authorised.
+        if (isset($data['option']) && ($table->type !== 'component' || $table->element !== $data['option'])) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_NOT_PERMITTED'));
+        }
+
+        unset($data['id'], $data['option']);
 
         // Bind the data.
         if (!$table->bind($data)) {

@@ -11,6 +11,7 @@
 namespace Joomla\Component\Config\Administrator\Controller;
 
 use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Extension\ExtensionHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -65,7 +66,6 @@ class ComponentController extends FormController
         $this->checkToken();
 
         $data    = $this->input->get('jform', [], 'ARRAY');
-        $id      = $this->input->get('id', null, 'INT');
         $option  = $this->input->get('component');
         $user    = $this->app->getIdentity();
         $context = "$this->option.edit.$this->context.$option";
@@ -119,7 +119,7 @@ class ComponentController extends FormController
         // Attempt to save the configuration.
         $data = [
             'params' => $return,
-            'id'     => $id,
+            'id'     => ExtensionHelper::getExtensionRecord($option, 'component')->extension_id,
             'option' => $option,
         ];
 
