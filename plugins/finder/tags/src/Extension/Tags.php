@@ -122,15 +122,8 @@ final class Tags extends Adapter implements SubscriberInterface
         $table   = $event->getItem();
 
         if ($context === 'com_tags.tag') {
-            $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
-        } else {
-            return;
+            $this->remove($table->id);
         }
-
-        // Remove the items.
-        $this->remove($id);
     }
 
     /**

@@ -14,12 +14,14 @@ use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\MVC\Model\State;
 use Joomla\CMS\MVC\View\JsonApiView;
 use Joomla\CMS\Response\JsonResponse;
+use Joomla\CMS\Tag\TaggableTableInterface;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 use Tobscure\JsonApi\Exception\InvalidParameterException;
@@ -552,6 +554,12 @@ class ApiController extends BaseController
 
         if (!isset($validData['tags'])) {
             $validData['tags'] = [];
+
+            // A partial update that does not name the tags keeps the ones the record has
+            if ($this->input->getMethod() === 'PATCH' && $recordKey && $table instanceof TaggableTableInterface) {
+                $storedTags        = (new TagsHelper())->getTagIds($recordKey, $table->getTypeAlias());
+                $validData['tags'] = $storedTags ? explode(',', $storedTags) : [];
+            }
         }
 
         // Attempt to save the data.

@@ -66,4 +66,25 @@ describe('Test that users access levels API endpoint', () => {
       });
     });
   });
+
+  it('can patch a users access level with rules as an array', () => {
+    cy.api_post('/users/levels', {
+      id: '0',
+      title: 'automated test level array rules',
+      rules: [1, 2],
+    }).then((createResponse) => {
+      const createdId = createResponse.body.data.id;
+      cy.api_patch(`/users/levels/${createdId}`, {
+        title: 'updated automated test level array rules',
+        rules: [1],
+      }).then((patchResponse) => {
+        expect(patchResponse.status).to.eq(200);
+        cy.wrap(patchResponse).its('body').its('data').its('attributes').its('rules')
+          .then((rules) => {
+            const nums = (typeof rules === 'string' ? JSON.parse(rules) : rules).map(Number);
+            expect(nums).to.deep.equal([1]);
+          });
+      }).then(() => cy.api_delete(`/users/levels/${createdId}`));
+    });
+  });
 });

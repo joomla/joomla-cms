@@ -144,15 +144,8 @@ final class Contacts extends Adapter implements SubscriberInterface
         $table   = $event->getItem();
 
         if ($context === 'com_contact.contact') {
-            $id = $table->id;
-        } elseif ($context === 'com_finder.index') {
-            $id = $table->link_id;
-        } else {
-            return;
+            $this->remove($table->id);
         }
-
-        // Remove the items.
-        $this->remove($id);
     }
 
     /**
