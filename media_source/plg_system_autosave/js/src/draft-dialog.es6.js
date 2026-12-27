@@ -58,9 +58,8 @@ export const errorMessage = (code, fallback = 'TRANSPORT') => Joomla.Text._(`PLG
 /**
  * Show the drafts in a dialog that works like the Versions dialog: a toolbar above a list with checkboxes.
  *
- * As in Versions, the toolbar buttons are enabled once an entry is selected, Compare compares two selected entries,
- * and Restore needs one. Often there is only one draft, so Compare compares a single selected draft with the form, as
- * the date of a draft does. Discard takes one or more drafts.
+ * Compare requires two selected entries: the current form and a draft, or two drafts.
+ * Restore needs one draft. Discard takes one or more drafts.
  *
  * @param {Object}        options
  * @param {HTMLElement}   options.ui        The draft controls with the templates.
@@ -117,6 +116,7 @@ export function openDrafts({
   const rows = find('[data-draft-rows]');
   const messages = find('[data-draft-dialog-messages]');
   const checkAll = form.elements['checkall-toggle'];
+  const currentForm = form.elements['current[]'];
   const { stub } = form.dataset;
   let remaining = [...entries];
   let busy = false;
@@ -124,10 +124,19 @@ export function openDrafts({
 
   const checked = () => Array.from(rows.querySelectorAll('[data-draft-select]:checked')).map((box) => box.value);
 
+  // After the toolbar handles the selection, leave only Compare enabled for the current form alone.
+  form.addEventListener('change', ({ target }) => {
+    if (target === form.boxchecked && currentForm.checked && Number(target.value) === 1) {
+      listToolbar.querySelectorAll('[data-draft-action="restore"], [data-draft-action="discard"]').forEach((button) => {
+        button.closest('joomla-toolbar-button').setDisabled(true);
+      });
+    }
+  });
+
   // Count the selection in boxchecked, as Joomla.isChecked() does, so the toolbar buttons follow it.
   const sync = () => {
-    const total = rows.querySelectorAll('[data-draft-select]').length;
-    const count = checked().length;
+    const total = form.querySelectorAll('.js-grid-item-is-checked').length;
+    const count = form.querySelectorAll('.js-grid-item-is-checked:checked').length;
 
     form.boxchecked.value = count;
     form.boxchecked.dispatchEvent(new CustomEvent('change', { bubbles: true, cancelable: true }));
@@ -143,7 +152,8 @@ export function openDrafts({
       const label = row.querySelector('[data-draft-select-label]');
 
       row.className = `row${index % 2}`;
-      box.id = `${stub}${index}`;
+      // The current form uses checkbox 0.
+      box.id = `${stub}${index + 1}`;
       box.value = entry.id;
       box.checked = selected.includes(entry.id);
       label.htmlFor = box.id;
@@ -157,10 +167,9 @@ export function openDrafts({
           time.textContent = text;
         });
 
-      row.querySelector('[data-draft-action="compare"]').dataset.draftId = entry.id;
-
       return row;
     }));
+    currentForm.closest('tr').className = `row${remaining.length % 2}`;
     sync();
 
     // Let the list view script handle the new checkboxes, as it does for content added to a page.
@@ -174,12 +183,18 @@ export function openDrafts({
     Joomla.renderMessages({ [type]: [text] }, messages);
   };
 
-  const notify = (type, key) => {
-    const text = key ? Joomla.Text._(key) : '';
+  const notify = (type, key, removed = 0) => {
+    const text = Joomla.Text._(key);
 
-    if (text) {
-      show(type, text);
+    // The current form alone has nothing to review. Report the last removal on the page.
+    if (removed && (removed === remaining.length || closed)) {
+      if (!closed) dialog.close();
+      Joomla.renderMessages({ [type]: [text] }, undefined, true);
+
+      return;
     }
+
+    show(type, text);
   };
 
   const showList = () => {
@@ -227,11 +242,13 @@ export function openDrafts({
     remaining = remaining.filter((entry) => !ids.includes(entry.id));
     onChange(remaining);
 
+    if (!remaining.length || closed) return;
+
     if (shown && shown.ids.some((id) => ids.includes(id))) {
       showList();
     }
 
-    fill(checked().filter((id) => !ids.includes(id)));
+    fill(checked());
   };
 
   const run = async (button) => {
@@ -243,30 +260,22 @@ export function openDrafts({
       return;
     }
 
-    // The date of a draft compares it with the form. A comparison restores the draft that it compares with the form.
-    let ids = shown ? shown.ids : checked();
-
-    if (button.dataset.draftId) {
-      ids = [button.dataset.draftId];
-    }
-
-    // The selected drafts, newest first as listed.
-    const drafts = remaining.filter((entry) => ids.includes(entry.id)).map((entry) => entry.id);
+    // Restore from the comparison uses the displayed draft, independently of the list selection.
+    const drafts = shown ? shown.ids : checked();
 
     Joomla.removeMessages(messages);
+
+    if (action === 'compare' && drafts.length + Number(currentForm.checked) !== 2) {
+      notify('error', 'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_TWO');
+
+      return;
+    }
 
     if (!drafts.length) {
       return;
     }
 
-    // A single draft is compared with the form, two drafts with each other.
-    if (action === 'compare' && drafts.length > 2) {
-      notify('error', 'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_ONE_OR_TWO');
-
-      return;
-    }
-
-    if (action === 'restore' && drafts.length !== 1) {
+    if (action === 'restore' && (drafts.length !== 1 || (!shown && currentForm.checked))) {
       notify('error', 'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_ONE');
 
       return;
@@ -282,7 +291,7 @@ export function openDrafts({
     try {
       if (action === 'compare') {
         // Two drafts are compared the older on the left, as Versions shows the older version first.
-        const body = drafts.length === 1
+        const body = currentForm.checked
           ? await actions.compare(drafts[0])
           : await actions.compareDrafts(drafts[1], drafts[0]);
 
@@ -305,20 +314,14 @@ export function openDrafts({
           return actions.discard(id);
         }).then(() => gone.push(id)), Promise.resolve());
 
-        if (remaining.length > gone.length) {
-          notify('message', 'PLG_SYSTEM_AUTOSAVE_DISCARDED');
-        } else {
-          // Nothing is left to show: close the dialog and confirm on the page, as Joomla confirms a delete.
-          dialog.close();
-          Joomla.renderMessages({ message: [Joomla.Text._('PLG_SYSTEM_AUTOSAVE_DISCARDED')] }, undefined, true);
-        }
+        notify('message', 'PLG_SYSTEM_AUTOSAVE_DISCARDED', gone.length);
       }
     } catch (error) {
       if (error.name !== 'AbortError' && !closed) {
         if (error.code === 'draft_not_found' || error.code === 'draft_expired') {
           // A comparison of two drafts names the draft that failed.
           gone.push(error.draftId ?? current);
-          notify('warning', 'PLG_SYSTEM_AUTOSAVE_DIALOG_UNAVAILABLE');
+          notify('warning', 'PLG_SYSTEM_AUTOSAVE_DIALOG_UNAVAILABLE', gone.length);
         } else if (error.code === 'draft_changed') {
           // The draft was autosaved again since it was listed, e.g. in a form that is still open in another tab: it is
           // offered again on the page, as it is now.
@@ -352,9 +355,7 @@ export function openDrafts({
   // The list is a form only for the list scripts; it is never submitted.
   form.addEventListener('submit', (event) => event.preventDefault());
 
-  // The newest draft of this form is usually the one wanted, so it is selected. The list is on the page
-  // now, so its toolbar buttons and the list view script follow the selection.
-  fill(remaining.length ? [remaining[0].id] : []);
+  fill([]);
 
   return dialog;
 }

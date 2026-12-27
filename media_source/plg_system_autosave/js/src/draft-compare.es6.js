@@ -153,13 +153,11 @@ const difference = (document, before, after) => {
       const change = document.createElement('span');
 
       element = document.createElement(part.added ? 'ins' : 'del');
-      element.style.backgroundColor = part.added ? '#a6f3a6' : '#f8cbcb';
       change.className = 'visually-hidden';
       change.textContent = `${Joomla.Text._(part.added ? 'PLG_SYSTEM_AUTOSAVE_COMPARE_ADDED' : 'PLG_SYSTEM_AUTOSAVE_COMPARE_REMOVED')} `;
       element.append(change);
     }
 
-    element.style.borderRadius = '.2rem';
     element.append(document.createTextNode(part.value));
     fragment.append(element);
   });
@@ -184,6 +182,7 @@ const table = (document, caption, columns, rows) => {
   const headings = document.createElement('tr');
   const body = document.createElement('tbody');
 
+  element.id = 'diff';
   element.className = 'table';
   title.className = 'visually-hidden';
   title.textContent = caption;
@@ -227,6 +226,7 @@ const row = (document, heading, cells) => {
     cell.append(content);
     element.append(cell);
   });
+  element.lastElementChild.className = 'diff';
 
   return element;
 };

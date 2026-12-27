@@ -21,8 +21,9 @@ $alertId = DraftView::CONTROLS_ID . '-alert-message';
 $escape = static fn (string $key): string => htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
 
 // The list of the dialog is its own form, so its checkboxes and toolbar buttons never refer to the edit form.
-$listId = DraftView::CONTROLS_ID . '-list';
-$stub   = DraftView::CONTROLS_ID . '-cb';
+$listId      = DraftView::CONTROLS_ID . '-list';
+$stub        = DraftView::CONTROLS_ID . '-cb';
+$currentForm = Text::_('PLG_SYSTEM_AUTOSAVE_COMPARE_CURRENT');
 
 // The toolbars are built as the Versions dialog builds its toolbar; the list buttons wait for a selection.
 $toolbars    = Factory::getContainer()->get(ToolbarFactoryInterface::class);
@@ -112,6 +113,18 @@ $detailToolbar->basicButton('draft-restore-shown', 'PLG_SYSTEM_AUTOSAVE_ACTION_R
                             </tr>
                         </thead>
                         <tbody data-draft-rows></tbody>
+                        <tbody>
+                            <tr>
+                                <td class="text-center">
+                                    <?php echo HTMLHelper::_('grid.id', 0, 0, false, 'current', $stub, $currentForm, $listId); ?>
+                                </td>
+                                <th scope="row">
+                                    <?php echo $currentForm; ?>
+                                    <span class="icon-star" aria-hidden="true"></span>
+                                </th>
+                                <td>&mdash;</td>
+                            </tr>
+                        </tbody>
                     </table>
                     <input type="hidden" name="boxchecked" value="0">
                 </form>
@@ -133,9 +146,7 @@ $detailToolbar->basicButton('draft-restore-shown', 'PLG_SYSTEM_AUTOSAVE_ACTION_R
                 <label data-draft-select-label><span class="visually-hidden"></span></label><input class="form-check-input js-grid-item-is-checked" autocomplete="off" type="checkbox" name="cid[]"
                     data-item-form-id="<?php echo $listId; ?>" data-draft-select>
             </td>
-            <th scope="row">
-                <button type="button" class="btn btn-link p-0 align-baseline text-decoration-underline" data-draft-action="compare"><time data-draft-updated></time></button>
-            </th>
+            <th scope="row"><time data-draft-updated></time></th>
             <td><time data-draft-expires></time></td>
         </tr>
     </template>

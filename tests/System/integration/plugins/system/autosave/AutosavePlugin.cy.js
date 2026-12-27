@@ -68,7 +68,11 @@ describe('Test that the autosave system plugin', () => {
       cy.get('#system-message-container [data-draft-alert]').should('be.visible');
       cy.get('#jform_metadesc').should('have.value', '');
       cy.get('[data-draft-alert] [data-draft-action="review"]').click();
-      // The newest draft is selected, and Compare compares a single draft with the form: only the changed fields.
+      // Compare requires two visible entries, even when there is only one draft.
+      cy.get('joomla-dialog [data-draft-select]').should('not.be.checked').check();
+      cy.get('joomla-dialog [data-draft-list-toolbar] [data-draft-action="compare"]').click();
+      cy.get('joomla-dialog [data-draft-dialog-messages]').should('contain.text', 'Please select two entries.');
+      cy.get('joomla-dialog [data-draft-list] tbody tr').last().find('input[name="current[]"]').check();
       cy.get('joomla-dialog [data-draft-list-toolbar] [data-draft-action="compare"]').click();
       cy.get('joomla-dialog [data-draft-detail] table').should('contain.text', 'Unsaved meta description')
         .and('not.contain.text', 'Autosave fixture');
@@ -141,6 +145,7 @@ describe('Test that the autosave system plugin', () => {
       cy.get('[data-draft-alert]').should('have.attr', 'type', 'warning')
         .find('[data-draft-alert-message="conflict"]').should('be.visible');
       cy.get('[data-draft-alert] [data-draft-action="review"]').click();
+      cy.get('joomla-dialog [data-draft-list] input[name="checkall-toggle"]').check();
       cy.get('joomla-dialog [data-draft-list-toolbar] [data-draft-action="compare"]').click();
       cy.get('joomla-dialog [data-draft-detail] table').should('contain.text', 'Meta description of another tab')
         .and('not.contain.text', 'Recovered autosave title');
@@ -166,8 +171,8 @@ describe('Test that the autosave system plugin', () => {
     cy.visit('/administrator/index.php?option=com_content&task=article.add');
     rememberDraft();
     cy.wait('@detectDraft').its('response.body.data.candidates.0.draft_id').then((id) => expect(id).to.equal(draftIds[0]));
-    // The newest draft is selected, and restored into the new form.
     cy.get('[data-draft-alert] [data-draft-action="review"]').click();
+    cy.get('joomla-dialog [data-draft-select]').first().check();
     cy.get('joomla-dialog [data-draft-list-toolbar] [data-draft-action="restore"]').click();
     cy.get('#jform_metadesc').should('have.value', 'Unsaved new article');
     rememberDraft();
@@ -288,6 +293,7 @@ describe('Test that the autosave system plugin', () => {
       rememberDraft();
       cy.wait('@detectDraft').its('response.body.data.candidates').should('have.length', 1);
       cy.get('[data-draft-alert] [data-draft-action="review"]').click();
+      cy.get('joomla-dialog [data-draft-select]').check();
       cy.get('joomla-dialog [data-draft-list-toolbar] [data-draft-action="restore"]').click();
       cy.get('#jform_params_host').should('have.value', 'directory.example.org');
       // A draft has no passwords, so the restored form keeps the password that the form showed, and Save keeps it.

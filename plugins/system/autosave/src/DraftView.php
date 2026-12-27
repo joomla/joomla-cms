@@ -72,7 +72,7 @@ final class DraftView
         'PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE',
         'PLG_SYSTEM_AUTOSAVE_COMPARE_TITLE_DRAFTS',
         'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_ONE',
-        'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_ONE_OR_TWO',
+        'PLG_SYSTEM_AUTOSAVE_DIALOG_SELECT_TWO',
         'PLG_SYSTEM_AUTOSAVE_DIALOG_TITLE',
         'PLG_SYSTEM_AUTOSAVE_DIALOG_UNAVAILABLE',
         'PLG_SYSTEM_AUTOSAVE_DISCARD_CONFIRM_ALL',
@@ -133,6 +133,8 @@ final class DraftView
     ): void {
         $assets = $document->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('plg_system_autosave');
+        $assets->getRegistry()->addExtensionRegistryFile('com_contenthistory');
+        $assets->useStyle('com_contenthistory.admin-compare-compare');
         $assets->useScript('plg_system_autosave.draft-form');
 
         foreach (self::SCRIPT_STRINGS as $key) {
