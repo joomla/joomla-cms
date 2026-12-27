@@ -255,8 +255,10 @@ class StagesModel extends ListModel
                     ->update($db->quoteName('#__workflow_stages'))
                     ->set($db->quoteName('position') . ' = :position')
                     ->where($db->quoteName('id') . ' = :id')
+                    ->where($db->quoteName('workflow_id') . ' = :workflowId')
                     ->bind(':position', $point, ParameterType::STRING)
-                    ->bind(':id', $id, ParameterType::INTEGER);
+                    ->bind(':id', $id, ParameterType::INTEGER)
+                    ->bind(':workflowId', (int) $workflowId, ParameterType::INTEGER);
                 $db->setQuery($query);
                 $db->execute();
             }

@@ -105,7 +105,18 @@ class TransitionController extends FormController
      */
     protected function allowAdd($data = [])
     {
-        return $this->app->getIdentity()->authorise('core.create', $this->extension . '.workflow.' . (int) $this->workflowId);
+        // Authorise against the extension the target workflow belongs to, not
+        // the extension in the request URL: a mismatched extension builds a
+        // non-existent asset name, which falls back to that component.
+        $workflow = $this->getModel('Workflow')->getItem((int) $this->workflowId);
+
+        if (empty($workflow->id) || empty($workflow->extension)) {
+            return false;
+        }
+
+        $parts = explode('.', (string) $workflow->extension);
+
+        return $this->app->getIdentity()->authorise('core.create', array_shift($parts) . '.workflow.' . (int) $workflow->id);
     }
 
     /**
@@ -131,13 +142,22 @@ class TransitionController extends FormController
             return false;
         }
 
+        $workflow = $this->getModel('Workflow')->getItem((int) $item->workflow_id);
+
+        if (empty($workflow->id) || empty($workflow->extension)) {
+            return false;
+        }
+
+        $parts     = explode('.', (string) $workflow->extension);
+        $extension = array_shift($parts);
+
         // Check "edit" permission on record asset (explicit or inherited)
-        if ($user->authorise('core.edit', $this->extension . '.transition.' . $recordId)) {
+        if ($user->authorise('core.edit', $extension . '.transition.' . $recordId)) {
             return true;
         }
 
         // Check "edit own" permission on record asset (explicit or inherited)
-        if ($user->authorise('core.edit.own', $this->extension . '.transition.' . $recordId)) {
+        if ($user->authorise('core.edit.own', $extension . '.transition.' . $recordId)) {
             return !empty($item) && $item->created_by == $user->id;
         }
 

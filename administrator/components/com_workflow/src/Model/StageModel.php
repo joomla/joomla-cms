@@ -186,8 +186,21 @@ class StageModel extends AdminModel
             return $assetName !== '' && $user->authorise('core.edit.state', $assetName);
         }
 
-        // Default to component settings if workflow isn't known.
-        return $user->authorise('core.edit.state', $extension);
+        // For a new stage, use the extension of the workflow it will belong
+        // to when that workflow is known.
+        if (!empty($record->workflow_id)) {
+            $workflow = $this->getTable('Workflow', 'Administrator');
+
+            if ($workflow->load((int) $record->workflow_id) && !empty($workflow->extension)) {
+                $parts = explode('.', (string) $workflow->extension);
+
+                return $user->authorise('core.edit.state', array_shift($parts));
+            }
+        }
+
+        $parts = explode('.', (string) $extension);
+
+        return $user->authorise('core.edit.state', array_shift($parts));
     }
 
     /**
@@ -373,9 +386,35 @@ class StageModel extends AdminModel
      */
     protected function preprocessForm(Form $form, $data, $group = 'content')
     {
-        $extension = Factory::getApplication()->getInput()->get('extension', '');
+        // The rules belong to the extension of the workflow this record
+        // belongs to, not the extension in the request URL.
+        $workflowId = \is_array($data) ? (int) ($data['workflow_id'] ?? 0) : (int) ($data->workflow_id ?? 0);
 
-        $parts = explode('.', $extension);
+        if (!$workflowId) {
+            $id    = \is_array($data) ? (int) ($data['id'] ?? 0) : (int) ($data->id ?? 0);
+            $table = $this->getTable();
+
+            if ($id && $table->load($id)) {
+                $workflowId = (int) $table->workflow_id;
+            }
+        }
+
+        if (!$workflowId) {
+            $workflowId = Factory::getApplication()->getInput()->getInt('workflow_id');
+        }
+
+        $extension = '';
+        $workflow  = $this->getTable('Workflow', 'Administrator');
+
+        if ($workflowId && $workflow->load($workflowId)) {
+            $extension = $workflow->extension;
+        }
+
+        if (empty($extension)) {
+            $extension = Factory::getApplication()->getInput()->get('extension', '');
+        }
+
+        $parts = explode('.', (string) $extension);
 
         $extension = array_shift($parts);
 

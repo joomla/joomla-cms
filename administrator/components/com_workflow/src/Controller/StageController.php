@@ -105,7 +105,18 @@ class StageController extends FormController
      */
     protected function allowAdd($data = [])
     {
-        return $this->app->getIdentity()->authorise('core.create', $this->extension . '.workflow.' . (int) $this->workflowId);
+        // Authorise against the extension the target workflow belongs to, not
+        // the extension in the request URL: a mismatched extension builds a
+        // non-existent asset name, which falls back to that component.
+        $workflow = $this->getModel('Workflow')->getItem((int) $this->workflowId);
+
+        if (empty($workflow->id) || empty($workflow->extension)) {
+            return false;
+        }
+
+        $parts = explode('.', (string) $workflow->extension);
+
+        return $this->app->getIdentity()->authorise('core.create', array_shift($parts) . '.workflow.' . (int) $workflow->id);
     }
 
     /**
@@ -129,13 +140,22 @@ class StageController extends FormController
             return false;
         }
 
+        $workflow = $this->getModel('Workflow')->getItem((int) $record->workflow_id);
+
+        if (empty($workflow->id) || empty($workflow->extension)) {
+            return false;
+        }
+
+        $parts     = explode('.', (string) $workflow->extension);
+        $extension = array_shift($parts);
+
         // Check "edit" permission on record asset (explicit or inherited)
-        if ($user->authorise('core.edit', $this->extension . '.stage.' . $recordId)) {
+        if ($user->authorise('core.edit', $extension . '.stage.' . $recordId)) {
             return true;
         }
 
         // Check "edit own" permission on record asset (explicit or inherited)
-        if ($user->authorise('core.edit.own', $this->extension . '.stage.' . $recordId)) {
+        if ($user->authorise('core.edit.own', $extension . '.stage.' . $recordId)) {
             return !empty($record) && $record->created_by == $user->id;
         }
 

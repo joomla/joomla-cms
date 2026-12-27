@@ -212,14 +212,25 @@ class StagesController extends AdminController
                 throw new \RuntimeException(Text::_('JINVALID_TOKEN'));
             }
 
-            // Check if the user has permission to publish items
-            if (!$this->app->getIdentity()->authorise('core.edit.state', $this->extension . '.workflow.' . $this->workflowId)) {
+            // Authorise against the extension the workflow belongs to, not
+            // the extension in the request URL, and only ever update stages
+            // of the authorised workflow.
+            $workflow = $this->getModel('Workflow')->getItem((int) $this->workflowId);
+
+            if (empty($workflow->id) || empty($workflow->extension)) {
+                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
+            }
+
+            $parts     = explode('.', (string) $workflow->extension);
+            $extension = array_shift($parts);
+
+            if (!$this->app->getIdentity()->authorise('core.edit.state', $extension . '.workflow.' . (int) $workflow->id)) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
             }
 
             $app        = $this->app;
             $input      = $app->getInput();
-            $workflowId = $input->getInt('id');
+            $workflowId = (int) $workflow->id;
             $positions  = $input->get('positions', [], 'array');
             $model      = $this->getModel('Stages', 'Administrator');
 

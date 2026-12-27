@@ -77,6 +77,15 @@ class GraphController extends AdminController
      */
     protected $transitions;
 
+    /**
+     * Component of the workflow being acted on, taken from the workflow
+     * record itself rather than the request.
+     *
+     * @var    string
+     * @since  6.2.1
+     */
+    protected $workflowExtension;
+
 
     public function __construct($config = [], ?MVCFactoryInterface $factory = null, $app = null, $input = null)
     {
@@ -148,11 +157,11 @@ class GraphController extends AdminController
             $user = $this->app->getIdentity();
 
             // Check permissions
-            if (!$user->authorise('core.edit', $this->extension . '.workflow.' . $id) && !$this->hasAnyTransitionPermission($id)) {
+            if (!$user->authorise('core.edit', $this->getWorkflowExtension() . '.workflow.' . $id) && !$this->hasAnyTransitionPermission($id)) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
             }
 
-            $canDo        = ContentHelper::getActions($this->extension, 'workflow', $workflow->id);
+            $canDo        = ContentHelper::getActions($this->getWorkflowExtension(), 'workflow', $workflow->id);
             $canCreate    = $canDo->get('core.create');
 
             $response = [
@@ -196,7 +205,7 @@ class GraphController extends AdminController
 
             $user     = $this->app->getIdentity();
 
-            if (!$user->authorise('core.edit', $this->extension . '.workflow.' . $workflowId) && !$this->hasAnyTransitionPermission($workflowId)) {
+            if (!$user->authorise('core.edit', $this->getWorkflowExtension() . '.workflow.' . $workflowId) && !$this->hasAnyTransitionPermission($workflowId)) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
             }
 
@@ -211,7 +220,7 @@ class GraphController extends AdminController
             }
 
             $response        = [];
-            $canEditWorkflow = $user->authorise('core.edit', $this->extension . '.workflow.' . $workflowId);
+            $canEditWorkflow = $user->authorise('core.edit', $this->getWorkflowExtension() . '.workflow.' . $workflowId);
 
             $allowedStageIds = [];
 
@@ -220,9 +229,9 @@ class GraphController extends AdminController
 
                 foreach ($transitions as $transition) {
                     if (
-                        $user->authorise('core.execute.transition', $this->extension . '.transition.' . (int) $transition->id)
-                        || $user->authorise('core.edit', $this->extension . '.transition.' . (int) $transition->id)
-                        || $user->authorise('core.delete', $this->extension . '.transition.' . (int) $transition->id)
+                        $user->authorise('core.execute.transition', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id)
+                        || $user->authorise('core.edit', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id)
+                        || $user->authorise('core.delete', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id)
                     ) {
                         if ((int) $transition->from_stage_id !== -1) {
                             $allowedStageIds[] = (int) $transition->from_stage_id;
@@ -234,8 +243,8 @@ class GraphController extends AdminController
             }
 
             foreach ($stages as $stage) {
-                $canEdit    = $user->authorise('core.edit', $this->extension . '.stage.' . $stage->id);
-                $canDelete  = $user->authorise('core.delete', $this->extension . '.stage.' . $stage->id);
+                $canEdit    = $user->authorise('core.edit', $this->getWorkflowExtension() . '.stage.' . $stage->id);
+                $canDelete  = $user->authorise('core.delete', $this->getWorkflowExtension() . '.stage.' . $stage->id);
 
                 if (!$canEditWorkflow && !$canEdit && !$canDelete && !\in_array((int) $stage->id, $allowedStageIds)) {
                     continue;
@@ -289,7 +298,7 @@ class GraphController extends AdminController
             $user        = $this->app->getIdentity();
 
             if (
-                !$user->authorise('core.edit', $this->extension . '.workflow.' . $workflowId)
+                !$user->authorise('core.edit', $this->getWorkflowExtension() . '.workflow.' . $workflowId)
                 && !$this->hasAnyTransitionPermission($workflowId)
             ) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
@@ -299,11 +308,11 @@ class GraphController extends AdminController
 
             $response    = [];
 
-            $canEditWorkflow = $user->authorise('core.edit', $this->extension . '.workflow.' . $workflowId);
+            $canEditWorkflow = $user->authorise('core.edit', $this->getWorkflowExtension() . '.workflow.' . $workflowId);
             foreach ($transitions as $transition) {
-                $canEdit   = $user->authorise('core.edit', $this->extension . '.transition.' . (int) $transition->id);
-                $canDelete = $user->authorise('core.delete', $this->extension . '.transition.' . (int) $transition->id);
-                $canRun    = $user->authorise('core.execute.transition', $this->extension . '.transition.' . (int) $transition->id);
+                $canEdit   = $user->authorise('core.edit', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id);
+                $canDelete = $user->authorise('core.delete', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id);
+                $canRun    = $user->authorise('core.execute.transition', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id);
 
                 if (!$canEditWorkflow && !$canEdit && !$canDelete && !$canRun) {
                     continue;
@@ -346,7 +355,7 @@ class GraphController extends AdminController
             }
 
             // Check if the user has permission to publish items
-            if (!$this->app->getIdentity()->authorise('core.edit.state', $this->extension . '.workflow.' . $this->workflowId)) {
+            if (!$this->app->getIdentity()->authorise('core.edit.state', $this->getWorkflowExtension() . '.workflow.' . $this->workflowId)) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
             }
 
@@ -485,6 +494,33 @@ class GraphController extends AdminController
     }
 
     /**
+     * Get the component the workflow belongs to, from the workflow record.
+     *
+     * Permission checks must use this, not the extension in the request URL:
+     * a mismatched request extension builds a non-existent asset name, which
+     * falls back to that component's permissions.
+     *
+     * @return  string  The component name, or an empty string if the workflow does not exist.
+     *
+     * @since   6.2.1
+     */
+    protected function getWorkflowExtension(): string
+    {
+        if ($this->workflowExtension === null) {
+            $workflow = $this->getModel('Workflow')->getItem((int) $this->workflowId);
+
+            if (empty($workflow->id) || empty($workflow->extension)) {
+                $this->workflowExtension = '';
+            } else {
+                $parts                   = explode('.', (string) $workflow->extension);
+                $this->workflowExtension = (string) array_shift($parts);
+            }
+        }
+
+        return $this->workflowExtension;
+    }
+
+    /**
      * Check if the user has permission to at least one transition in the workflow.
      *
      * @param   integer  $workflowId  The workflow id
@@ -500,9 +536,9 @@ class GraphController extends AdminController
 
         foreach ($transitions as $transition) {
             if (
-                $user->authorise('core.execute.transition', $this->extension . '.transition.' . (int) $transition->id)
-                || $user->authorise('core.edit', $this->extension . '.transition.' . (int) $transition->id)
-                || $user->authorise('core.delete', $this->extension . '.transition.' . (int) $transition->id)
+                $user->authorise('core.execute.transition', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id)
+                || $user->authorise('core.edit', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id)
+                || $user->authorise('core.delete', $this->getWorkflowExtension() . '.transition.' . (int) $transition->id)
             ) {
                 return true;
             }

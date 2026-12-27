@@ -89,7 +89,12 @@ class WorkflowController extends FormController
      */
     protected function allowAdd($data = [])
     {
-        return $this->app->getIdentity()->authorise('core.create', $this->extension);
+        // The new workflow is stored for the extension in the submitted data, so
+        // authorise against that extension, not the one in the request URL.
+        $extension = !empty($data['extension']) ? $data['extension'] : $this->extension;
+        $parts     = explode('.', (string) $extension);
+
+        return $this->app->getIdentity()->authorise('core.create', array_shift($parts));
     }
 
     /**
@@ -113,13 +118,23 @@ class WorkflowController extends FormController
             return false;
         }
 
+        // Authorise against the extension the workflow belongs to. Using the
+        // request extension would build a non-existent asset name, which falls
+        // back to that component's permissions.
+        $parts     = explode('.', (string) $record->extension);
+        $extension = array_shift($parts);
+
+        if (empty($extension)) {
+            return false;
+        }
+
         // Check "edit" permission on record asset (explicit or inherited)
-        if ($user->authorise('core.edit', $this->extension . '.workflow.' . $recordId)) {
+        if ($user->authorise('core.edit', $extension . '.workflow.' . $recordId)) {
             return true;
         }
 
         // Check "edit own" permission on record asset (explicit or inherited)
-        if ($user->authorise('core.edit.own', $this->extension . '.workflow.' . $recordId)) {
+        if ($user->authorise('core.edit.own', $extension . '.workflow.' . $recordId)) {
             return !empty($record) && $record->created_by == $user->id;
         }
 

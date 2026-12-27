@@ -223,9 +223,24 @@ class WorkflowModel extends AdminModel
      */
     protected function preprocessForm(Form $form, $data, $group = 'content')
     {
-        $extension = Factory::getApplication()->getInput()->get('extension', '');
+        // The rules belong to the workflow's own extension, not the one in
+        // the request URL.
+        $extension = \is_array($data) ? ($data['extension'] ?? '') : ($data->extension ?? '');
 
-        $parts = explode('.', $extension);
+        if (empty($extension)) {
+            $id    = \is_array($data) ? (int) ($data['id'] ?? 0) : (int) ($data->id ?? 0);
+            $table = $this->getTable();
+
+            if ($id && $table->load($id)) {
+                $extension = $table->extension;
+            }
+        }
+
+        if (empty($extension)) {
+            $extension = Factory::getApplication()->getInput()->get('extension', '');
+        }
+
+        $parts = explode('.', (string) $extension);
 
         $extension = array_shift($parts);
 
@@ -326,7 +341,9 @@ class WorkflowModel extends AdminModel
             return false;
         }
 
-        return $this->getCurrentUser()->authorise('core.delete', $record->extension . '.workflow.' . (int) $record->id);
+        $parts = explode('.', (string) $record->extension);
+
+        return $this->getCurrentUser()->authorise('core.delete', array_shift($parts) . '.workflow.' . (int) $record->id);
     }
 
     /**
@@ -342,13 +359,16 @@ class WorkflowModel extends AdminModel
     {
         $user = $this->getCurrentUser();
 
+        $parts     = explode('.', (string) ($record->extension ?? ''));
+        $extension = array_shift($parts);
+
         // Check for existing workflow.
         if (!empty($record->id)) {
-            return $user->authorise('core.edit.state', $record->extension . '.workflow.' . (int) $record->id);
+            return $extension !== '' && $user->authorise('core.edit.state', $extension . '.workflow.' . (int) $record->id);
         }
 
         // Default to component settings if workflow isn't known.
-        return $user->authorise('core.edit.state', $record->extension);
+        return $user->authorise('core.edit.state', $extension);
     }
 
     /**

@@ -64,10 +64,9 @@ class TransitionModel extends AdminModel
             return false;
         }
 
-        $app       = Factory::getApplication();
-        $extension = $app->getUserStateFromRequest('com_workflow.transition.filter.extension', 'extension', null, 'cmd');
+        $assetName = $this->getTransitionAssetName((int) $record->id);
 
-        return $this->getCurrentUser()->authorise('core.delete', $extension . '.transition.' . (int) $record->id);
+        return $assetName !== '' && $this->getCurrentUser()->authorise('core.delete', $assetName);
     }
 
     /**
@@ -91,13 +90,53 @@ class TransitionModel extends AdminModel
             $record->workflow_id = $workflowID;
         }
 
-        // Check for existing workflow.
+        // Check for existing transition.
         if (!empty($record->id)) {
-            return $user->authorise('core.edit.state', $extension . '.transition.' . (int) $record->id);
+            $assetName = $this->getTransitionAssetName((int) $record->id);
+
+            return $assetName !== '' && $user->authorise('core.edit.state', $assetName);
         }
 
-        // Default to component settings if workflow isn't known.
-        return $user->authorise('core.edit.state', $extension);
+        // For a new transition, use the extension of the workflow it will
+        // belong to when that workflow is known.
+        if (!empty($record->workflow_id)) {
+            $workflow = $this->getTable('Workflow', 'Administrator');
+
+            if ($workflow->load((int) $record->workflow_id) && !empty($workflow->extension)) {
+                $parts = explode('.', (string) $workflow->extension);
+
+                return $user->authorise('core.edit.state', array_shift($parts));
+            }
+        }
+
+        $parts = explode('.', (string) $extension);
+
+        return $user->authorise('core.edit.state', array_shift($parts));
+    }
+
+    /**
+     * Get the asset name of an existing transition, built like
+     * TransitionTable::_getAssetName() from the component of the workflow the
+     * transition belongs to (not from the request).
+     *
+     * @param   integer  $transitionId  The transition id.
+     *
+     * @return  string  The asset name, or an empty string if the transition or its workflow does not exist.
+     *
+     * @since   6.2.1
+     */
+    private function getTransitionAssetName(int $transitionId): string
+    {
+        $transition = $this->getTable();
+        $workflow   = $this->getTable('Workflow', 'Administrator');
+
+        if (!$transitionId || !$transition->load($transitionId) || !$workflow->load((int) $transition->workflow_id)) {
+            return '';
+        }
+
+        $parts = explode('.', (string) $workflow->extension);
+
+        return array_shift($parts) . '.transition.' . $transitionId;
     }
 
     /**
@@ -316,9 +355,35 @@ class TransitionModel extends AdminModel
      */
     protected function preprocessForm(Form $form, $data, $group = 'content')
     {
-        $extension = Factory::getApplication()->getInput()->get('extension', '');
+        // The rules belong to the extension of the workflow this record
+        // belongs to, not the extension in the request URL.
+        $workflowId = \is_array($data) ? (int) ($data['workflow_id'] ?? 0) : (int) ($data->workflow_id ?? 0);
 
-        $parts = explode('.', $extension);
+        if (!$workflowId) {
+            $id    = \is_array($data) ? (int) ($data['id'] ?? 0) : (int) ($data->id ?? 0);
+            $table = $this->getTable();
+
+            if ($id && $table->load($id)) {
+                $workflowId = (int) $table->workflow_id;
+            }
+        }
+
+        if (!$workflowId) {
+            $workflowId = Factory::getApplication()->getInput()->getInt('workflow_id');
+        }
+
+        $extension = '';
+        $workflow  = $this->getTable('Workflow', 'Administrator');
+
+        if ($workflowId && $workflow->load($workflowId)) {
+            $extension = $workflow->extension;
+        }
+
+        if (empty($extension)) {
+            $extension = Factory::getApplication()->getInput()->get('extension', '');
+        }
+
+        $parts = explode('.', (string) $extension);
 
         $extension = array_shift($parts);
 
