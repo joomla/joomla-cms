@@ -262,6 +262,19 @@ class StyleModel extends AdminModel
         } else {
             $clientId  = ArrayHelper::getValue($data, 'client_id');
             $template  = ArrayHelper::getValue($data, 'template');
+
+            // The template and client of an existing record are readonly, so the
+            // form is built for the stored values, not the submitted ones.
+            $id = (int) ArrayHelper::getValue($data, 'id', 0, 'int');
+
+            if ($id > 0) {
+                $table = $this->getTable();
+
+                if ($table->load($id)) {
+                    $clientId = $table->client_id;
+                    $template = $table->template;
+                }
+            }
         }
 
         // Add the default fields directory
@@ -420,6 +433,24 @@ class StyleModel extends AdminModel
      */
     public function save($data)
     {
+        $app   = Factory::getApplication();
+        $table = $this->getTable();
+        $pk    = (!empty($data['id'])) ? $data['id'] : (int) $this->getState('style.id');
+        $isNew = true;
+
+        // Load the row if saving an existing record.
+        if ($pk > 0) {
+            if ($table->load($pk)) {
+                // The template, client and parent are readonly for an existing record.
+                $data['template']    = $table->template;
+                $data['client_id']   = $table->client_id;
+                $data['parent']      = $table->parent;
+                $data['inheritable'] = $table->inheritable;
+            }
+
+            $isNew = false;
+        }
+
         // Detect disabled extension
         $extension = new Extension($this->getDatabase());
 
@@ -429,20 +460,9 @@ class StyleModel extends AdminModel
             return false;
         }
 
-        $app        = Factory::getApplication();
-        $table      = $this->getTable();
-        $pk         = (!empty($data['id'])) ? $data['id'] : (int) $this->getState('style.id');
-        $isNew      = true;
-
         // Include the extension plugins for the save events.
         $dispatcher = $this->getDispatcher();
         PluginHelper::importPlugin($this->events_map['save'], null, true, $dispatcher);
-
-        // Load the row if saving an existing record.
-        if ($pk > 0) {
-            $table->load($pk);
-            $isNew = false;
-        }
 
         if ($app->getInput()->get('task') == 'save2copy') {
             $data['title']    = $this->generateNewTitle(null, null, $data['title']);

@@ -551,6 +551,17 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
             $clientId = ArrayHelper::getValue($data, 'client_id');
             $module   = ArrayHelper::getValue($data, 'module');
             $id       = ArrayHelper::getValue($data, 'id');
+
+            // The module and client of an existing record are readonly, so the
+            // form is built for the stored values, not the submitted ones.
+            if ((int) $id > 0) {
+                $table = $this->getTable();
+
+                if ($table->load((int) $id)) {
+                    $clientId = $table->client_id;
+                    $module   = $table->module;
+                }
+            }
         }
 
         // Add the default fields directory
@@ -978,7 +989,12 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
 
         // Load the row if saving an existing record.
         if ($pk > 0) {
-            $table->load($pk);
+            if ($table->load($pk)) {
+                // The module and client are readonly for an existing record.
+                $data['module']    = $table->module;
+                $data['client_id'] = $table->client_id;
+            }
+
             $isNew = false;
         }
 

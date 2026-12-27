@@ -48,4 +48,24 @@ describe('Test in backend that the styles list', () => {
     cy.clickToolbarButton('Cancel');
     cy.wait('@listview');
   });
+
+  it('keeps the stored template and client when the readonly fields are changed', () => {
+    cy.task('queryDB', "INSERT INTO #__template_styles (template, client_id, home, title, inheritable, parent, params) VALUES ('cassiopeia', 0, '0', 'Test style identity', 0, '', '{}')")
+      .then((info) => {
+        const id = info.insertId;
+
+        cy.visit(`/administrator/index.php?option=com_templates&task=style.edit&id=${id}`);
+        cy.get('#jform_template').invoke('val', 'atum');
+        cy.get('#jform_client_id').invoke('val', '1');
+        cy.clickToolbarButton('Save & Close');
+
+        cy.checkForSystemMessage('Style saved.');
+        cy.task('queryDB', `SELECT template, client_id FROM #__template_styles WHERE id = ${id}`)
+          .should((rows) => {
+            expect(rows[0].template).to.eq('cassiopeia');
+            expect(Number(rows[0].client_id)).to.eq(0);
+          })
+          .then(() => cy.task('queryDB', `DELETE FROM #__template_styles WHERE id = ${id}`));
+      });
+  });
 });

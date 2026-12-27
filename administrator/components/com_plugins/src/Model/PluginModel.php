@@ -96,6 +96,19 @@ class PluginModel extends AdminModel
         } else {
             $folder  = ArrayHelper::getValue($data, 'folder', '', 'cmd');
             $element = ArrayHelper::getValue($data, 'element', '', 'cmd');
+
+            // The folder and element of an existing record are readonly, so the
+            // form is built for the stored values, not the submitted ones.
+            $extensionId = (int) ArrayHelper::getValue($data, 'extension_id', 0, 'int');
+
+            if ($extensionId > 0) {
+                $table = $this->getTable();
+
+                if ($table->load(['extension_id' => $extensionId, 'type' => 'plugin'])) {
+                    $folder  = $table->folder;
+                    $element = $table->element;
+                }
+            }
         }
 
         // Add the default fields directory
@@ -338,6 +351,18 @@ class PluginModel extends AdminModel
     {
         // Setup type.
         $data['type'] = 'plugin';
+
+        $pk = (!empty($data['extension_id'])) ? (int) $data['extension_id'] : (int) $this->getState('plugin.id');
+
+        if ($pk > 0) {
+            $table = $this->getTable();
+
+            if ($table->load(['extension_id' => $pk, 'type' => 'plugin'])) {
+                // The folder and element are readonly for an existing record.
+                $data['folder']  = $table->folder;
+                $data['element'] = $table->element;
+            }
+        }
 
         return parent::save($data);
     }

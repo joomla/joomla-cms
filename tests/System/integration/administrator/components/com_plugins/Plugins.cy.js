@@ -34,4 +34,23 @@ describe('Test in backend that the plugins list', () => {
     cy.contains('Plugins: Action Log - Joomla');
     cy.contains('Close').click();
   });
+
+  it('keeps the stored folder and element when the readonly fields are changed', () => {
+    cy.task('queryDB', "SELECT extension_id FROM #__extensions WHERE type = 'plugin' AND folder = 'actionlog' AND element = 'joomla'")
+      .then((rows) => {
+        const id = rows[0].extension_id;
+
+        cy.visit(`/administrator/index.php?option=com_plugins&task=plugin.edit&extension_id=${id}`);
+        cy.get('#jform_folder').invoke('val', 'system');
+        cy.get('#jform_element').invoke('val', 'cache');
+        cy.clickToolbarButton('Save & Close');
+
+        cy.checkForSystemMessage('Plugin saved.');
+        cy.task('queryDB', `SELECT folder, element FROM #__extensions WHERE extension_id = ${id}`)
+          .should((result) => {
+            expect(result[0].folder).to.eq('actionlog');
+            expect(result[0].element).to.eq('joomla');
+          });
+      });
+  });
 });
