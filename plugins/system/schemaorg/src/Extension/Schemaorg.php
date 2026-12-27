@@ -469,6 +469,9 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             'context' => $context . '.' . $itemId,
         ]);
 
+        // The view output may come from the cache, so the content plugins
+        // (which add the Article/Person nodes) may not be loaded yet.
+        PluginHelper::importPlugin('content', null, true, $dispatcher);
         PluginHelper::importPlugin('schemaorg', null, true, $dispatcher);
         $dispatcher->dispatch('onSchemaBeforeCompileHead', $event);
 
