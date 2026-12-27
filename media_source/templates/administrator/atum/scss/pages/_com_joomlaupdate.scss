@@ -4,4 +4,9 @@
   caption {
     caption-side: top;
   }
+
+  // Show the backup confirmation only once it can be ticked, a disabled one is barely visible
+  .form-check:has(> #joomlaupdate-confirm-backup:disabled) {
+    display: none;
+  }
 }
