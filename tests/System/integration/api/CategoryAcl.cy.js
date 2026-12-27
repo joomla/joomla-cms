@@ -105,6 +105,26 @@ describe('Test that the content and contact API endpoints check the permissions 
     cy.task('queryDB', 'SELECT id FROM #__content WHERE title = \'ci acl denied suffix\'').should('have.length', 0);
   });
 
+  it('does not allow to create an article in a category without the permission with a fractional category id', () => {
+    // A category id is an integer, so a non-integer value is rejected rather than converted
+    cy.api_requestAs(manager.token, 'POST', '/content/articles', articleData(`${deniedCategory - 0.4}`, 'ci acl denied fraction'))
+      .its('status').should('eq', 403);
+    cy.task('queryDB', 'SELECT id FROM #__content WHERE title = \'ci acl denied fraction\'').should('have.length', 0);
+  });
+
+  it('does not allow to create an article with a fractional category id in a category with the permission', () => {
+    cy.api_requestAs(manager.token, 'POST', '/content/articles', articleData(`${allowedCategory}.4`, 'ci acl allowed fraction'))
+      .its('status').should('eq', 403);
+    cy.task('queryDB', 'SELECT id FROM #__content WHERE title = \'ci acl allowed fraction\'').should('have.length', 0);
+  });
+
+  it('does not allow to move an article into a category without the permission with a fractional category id', () => {
+    cy.api_requestAs(manager.token, 'PATCH', `/content/articles/${article}`, { catid: `${deniedCategory - 0.4}` })
+      .its('status').should('eq', 403);
+    cy.task('queryDB', `SELECT catid FROM #__content WHERE id = ${article}`)
+      .then((rows) => expect(Number(rows[0].catid)).to.eq(allowedCategory));
+  });
+
   it('does not allow to move an article into a category without the permission', () => {
     cy.api_requestAs(manager.token, 'PATCH', `/content/articles/${article}`, { catid: deniedCategory })
       .its('status').should('eq', 403);

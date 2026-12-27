@@ -26,14 +26,20 @@ use Joomla\CMS\Table\Table;
 trait CategoryChangeTrait
 {
     /**
-     * Method to get the id of the category given in the data, as the database will store it.
+     * Method to get the id of the category given in the data.
      *
-     * The value is converted with an integer cast, like the database does when the record is stored. A value such
-     * as "300abc" or "0.300e3" is stored in category 300, so it has to be checked as category 300.
+     * A category id is a non-negative integer, so only an integer or an integer string is accepted. Anything
+     * else, such as "299.6", "300.0", "0.300e3", "300abc", a negative value or a value too large for an
+     * integer, is refused instead of being converted: an integer cast truncates
+     * "299.6" to category 299 for the permission check, but the database rounds it and stores the record in
+     * category 300. The one exception is a category passed as text with the "#new#" prefix, which is how the
+     * category field submits a category to be created on the fly; the model creates it, after checking the
+     * create permission for the component, so there is no category to check here.
      *
      * @param   array  $data  The data to save, the target category is taken from the catid key.
      *
-     * @return  integer|null  The category id, 0 if there is none, null if the value is not a scalar.
+     * @return  integer|null  The category id, 0 if there is none or a new category is given as text, null if the
+     *                        value is not an integer.
      *
      * @since   6.2.1
      */
@@ -41,20 +47,49 @@ trait CategoryChangeTrait
     {
         $catid = $data['catid'] ?? null;
 
-        if ($catid !== null && !\is_scalar($catid)) {
-            return null;
+        if ($catid === null || $catid === '') {
+            return 0;
         }
 
-        return (int) $catid;
+        if (\is_int($catid)) {
+            return $catid >= 0 ? $catid : null;
+        }
+
+        if (\is_string($catid)) {
+            $value = trim($catid);
+
+            if (preg_match('/^\+?\d+$/', $value)) {
+                $digits = ltrim(ltrim($value, '+'), '0');
+
+                if ($digits === '') {
+                    return 0;
+                }
+
+                // A value which does not fit in an integer would be saturated by the cast, so the
+                // category checked would not be the category submitted.
+                $max = (string) PHP_INT_MAX;
+
+                if (\strlen($digits) > \strlen($max) || (\strlen($digits) === \strlen($max) && strcmp($digits, $max) > 0)) {
+                    return null;
+                }
+
+                return (int) $digits;
+            }
+
+            if (str_starts_with($value, '#new#')) {
+                return 0;
+            }
+        }
+
+        return null;
     }
 
     /**
      * Method to check if a new record may be created in the category given in the data.
      *
-     * The create permission is checked in the target category. A numeric category is read with an integer cast,
-     * like the database does when the record is stored, so that spellings such as "0.300e3" cannot bypass the check.
-     * Nothing is checked if the data does not contain a category id, a category passed as text (new category) is
-     * created by the model. A category that is not a scalar value is refused.
+     * The create permission is checked in the target category. Nothing is checked if the data does not contain a
+     * category id, or if a new category is given as text with the "#new#" prefix, which the model creates. A
+     * category id which is not an integer is refused.
      *
      * @param   array  $data  The data to save, the target category is taken from the catid key.
      *
@@ -82,8 +117,8 @@ trait CategoryChangeTrait
      *
      * Moving an existing record to another category requires the create permission in the target category. Nothing
      * is checked if the data does not contain a target category id or the category does not change. A new
-     * record (no record id) is checked like in allowCategoryAdd(). A category passed as text is not checked, it is
-     * created by the model.
+     * record (no record id) is checked like in allowCategoryAdd(). A new category given as text with the "#new#"
+     * prefix is not checked, it is created by the model. A category id which is not an integer is refused.
      *
      * @param   Table    $table     A table object of the record type, used to load the stored record.
      * @param   integer  $recordId  The id of the record that is saved.

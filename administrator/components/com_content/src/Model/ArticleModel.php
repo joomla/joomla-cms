@@ -217,11 +217,13 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
             $this->type           = $this->contentType->getTypeByTable($this->tableClassName);
         }
 
-        $categoryId = (int) $value;
+        $categoryId = $value;
 
         if (!$this->checkCategoryId($categoryId)) {
             return false;
         }
+
+        $categoryId = (int) $categoryId;
 
         $dispatcher = $this->getDispatcher();
         PluginHelper::importPlugin('system', null, true, $dispatcher);

@@ -429,6 +429,8 @@ abstract class AdminModel extends FormModel
             return false;
         }
 
+        $categoryId = (int) $categoryId;
+
         $newIds     = [];
         $db         = $this->getDatabase();
         $dispatcher = $this->getDispatcher();
@@ -643,11 +645,13 @@ abstract class AdminModel extends FormModel
         // Initialize re-usable member properties, and re-usable local variables
         $this->initBatch();
 
-        $categoryId = (int) $value;
+        $categoryId = $value;
 
         if (!$this->checkCategoryId($categoryId)) {
             return false;
         }
+
+        $categoryId = (int) $categoryId;
 
         $dispatcher = $this->getDispatcher();
 
@@ -1577,6 +1581,25 @@ abstract class AdminModel extends FormModel
      */
     protected function checkCategoryId($categoryId)
     {
+        // A category id is a non-negative integer, reject anything else instead of converting it
+        if (\is_string($categoryId)) {
+            $categoryId = trim($categoryId);
+            $digits     = ltrim(ltrim($categoryId, '+'), '0');
+            $max        = (string) PHP_INT_MAX;
+
+            if (
+                !preg_match('/^\+?\d+$/', $categoryId)
+                || \strlen($digits) > \strlen($max)
+                || (\strlen($digits) === \strlen($max) && strcmp($digits, $max) > 0)
+            ) {
+                $categoryId = 0;
+            }
+        } elseif (!\is_int($categoryId) || $categoryId < 0) {
+            $categoryId = 0;
+        }
+
+        $categoryId = (int) $categoryId;
+
         // Check that the category exists
         if ($categoryId) {
             $categoryTable = new Category($this->getDatabase());

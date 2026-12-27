@@ -14,6 +14,26 @@ describe('Test in frontend that the contact form view', () => {
     });
   });
 
+  it('does not move a contact with a fractional category id', () => {
+    cy.doFrontendLogin();
+    cy.db_createContact({ name: 'test contact fractional category' }).then((contact) => {
+      cy.visit(`/index.php?option=com_contact&view=form&layout=edit&id=${contact.id}`);
+
+      // Submit a crafted request, as the category field only offers integer ids
+      cy.get('#jform_catid').then(($select) => {
+        $select.append(new Option('fractional', `${contact.catid}.6`));
+        $select.val(`${contact.catid}.6`);
+      });
+      cy.window().then((win) => {
+        win.Joomla.submitform('contact.save', win.document.getElementById('adminForm'));
+      });
+
+      cy.checkForSystemMessage('Save not permitted.');
+      cy.task('queryDB', `SELECT catid FROM #__contact_details WHERE id = ${contact.id}`)
+        .then((rows) => expect(Number(rows[0].catid)).to.eq(Number(contact.catid)));
+    });
+  });
+
   it('can send an email on contact form submission ', () => {
     cy.task('clearEmails');
     cy.db_getUserId().then((id) => cy.db_createContact({ name: 'test contact', user_id: id }))
