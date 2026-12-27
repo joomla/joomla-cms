@@ -641,6 +641,14 @@
       ]
     },
     {
+      "name": "joomla.popup-window",
+      "type": "script",
+      "uri": "system/joomla-popup-window.min.js",
+      "attributes": {
+        "type": "module"
+      }
+    },
+    {
       "name": "list-view",
       "type": "script",
       "uri": "system/list-view.min.js",
