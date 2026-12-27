@@ -211,7 +211,7 @@ class ArticlesModel extends ListModel
                     // Large columns (introtext, fulltext, images, urls, attribs, metadata, metakey, metadesc)
                     // are not selected here: carrying them through the sort forces the database to build
                     // on-disk temporary tables on large sites.
-                    // They are loaded for the current page only in getItems() via loadHeavyFields().
+                    // They are loaded for the current page only in _getList() via loadHeavyFields().
                     $db->quoteName('a.checked_out'),
                     $db->quoteName('a.checked_out_time'),
                     $db->quoteName('a.catid'),
@@ -671,15 +671,6 @@ class ArticlesModel extends ListModel
             return false;
         }
 
-        // Load the large columns for the current page only (attribs is needed below).
-        try {
-            $this->loadHeavyFields($items);
-        } catch (\RuntimeException $e) {
-            $this->setError($e->getMessage());
-
-            return false;
-        }
-
         $user   = $this->getCurrentUser();
         $userId = $user->id;
         $guest  = $user->guest;
@@ -823,6 +814,29 @@ class ArticlesModel extends ListModel
     }
 
     /**
+     * Gets an array of objects from the results of database query, with the large columns
+     * loaded for the current page only. ListModel::getItems() handles the errors of both queries.
+     *
+     * @param   QueryInterface|string  $query       The query.
+     * @param   integer                $limitstart  Offset.
+     * @param   integer                $limit       The number of records.
+     *
+     * @return  object[]  An array of results.
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
+     */
+    protected function _getList($query, $limitstart = 0, $limit = 0)
+    {
+        $items = parent::_getList($query, $limitstart, $limit);
+
+        $this->loadHeavyFields($items);
+
+        return $items;
+    }
+
+    /**
      * Load introtext, fulltext, images, urls, attribs, metadata, metakey and metadesc
      * for the given items by primary key (no sort, no temporary table).
      *
@@ -845,7 +859,7 @@ class ArticlesModel extends ListModel
         $byId   = [];
 
         foreach ($items as $item) {
-            // getItems() can run several times on the same cached objects: skip an item only when every column is there.
+            // A subclass can select some of these columns itself: skip an item only when every column is there.
             foreach ($fields as $field) {
                 if (!property_exists($item, $field)) {
                     $byId[(int) $item->id][] = $item;
