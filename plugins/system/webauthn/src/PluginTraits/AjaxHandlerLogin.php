@@ -17,6 +17,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -128,7 +129,7 @@ trait AjaxHandlerLogin
             $session->set('plg_system_webauthn.userId', null);
 
             // Redirect back to the page we were before.
-            $this->getApplication()->redirect($returnUrl);
+            $this->getApplication()->redirect(Route::_($returnUrl, false));
         }
     }
 
