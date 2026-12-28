@@ -9,6 +9,18 @@
   z-index: 9998;
 }
 
+// A step may target a calendar field, a part of it or a parent of it. Keep all of the field above the overlay.
+.field-calendar:is(.shepherd-target, .shepherd-target *, :has(.shepherd-target)) {
+  .input-group > * {
+    z-index: 9998;
+  }
+
+  // Above the tour popup, and !important to override the inline style set by the calendar script
+  .js-calendar {
+    z-index: 10000 !important;
+  }
+}
+
 .shepherd-element {
   width: max-content;
   max-width: min(600px, 90%);
