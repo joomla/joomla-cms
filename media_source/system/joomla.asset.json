@@ -677,6 +677,9 @@
     {
       "name": "joomla.treeselectmenu",
       "type": "script",
+      "dependencies": [
+        "bootstrap.dropdown"
+      ],
       "uri": "system/treeselectmenu.min.js",
       "attributes": {
         "type": "module"
