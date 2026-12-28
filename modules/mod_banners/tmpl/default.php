@@ -64,10 +64,10 @@ use Joomla\CMS\Uri\Uri;
                         </a>
                     <?php elseif ($target == 2) : ?>
                         <?php // Open in a popup window ?>
+                        <?php $app->getDocument()->getWebAssetManager()->useScript('joomla.popup-window'); ?>
                         <a
-                            href="<?php echo $link; ?>" onclick="window.open(this.href, '',
-                                'toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=780,height=550');
-                                return false"
+                            href="<?php echo $link; ?>"
+                            data-joomla-popup-window="toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=780,height=550"
                             title="<?php echo htmlspecialchars($item->name, ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo $image; ?>
                         </a>
