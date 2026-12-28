@@ -146,16 +146,17 @@ function setFocus(primaryButton, secondaryButton, cancelButton) {
   }
 }
 
+// A field of a later step can change before that step, and so its button, has been shown
 function enableButton(eventElement) {
   const element = eventElement instanceof Event ? document.querySelector(`.step-next-button-${eventElement.currentTarget.step_id}`) : eventElement;
-  element.removeAttribute('disabled');
-  element.classList.remove('disabled');
+  element?.removeAttribute('disabled');
+  element?.classList.remove('disabled');
 }
 
 function disableButton(eventElement) {
   const element = eventElement instanceof Event ? document.querySelector(`.step-next-button-${eventElement.currentTarget.step_id}`) : eventElement;
-  element.setAttribute('disabled', 'disabled');
-  element.classList.add('disabled');
+  element?.setAttribute('disabled', 'disabled');
+  element?.classList.add('disabled');
 }
 
 function addStepToTourButton(tour, stepObj, buttons) {
@@ -290,6 +291,8 @@ function addStepToTourButton(tour, stepObj, buttons) {
               break;
           }
 
+          const calendarField = target.closest('.field-calendar');
+
           cancelButton.addEventListener('keydown', (event) => {
             if (event.key === 'Tab') {
               if (target.tagName.toLowerCase() === 'joomla-field-fancy-select') {
@@ -299,7 +302,8 @@ function addStepToTourButton(tour, stepObj, buttons) {
                 target.click();
                 target.querySelector('input').focus();
               } else {
-                target.focus();
+                // The calendar field wrapper itself cannot take focus
+                (target === calendarField ? calendarField.querySelector('input') : target).focus();
                 event.preventDefault();
               }
             }
@@ -331,6 +335,19 @@ function addStepToTourButton(tour, stepObj, buttons) {
               }
               setFocus(primaryButton, secondaryButton, cancelButton);
               event.preventDefault();
+            });
+          } else if (calendarField) {
+            // Shepherd focuses the popup again after every scroll and resize, which closes an open calendar.
+            // The popup cannot take the focus without a tabindex, so remove it while the field is in use.
+            calendarField.addEventListener('focusin', () => element.removeAttribute('tabindex'));
+
+            // The input, button and popup belong together, so only take the focus back when it leaves the whole field
+            calendarField.addEventListener('focusout', (event) => {
+              if (!sessionStorage.getItem('tourId') || calendarField.contains(event.relatedTarget)) {
+                return;
+              }
+              element.setAttribute('tabindex', '0');
+              setFocus(primaryButton, secondaryButton, cancelButton);
             });
           } else {
             target.addEventListener('blur', (event) => {
@@ -554,7 +571,8 @@ function startTour(obj) {
                   || ele.tagName.toLowerCase() === 'textarea'
                 )
               ) {
-                ['input', 'focus'].forEach((eventName) => ele.addEventListener(eventName, (event) => {
+                // The calendar field only fires change when a date is picked
+                ['input', 'focus', 'change'].forEach((eventName) => ele.addEventListener(eventName, (event) => {
                   if (!sessionStorage.getItem('tourId')) {
                     return;
                   }
