@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\SampleData\GetOverviewEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Session\Session;
 use Joomla\Component\Categories\Administrator\Model\CategoryModel;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
@@ -117,7 +118,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep1(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -219,7 +220,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep2(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -389,7 +390,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep3(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -616,7 +617,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep4(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -1042,7 +1043,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep5(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -1377,7 +1378,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep6(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -1500,7 +1501,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep7(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 
@@ -3302,7 +3303,7 @@ final class Testing extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxSampledataApplyStep8(AjaxEvent $event): void
     {
-        if ($this->getApplication()->getInput()->get('type') !== $this->_name) {
+        if (!Session::checkToken('get') || $this->getApplication()->getInput()->get('type') !== $this->_name) {
             return;
         }
 

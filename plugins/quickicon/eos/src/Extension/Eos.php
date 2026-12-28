@@ -15,6 +15,7 @@ use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Module\Quickicon\Administrator\Event\QuickIconsEvent;
@@ -275,6 +276,10 @@ final class Eos extends CMSPlugin implements SubscriberInterface
 
         if (!$this->isAllowedUser()) {
             throw new Notallowed($this->getApplication()->getLanguage()->_('JGLOBAL_AUTH_ACCESS_DENIED'), 403);
+        }
+
+        if (!Session::checkToken('get')) {
+            throw new Notallowed($this->getApplication()->getLanguage()->_('JINVALID_TOKEN_NOTICE'), 403);
         }
 
         // Make sure only snoozable messages can be snoozed
