@@ -22,7 +22,8 @@ $fileUrl = MediaHelper::getCleanMediaFieldValue($field->value['file']);
 // detect local file path
 $isLocalFile = false;
 if (empty((new Uri($fileUrl))->getHost())) {
-    $fileUrl     = JPATH_SITE . DIRECTORY_SEPARATOR . $fileUrl;
+    // Media Manager stores spaces in paths as %20; decode for filesystem lookup
+    $fileUrl     = JPATH_SITE . DIRECTORY_SEPARATOR . str_replace('%20', ' ', $fileUrl);
     $isLocalFile = true;
 }
 if ($isLocalFile && !\is_file($fileUrl)) {
@@ -38,6 +39,6 @@ if ($class) {
 $linkText = $field->value['linktext'] ?? Text::_('JLIB_FORM_FIELD_PARAM_ACCESSIBLEMEDIA_PARAMS_LINKTEXT_DEFAULT_VALUE');
 $fileUrl  = $isLocalFile ? $field->value['file'] : $fileUrl;
 if (str_contains($linkText, '{filename}')) {
-    $linkText = str_replace('{filename}', basename($fileUrl), $linkText);
+    $linkText = str_replace('{filename}', str_replace('%20', ' ', basename($fileUrl)), $linkText);
 }
 echo HTMLHelper::link($fileUrl, $linkText, $options);
