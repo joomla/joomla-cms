@@ -170,7 +170,7 @@ class TasksModel extends ListModel
         ) use (
             $query,
             &$filterCount
-        ) {
+        ): void {
             if ($filterCount++) {
                 $query->extendWhere($outerGlue, $conditions, $innerGlue);
             } else {

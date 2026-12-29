@@ -154,7 +154,7 @@ class TourTable extends Table implements CurrentUserInterface
         }
         // ApplicationHelper::stringURLSafe will replace a period (.) separator so we split the construction into multiple parts
         $uidTitleParts = explode('.', $uidTitle);
-        array_walk($uidTitleParts, function (&$value, $key, $tourLanguage) {
+        array_walk($uidTitleParts, function (&$value, $key, $tourLanguage): void {
             $value = ApplicationHelper::stringURLSafe($value, $tourLanguage);
         }, $this->language);
         $this->uid = implode('.', $uidTitleParts);

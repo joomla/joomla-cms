@@ -636,7 +636,7 @@ abstract class Bootstrap
             ->getWebAssetManager();
 
         array_map(
-            function ($script) use ($wa) {
+            function ($script) use ($wa): void {
                 $wa->useScript('bootstrap.' . $script);
             },
             ['alert', 'button', 'carousel', 'collapse', 'dropdown', 'modal', 'offcanvas', 'popover', 'scrollspy', 'tab', 'toast']

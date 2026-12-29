@@ -59,7 +59,7 @@ class Mail extends PHPMailer implements MailerInterface, TransportConfigurableMa
         $this->setLanguage('en_gb', __DIR__ . '/language/');
 
         // Configure a callback function to handle errors when $this->debug() is called
-        $this->Debugoutput = function ($message, $level) {
+        $this->Debugoutput = function ($message, $level): void {
             Log::add(\sprintf('Error in Mail API: %s', $message), Log::ERROR, 'mail');
         };
 

@@ -448,7 +448,7 @@ class UpdatesitesModel extends InstallerModel
 
         array_walk(
             $items,
-            static function ($item) {
+            static function ($item): void {
                 $item->downloadKey = InstallerHelper::getDownloadKey($item);
             }
         );

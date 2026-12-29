@@ -591,7 +591,7 @@ class RssParserTest extends UnitTestCase
         $feedEntryMock
             ->expects($matcher)
             ->method('__set')
-            ->willReturnCallback(function (...$parameters) use ($matcher, $entry) {
+            ->willReturnCallback(function (...$parameters) use ($matcher, $entry): void {
                 if ($matcher->numberOfInvocations() === 1) {
                     $this->assertSame('uri', $parameters[0]);
                     $this->assertSame($entry['link'], $parameters[1]);

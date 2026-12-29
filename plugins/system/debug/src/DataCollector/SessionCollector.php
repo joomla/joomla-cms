@@ -73,7 +73,7 @@ class SessionCollector extends AbstractDataCollector
             $data               = Factory::getApplication()->getSession()->all();
 
             // redact value of potentially secret keys
-            array_walk_recursive($data, static function (&$value, $key) {
+            array_walk_recursive($data, static function (&$value, $key): void {
                 if (!preg_match(Debug::PROTECTED_COLLECTOR_KEYS, $key)) {
                     return;
                 }

@@ -242,7 +242,7 @@ class FormView extends HtmlView
                 $saveGroup = $toolbar->dropdownButton('save-group');
 
                 $saveGroup->configure(
-                    function (Toolbar $childBar) use ($user, $viewName) {
+                    function (Toolbar $childBar) use ($user, $viewName): void {
                         $childBar->save($viewName . '.save');
 
                         if ($this->supportSaveMenu && $user->authorise('core.create', 'com_menus.menu')) {
@@ -270,7 +270,7 @@ class FormView extends HtmlView
             $saveGroup = $toolbar->dropdownButton('save-group');
 
             $saveGroup->configure(
-                function (Toolbar $childBar) use ($checkedOut, $itemEditable, $canDo, $user, $viewName) {
+                function (Toolbar $childBar) use ($checkedOut, $itemEditable, $canDo, $user, $viewName): void {
                     // Can't save the record if it's checked out and editable
                     if (!$checkedOut && $itemEditable) {
                         $childBar->save($viewName . '.save');

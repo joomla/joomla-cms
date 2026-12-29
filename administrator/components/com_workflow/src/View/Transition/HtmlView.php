@@ -175,7 +175,7 @@ class HtmlView extends BaseHtmlView
                 $saveGroup = $toolbar->dropdownButton('save-group');
 
                 $saveGroup->configure(
-                    function (Toolbar $childBar) {
+                    function (Toolbar $childBar): void {
                         // For new records, check the create permission.
                         $childBar->save('transition.save');
                         $childBar->save2new('transition.save2new');
@@ -197,7 +197,7 @@ class HtmlView extends BaseHtmlView
             $saveGroup = $toolbar->dropdownButton('save-group');
 
             $saveGroup->configure(
-                function (Toolbar $childBar) use ($canCreate) {
+                function (Toolbar $childBar) use ($canCreate): void {
                     $childBar->save('transition.save');
 
                     // We can save this record, but check the create permission to see if we can return to make a new one.

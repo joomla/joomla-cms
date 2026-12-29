@@ -110,7 +110,7 @@ final class Jooa11y extends CMSPlugin implements SubscriberInterface, Dispatcher
         // Disable page cache
         $this->getDispatcher()->addListener(
             'onPageCacheSetCaching',
-            static function (SetCachingEvent $event) {
+            static function (SetCachingEvent $event): void {
                 $event->addResult(false);
             }
         );

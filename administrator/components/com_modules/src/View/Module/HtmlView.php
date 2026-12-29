@@ -153,7 +153,7 @@ class HtmlView extends BaseHtmlView
             $saveGroup = $toolbar->dropdownButton('save-group');
 
             $saveGroup->configure(
-                function (Toolbar $childBar) {
+                function (Toolbar $childBar): void {
                     $childBar->save('module.save');
                     $childBar->save2new('module.save2new');
                 }
@@ -169,7 +169,7 @@ class HtmlView extends BaseHtmlView
             $saveGroup = $toolbar->dropdownButton('save-group');
 
             $saveGroup->configure(
-                function (Toolbar $childBar) use ($checkedOut, $canDo) {
+                function (Toolbar $childBar) use ($checkedOut, $canDo): void {
                     // Can't save the record if it's checked out. Since it's an existing record, check the edit permission.
                     if (!$checkedOut && $canDo->get('core.edit')) {
                         $childBar->save('module.save');

@@ -157,7 +157,7 @@ class SetConfigurationCommand extends AbstractCommand
         $valid = true;
         array_walk(
             $this->options,
-            function ($value, $key) use ($configs, &$valid) {
+            function ($value, $key) use ($configs, &$valid): void {
                 if (!\array_key_exists($key, $configs)) {
                     $this->ioStyle->error("Can't find option *$key* in configuration list");
                     $valid = false;

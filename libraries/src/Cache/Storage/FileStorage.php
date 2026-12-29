@@ -58,7 +58,7 @@ class FileStorage extends CacheStorage
         $locked_files = &$this->_locked_files;
 
         // Remove empty locked files at script shutdown.
-        $clearAtShutdown = function () use (&$locked_files) {
+        $clearAtShutdown = function () use (&$locked_files): void {
             foreach ($locked_files as $path => $handle) {
                 if (\is_resource($handle)) {
                     @flock($handle, LOCK_UN);

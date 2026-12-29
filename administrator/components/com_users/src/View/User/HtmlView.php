@@ -176,7 +176,7 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
         $saveGroup = $toolbar->dropdownButton('save-group');
 
         $saveGroup->configure(
-            function (Toolbar $childBar) use ($canDo, $isProfile) {
+            function (Toolbar $childBar) use ($canDo, $isProfile): void {
                 if ($canDo->get('core.edit') || $canDo->get('core.create') || $isProfile) {
                     $childBar->save('user.save');
                 }

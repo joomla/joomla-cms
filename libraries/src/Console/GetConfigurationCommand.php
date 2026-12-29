@@ -350,7 +350,7 @@ class GetConfigurationCommand extends AbstractCommand
 
             array_walk(
                 $configs,
-                function ($value, $key) use (&$options) {
+                function ($value, $key) use (&$options): void {
                     $options[] = [$key, $this->formatConfigValue($value)];
                 }
             );

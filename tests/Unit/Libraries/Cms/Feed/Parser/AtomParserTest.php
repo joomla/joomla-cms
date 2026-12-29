@@ -388,7 +388,7 @@ class AtomParserTest extends UnitTestCase
         $feedEntryMock
             ->expects($matcher)
             ->method('__set')
-            ->willReturnCallback(function (...$parameters) use ($matcher) {
+            ->willReturnCallback(function (...$parameters) use ($matcher): void {
                 if ($matcher->numberOfInvocations() === 1) {
                     $this->assertSame('uri', $parameters[0]);
                     $this->assertSame('http://example.com/id', $parameters[1]);

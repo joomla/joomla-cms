@@ -140,7 +140,7 @@ class HtmlView extends BaseHtmlView
                 $saveGroup = $toolbar->dropdownButton('save-group');
 
                 $saveGroup->configure(
-                    function (Toolbar $childBar) {
+                    function (Toolbar $childBar): void {
                         $childBar->save('workflow.save');
                         $childBar->save2new('workflow.save2new');
                     }
@@ -158,7 +158,7 @@ class HtmlView extends BaseHtmlView
                 $saveGroup = $toolbar->dropdownButton('save-group');
 
                 $saveGroup->configure(
-                    function (Toolbar $childBar) use ($canDo) {
+                    function (Toolbar $childBar) use ($canDo): void {
                         $childBar->save('workflow.save');
 
                         // We can save this record, but check the create permission to see if we can return to make a new one.

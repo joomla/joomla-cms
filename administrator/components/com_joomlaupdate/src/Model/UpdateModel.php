@@ -946,7 +946,7 @@ ENDDATA;
 
         $msg           = '';
         $manifestClass = new \JoomlaInstallerScript();
-        $manifestClass->setErrorCollector(function (string $context, \Throwable $error) {
+        $manifestClass->setErrorCollector(function (string $context, \Throwable $error): void {
             $this->collectError($context, $error);
         });
 

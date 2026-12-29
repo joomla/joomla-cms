@@ -53,7 +53,7 @@ class TaskTypeField extends ListField
         );
 
         // Closure to add a TaskOption as a <select> option in $options: array
-        $addTypeAsOption = function (TaskOption $type) use (&$options) {
+        $addTypeAsOption = function (TaskOption $type) use (&$options): void {
             try {
                 $options[] = HTMLHelper::_('select.option', $type->id, $type->title);
             } catch (\InvalidArgumentException) {

@@ -44,7 +44,7 @@ class RequestDataCollector extends \DebugBar\DataCollector\RequestDataCollector
                     $data['joomla'] = '***redacted***';
                 }
 
-                array_walk_recursive($data, static function (&$value, $key) {
+                array_walk_recursive($data, static function (&$value, $key): void {
                     if (!preg_match(Debug::PROTECTED_COLLECTOR_KEYS, $key)) {
                         return;
                     }

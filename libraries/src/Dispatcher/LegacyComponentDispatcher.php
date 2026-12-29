@@ -65,7 +65,7 @@ class LegacyComponentDispatcher implements DispatcherInterface
         $lang->load($this->app->scope, JPATH_BASE) || $lang->load($this->app->scope, JPATH_BASE . '/components/' . $this->app->scope);
 
         // Execute the component
-        $loader = static function ($path) {
+        $loader = static function ($path): void {
             require_once $path;
         };
         $loader($path);

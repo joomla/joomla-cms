@@ -504,7 +504,7 @@ class ApiModel extends BaseDatabaseModel
             }
 
             array_map(
-                function ($mediaType) use (&$types) {
+                function ($mediaType) use (&$types): void {
                     switch ($mediaType) {
                         case '0':
                             $types[] = 'images';

@@ -119,7 +119,7 @@ class HtmlView extends BaseHtmlView
         $canDo     = $this->canDo;
 
         $saveGroup->configure(
-            function (Toolbar $childBar) use ($isNew, $canDo) {
+            function (Toolbar $childBar) use ($isNew, $canDo): void {
                 // If a new item, can save the item.  Allow users with edit permissions to apply changes to prevent returning to grid.
                 if ($isNew && $canDo->get('core.create')) {
                     $childBar->save('menu.save');

@@ -109,7 +109,7 @@ class MetasRenderer extends DocumentRenderer
         $noFavicon = true;
         $searchFor = 'image/vnd.microsoft.icon';
 
-        array_map(function ($value) use (&$noFavicon, $searchFor) {
+        array_map(function ($value) use (&$noFavicon, $searchFor): void {
             if (isset($value['attribs']['type']) && $value['attribs']['type'] === $searchFor) {
                 $noFavicon = false;
             }

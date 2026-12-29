@@ -378,7 +378,7 @@ class MediaField extends FormField
 
         // Cleanup the media types
         array_map(
-            function ($mediaType) use (&$types, &$imagesAllowedExt, &$audiosAllowedExt, &$videosAllowedExt, &$documentsAllowedExt, $imagesExt, $audiosExt, $videosExt, $documentsExt) {
+            function ($mediaType) use (&$types, &$imagesAllowedExt, &$audiosAllowedExt, &$videosAllowedExt, &$documentsAllowedExt, $imagesExt, $audiosExt, $videosExt, $documentsExt): void {
                 switch ($mediaType) {
                     case 'directories':
                         $types[] = '-1';

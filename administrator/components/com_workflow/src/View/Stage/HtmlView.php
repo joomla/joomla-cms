@@ -137,7 +137,7 @@ class HtmlView extends BaseHtmlView
 
             $saveGroup = $toolbar->dropdownButton('save-group');
             $saveGroup->configure(
-                function (Toolbar $childBar) use ($canDo) {
+                function (Toolbar $childBar) use ($canDo): void {
                     // For new records, check the create permission.
                     if ($canDo->get('core.create')) {
                         $childBar->save('stage.save');
@@ -156,7 +156,7 @@ class HtmlView extends BaseHtmlView
 
                 $saveGroup = $toolbar->dropdownButton('save-group');
                 $saveGroup->configure(
-                    function (Toolbar $childBar) use ($canDo) {
+                    function (Toolbar $childBar) use ($canDo): void {
                         $childBar->save('stage.save');
 
                         // We can save this record, but check the create permission to see if we can return to make a new one.

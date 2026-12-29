@@ -106,7 +106,7 @@ class WebAssetRegistryTest extends UnitTestCase
 
         $d->addListener(
             'onWebAssetRegistryChangedAssetNew',
-            function (WebAssetRegistryAssetChanged $event) use (&$eventName, &$eventAsset, &$change) {
+            function (WebAssetRegistryAssetChanged $event) use (&$eventName, &$eventAsset, &$change): void {
                 $eventName  = $event->getName();
                 $eventAsset = $event->getAsset();
                 $change     = $event->getChange();
@@ -114,7 +114,7 @@ class WebAssetRegistryTest extends UnitTestCase
         );
         $d->addListener(
             'onWebAssetRegistryChangedAssetOverride',
-            function (WebAssetRegistryAssetChanged $event) use (&$eventName, &$eventAsset, &$change) {
+            function (WebAssetRegistryAssetChanged $event) use (&$eventName, &$eventAsset, &$change): void {
                 $eventName  = $event->getName();
                 $eventAsset = $event->getAsset();
                 $change     = $event->getChange();
@@ -122,7 +122,7 @@ class WebAssetRegistryTest extends UnitTestCase
         );
         $d->addListener(
             'onWebAssetRegistryChangedAssetRemove',
-            function (WebAssetRegistryAssetChanged $event) use (&$eventName, &$eventAsset, &$change) {
+            function (WebAssetRegistryAssetChanged $event) use (&$eventName, &$eventAsset, &$change): void {
                 $eventName  = $event->getName();
                 $eventAsset = $event->getAsset();
                 $change     = $event->getChange();

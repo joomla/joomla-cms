@@ -125,7 +125,7 @@ class HtmlView extends BaseHtmlView
             $toolbar->apply('field.apply');
             $saveGroup = $toolbar->dropdownButton('save-group');
             $saveGroup->configure(
-                function (Toolbar $childBar) {
+                function (Toolbar $childBar): void {
                     $childBar->save('field.save');
                     $childBar->save2new('field.save2new');
                 }
@@ -142,7 +142,7 @@ class HtmlView extends BaseHtmlView
 
             $saveGroup = $toolbar->dropdownButton('save-group');
             $saveGroup->configure(
-                function (Toolbar $childBar) use ($checkedOut, $itemEditable, $canDo) {
+                function (Toolbar $childBar) use ($checkedOut, $itemEditable, $canDo): void {
                     if (!$checkedOut && $itemEditable) {
                         $childBar->save('field.save');
 

@@ -472,7 +472,7 @@ class LanguageHelper
         $isParseIniFileDisabled = \in_array('parse_ini_file', array_map('trim', $disabledFunctions));
 
         // Capture hidden PHP errors from the parsing.
-        set_error_handler(static function ($errno, $err) {
+        set_error_handler(static function ($errno, $err): void {
             throw new \Exception($err);
         }, \E_WARNING);
 

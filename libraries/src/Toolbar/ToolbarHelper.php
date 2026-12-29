@@ -712,7 +712,7 @@ abstract class ToolbarHelper
         $saveGroup = $bar->dropdownButton('save-group');
 
         $saveGroup->configure(
-            function (Toolbar $childBar) use ($buttons, $validOptions) {
+            function (Toolbar $childBar) use ($buttons, $validOptions): void {
                 foreach ($buttons as $button) {
                     if (!\array_key_exists($button[0], $validOptions)) {
                         continue;

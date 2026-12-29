@@ -61,7 +61,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $this->loadLanguage();
 
         // Execute the layout without the module context
-        $loader = static function (array $displayData) {
+        $loader = static function (array $displayData): void {
             // If $displayData doesn't exist in extracted data, unset the variable.
             if (!\array_key_exists('displayData', $displayData)) {
                 extract($displayData);

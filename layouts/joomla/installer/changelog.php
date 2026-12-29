@@ -27,7 +27,7 @@ $changelogFilter = InputFilter::getInstance(
 
 array_walk(
     $displayData,
-    function ($items, $changeType) use ($changelogFilter) {
+    function ($items, $changeType) use ($changelogFilter): void {
         // If there are no items, continue
         if (empty($items)) {
             return;

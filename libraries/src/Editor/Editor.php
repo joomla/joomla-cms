@@ -116,7 +116,7 @@ class Editor implements DispatcherAwareInterface
             // Register the getButtons event
             $this->getDispatcher()->addListener(
                 'getButtons',
-                function (AbstractEvent $event) {
+                function (AbstractEvent $event): void {
                     @trigger_error(
                         '7.0 Use Button "getButtons" event is deprecated,  buttons should be set up onEditorButtonsSetup event.',
                         \E_USER_DEPRECATED

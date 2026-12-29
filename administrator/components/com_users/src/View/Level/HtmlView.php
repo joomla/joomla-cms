@@ -104,7 +104,7 @@ class HtmlView extends BaseHtmlView
 
         $saveGroup = $toolbar->dropdownButton('save-group');
         $saveGroup->configure(
-            function (Toolbar $childBar) use ($canDo, $isNew) {
+            function (Toolbar $childBar) use ($canDo, $isNew): void {
                 if ($canDo->get('core.edit') || $canDo->get('core.create')) {
                     $childBar->save('level.save');
                 }

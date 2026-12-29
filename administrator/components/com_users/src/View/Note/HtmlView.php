@@ -118,7 +118,7 @@ class HtmlView extends BaseHtmlView
         $saveGroup = $toolbar->dropdownButton('save-group');
 
         $saveGroup->configure(
-            function (Toolbar $childBar) use ($checkedOut, $canDo, $user, $isNew) {
+            function (Toolbar $childBar) use ($checkedOut, $canDo, $user, $isNew): void {
                 // If not checked out, can save the item.
                 if (!$checkedOut && ($canDo->get('core.edit') || \count($user->getAuthorisedCategories('com_users', 'core.create')))) {
                     $childBar->save('note.save');

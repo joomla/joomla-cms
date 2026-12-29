@@ -242,7 +242,7 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
 
         // Check whether language already initialised in the Application, otherwise wait for it
         if (!$app->getLanguage()) {
-            $app->getDispatcher()->addListener('onAfterInitialise', function () {
+            $app->getDispatcher()->addListener('onAfterInitialise', function (): void {
                 $this->loadLanguage();
             });
         } else {
@@ -345,7 +345,7 @@ abstract class CMSPlugin implements DispatcherAwareInterface, PluginInterface, L
     {
         $this->getDispatcher()->addListener(
             $methodName,
-            function (AbstractEvent $event) use ($methodName) {
+            function (AbstractEvent $event) use ($methodName): void {
                 // Get the event arguments
                 $arguments = $event->getArguments();
 
