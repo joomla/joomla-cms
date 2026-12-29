@@ -71,262 +71,106 @@ class UrlFilterTest extends UnitTestCase
     }
 
     /**
-     * Returns a url type field element.
+     * A field of type url.
      *
-     * @param   string  $attributes  Extra attributes for the element
-     *
-     * @return  \SimpleXMLElement
-     *
-     * @since   __DEPLOY_VERSION__
+     * @var    string
+     * @since  __DEPLOY_VERSION__
      */
-    private function urlElement(string $attributes = ''): \SimpleXMLElement
-    {
-        return new \SimpleXMLElement('<field name="unittest" type="url" filter="url" ' . $attributes . '/>');
-    }
+    private const URL_FIELD = '<field name="unittest" type="url" filter="url" />';
 
     /**
-     * Test data for the testValueWithAProtocolIsKept method.
+     * A relative field of type url.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const RELATIVE_URL_FIELD = '<field name="unittest" type="url" filter="url" relative="true" />';
+
+    /**
+     * A field of another type which uses the url filter.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const TEXT_FIELD = '<field name="unittest" type="text" filter="url" />';
+
+    /**
+     * Test data for the testFilter method.
+     *
+     * Uri::root() is not available while the data providers run, so expected values which depend on
+     * it use the placeholders {root} for Uri::root() and {path} for Uri::root(true).
      *
      * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function dataWithProtocol(): array
+    public static function dataFilter(): array
     {
         return [
-            'https with path, query and fragment' => ['https://example.com/path?q=1#frag'],
-            'http'                                => ['http://example.com'],
-            'already punycoded'                   => ['https://xn--mller-kva.de/pfad'],
+            // A value which already carries a protocol is handed back unchanged.
+            'https with path, query and fragment' => [
+                self::URL_FIELD,
+                'https://example.com/path?q=1#frag',
+                'https://example.com/path?q=1#frag',
+            ],
+            'http'              => [self::URL_FIELD, 'http://example.com', 'http://example.com'],
+            'already punycoded' => [self::URL_FIELD, 'https://xn--mller-kva.de/pfad', 'https://xn--mller-kva.de/pfad'],
+
+            // An empty value is rejected as boolean false rather than an empty string. The check is
+            // empty(), so the string "0" is rejected too.
+            'empty string' => [self::URL_FIELD, '', false],
+            'null'         => [self::URL_FIELD, null, false],
+            'string zero'  => [self::URL_FIELD, '0', false],
+
+            // A value without a protocol is treated as an external link.
+            'host without a protocol'          => [self::URL_FIELD, 'www.example.com', 'http://www.example.com'],
+            'host and path without a protocol' => [self::URL_FIELD, 'example.com/path', 'http://example.com/path'],
+
+            // A link which starts with index.php gets the site root prepended.
+            'internal link' => [self::URL_FIELD, 'index.php?option=com_content', '{root}index.php?option=com_content'],
+
+            // The characters which are never valid in a uri are removed.
+            'double quote is removed'    => [self::URL_FIELD, 'https://example.com/a"b', 'https://example.com/ab'],
+            'angle brackets are removed' => [self::URL_FIELD, '<script>https://example.com', 'https://example.com'],
+
+            'surrounding whitespace is trimmed' => [self::URL_FIELD, '  https://example.com  ', 'https://example.com'],
+
+            // Only the host is converted to punycode, the path is left as it was.
+            'internationalised host is punycoded' => [self::URL_FIELD, 'https://müller.de/pfad', 'https://xn--mller-kva.de/pfad'],
+
+            // A relative field prefixes a bare path with the site path, and leaves an absolute path
+            // and a value with a protocol alone.
+            'relative field prefixes a bare path'          => [self::RELATIVE_URL_FIELD, 'some/page', '{path}/some/page'],
+            'relative field keeps an absolute path'        => [self::RELATIVE_URL_FIELD, '/already/absolute', '/already/absolute'],
+            'relative field keeps a value with a protocol' => [self::RELATIVE_URL_FIELD, 'https://example.com', 'https://example.com'],
+
+            // The relative branch is only reachable for fields of type url, so a text field holding a
+            // bare value is turned into an external link.
+            'non url field treats the value as external' => [self::TEXT_FIELD, 'www.example.com', 'http://www.example.com'],
         ];
     }
 
     /**
-     * Tests that a value which already carries a protocol is handed back unchanged.
+     * Tests that a value is filtered to the expected url.
      *
-     * @param   string  $value  The raw form field value
+     * @param   string        $field     The XML of the form field
+     * @param   string|null   $value     The raw form field value
+     * @param   string|false  $expected  The expected filtered value, with {root} and {path} placeholders
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[DataProvider('dataWithProtocol')]
-    #[TestDox('keeps a value which already carries a protocol')]
-    public function testValueWithAProtocolIsKept(string $value): void
+    #[DataProvider('dataFilter')]
+    #[TestDox('filters a url value')]
+    public function testFilter(string $field, ?string $value, string|false $expected): void
     {
         $filter = new UrlFilter();
 
-        $this->assertSame($value, $filter->filter($this->urlElement(), $value, null, null, null));
-    }
+        if (\is_string($expected)) {
+            $expected = strtr($expected, ['{root}' => Uri::root(), '{path}' => Uri::root(true)]);
+        }
 
-    /**
-     * Test data for the testEmptyValueIsRejected method.
-     *
-     * @return  array
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    public static function dataEmpty(): array
-    {
-        return [
-            'empty string' => [''],
-            'null'         => [null],
-            'string zero'  => ['0'],
-        ];
-    }
-
-    /**
-     * Tests that an empty value is rejected as boolean false rather than an empty string.
-     *
-     * Note that the check is empty(), so the string "0" is rejected too.
-     *
-     * @param   mixed  $value  The raw form field value
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[DataProvider('dataEmpty')]
-    #[TestDox('rejects an empty value as boolean false')]
-    public function testEmptyValueIsRejected($value): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertFalse($filter->filter($this->urlElement(), $value, null, null, null));
-    }
-
-    /**
-     * Tests that a value without a protocol is treated as an external link.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('prepends http to a value without a protocol')]
-    public function testValueWithoutAProtocolBecomesExternal(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            'http://www.example.com',
-            $filter->filter($this->urlElement(), 'www.example.com', null, null, null)
-        );
-        $this->assertSame(
-            'http://example.com/path',
-            $filter->filter($this->urlElement(), 'example.com/path', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that a value which looks like an internal link gets the site root prepended.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('prepends the site root to a link which starts with index.php')]
-    public function testInternalLinkGetsTheSiteRoot(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            Uri::root() . 'index.php?option=com_content',
-            $filter->filter($this->urlElement(), 'index.php?option=com_content', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that the characters which are never valid in a uri are removed.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('removes the characters which are never valid in a uri')]
-    public function testInvalidUriCharactersAreRemoved(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            'https://example.com/ab',
-            $filter->filter($this->urlElement(), 'https://example.com/a"b', null, null, null)
-        );
-        $this->assertSame(
-            'https://example.com',
-            $filter->filter($this->urlElement(), '<script>https://example.com', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that surrounding whitespace is trimmed.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('trims surrounding whitespace')]
-    public function testSurroundingWhitespaceIsTrimmed(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            'https://example.com',
-            $filter->filter($this->urlElement(), '  https://example.com  ', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that an internationalised host is converted to punycode.
-     *
-     * Only the host is converted, the path is left as it was.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('converts an internationalised host to punycode')]
-    public function testInternationalisedHostIsPunycoded(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            'https://xn--mller-kva.de/pfad',
-            $filter->filter($this->urlElement(), 'https://müller.de/pfad', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that a relative field prefixes a bare path with the site path.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('prefixes a bare path with the site path when the field is relative')]
-    public function testRelativeFieldPrefixesABarePath(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            Uri::root(true) . '/some/page',
-            $filter->filter($this->urlElement('relative="true" '), 'some/page', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that a relative field leaves an already absolute path alone.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('leaves an already absolute path alone when the field is relative')]
-    public function testRelativeFieldKeepsAnAbsolutePath(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            '/already/absolute',
-            $filter->filter($this->urlElement('relative="true" '), '/already/absolute', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that a relative field still keeps a value which carries a protocol.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('keeps a value with a protocol when the field is relative')]
-    public function testRelativeFieldKeepsAValueWithAProtocol(): void
-    {
-        $filter = new UrlFilter();
-
-        $this->assertSame(
-            'https://example.com',
-            $filter->filter($this->urlElement('relative="true" '), 'https://example.com', null, null, null)
-        );
-    }
-
-    /**
-     * Tests that a field of another type gets the external treatment even when it is relative.
-     *
-     * The relative branch is only reachable for fields of type url, so a text field holding a bare
-     * path is turned into an external link.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('treats a value in a non url field as external')]
-    public function testNonUrlFieldTreatsTheValueAsExternal(): void
-    {
-        $filter  = new UrlFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="text" filter="url" />');
-
-        $this->assertSame(
-            'http://www.example.com',
-            $filter->filter($element, 'www.example.com', null, null, null)
-        );
+        $this->assertSame($expected, $filter->filter(new \SimpleXMLElement($field), $value, null, null, null));
     }
 }

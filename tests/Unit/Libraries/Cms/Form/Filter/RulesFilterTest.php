@@ -77,120 +77,68 @@ class RulesFilterTest extends UnitTestCase
     }
 
     /**
-     * Tests that an inherited permission, posted as an empty string, is dropped.
+     * Test data for the testGridIsFiltered method.
      *
-     * The identity is left out of the action entirely rather than being stored as false, which is
-     * what makes the difference between "inherit" and "deny" in the saved rules.
-     *
-     * @return  void
+     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('drops an identity whose permission was left as inherited')]
-    public function testInheritedPermissionIsDropped(): void
+    public static function dataGrids(): array
     {
-        $filter  = new RulesFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="rules" filter="rules" />');
-
-        $result = $filter->filter(
-            $element,
-            ['core.edit' => ['6' => '1', '7' => '', '8' => '0']],
-            null,
-            null,
-            null
-        );
-
-        $this->assertSame(['core.edit' => [6 => true, 8 => false]], $result);
-    }
-
-    /**
-     * Tests that an action all of whose identities are inherited survives as an empty array.
-     *
-     * The action key itself is created before the identities are walked, so it is kept even when
-     * nothing is stored under it.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('keeps an action whose identities were all inherited, as an empty array')]
-    public function testActionWithOnlyInheritedPermissionsSurvivesEmpty(): void
-    {
-        $filter  = new RulesFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="rules" filter="rules" />');
-
-        $result = $filter->filter($element, ['core.edit' => ['6' => '', '7' => '']], null, null, null);
-
-        $this->assertSame(['core.edit' => []], $result);
-    }
-
-    /**
-     * Tests that several actions are all filtered.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('filters every action in the grid')]
-    public function testEveryActionIsFiltered(): void
-    {
-        $filter  = new RulesFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="rules" filter="rules" />');
-
-        $result = $filter->filter(
-            $element,
-            [
-                'core.edit'       => ['6' => '1'],
-                'core.delete'     => ['6' => '0'],
-                'core.edit.state' => ['6' => 'true', '7' => 'false'],
+        return [
+            // The identity is left out of the action entirely rather than being stored as false, which
+            // is what makes the difference between "inherit" and "deny" in the saved rules.
+            'inherited permission is dropped' => [
+                ['core.edit' => [6 => true, 8 => false]],
+                ['core.edit' => ['6' => '1', '7' => '', '8' => '0']],
             ],
-            null,
-            null,
-            null
-        );
 
-        $this->assertSame(
-            [
-                'core.edit'       => [6 => true],
-                'core.delete'     => [6 => false],
-                'core.edit.state' => [6 => true, 7 => false],
+            // The action key itself is created before the identities are walked, so it is kept even
+            // when nothing is stored under it.
+            'action with only inherited permissions survives empty' => [
+                ['core.edit' => []],
+                ['core.edit' => ['6' => '', '7' => '']],
             ],
-            $result
-        );
+            'every action is filtered' => [
+                [
+                    'core.edit'       => [6 => true],
+                    'core.delete'     => [6 => false],
+                    'core.edit.state' => [6 => true, 7 => false],
+                ],
+                [
+                    'core.edit'       => ['6' => '1'],
+                    'core.delete'     => ['6' => '0'],
+                    'core.edit.state' => ['6' => 'true', '7' => 'false'],
+                ],
+            ],
+            'null produces an empty array'        => [[], null],
+            'empty array produces an empty array' => [[], []],
+
+            // The value is cast to an array first, so an object is accepted too.
+            'object is accepted' => [
+                ['core.edit' => [6 => true]],
+                (object) ['core.edit' => ['6' => '1']],
+            ],
+        ];
     }
 
     /**
-     * Tests that an empty value produces an empty rules array.
+     * Tests how a posted permissions grid is filtered.
+     *
+     * @param   array  $expected  The expected rules array
+     * @param   mixed  $value     The posted permissions grid
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('returns an empty array when nothing was posted')]
-    public function testEmptyValueProducesAnEmptyArray(): void
+    #[DataProvider('dataGrids')]
+    #[TestDox('filters a posted permissions grid')]
+    public function testGridIsFiltered(array $expected, $value): void
     {
         $filter  = new RulesFilter();
         $element = new \SimpleXMLElement('<field name="unittest" type="rules" filter="rules" />');
 
-        $this->assertSame([], $filter->filter($element, null, null, null, null));
-        $this->assertSame([], $filter->filter($element, [], null, null, null));
-    }
-
-    /**
-     * Tests that an object is accepted, since the value is cast to an array first.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('accepts the grid as an object')]
-    public function testObjectIsAccepted(): void
-    {
-        $filter  = new RulesFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="rules" filter="rules" />');
-
-        $result = $filter->filter($element, (object) ['core.edit' => ['6' => '1']], null, null, null);
-
-        $this->assertSame(['core.edit' => [6 => true]], $result);
+        $this->assertSame($expected, $filter->filter($element, $value, null, null, null));
     }
 }

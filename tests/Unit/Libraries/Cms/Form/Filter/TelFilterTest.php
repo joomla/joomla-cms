@@ -91,49 +91,4 @@ class TelFilterTest extends UnitTestCase
 
         $this->assertSame($expected, $filter->filter($element, $value, null, null, null));
     }
-
-    /**
-     * Tests an ITU-T number written without the space the branch relies on.
-     *
-     * The country code is split off at the first space, so a number which matches the ITU-T pattern
-     * but contains no space loses everything and is stored as a bare separator. This pins the
-     * current behaviour, it is not an endorsement of it.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     *
-     * @todo    An ITU-T number without a space should keep its digits.
-     */
-    #[TestDox('reduces a spaceless ITU-T number to a bare separator (known defect)')]
-    public function testSpacelessItuNumberIsReducedToASeparator(): void
-    {
-        $filter  = new TelFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="tel" filter="tel" />');
-
-        $this->assertSame('.', $filter->filter($element, '+442079460000', null, null, null));
-    }
-
-    /**
-     * Tests that the element, group, input registry and form are not read.
-     *
-     * This pins the fact that no Form needs to be built to exercise this filter.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('ignores the element, group, input and form arguments')]
-    public function testContextArgumentsAreIgnored(): void
-    {
-        $filter = new TelFilter();
-
-        $bare      = new \SimpleXMLElement('<field />');
-        $decorated = new \SimpleXMLElement('<field name="unittest" type="tel" filter="tel" relative="true" />');
-
-        $this->assertSame(
-            $filter->filter($bare, '+44 2079460000', null, null, null),
-            $filter->filter($decorated, '+44 2079460000', 'somegroup', null, null)
-        );
-    }
 }

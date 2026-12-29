@@ -48,6 +48,9 @@ class IntarrayFilterTest extends UnitTestCase
             'null becomes zero'            => [[0], null],
             'float is truncated'           => [[3], 3.9],
             'boolean true'                 => [[1], true],
+
+            // An object is converted through its public properties, keeping their names as keys.
+            'object keeps its property names as keys' => [['a' => 3, 'b' => 4], (object) ['a' => '3', 'b' => '4']],
         ];
     }
 
@@ -69,25 +72,6 @@ class IntarrayFilterTest extends UnitTestCase
         $element = new \SimpleXMLElement('<field name="unittest" type="text" filter="intarray" />');
 
         $this->assertSame($expected, $filter->filter($element, $value, null, null, null));
-    }
-
-    /**
-     * Tests that an object is converted through its public properties, keeping their names as keys.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('converts an object through its public properties, keeping the property names as keys')]
-    public function testObjectKeepsItsPropertyNamesAsKeys(): void
-    {
-        $filter  = new IntarrayFilter();
-        $element = new \SimpleXMLElement('<field name="unittest" type="text" filter="intarray" />');
-
-        $this->assertSame(
-            ['a' => 3, 'b' => 4],
-            $filter->filter($element, (object) ['a' => '3', 'b' => '4'], null, null, null)
-        );
     }
 
     /**
