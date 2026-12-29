@@ -56,8 +56,8 @@ class TelFilter implements FormFilterInterface
             }
 
             $result = '1.' . $number;
-        } elseif (preg_match('/^\+(?:[0-9] ?){6,14}[0-9]$/', $value) == 1) {
-            // If not, does it match ITU-T?
+        } elseif (str_contains($value, ' ') && preg_match('/^\+(?:[0-9] ?){6,14}[0-9]$/', $value) == 1) {
+            // If not, does it match ITU-T? The space separates the country code, numbers without one are handled as plain digits below
             $countrycode = substr($value, 0, strpos($value, ' '));
             $countrycode = (string) preg_replace('/[^\d]/', '', $countrycode);
             $number      = strstr($value, ' ');
