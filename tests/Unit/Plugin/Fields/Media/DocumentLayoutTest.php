@@ -28,7 +28,7 @@ class DocumentLayoutTest extends UnitTestCase
      * Relative paths of files created for a test.
      *
      * @var    string[]
-     * @since  6.2.1
+     * @since  __DEPLOY_VERSION__
      */
     private $createdFiles = [];
 
