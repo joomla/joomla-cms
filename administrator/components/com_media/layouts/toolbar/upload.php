@@ -19,7 +19,7 @@ Factory::getDocument()->getWebAssetManager()
 $title = Text::_('JTOOLBAR_UPLOAD');
 ?>
 <joomla-toolbar-button>
-    <button class="btn btn-success" onclick="MediaManager.Event.fire('onClickUpload');">
+    <button class="btn btn-success" data-media-toolbar-event="onClickUpload">
         <span class="icon-upload" aria-hidden="true"></span>
         <?php echo $title; ?>
     </button>
