@@ -136,7 +136,7 @@ class FieldModelTest extends UnitTestCase
 
         $user = $this->createStub(User::class);
         $user->method('authorise')->willReturnCallback(
-            static fn ($action, $asset) => $action === 'core.edit' && \in_array($asset, $allowed, true)
+            static fn ($action, $asset): bool => $action === 'core.edit' && \in_array($asset, $allowed, true)
         );
 
         // Skip the constructor, it needs the application, and replace the table and the cache handling
@@ -314,7 +314,7 @@ class FieldModelTest extends UnitTestCase
 
         $user = $this->createStub(User::class);
         $user->method('authorise')->willReturnCallback(
-            static fn ($action, $asset) => $action !== 'core.manage' || $asset === 'com_content'
+            static fn ($action, $asset): bool => $action !== 'core.manage' || $asset === 'com_content'
         );
 
         // Skip the constructor and the state population, they need the application

@@ -499,7 +499,7 @@ class CssMenu implements DatabaseAwareInterface
         // If only separators are left, remove them too, so that the caller removes the then empty heading or container
         $children = $parent->getChildren();
 
-        if ($children && !array_filter($children, static fn ($child) => $child->type !== 'separator')) {
+        if ($children && !array_filter($children, static fn ($child): bool => $child->type !== 'separator')) {
             foreach ($children as $child) {
                 $parent->removeChild($child);
             }
