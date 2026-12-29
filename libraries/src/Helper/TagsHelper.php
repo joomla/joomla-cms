@@ -520,7 +520,7 @@ class TagsHelper extends CMSHelper
      *                                     items all tags in the array.
      * @param   string   $languageFilter   Optional filter on language. Options are 'all', 'current' or any string.
      * @param   string   $stateFilter      Optional filtering on publication state, defaults to published or unpublished.
-     * @param   ?User    $editor           When listing published items, also include unpublished articles this user can edit.
+     * @param   ?User    $editor           When listing published items, also include unpublished articles, contacts and newsfeeds this user can edit.
      *
      * @return  \Joomla\Database\DatabaseQuery  Query to retrieve a list of tags
      *
@@ -645,14 +645,37 @@ class TagsHelper extends CMSHelper
         $typesarray  = self::getTypes('assocList', $typesr, false);
         $typeAliases = array_column($typesarray, 'type_alias');
 
-        if ($editor && !$editor->guest && $stateFilters === [1] && \in_array('com_content.article', $typeAliases, true)) {
-            $articleIds = $this->getEditableUnpublishedArticleIds($db, $tagIds, $editor);
+        if ($editor && !$editor->guest && $stateFilters === [1]) {
+            if (\in_array('com_content.article', $typeAliases, true)) {
+                $articleIds = $this->getEditableUnpublishedArticleIds($db, $tagIds, $editor);
 
-            if ($articleIds) {
+                if ($articleIds) {
+                    $query->extendWhere('OR', [
+                        $db->quoteName('c.core_state') . ' = 0',
+                        $db->quoteName('m.type_alias') . ' = ' . $db->quote('com_content.article'),
+                        $db->quoteName('m.content_item_id') . ' IN (' . implode(',', $query->bindArray($articleIds)) . ')',
+                    ]);
+                }
+            }
+
+            // The contact and newsfeed detail views check edit permissions at component level.
+            $componentTypes = [
+                'com_contact.contact'    => 'com_contact',
+                'com_newsfeeds.newsfeed' => 'com_newsfeeds',
+            ];
+
+            foreach ($componentTypes as $type => $component) {
+                if (!\in_array($type, $typeAliases, true)) {
+                    continue;
+                }
+
+                if (!$editor->authorise('core.edit.state', $component) && !$editor->authorise('core.edit', $component)) {
+                    continue;
+                }
+
                 $query->extendWhere('OR', [
                     $db->quoteName('c.core_state') . ' = 0',
-                    $db->quoteName('m.type_alias') . ' = ' . $db->quote('com_content.article'),
-                    $db->quoteName('m.content_item_id') . ' IN (' . implode(',', $query->bindArray($articleIds)) . ')',
+                    $db->quoteName('m.type_alias') . ' = ' . $db->quote($type),
                 ]);
             }
         }
