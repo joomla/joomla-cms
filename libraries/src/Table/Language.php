@@ -60,6 +60,13 @@ class Language extends Table
             return false;
         }
 
+        // These columns have no default value, so a language saved without them could not be stored
+        foreach (['image', 'description', 'metadesc'] as $column) {
+            if ($this->$column === null) {
+                $this->$column = '';
+            }
+        }
+
         return true;
     }
 

@@ -1,0 +1,25 @@
+#diff .diff ins,
+#diff .diff del {
+  padding: 2px 4px;
+  border-radius: .2rem;
+}
+
+#diff .diff ins {
+  color: #000;
+  background-color: #d4fcbc;
+}
+
+#diff .diff del {
+  color: #555;
+  background-color: #fbb;
+}
+
+[data-bs-theme="dark"] #diff .diff ins {
+  color: #fff;
+  background-color: #266303;
+}
+
+[data-bs-theme="dark"] #diff .diff del {
+  color: #b3b3b3;
+  background-color: #8f0000;
+}
