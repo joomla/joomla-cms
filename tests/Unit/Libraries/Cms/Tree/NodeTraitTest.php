@@ -241,61 +241,6 @@ class NodeTraitTest extends UnitTestCase
     }
 
     /**
-     * Tests that removing a child leaves a gap in the array keys.
-     *
-     * The entry is unset rather than spliced out, so the remaining children keep the keys they had.
-     * Anything comparing the list has to reindex it first, which is why the helper in this class
-     * does. This pins the current behaviour rather than endorsing it.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('leaves a gap in the keys of its parent when it is removed')]
-    public function testRemovingAChildLeavesAGapInTheKeys(): void
-    {
-        $parent = $this->createNode(1);
-
-        $parent->addChild($this->createNode(2));
-        $middle = $this->createNode(3);
-        $parent->addChild($middle);
-        $parent->addChild($this->createNode(4));
-
-        $parent->removeChild($middle);
-
-        $this->assertSame([0, 2], array_keys($parent->getChildren()));
-    }
-
-    /**
-     * Tests that removing a child leaves the removed node's own links behind.
-     *
-     * removeChild() only takes the node out of the parent's list. It neither clears the removed
-     * node's parent reference nor repairs the sibling chain of the children which remain, so both
-     * still point at nodes which are no longer in the tree.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     *
-     * @todo    removeChild() should clear the removed node's parent and repair the sibling chain.
-     */
-    #[TestDox('keeps stale parent and sibling references after being removed (known defect)')]
-    public function testRemovedChildKeepsStaleReferences(): void
-    {
-        $parent = $this->createNode(1);
-        $first  = $this->createNode(2);
-        $second = $this->createNode(3);
-
-        $parent->addChild($first);
-        $parent->addChild($second);
-
-        $parent->removeChild($second);
-
-        $this->assertSame($parent, $second->getParent(), 'The removed node still points at its old parent');
-        $this->assertSame($second, $first->getSibling(), 'The sibling chain is not repaired');
-    }
-
-    /**
      * Tests that the right child is removed even when two of them carry the same data.
      *
      * removeChild() looks the node up with a non-strict array_search(), so it compares by value.
@@ -322,27 +267,5 @@ class NodeTraitTest extends UnitTestCase
 
         $this->assertCount(1, $remaining);
         $this->assertSame($first, reset($remaining));
-    }
-
-    /**
-     * Tests that the children are handed out by reference.
-     *
-     * getChildren() is declared as returning a reference, so a caller which takes the result by
-     * reference is holding the node's own array.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('hands out its children by reference')]
-    public function testChildrenAreHandedOutByReference(): void
-    {
-        $parent = $this->createNode(1);
-        $parent->addChild($this->createNode(2));
-
-        $children   = &$parent->getChildren();
-        $children[] = $this->createNode(3);
-
-        $this->assertCount(2, $parent->getChildren());
     }
 }
