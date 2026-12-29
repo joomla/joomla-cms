@@ -301,6 +301,187 @@ class LocalAdapterTest extends UnitTestCase
     }
 
     /**
+     * With Unicode File Names enabled, the default of a new installation, uploads keep letters of any script.
+     * Renaming, moving and copying such a file must keep them too, instead of refusing the name or
+     * transliterating it.
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    #[TestDox('renames, moves and copies files with Unicode names when Unicode file names are enabled')]
+    public function testMoveAndCopyKeepUnicodeNames()
+    {
+        $this->setMediaOptions(['filename_format' => 'url', 'unicode_filenames' => 1]);
+
+        file_put_contents($this->workDir . '/café-crème.jpg', 'inert');
+        file_put_contents($this->workDir . '/запрос-фото.png', 'inert');
+        mkdir($this->workDir . '/other');
+
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        // Rename
+        $adapter->move('/café-crème.jpg', '/café-crème-2.jpg');
+        $this->assertFileExists($this->workDir . '/café-crème-2.jpg');
+        $this->assertFileDoesNotExist($this->workDir . '/café-crème.jpg');
+
+        // Move to another folder under the same name
+        $adapter->move('/запрос-фото.png', '/other/запрос-фото.png');
+        $this->assertFileExists($this->workDir . '/other/запрос-фото.png');
+
+        // Copy to another folder under the same name
+        $adapter->copy('/café-crème-2.jpg', '/other/café-crème-2.jpg');
+        $this->assertFileExists($this->workDir . '/other/café-crème-2.jpg');
+        $this->assertFileDoesNotExist($this->workDir . '/other/cafe-creme-2.jpg');
+    }
+
+    /**
+     * The options of an updated site and of a new installation.
+     *
+     * @return  array
+     *
+     * @since   6.3.0
+     */
+    public static function fileNameOptionsProvider(): array
+    {
+        return [
+            'updated site'                 => [['filename_format' => 'original', 'unicode_filenames' => 0]],
+            'new installation'             => [['filename_format' => 'url', 'unicode_filenames' => 1]],
+            'URL-Friendly without Unicode' => [['filename_format' => 'url', 'unicode_filenames' => 0]],
+            'As Uploaded with Unicode'     => [['filename_format' => 'original', 'unicode_filenames' => 1]],
+        ];
+    }
+
+    /**
+     * The File Name Format only applies to uploads. An existing file with a safe name in another format, for
+     * example "_MG_1234.jpg" from a camera, must keep that name when it is renamed, moved or copied.
+     *
+     * @param   array  $options  The com_media options
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    #[DataProvider('fileNameOptionsProvider')]
+    #[TestDox('keeps safe names in any format when renaming, moving and copying')]
+    public function testMoveAndCopyDoNotApplyTheUploadFormat(array $options)
+    {
+        $this->setMediaOptions($options);
+
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+        mkdir($this->workDir . '/moved');
+        mkdir($this->workDir . '/copied');
+
+        foreach (['_MG_1234.jpg', 'My Holiday_Photo.jpg', 'a  b.jpg', '-draft-.jpg'] as $name) {
+            file_put_contents($this->workDir . '/' . $name, 'inert');
+
+            $this->assertSame('/copied/' . $name, str_replace('//', '/', $adapter->copy('/' . $name, '/copied/' . $name)));
+            $this->assertSame('/moved/' . $name, $adapter->move('/' . $name, '/moved/' . $name));
+            $this->assertContains($name, scandir($this->workDir . '/copied'));
+            $this->assertContains($name, scandir($this->workDir . '/moved'));
+        }
+
+        // Rename and keep the underscore, the extension is still normalised to lower case
+        file_put_contents($this->workDir . '/_MG_1234.JPG', 'inert');
+        $this->assertSame('/_MG_1234_edit.jpg', $adapter->move('/_MG_1234.JPG', '/_MG_1234_edit.JPG'));
+    }
+
+    /**
+     * Names with unsafe characters are still refused, whatever the options are.
+     *
+     * @param   array  $options  The com_media options
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    #[DataProvider('fileNameOptionsProvider')]
+    #[TestDox('still refuses to rename a file to an unsafe name')]
+    public function testMoveRefusesUnsafeNames(array $options)
+    {
+        $this->setMediaOptions($options);
+        file_put_contents($this->workDir . '/x.jpg', 'inert');
+
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        $names = [
+            'a<b>.jpg'    => 'JLIB_MEDIA_ERROR_WARNFILENAME',
+            'a"b.jpg'     => 'JLIB_MEDIA_ERROR_WARNFILENAME',
+            "a\x00b.jpg"  => 'JLIB_MEDIA_ERROR_WARNFILENAME',
+            '.hidden.jpg' => 'JLIB_MEDIA_ERROR_WARNFILENAME',
+            '!!!.jpg'     => 'COM_MEDIA_ERROR_MAKESAFE',
+        ];
+
+        foreach ($names as $name => $message) {
+            try {
+                $adapter->move('/x.jpg', '/' . $name);
+                $this->fail('The name should have been refused: ' . $name);
+            } catch (\Exception $e) {
+                $this->assertSame($message, $e->getMessage(), $name);
+            }
+        }
+
+        $this->assertSame(['x.jpg'], array_values(array_diff(scandir($this->workDir), ['.', '..'])));
+    }
+
+    /**
+     * The checks of an upload use an ASCII form of the name. Letters which can't be transliterated, like Tifinagh
+     * or any script without the intl extension, must not make the name part disappear from that form.
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    #[TestDox('uploads a file with a name that can not be transliterated')]
+    public function testCreateFileWithNameThatCanNotBeTransliterated()
+    {
+        $this->setMediaOptions(['filename_format' => 'url', 'unicode_filenames' => 1]);
+
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        $this->assertSame('ⵣⴰ.jpg', $adapter->createFile('ⵣⴰ.jpg', '/', $this->jpegBytes([255, 0, 0])));
+        $this->assertFileExists($this->workDir . '/ⵣⴰ.jpg');
+    }
+
+    /**
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    #[TestDox('refuses to upload a buried executable extension behind a name that can not be transliterated')]
+    public function testCreateFileRejectsBuriedExecutableExtensionInUnicodeName()
+    {
+        $this->setMediaOptions(['filename_format' => 'url', 'unicode_filenames' => 1]);
+
+        $adapter = new LocalAdapter($this->workDir, 'test-media');
+
+        try {
+            $adapter->createFile('ⵣⴰ.php.jpg', '/', $this->jpegBytes([255, 0, 0]));
+            $this->fail('The upload should have been refused.');
+        } catch (\Exception $e) {
+            $this->assertSame('JLIB_MEDIA_ERROR_UPLOAD_INPUT', $e->getMessage());
+        }
+
+        $this->assertSame([], array_values(array_diff(scandir($this->workDir), ['.', '..'])));
+    }
+
+    /**
+     * Sets the com_media options.
+     *
+     * @param   array  $options  The com_media options
+     *
+     * @return  void
+     *
+     * @since   6.3.0
+     */
+    private function setMediaOptions(array $options): void
+    {
+        $record = new ComponentRecord(['option' => 'com_media', 'enabled' => 1]);
+        $record->setParams(new Registry($options));
+        (new \ReflectionProperty(ComponentHelper::class, 'components'))->setValue(null, ['com_media' => $record]);
+    }
+
+    /**
      * Creates a media root below the work directory, with one file inside and one file next to it.
      *
      * @return  LocalAdapter

@@ -21,9 +21,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 use Joomla\Filesystem\Folder;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Abstract Fields Plugin
@@ -167,6 +165,13 @@ abstract class FieldsPlugin extends CMSPlugin
                 $data['label'] = Text::sprintf('PLG_FIELDS_' . $key . '_LABEL', strtolower($key));
             } else {
                 $data['label'] = $key;
+            }
+
+            // The description of the type, with a fallback to the plugin description
+            if ($app->getLanguage()->hasKey('PLG_FIELDS_' . $key . '_DESCRIPTION')) {
+                $data['description'] = Text::_('PLG_FIELDS_' . $key . '_DESCRIPTION');
+            } elseif ($app->getLanguage()->hasKey('PLG_FIELDS_' . strtoupper($this->_name) . '_XML_DESCRIPTION')) {
+                $data['description'] = Text::_('PLG_FIELDS_' . strtoupper($this->_name) . '_XML_DESCRIPTION');
             }
 
             $path = $root . '/fields';
