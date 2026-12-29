@@ -20,35 +20,6 @@ use Joomla\CMS\Console\ExtensionDiscoverCommand;
 class ExtensionDiscoverCommandTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * Tests the constructor
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testIsConstructable()
-    {
-        $this->assertInstanceOf(ExtensionDiscoverCommand::class, $this->createExtensionDiscoverCommand());
-    }
-
-    /**
-     * Tests the processDiscover method
-     * Ensure that the return value is an integer.
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testProcessDiscoverReturnIsInt()
-    {
-        $command = $this->createStub(ExtensionDiscoverCommand::class);
-
-        $countOfDiscoveredExtensions = $command->processDiscover();
-
-        $this->assertIsInt($countOfDiscoveredExtensions);
-    }
-
-    /**
      * Tests the getNote method
      * Ensure that the note is correct.
      *

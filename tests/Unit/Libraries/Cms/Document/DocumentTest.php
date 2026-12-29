@@ -31,6 +31,20 @@ use PHPUnit\Framework\Attributes\UsesMethod;
 class DocumentTest extends UnitTestCase
 {
     /**
+     * Resets the static buffer, which setBuffer() changes for all documents
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        Document::$_buffer = null;
+
+        parent::tearDown();
+    }
+
+    /**
      * Provides constructor data for test methods
      *
      * @return  array
@@ -134,15 +148,122 @@ class DocumentTest extends UnitTestCase
     }
 
     /**
-     * @return void
-     * @since   4.0.0
+     * Provides data for the setter tests
+     *
+     * @return  array  Setter, setter arguments, getter, getter arguments, expected value
+     *
+     * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('Test that setType returns an instance of $this')]
-    public function testEnsureSetTypeReturnsThisObject()
+    public static function setterData(): array
+    {
+        return [
+            'type'                 => ['setType', ['raw'], 'getType', [], 'raw'],
+            'buffer'               => ['setBuffer', ['My awesome content'], 'getBuffer', [], 'My awesome content'],
+            'generator meta tag'   => ['setMetaData', ['generator', 'My Custom Generator'], 'getMetaData', ['generator'], 'My Custom Generator'],
+            'description meta tag' => ['setMetaData', ['description', 'My Description'], 'getMetaData', ['description'], 'My Description'],
+            'custom meta tag'      => ['setMetaData', ['myMetaTag', 'myMetaContent'], 'getMetaData', ['myMetaTag'], 'myMetaContent'],
+            'charset'              => ['setCharset', ['euc-jp'], 'getCharset', [], 'euc-jp'],
+            'language'             => ['setLanguage', ['de-de'], 'getLanguage', [], 'de-de'],
+            'direction'            => ['setDirection', ['rtl'], 'getDirection', [], 'rtl'],
+            'title'                => ['setTitle', ['My Title'], 'getTitle', [], 'My Title'],
+            'base'                 => ['setBase', ['https://www.joomla.org/'], 'getBase', [], 'https://www.joomla.org/'],
+            'description'          => ['setDescription', ['My Description'], 'getDescription', [], 'My Description'],
+            'link'                 => ['setLink', ['https://www.joomla.org/'], 'getLink', [], 'https://www.joomla.org/'],
+            'generator'            => ['setGenerator', ['My Custom Generator'], 'getGenerator', [], 'My Custom Generator'],
+            'modified date'        => ['setModifiedDate', ['2026-12-29 12:00:00'], 'getModifiedDate', [], '2026-12-29 12:00:00'],
+            'mime encoding'        => ['setMimeEncoding', ['Application/JSON'], 'getMimeEncoding', [], 'application/json'],
+            'windows line end'     => ['setLineEnd', ['win'], '_getLineEnd', [], "\15\12"],
+            'unix line end'        => ['setLineEnd', ['unix'], '_getLineEnd', [], "\12"],
+            'mac line end'         => ['setLineEnd', ['mac'], '_getLineEnd', [], "\15"],
+            'custom line end'      => ['setLineEnd', ['special'], '_getLineEnd', [], 'special'],
+            'tab'                  => ['setTab', ['  '], '_getTab', [], '  '],
+        ];
+    }
+
+    /**
+     * @param   string  $setter           The setter method
+     * @param   array   $arguments        The setter arguments
+     * @param   string  $getter           The getter method
+     * @param   array   $getterArguments  The getter arguments
+     * @param   mixed   $expected         The expected value returned by the getter
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('setterData')]
+    #[TestDox('The setter $setter stores the value and returns the document')]
+    public function testSetterStoresValueAndReturnsDocument(string $setter, array $arguments, string $getter, array $getterArguments, $expected): void
     {
         $document = $this->createDocument();
 
-        $this->assertSame($document, $document->setType('raw'));
+        $this->assertSame($document, $document->$setter(...$arguments));
+        $this->assertSame($expected, $document->$getter(...$getterArguments));
+    }
+
+    /**
+     * Provides data for the tests of the add* methods
+     *
+     * @return  array  Method, list of argument lists (one per call), property, expected property value
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function addMethodData(): array
+    {
+        $script1 = 'this.document.id();';
+        $script2 = 'this.window.close();';
+        $style1  = 'div { padding: 0; }';
+        $style2  = 'h1 { font-size: 4px; }';
+
+        return [
+            'script' => [
+                'addScript',
+                [['https://www.joomla.org/media/system/js/core.js']],
+                '_scripts',
+                ['https://www.joomla.org/media/system/js/core.js' => ['type' => 'text/javascript', 'options' => []]],
+            ],
+            'two script declarations' => [
+                'addScriptDeclaration',
+                [[$script1], [$script2]],
+                '_script',
+                ['text/javascript' => [md5($script1) => $script1, md5($script2) => $script2]],
+            ],
+            'stylesheet' => [
+                'addStyleSheet',
+                [['https://www.joomla.org/media/system/css/system.css']],
+                '_styleSheets',
+                ['https://www.joomla.org/media/system/css/system.css' => ['type' => 'text/css', 'options' => []]],
+            ],
+            'two style declarations' => [
+                'addStyleDeclaration',
+                [[$style1], [$style2]],
+                '_style',
+                ['text/css' => [md5($style1) => $style1, md5($style2) => $style2]],
+            ],
+        ];
+    }
+
+    /**
+     * @param   string  $method    The add* method
+     * @param   array   $calls     The argument lists, one per call
+     * @param   string  $property  The property holding the added data
+     * @param   array   $expected  The expected property value
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('addMethodData')]
+    #[TestDox('The method $method stores its data and returns the document')]
+    public function testAddMethodStoresDataAndReturnsDocument(string $method, array $calls, string $property, array $expected): void
+    {
+        $document = $this->createDocument();
+
+        foreach ($calls as $arguments) {
+            $this->assertSame($document, $document->$method(...$arguments));
+        }
+
+        $this->assertSame($expected, $document->$property);
     }
 
     /**
@@ -159,37 +280,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox('Test that setBuffer returns an instance of $this')]
-    public function testEnsureSetBufferReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setBuffer('My awesome content'));
-
-        // Cleanup
-        $document::$_buffer = null;
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for getBuffer is null')]
     public function testTheDefaultReturnForGetBufferIsNull()
     {
         $this->assertNull($this->createDocument()->getBuffer());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox("Test that setMetadata with the 'generator' param returns an instance of \$this")]
-    public function testEnsureSetMetadataForGeneratorReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setMetaData('generator', 'My Custom Generator'));
     }
 
     /**
@@ -206,34 +300,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox("Test that setMetadata with the 'description' param returns an instance of \$this")]
-    public function testEnsureSetMetadataForDescriptionReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setMetaData('description', 'My Description'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox("Test the default return for getMetaData with 'description' param")]
     public function testTheDefaultReturnForGetMetaDataWithDescription()
     {
         $this->assertEmpty($this->createDocument()->getMetaData('description'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setMetadata with a custom param returns an instance of $this')]
-    public function testEnsureSetMetadataForCustomParamsReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setMetaData('myMetaTag', 'myMetaContent'));
     }
 
     /**
@@ -296,108 +366,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox('Test that addScript returns an instance of $this')]
-    public function testEnsureAddScriptReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->addScript('https://www.joomla.org/media/system/js/core.js'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that addScriptDeclaration returns an instance of $this')]
-    public function testEnsureAddScriptDeclarationReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->addScriptDeclaration('<script>this.window.close();</script>'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that calling addScriptDeclaration twice returns an instance of $this')]
-    public function testEnsureTwoAddScriptDeclarationCallsReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->addScriptDeclaration('<script>this.document.id();</script>'));
-        $this->assertSame($document, $document->addScriptDeclaration('<script>this.window.close();</script>'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that addStyleSheet returns an instance of $this')]
-    public function testEnsureAddStylesheetReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->addStyleSheet('https://www.joomla.org/media/system/css/system.css'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that addStyleDeclaration returns an instance of $this')]
-    public function testEnsureAddStyleDeclarationReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->addStyleDeclaration('<style>div { padding: 0; }</style>'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that calling addStyleDeclaration twice returns an instance of $this')]
-    public function testEnsureTwoAddStyleDeclarationCallsReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->addStyleDeclaration('<style>div { padding: 0; }</style>'));
-        $this->assertSame($document, $document->addStyleDeclaration('<style>h1 { font-size: 4px; }</style>'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setCharset returns an instance of $this')]
-    public function testEnsureSetCharsetReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setCharset('utf-8'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for getCharset')]
     public function testTheDefaultReturnForGetCharset()
     {
         $this->assertSame('utf-8', $this->createDocument()->getCharset());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setLanguage returns an instance of $this')]
-    public function testEnsureSetLanguageReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setLanguage('de-de'));
     }
 
     /**
@@ -414,34 +386,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox('Test that setDirection returns an instance of $this')]
-    public function testEnsureSetDirectionReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setDirection('rtl'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for getDirection')]
     public function testTheDefaultReturnForGetDirection()
     {
         $this->assertSame('ltr', $this->createDocument()->getDirection());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setTitle returns an instance of $this')]
-    public function testEnsureSetTitleReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setTitle('Joomla! Rocks'));
     }
 
     /**
@@ -458,34 +406,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox('Test that setBase returns an instance of $this')]
-    public function testEnsureSetBaseReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setBase('https://www.joomla.org'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for getBase')]
     public function testTheDefaultReturnForGetBase()
     {
         $this->assertEmpty($this->createDocument()->getBase());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setDescription returns an instance of $this')]
-    public function testEnsureSetDescriptionReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setDescription('Joomla!'));
     }
 
     /**
@@ -502,34 +426,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox('Test that setLink returns an instance of $this')]
-    public function testEnsureSetLinkReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setLink('https://www.joomla.org'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for getLink')]
     public function testTheDefaultReturnForGetLink()
     {
         $this->assertEmpty($this->createDocument()->getLink());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setGenerator returns an instance of $this')]
-    public function testEnsureSetGeneratorReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setGenerator('Joomla! Content Management System'));
     }
 
     /**
@@ -546,34 +446,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox('Test that setModifiedDate returns an instance of $this')]
-    public function testEnsureSetModifiedDateReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setModifiedDate('2014-10-17'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for getModifiedDate')]
     public function testTheDefaultReturnForGetModifiedDate()
     {
         $this->assertEmpty($this->createDocument()->getModifiedDate());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setMimeEncoding returns an instance of $this')]
-    public function testEnsureSetMimeEncodingReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setMimeEncoding('application/json'));
     }
 
     /**
@@ -590,70 +466,10 @@ class DocumentTest extends UnitTestCase
      * @return void
      * @since   4.0.0
      */
-    #[TestDox("Test that setLineEnd with param 'win' returns an instance of \$this")]
-    public function testEnsureSetLineEndWinReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setLineEnd('win'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox("Test that setLineEnd with param 'unix' returns an instance of \$this")]
-    public function testEnsureSetLineEndUnixReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setLineEnd('unix'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox("Test that setLineEnd with param 'mac' returns an instance of \$this")]
-    public function testEnsureSetLineEndMacReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setLineEnd('mac'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setLineEnd with a custom param returns an instance of $this')]
-    public function testEnsureSetLineEndCustomReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setLineEnd('special'));
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
     #[TestDox('Test the default return for _getLineEnd')]
     public function testTheDefaultReturnForGetLineEnd()
     {
         $this->assertSame("\12", $this->createDocument()->_getLineEnd());
-    }
-
-    /**
-     * @return void
-     * @since   4.0.0
-     */
-    #[TestDox('Test that setTab with a custom param returns an instance of $this')]
-    public function testEnsureSetTabReturnsThisObject()
-    {
-        $document = $this->createDocument();
-
-        $this->assertSame($document, $document->setTab("\t"));
     }
 
     /**

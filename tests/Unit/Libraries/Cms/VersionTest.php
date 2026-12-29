@@ -76,7 +76,7 @@ class VersionTest extends UnitTestCase
      */
     public function testGetHelpVersion()
     {
-        $this->assertIsString($this->version->getHelpVersion());
+        $this->assertSame('.' . Version::MAJOR_VERSION . Version::MINOR_VERSION, $this->version->getHelpVersion());
     }
 
     /**
@@ -100,7 +100,10 @@ class VersionTest extends UnitTestCase
      */
     public function testGetLongVersion()
     {
-        $this->assertIsString($this->version->getLongVersion());
+        $longVersion = $this->version->getLongVersion();
+
+        $this->assertStringStartsWith(Version::PRODUCT . ' ' . JVERSION . ' ' . Version::DEV_STATUS . ' ', $longVersion);
+        $this->assertStringContainsString('[ ' . Version::CODENAME . ' ] ' . Version::RELDATE, $longVersion);
     }
 
     /**

@@ -56,16 +56,6 @@ class ModuleAdapterTest extends UnitTestCase
     }
 
     /**
-     * @return void
-     *
-     * @since    4.0.0
-     */
-    public function testInit()
-    {
-        $this->assertInstanceOf(ModuleAdapter::class, $this->moduleAdapter);
-    }
-
-    /**
      * Tests the legacy way of specifying the element in module XML
      *
      * @return void

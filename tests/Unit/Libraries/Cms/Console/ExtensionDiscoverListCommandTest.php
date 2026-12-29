@@ -21,18 +21,6 @@ use Joomla\Database\DatabaseInterface;
 class ExtensionDiscoverListCommandTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * Tests the constructor
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testIsConstructable()
-    {
-        $this->assertInstanceOf(ExtensionDiscoverListCommand::class, $this->createExtensionDiscoverListCommand());
-    }
-
-    /**
      * Tests the filterExtensionsBasedOnState method
      * Ensure that the return value is an array and the filter works correctly.
      *

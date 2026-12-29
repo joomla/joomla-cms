@@ -21,39 +21,6 @@ use Joomla\Database\DatabaseInterface;
 class ExtensionDiscoverInstallCommandTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * Tests the constructor
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testIsConstructable()
-    {
-        $this->assertInstanceOf(ExtensionDiscoverInstallCommand::class, $this->createExtensionDiscoverInstallCommand());
-    }
-
-    /**
-     * Tests the processDiscover method
-     * Ensure that the return value is an integer.
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testProcessDiscoverReturnIsInt()
-    {
-        $command = $this->createStub(ExtensionDiscoverInstallCommand::class);
-
-        $countOfDiscoveredExtensions1   = $command->processDiscover(-1);
-        $countOfDiscoveredExtensions0   = $command->processDiscover(0);
-        $countOfDiscoveredExtensions245 = $command->processDiscover(245);
-
-        $this->assertIsInt($countOfDiscoveredExtensions1);
-        $this->assertIsInt($countOfDiscoveredExtensions0);
-        $this->assertIsInt($countOfDiscoveredExtensions245);
-    }
-
-    /**
      * Tests the getNote method
      * Ensure that the note is correct.
      *

@@ -8,7 +8,6 @@
 namespace Joomla\Tests\Unit\Libraries\Cms\Image;
 
 use Joomla\CMS\Image\Filter\Brightness as FilterBrightness;
-use Joomla\Test\TestHelper;
 use Joomla\Tests\Unit\UnitTestCase;
 
 /**
@@ -47,25 +46,5 @@ class ImageFilterTest extends UnitTestCase
         $this->expectException(\InvalidArgumentException::class);
 
         $filter = new FilterBrightness('test');
-    }
-
-    /**
-     * Tests the Image::__construct method.
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testConstructor()
-    {
-        // Create an image handle of the correct size.
-        $imageHandle = imagecreatetruecolor(100, 100);
-
-        $filter = new FilterBrightness($imageHandle);
-
-        $this->assertSame(
-            $imageHandle,
-            TestHelper::getValue($filter, 'handle')
-        );
     }
 }
