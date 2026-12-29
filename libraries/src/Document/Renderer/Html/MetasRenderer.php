@@ -74,7 +74,15 @@ class MetasRenderer extends DocumentRenderer
                 throw new \RuntimeException('Detected an override for "joomla.script.options" asset');
             }
 
-            $jsonFlags   = JSON_UNESCAPED_UNICODE | (JDEBUG ? JSON_PRETTY_PRINT : 0);
+            // The JSON is embedded in a <script> element, so hex-escape the
+            // characters that could terminate it or break out of the block,
+            // matching the schema.org and breadcrumbs JSON-LD output.
+            $jsonFlags   = JSON_UNESCAPED_UNICODE
+                | JSON_HEX_TAG
+                | JSON_HEX_AMP
+                | JSON_HEX_APOS
+                | JSON_HEX_QUOT
+                | (JDEBUG ? JSON_PRETTY_PRINT : 0);
             $jsonOptions = json_encode($scriptOptions, $jsonFlags);
 
             // Set content and update attributes of dummy asset to correct ones
