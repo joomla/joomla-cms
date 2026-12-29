@@ -35,23 +35,6 @@ class HttpLoaderTest extends UnitTestCase
      *
      * @since   5.1.0
      */
-    public function testLoaderQueriesCorrectUrl()
-    {
-        $responseBody = $this->createStub(Stream::class);
-
-        $object = new HttpLoader(
-            self::REPOPATHMOCK,
-            $this->getHttpMock(200, $responseBody, 'root.json')
-        );
-
-        $object->load('root.json', 2048);
-    }
-
-    /**
-     * @return void
-     *
-     * @since   5.1.0
-     */
     public function testLoaderForwardsReturnedBodyFromHttpClient()
     {
         $responseBody = $this->createStub(Stream::class);

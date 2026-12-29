@@ -12,9 +12,8 @@ namespace Joomla\Tests\Unit\Libraries\Tuf;
 
 use Joomla\CMS\Table\Tuf;
 use Joomla\CMS\TUF\DatabaseStorage;
-use Joomla\Test\TestHelper;
 use Joomla\Tests\Unit\UnitTestCase;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /**
  * Test class for DatabaseStorage
@@ -30,50 +29,16 @@ class DatabaseStorageTest extends UnitTestCase
      *
      * @since   5.1.0
      */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testConstructorWritesColumnMetadataToInternalStorage()
+    #[TestDox('reads the metadata columns of the table and ignores everything else')]
+    public function testConstructorLoadsTheMetadataColumns()
     {
-        $table  = $this->getTableMock(['root' => 'rootfoo']);
+        $table         = $this->getTableStub(['root' => 'rootfoo']);
+        $table->foobar = 'aaa';
+
         $object = new DatabaseStorage($table);
 
-        $this->assertSame('rootfoo', TestHelper::getValue($object, 'container')['root']);
-    }
-
-    /**
-     * @return void
-     *
-     * @since   5.1.0
-     */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testConstructorIgnoresNonMetadataColumns()
-    {
-        $table  = $this->getTableMock(['foobar' => 'aaa']);
-        $object = new DatabaseStorage($table);
-
-        $this->assertArrayNotHasKey('foobar', TestHelper::getValue($object, 'container'));
-    }
-
-    /**
-     * @return void
-     *
-     * @since   5.1.0
-     */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testReadReturnsStorageValueForExistingColumns()
-    {
-        $object = new DatabaseStorage($this->getTableMock(['root' => 'foobar']));
-        $this->assertSame('foobar', $object->read('root'));
-    }
-
-    /**
-     * @return void
-     *
-     * @since   5.1.0
-     */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testReadReturnsNullForNonexistentColumns()
-    {
-        $object = new DatabaseStorage($this->getTableMock([]));
+        $this->assertSame('rootfoo', $object->read('root'));
+        $this->assertNull($object->read('targets'));
         $this->assertNull($object->read('foobar'));
     }
 
@@ -82,41 +47,21 @@ class DatabaseStorageTest extends UnitTestCase
      *
      * @since   5.1.0
      */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testWriteUpdatesGivenInternalStorageValue()
+    #[TestDox('reads what was written and forgets what was deleted')]
+    public function testWriteAndDeleteChangeWhatIsRead()
     {
-        $object = new DatabaseStorage($this->getTableMock(['root' => 'foo']));
+        $object = new DatabaseStorage($this->getTableStub(['root' => 'foo']));
+
         $object->write('root', 'bar');
+        $object->write('targets', 'baz');
 
-        $this->assertSame('bar', TestHelper::getValue($object, 'container')['root']);
-    }
+        $this->assertSame('bar', $object->read('root'));
+        $this->assertSame('baz', $object->read('targets'));
 
-    /**
-     * @return void
-     *
-     * @since   5.1.0
-     */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testWriteCreatesNewInternalStorageValue()
-    {
-        $object = new DatabaseStorage($this->getTableMock(['root' => 'foo']));
-        $object->write('targets', 'bar');
-
-        $this->assertSame('bar', TestHelper::getValue($object, 'container')['targets']);
-    }
-
-    /**
-     * @return void
-     *
-     * @since   5.1.0
-     */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testDeleteRemovesRowFromInternalStorage()
-    {
-        $object = new DatabaseStorage($this->getTableMock(['root' => 'foo']));
         $object->delete('root');
 
-        $this->assertArrayNotHasKey('root', TestHelper::getValue($object, 'container'));
+        $this->assertNull($object->read('root'));
+        $this->assertSame('baz', $object->read('targets'));
     }
 
     /**
@@ -143,13 +88,37 @@ class DatabaseStorageTest extends UnitTestCase
      *
      * @since   5.1.0
      *
-     * @return Tuf|(Tuf&\PHPUnit\Framework\MockObject\MockObject)|\PHPUnit\Framework\MockObject\MockObject
+     * @return Tuf&\PHPUnit\Framework\MockObject\MockObject
      */
     protected function getTableMock(array $mockData)
     {
-        $table = $this->createMock(Tuf::class);
+        return $this->fillTable($this->createMock(Tuf::class), $mockData);
+    }
 
-        // Write mock data to mock table
+    /**
+     * @param array $mockData
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @return Tuf&\PHPUnit\Framework\MockObject\Stub
+     */
+    protected function getTableStub(array $mockData)
+    {
+        return $this->fillTable($this->createStub(Tuf::class), $mockData);
+    }
+
+    /**
+     * Writes the data to the metadata columns of the table double
+     *
+     * @param Tuf   $table     The table double
+     * @param array $mockData  The column values
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @return Tuf
+     */
+    private function fillTable(Tuf $table, array $mockData): Tuf
+    {
         foreach (DatabaseStorage::METADATA_COLUMNS as $column) {
             $table->$column = (!empty($mockData[$column])) ? $mockData[$column] : null;
         }
