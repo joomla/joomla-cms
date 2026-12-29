@@ -9,11 +9,7 @@ window.MediaManager = window.MediaManager || {};
 // Register the media manager event bus
 window.MediaManager.Event = new Event();
 
-// The toolbar buttons carry a data-media-toolbar-event attribute
-// instead of an inline onclick handler, which a Content Security
-// Policy without 'unsafe-inline' in script-src would block.
-// Delegate their clicks here and fire the same event on the
-// media manager event bus as the inline handlers did.
+// Delegate toolbar clicks via data attributes instead of inline handlers (CSP).
 const toolbarEvents = ['onClickCreateFolder', 'onClickDelete', 'onClickUpload'];
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-media-toolbar-event]');
