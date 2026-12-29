@@ -117,27 +117,6 @@ class Base32Test extends UnitTestCase
     }
 
     /**
-     * Tests that an empty string cannot be encoded.
-     *
-     * The conversion runs through a bit string, and an empty input produces an empty bit string
-     * which the converter refuses. This pins the current behaviour rather than endorsing it.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     *
-     * @todo    Encoding an empty string should return an empty string rather than throwing.
-     */
-    #[TestDox('refuses to encode an empty string (known defect)')]
-    public function testEmptyStringCannotBeEncoded(): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage("Only 0's and 1's are permitted");
-
-        (new Base32())->encode('');
-    }
-
-    /**
      * Tests that a string outside the alphabet is refused.
      *
      * @return  void

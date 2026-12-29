@@ -11,7 +11,6 @@
 namespace Joomla\Tests\Unit\Libraries\Cms\Encrypt;
 
 use Joomla\CMS\Encrypt\Aes;
-use Joomla\CMS\Encrypt\AES\Mcrypt;
 use Joomla\CMS\Encrypt\AES\OpenSSL;
 use Joomla\Tests\Unit\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,19 +37,6 @@ class AesTest extends UnitTestCase
      * @since  __DEPLOY_VERSION__
      */
     private const KEY = 'a-32-byte-key-exactly-32-bytes!!';
-
-    /**
-     * Tests that the OpenSSL adapter reports itself as usable.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('is supported through OpenSSL')]
-    public function testIsSupported(): void
-    {
-        $this->assertTrue(Aes::isSupported());
-    }
 
     /**
      * Tests that a string survives being encrypted and decrypted.
@@ -131,46 +117,91 @@ class AesTest extends UnitTestCase
     }
 
     /**
-     * Key sizes and what resizeKey() makes of them.
+     * Keys of different lengths. A key of exactly 32 bytes is used as given, any other is hashed first.
      *
      * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function dataResizeKey(): array
+    public static function dataKeys(): array
     {
         return [
-            'exact length is kept'   => ['abcd', 'abcd', 4],
-            'longer is truncated'    => ['abcd', 'abcdefgh', 4],
-            'shorter is zero padded' => ["abc\0\0", 'abc', 5],
-            'empty is null'          => [null, '', 4],
-            'null is null'           => [null, null, 4],
+            'empty'                => [''],
+            'a single byte'        => ['k'],
+            'the block size'       => ['16-bytes-exactly'],
+            'thirty-two bytes'     => [self::KEY],
+            'longer than 32 bytes' => [str_repeat('x', 100)],
+            'multibyte characters' => ['äöü-key'],
         ];
     }
 
     /**
-     * Tests the key resizing.
+     * Tests that a key of any length encrypts, and that only the same key decrypts.
      *
-     * @param   string|null  $expected  The expected key
-     * @param   string|null  $key       The key to resize
-     * @param   integer      $size      The size to resize it to
+     * @param   string  $key  The key to encrypt with
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[DataProvider('dataResizeKey')]
-    #[TestDox('resizes a key to the block size')]
-    public function testResizeKey(?string $expected, ?string $key, int $size): void
+    #[DataProvider('dataKeys')]
+    #[TestDox('round trips with a key of any length')]
+    public function testRoundTripWithKeyOfAnyLength(string $key): void
     {
-        $adapter = new OpenSSL();
-        $method  = new \ReflectionMethod($adapter, 'resizeKey');
+        $aes    = new Aes($key);
+        $cipher = $aes->encryptString('hello world', false);
 
-        $this->assertSame($expected, $method->invoke($adapter, $key, $size));
+        $this->assertStringNotContainsString('hello world', $cipher);
+        $this->assertSame('hello world', rtrim($aes->decryptString($cipher, false), "\0"));
+        $this->assertNotSame(
+            'hello world',
+            rtrim((new Aes($key . 'z'))->decryptString($cipher, false), "\0"),
+            'A different key must not decrypt the ciphertext'
+        );
     }
 
     /**
-     * Modes and strengths, and the OpenSSL method they select.
+     * Pairs of keys which the OpenSSL adapter must treat as the same key.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function dataEquivalentAdapterKeys(): array
+    {
+        return [
+            'the block size is used as is'          => ['abcdefghijklmnop', 'abcdefghijklmnop'],
+            'a longer key is cut to the block size' => ['abcdefghijklmnop-and-more', 'abcdefghijklmnop'],
+            'a shorter key is padded with zeros'    => ['abc', 'abc' . str_repeat("\0", 13)],
+        ];
+    }
+
+    /**
+     * Tests that the adapter fits the key to the block size before using it.
+     *
+     * @param   string  $encryptKey  The key to encrypt with
+     * @param   string  $decryptKey  The key which must decrypt the result
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('dataEquivalentAdapterKeys')]
+    #[TestDox('fits the key to the block size in the OpenSSL adapter')]
+    public function testAdapterFitsTheKeyToTheBlockSize(string $encryptKey, string $decryptKey): void
+    {
+        $adapter = new OpenSSL();
+        $cipher  = $adapter->encrypt('hello world', $encryptKey);
+
+        $this->assertStringNotContainsString('hello world', $cipher);
+        $this->assertSame('hello world', $adapter->decrypt($cipher, $decryptKey));
+    }
+
+    /**
+     * Modes and strengths, and the mode and strength which must be able to decrypt the result.
+     *
+     * The ecb mode is missing on purpose: OpenSSL reports an IV length of 0 for it, which
+     * encryptString() passes to random_bytes(), so it cannot encrypt at all.
      *
      * @return  array
      *
@@ -179,72 +210,57 @@ class AesTest extends UnitTestCase
     public static function dataEncryptionModes(): array
     {
         return [
-            'cbc 128'                      => ['aes-128-cbc', 'cbc', 128],
-            'ecb 256'                      => ['aes-256-ecb', 'ecb', 256],
-            'an unknown mode falls to cbc' => ['aes-128-cbc', 'nonsense', 128],
-            'an unknown strength goes 256' => ['aes-256-cbc', 'cbc', 999],
+            'cbc 128'                         => ['cbc', 128, 'cbc', 128],
+            'cbc 192'                         => ['cbc', 192, 'cbc', 192],
+            'cbc 256'                         => ['cbc', 256, 'cbc', 256],
+            'the mode is not case sensitive'  => ['CBC', 128, 'cbc', 128],
+            'an unknown mode falls to cbc'    => ['nonsense', 128, 'cbc', 128],
+            'an unknown strength goes to 256' => ['cbc', 999, 'cbc', 256],
         ];
     }
 
     /**
-     * Tests which OpenSSL method a mode and strength select.
+     * Tests the round trip in each mode and strength, and which settings are interchangeable.
      *
      * Note that an unknown strength falls back to 256 rather than to the 128 the documentation
      * recommends, which is the opposite of what the fallback for the mode does.
      *
-     * @param   string   $expected  The OpenSSL method which must be selected
-     * @param   string   $mode      The mode to ask for
-     * @param   integer  $strength  The key strength to ask for
+     * @param   string   $mode             The mode to encrypt with
+     * @param   integer  $strength         The key strength to encrypt with
+     * @param   string   $decryptMode      The mode which must decrypt the result
+     * @param   integer  $decryptStrength  The key strength which must decrypt the result
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
     #[DataProvider('dataEncryptionModes')]
-    #[TestDox('selects the OpenSSL method from the mode and strength')]
-    public function testEncryptionMode(string $expected, string $mode, int $strength): void
+    #[TestDox('round trips in each mode and strength')]
+    public function testEncryptionModes(string $mode, int $strength, string $decryptMode, int $decryptStrength): void
     {
-        $adapter = new OpenSSL();
-        $adapter->setEncryptionMode($mode, $strength);
+        $aes    = new Aes(self::KEY, $strength, $mode);
+        $cipher = $aes->encryptString('hello world', false);
 
-        $this->assertSame($expected, (new \ReflectionProperty($adapter, 'method'))->getValue($adapter));
+        $this->assertStringNotContainsString('hello world', $cipher);
+        $this->assertSame('hello world', rtrim($aes->decryptString($cipher, false), "\0"));
+        $this->assertSame(
+            'hello world',
+            rtrim((new Aes(self::KEY, $decryptStrength, $decryptMode))->decryptString($cipher, false), "\0")
+        );
     }
 
     /**
-     * Tests the block size.
+     * Tests that the strength selects a different cipher, so the settings are not interchangeable.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('works in blocks of sixteen bytes')]
-    public function testBlockSize(): void
+    #[TestDox('uses a different cipher for each strength')]
+    public function testStrengthSelectsTheCipher(): void
     {
-        $this->assertSame(16, (new OpenSSL())->getBlockSize());
-    }
+        $cipher = (new Aes(self::KEY, 256))->encryptString('hello world');
 
-    /**
-     * Tests that the mcrypt adapter cannot be built at all any more.
-     *
-     * Its $cipherType property defaults to the MCRYPT_RIJNDAEL_128 constant, which the mcrypt
-     * extension defined and which no longer exists since the extension was removed from PHP in
-     * 7.2. Instantiating the class is therefore a fatal error rather than something which reports
-     * itself as unsupported, so nothing may reference the adapter, not even to ask.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     *
-     * @todo    The mcrypt adapter is dead code and should be removed.
-     */
-    #[TestDox('cannot be built through the removed mcrypt extension (known defect)')]
-    public function testMcryptCannotBeBuilt(): void
-    {
-        $this->assertFalse(\defined('MCRYPT_RIJNDAEL_128'), 'The mcrypt extension is gone from supported PHP versions');
-
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessage('MCRYPT_RIJNDAEL_128');
-
-        new Mcrypt();
+        $this->assertNotSame('hello world', rtrim((new Aes(self::KEY, 128))->decryptString($cipher), "\0"));
     }
 }

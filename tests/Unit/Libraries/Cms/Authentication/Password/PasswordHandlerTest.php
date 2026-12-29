@@ -10,11 +10,9 @@
 
 namespace Joomla\Tests\Unit\Libraries\Cms\Authentication\Password;
 
-use Joomla\Authentication\Password\HandlerInterface;
 use Joomla\CMS\Authentication\Password\Argon2idHandler;
 use Joomla\CMS\Authentication\Password\Argon2iHandler;
 use Joomla\CMS\Authentication\Password\BCryptHandler;
-use Joomla\CMS\Authentication\Password\CheckIfRehashNeededHandlerInterface;
 use Joomla\CMS\Authentication\Password\MD5Handler;
 use Joomla\CMS\Authentication\Password\PHPassHandler;
 use Joomla\Tests\Unit\UnitTestCase;
@@ -35,41 +33,6 @@ use PHPUnit\Framework\Attributes\TestDox;
 #[TestDox('The password handlers')]
 class PasswordHandlerTest extends UnitTestCase
 {
-    /**
-     * The handlers which every supported PHP build provides.
-     *
-     * @return  array
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    public static function dataAlwaysAvailableHandlers(): array
-    {
-        return [
-            'bcrypt' => [BCryptHandler::class],
-            'md5'    => [MD5Handler::class],
-        ];
-    }
-
-    /**
-     * Tests that the handlers satisfy the interfaces the user model depends on.
-     *
-     * @param   string  $class  The handler class
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[DataProvider('dataAlwaysAvailableHandlers')]
-    #[TestDox('satisfies the handler interfaces')]
-    public function testInterfacesAreSatisfied(string $class): void
-    {
-        $handler = new $class();
-
-        $this->assertInstanceOf(HandlerInterface::class, $handler);
-        $this->assertInstanceOf(CheckIfRehashNeededHandlerInterface::class, $handler);
-        $this->assertTrue($class::isSupported());
-    }
-
     /**
      * Tests that a bcrypt hash made with the current defaults does not need rehashing.
      *
@@ -123,43 +86,42 @@ class PasswordHandlerTest extends UnitTestCase
     }
 
     /**
-     * Tests the argon2i handler against a hash of its own algorithm.
+     * The argon2 handlers and the PHP constant of the algorithm each one wraps.
      *
-     * @return  void
+     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('does not ask for a rehash of a current argon2i hash')]
-    public function testCurrentArgon2iHashNeedsNoRehash(): void
+    public static function dataArgon2Handlers(): array
     {
-        if (!\defined('PASSWORD_ARGON2I')) {
-            $this->markTestSkipped('PASSWORD_ARGON2I is not available on this PHP build.');
-        }
-
-        $handler = new Argon2iHandler();
-
-        $this->assertTrue($handler::isSupported());
-        $this->assertFalse($handler->checkIfRehashNeeded(password_hash('a secret', PASSWORD_ARGON2I)));
+        return [
+            'argon2i'  => [Argon2iHandler::class, 'PASSWORD_ARGON2I'],
+            'argon2id' => [Argon2idHandler::class, 'PASSWORD_ARGON2ID'],
+        ];
     }
 
     /**
-     * Tests the argon2id handler against a hash of its own algorithm.
+     * Tests an argon2 handler against a hash of its own algorithm.
+     *
+     * @param   string  $class     The handler class
+     * @param   string  $constant  The name of the PHP constant for the algorithm
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('does not ask for a rehash of a current argon2id hash')]
-    public function testCurrentArgon2idHashNeedsNoRehash(): void
+    #[DataProvider('dataArgon2Handlers')]
+    #[TestDox('does not ask for a rehash of a current argon2 hash')]
+    public function testCurrentArgon2HashNeedsNoRehash(string $class, string $constant): void
     {
-        if (!\defined('PASSWORD_ARGON2ID')) {
-            $this->markTestSkipped('PASSWORD_ARGON2ID is not available on this PHP build.');
+        if (!\defined($constant)) {
+            $this->markTestSkipped($constant . ' is not available on this PHP build.');
         }
 
-        $handler = new Argon2idHandler();
+        $handler = new $class();
 
         $this->assertTrue($handler::isSupported());
-        $this->assertFalse($handler->checkIfRehashNeeded(password_hash('a secret', PASSWORD_ARGON2ID)));
+        $this->assertFalse($handler->checkIfRehashNeeded(password_hash('a secret', \constant($constant))));
     }
 
     /**

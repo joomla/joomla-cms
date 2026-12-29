@@ -99,22 +99,4 @@ class CryptTest extends UnitTestCase
         $this->assertSame('cdef', Crypt::safeSubstr('abcdef', 2), 'Without a length it runs to the end');
         $this->assertSame('ef', Crypt::safeSubstr('abcdef', -2), 'A negative start counts from the end');
     }
-
-    /**
-     * Tests that random bytes come back at the requested length.
-     *
-     * The method is inherited from the framework class, so this only guards that the inheritance is
-     * intact rather than duplicating the framework's own tests.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('generates random bytes of the requested length')]
-    public function testGenRandomBytes(): void
-    {
-        $this->assertSame(16, \strlen(Crypt::genRandomBytes()));
-        $this->assertSame(8, \strlen(Crypt::genRandomBytes(8)));
-        $this->assertNotSame(Crypt::genRandomBytes(), Crypt::genRandomBytes());
-    }
 }

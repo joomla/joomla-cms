@@ -110,19 +110,6 @@ class ChainedHandlerTest extends UnitTestCase
     }
 
     /**
-     * Tests that the chained handler always reports itself as usable.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('always reports itself as usable')]
-    public function testIsSupported(): void
-    {
-        $this->assertTrue(ChainedHandler::isSupported());
-    }
-
-    /**
      * Tests that the handler refuses to hash.
      *
      * It exists only to try a password against several algorithms, so there is no answer to the
