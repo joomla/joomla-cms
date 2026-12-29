@@ -40,6 +40,22 @@ use PHPUnit\Framework\Attributes\TestDox;
 class TestingTest extends UnitTestCase
 {
     /**
+     * The token of the stubbed session.
+     *
+     * @var    string
+     * @since  6.2.0
+     */
+    private const SESSION_TOKEN = '0123456789abcdef';
+
+    /**
+     * The secret of the stubbed application.
+     *
+     * @var    string
+     * @since  6.2.0
+     */
+    private const SECRET = 'secret';
+
+    /**
      * The application which was set before the test ran.
      *
      * @var    ?\Joomla\CMS\Application\CMSApplicationInterface
@@ -119,6 +135,78 @@ class TestingTest extends UnitTestCase
     }
 
     /**
+     * Creates the administrator application the plugin runs in and puts the given query string in place.
+     *
+     * @param   array  $query  The query string of the request
+     *
+     * @return  AdministratorApplication
+     *
+     * @since   6.2.0
+     */
+    private function createApplication(array $query): AdministratorApplication
+    {
+        $_GET = $query;
+
+        $user = new User();
+
+        $session = $this->createStub(SessionInterface::class);
+        $session->method('getToken')->willReturn(self::SESSION_TOKEN);
+        $session->method('get')->willReturn($user);
+
+        $language = $this->createStub(Language::class);
+        $language->method('_')->willReturnArgument(0);
+
+        $app = $this->createStub(AdministratorApplication::class);
+        $app->method('getInput')->willReturn(new Input(['type' => 'testing']));
+        $app->method('getSession')->willReturn($session);
+        $app->method('getIdentity')->willReturn($user);
+        $app->method('getLanguage')->willReturn($language);
+        $app->method('get')->willReturn(self::SECRET);
+
+        Factory::$application = $app;
+
+        return $app;
+    }
+
+    /**
+     * Returns the CSRF token which the stubbed application accepts.
+     *
+     * @return  string
+     *
+     * @since   6.2.0
+     */
+    private function validToken(): string
+    {
+        // The same hash as Session::getFormToken() builds, for the guest user of the stubbed session.
+        return md5(self::SECRET . '0' . self::SESSION_TOKEN);
+    }
+
+    /**
+     * Runs a step of the plugin against the given query string.
+     *
+     * @param   integer  $step   The step to call
+     * @param   array    $query  The query string of the request
+     *
+     * @return  mixed  The result the handler added to the event
+     *
+     * @since   6.2.0
+     */
+    private function applyStep(int $step, array $query)
+    {
+        $app = $this->createApplication($query);
+
+        $plugin = new Testing(['name' => 'testing', 'type' => 'sampledata', 'params' => []]);
+        $plugin->setApplication($app);
+
+        $method = 'onAjaxSampledataApplyStep' . $step;
+        $event  = new AjaxEvent($method, ['subject' => $app]);
+
+        $plugin->$method($event);
+
+        return $event->getArgument('result');
+    }
+
+    /**
      * The numbers of the steps which write to the database.
      *
      * @return  array
@@ -141,28 +229,64 @@ class TestingTest extends UnitTestCase
     #[TestDox('does not apply a step when the request carries no CSRF token')]
     public function testStepIsNotAppliedWithoutToken(int $step)
     {
-        $_GET = [];
+        $this->assertNull($this->applyStep($step, []));
+    }
 
-        $session = $this->createStub(SessionInterface::class);
-        $session->method('getToken')->willReturn('0123456789abcdef');
+    /**
+     * @param   integer  $step  The step to call
+     *
+     * @return  void
+     *
+     * @since   6.2.0
+     */
+    #[DataProvider('stepProvider')]
+    #[TestDox('does not apply a step when the request carries a wrong CSRF token')]
+    public function testStepIsNotAppliedWithWrongToken(int $step)
+    {
+        $this->assertNull($this->applyStep($step, [md5('wrong token') => 1]));
+    }
 
-        $app = $this->createStub(AdministratorApplication::class);
-        $app->method('getInput')->willReturn(new Input(['type' => 'testing']));
-        $app->method('getSession')->willReturn($session);
-        $app->method('getIdentity')->willReturn(new User());
-        $app->method('getLanguage')->willReturn($this->createStub(Language::class));
-        $app->method('get')->willReturn('secret');
+    /**
+     * @param   integer  $step  The step to call
+     *
+     * @return  void
+     *
+     * @since   6.2.0
+     */
+    #[DataProvider('stepProvider')]
+    #[TestDox('applies a step when the request carries a valid CSRF token')]
+    public function testStepIsAppliedWithToken(int $step)
+    {
+        $result = $this->applyStep($step, [$this->validToken() => 1]);
 
-        Factory::$application = $app;
+        /*
+         * The handler ran past the token check and reported itself. The component cache of the fixture
+         * holds no component the steps write to, so each of them answers with its skipped message instead
+         * of creating anything.
+         */
+        $this->assertIsArray($result);
+        $this->assertTrue($result[0]['success']);
+        $this->assertSame('PLG_SAMPLEDATA_TESTING_STEP_SKIPPED', $result[0]['message']);
+    }
 
-        $plugin = new Testing(['name' => 'testing', 'type' => 'sampledata', 'params' => []]);
-        $plugin->setApplication($app);
+    /**
+     * @return  void
+     *
+     * @since   6.2.0
+     */
+    #[TestDox('accepts the CSRF token from the request header')]
+    public function testStepIsAppliedWithTokenInHeader()
+    {
+        $backupServer                     = $_SERVER;
+        $_SERVER['HTTP_X_CSRF_TOKEN']     = $this->validToken();
 
-        $method = 'onAjaxSampledataApplyStep' . $step;
-        $event  = new AjaxEvent($method, ['subject' => $app]);
+        try {
+            $result = $this->applyStep(1, []);
+        } finally {
+            $_SERVER = $backupServer;
+        }
 
-        $plugin->$method($event);
-
-        $this->assertNull($event->getArgument('result'));
+        $this->assertIsArray($result);
+        $this->assertTrue($result[0]['success']);
     }
 }
