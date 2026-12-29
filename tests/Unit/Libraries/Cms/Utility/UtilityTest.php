@@ -47,6 +47,13 @@ class UtilityTest extends UnitTestCase
             'the last one wins'       => [['a' => '2'], 'a="1" a="2"'],
             'nothing to parse'        => [[], 'no attributes here'],
             'an empty string'         => [[], ''],
+
+            // Single quoted values are not recognised, and the pattern allows at most one whitespace
+            // character on each side of the equals sign, so these are silently ignored
+            'a single quoted value'      => [[], "a='1'"],
+            'two spaces either side'     => [[], 'a  =  "1"'],
+            'two spaces before the sign' => [[], 'a  ="1"'],
+            'two spaces after the sign'  => [[], 'a=  "1"'],
         ];
     }
 
@@ -68,37 +75,6 @@ class UtilityTest extends UnitTestCase
     }
 
     /**
-     * Tests that single quoted values are not recognised.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('does not recognise a single quoted value')]
-    public function testSingleQuotesAreNotSupported(): void
-    {
-        $this->assertSame([], Utility::parseAttributes("a='1'"));
-    }
-
-    /**
-     * Tests that more than one space around the equals sign is not recognised.
-     *
-     * The pattern allows at most one whitespace character on each side, so a more generously
-     * spaced attribute string is silently ignored rather than parsed.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('does not recognise more than one space around the equals sign')]
-    public function testOnlyOneSpaceIsAllowedAroundTheEqualsSign(): void
-    {
-        $this->assertSame([], Utility::parseAttributes('a  =  "1"'));
-        $this->assertSame([], Utility::parseAttributes('a  ="1"'));
-        $this->assertSame([], Utility::parseAttributes('a=  "1"'));
-    }
-
-    /**
      * Sets up the container and the HTML service registry the size helper resolves through.
      *
      * @return  void
@@ -117,14 +93,14 @@ class UtilityTest extends UnitTestCase
     /**
      * Tests that the maximum upload size is the smallest of the limits which apply.
      *
-     * The php.ini values cannot be changed at runtime, so no absolute byte count is asserted. What
-     * is asserted is the relationship between the answers.
+     * The php.ini values cannot be changed at runtime, so the custom limits are chosen relative to
+     * the answer without a custom limit.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('reports the smallest of the limits which apply')]
+    #[TestDox('reports the smallest of the limits which apply and ignores a custom limit of zero or nothing')]
     public function testMaxUploadSizeIsTheSmallestLimit(): void
     {
         $this->setUpHtmlHelper();
@@ -134,29 +110,12 @@ class UtilityTest extends UnitTestCase
         $this->assertGreaterThan(0, $withoutCustom);
 
         // A custom limit below the ini limits wins
-        $this->assertSame(1048576, (int) Utility::getMaxUploadSize('1M'));
+        $this->assertSame($withoutCustom - 1, (int) Utility::getMaxUploadSize((string) ($withoutCustom - 1)));
 
         // A custom limit above them does not raise the answer
-        $this->assertSame($withoutCustom, (int) Utility::getMaxUploadSize('999G'));
-    }
+        $this->assertSame($withoutCustom, (int) Utility::getMaxUploadSize((string) ($withoutCustom + 1)));
 
-    /**
-     * Tests that a custom limit of nothing is ignored.
-     *
-     * The guard is a greater than zero comparison, so both an empty string and a zero fall back to
-     * the ini limits rather than capping the upload at nothing.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('ignores a custom limit of zero or nothing')]
-    public function testEmptyCustomLimitIsIgnored(): void
-    {
-        $this->setUpHtmlHelper();
-
-        $withoutCustom = (int) Utility::getMaxUploadSize();
-
+        // The guard is a greater than zero comparison, so zero and nothing fall back to the ini limits
         $this->assertSame($withoutCustom, (int) Utility::getMaxUploadSize('0'));
         $this->assertSame($withoutCustom, (int) Utility::getMaxUploadSize(''));
     }
