@@ -17,9 +17,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Component\Mails\Administrator\Helper\MailsHelper;
 use Joomla\Component\Mails\Administrator\Model\TemplateModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a mail template.
@@ -141,6 +139,8 @@ class HtmlView extends BaseHtmlView
         $toolbar->apply('template.apply');
         $toolbar->divider();
         $toolbar->save('template.save');
+        $toolbar->divider();
+        $toolbar->appendButton('Standard', 'mail', 'COM_MAILS_SEND_TEST_MAIL', 'template.sendTest', false);
         $toolbar->divider();
         $toolbar->cancel('template.cancel', 'JTOOLBAR_CLOSE');
         $toolbar->divider();

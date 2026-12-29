@@ -14,6 +14,7 @@
 			<folder>src</folder>
 	</files>
 	<media destination="com_contenthistory" folder="media">
+		<folder>css</folder>
 		<folder>js</folder>
 	</media>
 	<administration>
