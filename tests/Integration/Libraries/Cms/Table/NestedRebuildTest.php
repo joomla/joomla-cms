@@ -15,6 +15,8 @@ use Joomla\Event\Dispatcher;
 use Joomla\Tests\Integration\DBTestInterface;
 use Joomla\Tests\Integration\DBTestTrait;
 use Joomla\Tests\Integration\IntegrationTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /**
  * Tests for Nested::rebuild() against a real database.
@@ -70,11 +72,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
         $property->setValue(null, 0);
 
         $db = $this->getDBDriver();
-        $db->setQuery('DELETE FROM ' . $db->quoteName('#__testnested'))->execute();
+        $db->setQuery('DELETE FROM ' . $db->quoteName('#__testnested_rebuild'))->execute();
         $db->setQuery('DELETE FROM ' . $db->quoteName('#__testnestedplain'))->execute();
         $db->setQuery('DELETE FROM ' . $db->quoteName('#__testnestedminimal'))->execute();
 
-        $this->table = new Nested('#__testnested', 'id', $db, new Dispatcher());
+        $this->table = new Nested('#__testnested_rebuild', 'id', $db, new Dispatcher());
     }
 
     /**
@@ -93,7 +95,7 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function insertNode(int $id, int $parentId, string $alias, int $ordering = 0, string $table = '#__testnested'): void
+    private function insertNode(int $id, int $parentId, string $alias, int $ordering = 0, string $table = '#__testnested_rebuild'): void
     {
         $db   = $this->getDBDriver();
         $data = [
@@ -108,7 +110,7 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
             'path'  => $db->quote('garbage'),
         ];
 
-        if ($table === '#__testnested') {
+        if ($table === '#__testnested_rebuild') {
             $data['ordering'] = $ordering;
         }
 
@@ -148,7 +150,7 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function readTree(string $table = '#__testnested'): array
+    private function readTree(string $table = '#__testnested_rebuild'): array
     {
         $db = $this->getDBDriver();
 
@@ -193,123 +195,67 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  rebuild() recomputes lft, rgt, level and path for the whole tree
+     * Starting states for testRebuildRecomputesTheWholeTree().
      *
-     * @return  void
+     * Each row seeds the tree from seedTree(), optionally wipes every nested set column so parent_id is
+     * the only structural information left, and calls rebuild() with the given arguments.
+     *
+     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function testRebuildRecomputesTheWholeTree()
+    public static function wholeTreeProvider(): array
     {
-        $this->seedTree();
+        $tree = [
+            1 => ['lft' => 0, 'rgt' => 7, 'level' => 0, 'path' => ''],
+            2 => ['lft' => 1, 'rgt' => 4, 'level' => 1, 'path' => 'sport'],
+            3 => ['lft' => 2, 'rgt' => 3, 'level' => 2, 'path' => 'sport/football'],
+            4 => ['lft' => 5, 'rgt' => 6, 'level' => 1, 'path' => 'culture'],
+        ];
 
-        $this->assertSame(8, $this->table->rebuild(1, 0, 0, ''));
-
-        $this->assertSame(
-            [
-                1 => ['lft' => 0, 'rgt' => 7, 'level' => 0, 'path' => ''],
-                2 => ['lft' => 1, 'rgt' => 4, 'level' => 1, 'path' => 'sport'],
-                3 => ['lft' => 2, 'rgt' => 3, 'level' => 2, 'path' => 'sport/football'],
-                4 => ['lft' => 5, 'rgt' => 6, 'level' => 1, 'path' => 'culture'],
-            ],
-            $this->readTree()
-        );
+        return [
+            'garbage nested set columns'                => [false, [1, 0, 0, ''], $tree],
+            'wiped nested set columns, parent_id alone' => [true, [1, 0, 0, ''], $tree],
+            'garbage nested set columns, no arguments'  => [false, [], $tree],
+        ];
     }
 
     /**
-     * @testdox  rebuild() answers with one more than the right value of the node it started at
+     * @param   boolean  $wipe       Whether to zero lft, rgt, level and path before the rebuild
+     * @param   array    $arguments  The arguments for rebuild()
+     * @param   array    $expected   The expected tree, as returned by readTree()
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function testRebuildAnswersWithOneMoreThanTheStartingRight()
+    #[DataProvider('wholeTreeProvider')]
+    #[TestDox('rebuild() recomputes lft, rgt, level and path for the whole tree')]
+    public function testRebuildRecomputesTheWholeTree(bool $wipe, array $arguments, array $expected)
     {
         $this->seedTree();
 
-        // Not a boolean. The start node ends up with rgt = 7, so the answer is 8.
-        $this->assertSame(8, $this->table->rebuild(1, 0, 0, ''));
-    }
-
-    /**
-     * @testdox  rebuild() derives the tree from parent_id alone
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    public function testRebuildDerivesTheTreeFromParentIdAlone()
-    {
-        $this->seedTree();
-
-        // Wipe every nested set column, so parent_id is the only structural information left.
-        $db = $this->getDBDriver();
-        $db->setQuery(
-            'UPDATE ' . $db->quoteName('#__testnested') . ' SET ' . $db->quoteName('lft') . ' = 0, '
-            . $db->quoteName('rgt') . ' = 0, ' . $db->quoteName('level') . ' = 0, '
-            . $db->quoteName('path') . ' = ' . $db->quote('')
-        )->execute();
-
-        $this->table->rebuild(1, 0, 0, '');
-
-        $this->assertSame(
-            [
-                1 => ['lft' => 0, 'rgt' => 7, 'level' => 0, 'path' => ''],
-                2 => ['lft' => 1, 'rgt' => 4, 'level' => 1, 'path' => 'sport'],
-                3 => ['lft' => 2, 'rgt' => 3, 'level' => 2, 'path' => 'sport/football'],
-                4 => ['lft' => 5, 'rgt' => 6, 'level' => 1, 'path' => 'culture'],
-            ],
-            $this->readTree()
-        );
-    }
-
-    /**
-     * @testdox  A leaf ends up with consecutive left and right values
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    public function testALeafGetsConsecutiveLeftAndRight()
-    {
-        $this->seedTree();
-        $this->table->rebuild(1, 0, 0, '');
-
-        $tree = $this->readTree();
-
-        foreach ([3, 4] as $leafId) {
-            $this->assertSame(1, $tree[$leafId]['rgt'] - $tree[$leafId]['lft'], 'Node ' . $leafId . ' is a leaf');
+        if ($wipe) {
+            $db = $this->getDBDriver();
+            $db->setQuery(
+                'UPDATE ' . $db->quoteName('#__testnested_rebuild') . ' SET ' . $db->quoteName('lft') . ' = 0, '
+                . $db->quoteName('rgt') . ' = 0, ' . $db->quoteName('level') . ' = 0, '
+                . $db->quoteName('path') . ' = ' . $db->quote('')
+            )->execute();
         }
+
+        // Not a boolean, but one more than the rgt of the start node.
+        $this->assertSame($expected[1]['rgt'] + 1, $this->table->rebuild(...$arguments));
+
+        $this->assertSame($expected, $this->readTree());
     }
 
     /**
-     * @testdox  Every subtree is contained in the interval of its parent
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function testEverySubtreeIsContainedInItsParentInterval()
-    {
-        $this->seedTree();
-        $this->table->rebuild(1, 0, 0, '');
-
-        $tree = $this->readTree();
-
-        foreach ([2 => 1, 3 => 2, 4 => 1] as $child => $parent) {
-            $this->assertGreaterThan($tree[$parent]['lft'], $tree[$child]['lft']);
-            $this->assertLessThan($tree[$parent]['rgt'], $tree[$child]['rgt']);
-            $this->assertSame($tree[$parent]['level'] + 1, $tree[$child]['level']);
-        }
-    }
-
-    /**
-     * @testdox  The numbering is dense
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
+    #[TestDox('The numbering is dense')]
     public function testTheNumberingIsDense()
     {
         $this->insertNode(1, 0, 'root');
@@ -334,12 +280,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  The path is built from the ancestor aliases and never contains the start node alias
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('The path is built from the ancestor aliases and never contains the start node alias')]
     public function testThePathIsBuiltFromTheAncestorAliases()
     {
         $this->insertNode(1, 0, 'root');
@@ -363,12 +308,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Siblings are ordered by the ordering column when the table has one
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Siblings are ordered by the ordering column when the table has one')]
     public function testSiblingsAreOrderedByTheOrderingColumn()
     {
         $this->insertNode(1, 0, 'root');
@@ -377,6 +321,13 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
         $this->insertNode(2, 1, 'alpha', 3);
         $this->insertNode(3, 1, 'beta', 2);
         $this->insertNode(4, 1, 'gamma', 1);
+
+        // Give lft the insertion order too, so the ordering column has to win over lft and id alike.
+        $db = $this->getDBDriver();
+
+        foreach ([2 => 10, 3 => 20, 4 => 30] as $id => $lft) {
+            $db->setQuery('UPDATE ' . $db->quoteName('#__testnested_rebuild') . ' SET ' . $db->quoteName('lft') . ' = ' . $lft . ' WHERE ' . $db->quoteName('id') . ' = ' . $id)->execute();
+        }
 
         $this->table->rebuild(1, 0, 0, '');
 
@@ -388,12 +339,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Siblings with an equal ordering fall back to the primary key
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Siblings with an equal ordering fall back to the primary key')]
     public function testSiblingsWithEqualOrderingFallBackToTheKey()
     {
         $this->insertNode(1, 0, 'root');
@@ -412,12 +362,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Siblings are ordered by lft when the table has no ordering column
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Siblings are ordered by lft when the table has no ordering column')]
     public function testSiblingsAreOrderedByLeftWhenThereIsNoOrderingColumn()
     {
         $this->insertNode(1, 0, 'root', 0, '#__testnestedplain');
@@ -440,12 +389,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  rebuild() is idempotent
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('rebuild() is idempotent')]
     public function testRebuildIsIdempotent()
     {
         $this->seedTree();
@@ -458,12 +406,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Rebuilding a subtree renumbers only that subtree
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Rebuilding a subtree renumbers only that subtree')]
     public function testRebuildingASubtreeLeavesTheRestAlone()
     {
         $this->seedTree();
@@ -483,12 +430,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Rebuilding a subtree writes the path it is handed onto the subtree root
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Rebuilding a subtree writes the path it is handed onto the subtree root')]
     public function testRebuildingASubtreeWritesTheGivenPathOntoItsRoot()
     {
         $this->seedTree();
@@ -508,12 +454,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Nodes that hang off a missing parent are never renumbered
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Nodes that hang off a missing parent are never renumbered')]
     public function testOrphanedNodesAreNotRenumbered()
     {
         $this->seedTree();
@@ -537,12 +482,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  A cycle in the adjacency list is reported instead of looping forever
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A cycle in the adjacency list is reported instead of looping forever')]
     public function testACycleIsReported()
     {
         $this->insertNode(1, 0, 'root');
@@ -552,7 +496,7 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
         // Point the root at its own grandchild.
         $db = $this->getDBDriver();
         $db->setQuery(
-            'UPDATE ' . $db->quoteName('#__testnested') . ' SET ' . $db->quoteName('parent_id')
+            'UPDATE ' . $db->quoteName('#__testnested_rebuild') . ' SET ' . $db->quoteName('parent_id')
             . ' = 3 WHERE ' . $db->quoteName('id') . ' = 1'
         )->execute();
 
@@ -563,12 +507,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  A tree of only a start node is numbered zero to one
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A tree of only a start node is numbered zero to one')]
     public function testATreeOfOnlyOneNode()
     {
         $this->insertNode(1, 0, 'root');
@@ -582,12 +525,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  A table without alias, level and path columns is rebuilt from lft and rgt alone
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A table without alias, level and path columns is rebuilt from lft and rgt alone')]
     public function testATableWithoutAliasLevelOrPathColumns()
     {
         $db = $this->getDBDriver();
@@ -615,12 +557,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  A deep chain does not exhaust the call stack
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('A deep chain does not exhaust the call stack')]
     public function testADeepChainIsHandledIteratively()
     {
         $db    = $this->getDBDriver();
@@ -647,36 +588,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Without arguments rebuild() starts at the root
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function testNoArgumentFormStartsAtTheRoot()
-    {
-        $this->seedTree();
-
-        $this->assertSame(8, $this->table->rebuild());
-
-        $this->assertSame(
-            [
-                1 => ['lft' => 0, 'rgt' => 7, 'level' => 0, 'path' => ''],
-                2 => ['lft' => 1, 'rgt' => 4, 'level' => 1, 'path' => 'sport'],
-                3 => ['lft' => 2, 'rgt' => 3, 'level' => 2, 'path' => 'sport/football'],
-                4 => ['lft' => 5, 'rgt' => 6, 'level' => 1, 'path' => 'culture'],
-            ],
-            $this->readTree()
-        );
-    }
-
-    /**
-     * @testdox  Without arguments rebuild() starts at the root, no matter which row is loaded
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
+    #[TestDox('Without arguments rebuild() starts at the root, no matter which row is loaded')]
     public function testNoArgumentFormIgnoresTheLoadedRow()
     {
         $this->seedTree();
@@ -692,12 +608,11 @@ class NestedRebuildTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * @testdox  Without arguments rebuild() answers with false when there is no root
-     *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
+    #[TestDox('Without arguments rebuild() answers with false when there is no root')]
     public function testNoArgumentFormWithoutARoot()
     {
         $this->assertFalse($this->table->rebuild());

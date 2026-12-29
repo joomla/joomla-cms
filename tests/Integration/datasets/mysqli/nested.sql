@@ -1,5 +1,5 @@
-DROP TABLE IF EXISTS `#__testnested`;
-CREATE TABLE IF NOT EXISTS `#__testnested` (
+DROP TABLE IF EXISTS `#__testnested_rebuild`;
+CREATE TABLE IF NOT EXISTS `#__testnested_rebuild` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `parent_id` int unsigned NOT NULL DEFAULT 0,
   `lft` int NOT NULL DEFAULT 0,
