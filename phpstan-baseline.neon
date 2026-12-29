@@ -13856,7 +13856,18 @@ parameters:
 				             Catch thrown Exceptions instead of getError$#
 			'''
 			identifier: method.deprecated
-			count: 10
+			count: 17
+			path: plugins/sampledata/testing/src/Extension/Testing.php
+
+		-
+			message: '''
+				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\Table\\Table\:
+				3\.1\.4 will be removed in 7\.0
+				             Will be removed without replacement
+				             Catch thrown Exceptions instead of getError$#
+			'''
+			identifier: method.deprecated
+			count: 7
 			path: plugins/sampledata/testing/src/Extension/Testing.php
 
 		-
