@@ -4,9 +4,8 @@ describe('Test in backend that the menu list', () => {
     cy.visit('/administrator/index.php?option=com_menus&view=items&menutype=mainmenu');
   });
 
-  it('has a title', () => cy.get('h1.page-title').should('contain.text', 'Menus: Items'));
-
   it('can display a list of menu items', () => {
+    cy.get('h1.page-title').should('contain.text', 'Menus: Items');
     cy.db_createMenuItem({ title: 'Test menu item' }).then(() => {
       cy.reload();
 

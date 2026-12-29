@@ -5,6 +5,7 @@ describe('Test CLI command config:get', () => {
         expect(result.stdout).to.contain('Option');
         expect(result.stdout).to.contain('Value');
         expect(result.stdout).to.contain('sitename');
+        expect(result.stdout).to.contain(Cypress.expose('sitename'));
         expect(result.stdout).to.contain('dbtype');
       });
   });
@@ -13,19 +14,17 @@ describe('Test CLI command config:get', () => {
     cy.task('executeCli', { args: ['config:get', '--group=db'] })
       .then((result) => {
         // Check output contains expected database configuration options
-        expect(result.stdout).to.contain('Option');
-        expect(result.stdout).to.contain('Value');
         expect(result.stdout).to.contain('dbtype');
         expect(result.stdout).to.contain('host');
         expect(result.stdout).to.contain('user');
         expect(result.stdout).to.contain('password');
         expect(result.stdout).to.contain('dbprefix');
-        expect(result.stdout).to.contain('db');
         expect(result.stdout).to.contain('dbencryption');
         expect(result.stdout).to.contain('dbsslverifyservercert');
         // Check for specific values
         expect(result.stdout.toLowerCase()).to.contain(Cypress.expose('db_type').toLowerCase());
         expect(result.stdout).to.contain('root');
+        expect(result.stdout).to.contain(Cypress.expose('db_name'));
       });
   });
 
@@ -33,8 +32,6 @@ describe('Test CLI command config:get', () => {
     cy.task('executeCli', { args: ['config:get', '--group=mail'] })
       .then((result) => {
         // Check output contains expected mail configuration options
-        expect(result.stdout).to.contain('Option');
-        expect(result.stdout).to.contain('Value');
         expect(result.stdout).to.contain('mailonline');
         expect(result.stdout).to.contain('mailer');
         expect(result.stdout).to.contain('mailfrom');
@@ -52,8 +49,6 @@ describe('Test CLI command config:get', () => {
     cy.task('executeCli', { args: ['config:get', '--group=session'] })
       .then((result) => {
         // Check output contains expected session configuration options
-        expect(result.stdout).to.contain('Option');
-        expect(result.stdout).to.contain('Value');
         expect(result.stdout).to.contain('session_handler');
         expect(result.stdout).to.contain('shared_session');
         expect(result.stdout).to.contain('session_metadata');

@@ -4,11 +4,8 @@ describe('Test in backend that the Installer', () => {
     cy.visit('/administrator/index.php?option=com_installer&view=install');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Extensions: Install');
-  });
-
   it('can install and uninstall a component from URL tab', () => {
+    cy.get('h1.page-title').should('contain.text', 'Extensions: Install');
     cy.get('joomla-tab-element#url').should('exist');
     cy.get('joomla-tab-element#url').click({ force: true });
     cy.get('button#installbutton_url').should('contain.text', 'Check & Install');

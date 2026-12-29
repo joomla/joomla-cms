@@ -4,15 +4,12 @@ describe('Test in backend that the cache', () => {
     cy.visit('/administrator/index.php?option=com_cache&view=cache');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Maintenance: Clear Cache');
-  });
-
   it('can display message', () => {
     cy.get('div.alert.alert-info').should('contain.text', 'Select the Clear Expired Cache button');
   });
 
   it('can display a list of cached items', () => {
+    cy.get('h1.page-title').should('contain.text', 'Maintenance: Clear Cache');
     cy.get('tr.row0').should('contain.text', '_media_version');
   });
 

@@ -4,11 +4,8 @@ describe('Test in backend that the custom tags list', () => {
     cy.visit('/administrator/index.php?option=com_tags&view=tags&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Tags');
-  });
-
   it('can display a list of tags', () => {
+    cy.get('h1.page-title').should('contain.text', 'Tags');
     cy.db_createTag({ title: 'Test tag' }).then(() => {
       cy.reload();
 

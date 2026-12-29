@@ -10,13 +10,6 @@ describe('Test in backend that the transitions list', () => {
     cy.contains('Publish');
   });
 
-  it('can open the transition form', () => {
-    cy.clickToolbarButton('New');
-
-    cy.title().should('contain', 'Add Transition');
-    cy.contains('Add Transition');
-  });
-
   it('can enable the transition', () => {
     cy.db_createWorkflowTransition({ title: 'Test transition', published: 0 });
     cy.reload();

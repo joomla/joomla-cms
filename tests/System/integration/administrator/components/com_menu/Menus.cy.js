@@ -4,9 +4,10 @@ describe('Test in backend that the menu list', () => {
     cy.visit('/administrator/index.php?option=com_menus&view=menus&filter=');
   });
 
-  it('has a title', () => cy.get('h1.page-title').should('contain.text', 'Menus'));
-
-  it('can display a list of menus', () => cy.contains('Main Menu'));
+  it('can display a list of menus', () => {
+    cy.get('h1.page-title').should('contain.text', 'Menus');
+    cy.contains('Main Menu');
+  });
 
   it('can open the menu form', () => {
     cy.clickToolbarButton('New');

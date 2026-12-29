@@ -4,11 +4,8 @@ describe('Test in backend that the articles list', () => {
     cy.visit('/administrator/index.php?option=com_content&view=articles&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Articles');
-  });
-
   it('can display a list of articles', () => {
+    cy.get('h1.page-title').should('contain.text', 'Articles');
     cy.db_createArticle({ title: 'Test article' }).then(() => {
       cy.reload();
 

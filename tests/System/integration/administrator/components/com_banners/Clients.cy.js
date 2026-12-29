@@ -4,11 +4,8 @@ describe('Test in backend that the clients list', () => {
     cy.visit('/administrator/index.php?option=com_banners&view=clients&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Banners: Clients');
-  });
-
   it('can display a list of clients', () => {
+    cy.get('h1.page-title').should('contain.text', 'Banners: Clients');
     cy.db_createBannerClient({ name: 'test banner client' }).then(() => {
       cy.reload();
 
