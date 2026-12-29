@@ -12,10 +12,13 @@ namespace Joomla\Plugin\System\Webauthn\PluginTraits;
 
 use Joomla\CMS\Event\Plugin\System\Webauthn\AjaxChallenge;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\CMS\User\UserHelper;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -59,8 +62,20 @@ trait AjaxHandlerChallenge
         $returnUrl = $input->getBase64('returnUrl', $returnUrl);
         $returnUrl = base64_decode($returnUrl);
 
-        // For security reasons the post-login redirection URL must be internal to the site.
-        if (!Uri::isInternal($returnUrl)) {
+        // Check for a simple menu item id
+        if (is_numeric($returnUrl)) {
+            $itemId    = (int) $returnUrl;
+            $returnUrl = 'index.php?Itemid=' . $itemId;
+
+            if (Multilanguage::isEnabled()) {
+                $language = $this->getMenuLanguage($itemId);
+
+                if ($language !== '*') {
+                    $returnUrl .= '&lang=' . $language;
+                }
+            }
+        } elseif (!Uri::isInternal($returnUrl)) {
+            // For security reasons the post-login redirection URL must be internal to the site.
             // If the URL wasn't internal redirect to the site's root.
             $returnUrl = Uri::base();
         }
@@ -89,5 +104,34 @@ trait AjaxHandlerChallenge
 
         // Return the JSON encoded data to the caller
         $event->addResult(json_encode($publicKeyCredentialRequestOptions, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * Returns the language for the given menu id.
+     *
+     * @param   int  $id  The menu id
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getMenuLanguage(int $id): string
+    {
+        /** @var DatabaseInterface $db */
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName('language'))
+            ->from($db->quoteName('#__menu'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $db->setQuery($query);
+
+        try {
+            return (string) $db->loadResult();
+        } catch (\RuntimeException) {
+            return '';
+        }
     }
 }
