@@ -84,11 +84,21 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
 
         $app = $this->getApplication();
 
-        if ($app->isClient('site') || !$this->isSupported($context)) {
+        // The public contact mail form also prepares data as com_contact.contact.
+        if ($app->isClient('site') && $context === 'com_contact.contact' && $app->getInput()->getCmd('view') !== 'form') {
+            return;
+        }
+
+        if (($app->isClient('site') && !$this->params->get('baseType')) || !$this->isSupported($context)) {
             return;
         }
 
         $data = (object) $data;
+
+        if ($app->isClient('site') && isset($data->schema)) {
+            // Keep the submitted values when redisplaying a form after a validation error.
+            return;
+        }
 
         $itemId = $data->id ?? 0;
 
@@ -141,7 +151,25 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $context = $form->getName();
         $app     = $this->getApplication();
 
-        if (!$app->isClient('administrator') || !$this->isSupported($context)) {
+        if ($app->isClient('site')) {
+            if (!$this->params->get('baseType')) {
+                return;
+            }
+
+            // The public contact mail form does not edit the contact.
+            if ($context === 'com_contact.contact') {
+                return;
+            }
+
+            // The contact editor uses a different form name from its registered schema context.
+            if ($context === 'com_contact.form') {
+                $context = 'com_contact.contact';
+            }
+        } elseif (!$app->isClient('administrator')) {
+            return;
+        }
+
+        if (!$this->isSupported($context)) {
             return;
         }
 
@@ -175,6 +203,12 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             return;
         }
 
+        if ($app->isClient('site')) {
+            // An unavailable saved type must not fall back to "None" and be removed.
+            $form->setFieldAttribute('schemaType', 'header', 'JSELECT', 'schema');
+            $form->setFieldAttribute('schemaType', 'default', '', 'schema');
+        }
+
         $dispatcher = $this->getDispatcher();
         $event      = new PrepareFormEvent('onSchemaPrepareForm', [
             'subject' => $form,
@@ -202,7 +236,22 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
         $app     = $this->getApplication();
         $db      = $this->getDatabase();
 
-        if (!$app->isClient('administrator') && !$app->isClient('api') || !$this->isSupported($context)) {
+        if ($app->isClient('site')) {
+            // Site FormModels save under their model name, but share storage with the administrator.
+            $context = match ($context) {
+                'com_content.form' => 'com_content.article',
+                'com_contact.form' => 'com_contact.contact',
+                default            => $context,
+            };
+
+            if (!$this->params->get('baseType') || empty($data['schema']['schemaType'])) {
+                return;
+            }
+        } elseif (!$app->isClient('administrator') && !$app->isClient('api')) {
+            return;
+        }
+
+        if (!$this->isSupported($context)) {
             return;
         }
 

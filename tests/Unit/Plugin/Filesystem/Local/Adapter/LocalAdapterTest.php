@@ -307,7 +307,7 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('renames, moves and copies files with Unicode names when Unicode file names are enabled')]
     public function testMoveAndCopyKeepUnicodeNames()
@@ -340,7 +340,7 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     public static function fileNameOptionsProvider(): array
     {
@@ -360,7 +360,7 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[DataProvider('fileNameOptionsProvider')]
     #[TestDox('keeps safe names in any format when renaming, moving and copying')]
@@ -393,7 +393,7 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[DataProvider('fileNameOptionsProvider')]
     #[TestDox('still refuses to rename a file to an unsafe name')]
@@ -430,7 +430,7 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('uploads a file with a name that can not be transliterated')]
     public function testCreateFileWithNameThatCanNotBeTransliterated()
@@ -446,7 +446,7 @@ class LocalAdapterTest extends UnitTestCase
     /**
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     #[TestDox('refuses to upload a buried executable extension behind a name that can not be transliterated')]
     public function testCreateFileRejectsBuriedExecutableExtensionInUnicodeName()
@@ -472,7 +472,7 @@ class LocalAdapterTest extends UnitTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   6.3.0
      */
     private function setMediaOptions(array $options): void
     {

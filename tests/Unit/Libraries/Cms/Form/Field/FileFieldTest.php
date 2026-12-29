@@ -17,7 +17,7 @@ use Joomla\CMS\Form\Field\FileField;
  *
  * @package     Joomla.UnitTest
  * @subpackage  Form
- * @since       __DEPLOY_VERSION__
+ * @since       6.3.0
  */
 class FileFieldTest extends \PHPUnit\Framework\TestCase
 {

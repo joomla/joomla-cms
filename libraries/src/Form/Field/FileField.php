@@ -42,7 +42,7 @@ class FileField extends FormField
      * The maximum file size allowed.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  6.3.0
      */
     protected $maxsize;
 

@@ -112,6 +112,19 @@ class BannerTable extends Table
             return false;
         }
 
+        // These columns have no default value, so a banner saved without them could not be stored
+        if ($this->description === null) {
+            $this->description = '';
+        }
+
+        if ($this->custombannercode === null) {
+            $this->custombannercode = '';
+        }
+
+        if (empty($this->params)) {
+            $this->params = '{}';
+        }
+
         // Set created date if not set.
         if (!(int) $this->created) {
             $this->created = Factory::getDate()->toSql();
