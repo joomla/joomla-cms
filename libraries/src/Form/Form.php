@@ -638,8 +638,9 @@ class Form implements CurrentUserInterface
 
         // Load the found form elements.
         foreach ($elements as $element) {
-            // Get an array of fields with the correct name.
-            $fields = $element->xpath('descendant-or-self::field');
+            // Get the fields of the loaded element, without those of subforms nested in it.
+            $subformDepth = \count($element->xpath('ancestor-or-self::form[parent::field]'));
+            $fields       = $element->xpath("descendant-or-self::field[count(ancestor::form[parent::field]) = $subformDepth]");
 
             foreach ($fields as $field) {
                 // Get the group names as strings for ancestor fields elements.
