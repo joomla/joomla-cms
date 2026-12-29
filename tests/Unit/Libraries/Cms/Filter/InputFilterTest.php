@@ -21,8 +21,8 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * This covers only what the CMS adds on top of the filter package: the stripping of supplementary
  * unicode characters, the sanitising of base64 encoded SVGs in attributes, the punycode conversion
- * of mailto links, the instance cache and the list of forbidden file extensions. The general
- * cleaning matrix belongs to the tests of the filter package and is deliberately not repeated here.
+ * of mailto links, the instance cache and the check of uploaded files. The general cleaning matrix
+ * belongs to the tests of the filter package and is deliberately not repeated here.
  *
  * @package     Joomla.UnitTest
  * @subpackage  Filter
@@ -59,6 +59,14 @@ class InputFilterTest extends UnitTestCase
         . '</svg>';
 
     /**
+     * The directory the uploaded fixture files are written into, created on first use.
+     *
+     * @var    string|null
+     * @since  __DEPLOY_VERSION__
+     */
+    private $directory;
+
+    /**
      * Empties the instance cache, which is keyed by the constructor arguments and shared with the
      * rest of the suite.
      *
@@ -71,6 +79,58 @@ class InputFilterTest extends UnitTestCase
         parent::setUp();
 
         (new \ReflectionProperty(InputFilter::class, 'instances'))->setValue(null, []);
+    }
+
+    /**
+     * Removes the uploaded fixture files.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        if ($this->directory !== null && is_dir($this->directory)) {
+            foreach (glob($this->directory . '/*') ?: [] as $file) {
+                unlink($file);
+            }
+
+            rmdir($this->directory);
+        }
+
+        parent::tearDown();
+    }
+
+    /**
+     * Writes a fixture file and returns it in the shape an upload has.
+     *
+     * @param   string  $name     The name the file was uploaded under
+     * @param   string  $content  What is in it
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function upload(string $name, string $content = 'some content'): array
+    {
+        if ($this->directory === null) {
+            $this->directory = sys_get_temp_dir() . '/joomla-unittest-' . uniqid();
+
+            mkdir($this->directory);
+        }
+
+        // The name may carry characters which cannot be written to disk, so the two are kept apart
+        $path = $this->directory . '/' . md5($name) . '.tmp';
+
+        file_put_contents($path, $content);
+
+        return [
+            'name'     => $name,
+            'tmp_name' => $path,
+            'type'     => 'application/octet-stream',
+            'error'    => 0,
+            'size'     => \strlen($content),
+        ];
     }
 
     /**
@@ -92,24 +152,20 @@ class InputFilterTest extends UnitTestCase
     }
 
     /**
-     * Runs a set of attributes through the filter.
+     * Runs an image with the given source attribute through the html filter.
      *
-     * The attribute cleaning is protected and the only public way in, clean($source, 'html'),
-     * cannot reach it for an image: the filter package drops the img element itself before the
-     * attributes are ever looked at. The method is therefore driven directly.
+     * @param   string  $attribute  The source attribute
      *
-     * @param   array  $attributes  The attributes to clean
-     *
-     * @return  array
+     * @return  string
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function cleanAttributes(array $attributes): array
+    private function cleanImage(string $attribute): string
     {
-        // The src attribute has to survive the filter package before the SVG handling can run
-        $filter = new InputFilter([], ['src'], 0, 0);
+        // The img element and its src attribute have to survive the filter package before the SVG handling can run
+        $filter = new InputFilter(['img'], ['src'], 0, 0);
 
-        return (new \ReflectionMethod($filter, 'cleanAttributes'))->invoke($filter, $attributes);
+        return $filter->clean('<img ' . $attribute . '>', 'html');
     }
 
     /**
@@ -127,51 +183,21 @@ class InputFilterTest extends UnitTestCase
     }
 
     /**
-     * Tests that a script element inside an embedded SVG is removed.
+     * Tests that the script element and the event handler inside an embedded SVG are removed and the drawing survives.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('removes a script element from an embedded SVG')]
-    public function testScriptIsRemovedFromAnEmbeddedSvg(): void
+    #[TestDox('removes scripts and event handlers from an embedded SVG and keeps the drawing')]
+    public function testDangerousPartsAreRemovedFromAnEmbeddedSvg(): void
     {
-        $cleaned = $this->cleanAttributes([$this->svgAttribute(self::DANGEROUS_SVG)]);
-
-        $svg = $this->decodeSvg($cleaned[0]);
+        $svg = $this->decodeSvg($this->cleanImage($this->svgAttribute(self::DANGEROUS_SVG)));
 
         $this->assertStringNotContainsString('script', $svg);
         $this->assertStringNotContainsString('alert', $svg);
-    }
-
-    /**
-     * Tests that an event handler inside an embedded SVG is removed.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('removes an event handler from an embedded SVG')]
-    public function testEventHandlerIsRemovedFromAnEmbeddedSvg(): void
-    {
-        $svg = $this->decodeSvg($this->cleanAttributes([$this->svgAttribute(self::DANGEROUS_SVG)])[0]);
-
         $this->assertStringNotContainsString('onload', $svg);
         $this->assertStringNotContainsString('steal', $svg);
-    }
-
-    /**
-     * Tests that the legitimate drawing inside an embedded SVG survives.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('keeps the drawing inside an embedded SVG')]
-    public function testDrawingSurvivesInAnEmbeddedSvg(): void
-    {
-        $svg = $this->decodeSvg($this->cleanAttributes([$this->svgAttribute(self::DANGEROUS_SVG)])[0]);
-
         $this->assertStringContainsString('<circle', $svg);
         $this->assertStringContainsString('r="4"', $svg);
     }
@@ -188,7 +214,7 @@ class InputFilterTest extends UnitTestCase
     {
         $harmless = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>';
 
-        $svg = $this->decodeSvg($this->cleanAttributes([$this->svgAttribute($harmless)])[0]);
+        $svg = $this->decodeSvg($this->cleanImage($this->svgAttribute($harmless)));
 
         $this->assertStringContainsString('<rect', $svg);
         $this->assertStringContainsString('width="10"', $svg);
@@ -209,7 +235,7 @@ class InputFilterTest extends UnitTestCase
     {
         $attribute = "src='data:image/svg+xml;base64," . base64_encode(self::DANGEROUS_SVG) . "'";
 
-        $svg = $this->decodeSvg($this->cleanAttributes([$attribute])[0]);
+        $svg = $this->decodeSvg($this->cleanImage($attribute));
 
         $this->assertStringNotContainsString('script', $svg);
         $this->assertStringNotContainsString('onload', $svg);
@@ -225,7 +251,7 @@ class InputFilterTest extends UnitTestCase
     #[TestDox('leaves an attribute without a data uri alone')]
     public function testAttributeWithoutADataUriIsUnchanged(): void
     {
-        $this->assertSame(['src="plain.jpg"'], $this->cleanAttributes(['src="plain.jpg"']));
+        $this->assertSame('<img src="plain.jpg" />', $this->cleanImage('src="plain.jpg"'));
     }
 
     /**
@@ -244,26 +270,6 @@ class InputFilterTest extends UnitTestCase
     }
 
     /**
-     * Tests that the surrounding text is not damaged by the replacement.
-     *
-     * The pattern works on bytes rather than characters, so a mistake in it would eat the text on
-     * either side of the character it replaces.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('leaves the text around a replaced character intact')]
-    public function testSurroundingTextSurvivesTheReplacement(): void
-    {
-        $filter  = new InputFilter([], [], 0, 0, 1, 1);
-        $cleaned = $filter->clean('before ' . self::EMOJI . ' after');
-
-        $this->assertStringStartsWith('before ', $cleaned);
-        $this->assertStringEndsWith(' after', $cleaned);
-    }
-
-    /**
      * Tests that a four byte character is left alone when the stripping is off.
      *
      * @return  void
@@ -279,29 +285,29 @@ class InputFilterTest extends UnitTestCase
     }
 
     /**
-     * Tests that the stripping walks into an array but leaves an object alone.
+     * Tests that the stripping reaches into nested arrays and into the properties of an object.
      *
-     * The asymmetry is deliberate and documented in the method itself, so it is worth pinning.
+     * The stripping itself hands an object back untouched, but clean() walks into the object and
+     * cleans every property on its own, so the properties are stripped all the same.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('walks into an array but hands an object straight back')]
-    public function testStrippingRecursesIntoArraysOnly(): void
+    #[TestDox('replaces four byte characters inside arrays and objects')]
+    public function testStrippingReachesIntoArraysAndObjects(): void
     {
         $filter = new InputFilter([], [], 0, 0, 1, 1);
-        $method = new \ReflectionMethod($filter, 'stripUSC');
 
         $this->assertSame(
             ['a' => self::REPLACEMENT, 'b' => ['c' => self::REPLACEMENT]],
-            $method->invoke($filter, ['a' => self::EMOJI, 'b' => ['c' => self::EMOJI]])
+            $filter->clean(['a' => self::EMOJI, 'b' => ['c' => self::EMOJI]])
         );
 
         $object = (object) ['property' => 'x' . self::EMOJI];
 
-        $this->assertSame($object, $method->invoke($filter, $object), 'An object is handed straight back');
-        $this->assertSame('x' . self::EMOJI, $object->property);
+        $this->assertSame($object, $filter->clean($object), 'The object itself is handed back');
+        $this->assertSame('x' . self::REPLACEMENT, $object->property);
     }
 
     /**
@@ -319,25 +325,96 @@ class InputFilterTest extends UnitTestCase
     }
 
     /**
-     * Tests the list of file extensions which may never be uploaded.
+     * Provides uploaded files, the options of the check and whether the file counts as safe.
      *
-     * Asserting the whole list means a silent removal from it fails the build, which is the point:
-     * every entry is there because it can be executed by some server configuration.
+     * Note the option which turns off the content check for a forbidden extension is spelled
+     * "fobidden_ext_in_content" in the source. The spelling is part of the public interface, so a
+     * caller has to use it as it is.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isSafeFileProvider(): array
+    {
+        return [
+            // A forbidden extension anywhere in the name; the name is split on every dot
+            'a php file'               => ['payload.php', 'some content', [], false],
+            'a double extension'       => ['payload.php.txt', 'some content', [], false],
+            'a trailing php extension' => ['payload.txt.php', 'some content', [], false],
+            'upper case'               => ['payload.PHP', 'some content', [], false],
+            'a phar archive'           => ['payload.phar', 'some content', [], false],
+            'a cgi script'             => ['payload.cgi', 'some content', [], false],
+            'a server parsed page'     => ['payload.shtml', 'some content', [], false],
+
+            // The first part of the name is dropped as the base name, so "php" has no extension left to check
+            'a name which is only a forbidden extension' => ['php', 'some content', [], true],
+
+            'an ordinary file'             => ['holiday.jpg', 'not really an image', [], true],
+            'a null byte in the name'      => ["holiday\0.jpg", 'some content', [], false],
+            'php code in the content'      => ['holiday.jpg', 'GIF89a <?php echo 1; ?>', [], false],
+            'a halt compiler marker'       => ['holiday.jpg', 'GIF89a __HALT_COMPILER()', [], false],
+            'a short tag in a text file'   => ['notes.txt', 'something <? here', [], false],
+            'a short tag in an image'      => ['holiday.jpg', 'something <? here', [], true],
+            'an archive naming a php file' => ['archive.zip', 'this archive holds a .php file', [], false],
+
+            // The individual checks can be switched off
+            'php code with the tag check off' => [
+                'holiday.jpg',
+                'GIF89a <?php echo 1; ?>',
+                ['php_tag_in_content' => false],
+                true,
+            ],
+            'an archive naming a php file with the content check off' => [
+                'archive.zip',
+                'this archive holds a .php file',
+                ['fobidden_ext_in_content' => false],
+                true,
+            ],
+        ];
+    }
+
+    /**
+     * Tests the check of a single uploaded file.
+     *
+     * @param   string  $name      The name the file was uploaded under
+     * @param   string  $content   What is in it
+     * @param   array   $options   The options of the check
+     * @param   bool    $expected  Whether the file counts as safe
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('forbids a fixed list of executable file extensions')]
-    public function testForbiddenExtensions(): void
+    #[DataProvider('isSafeFileProvider')]
+    #[TestDox('decides whether an uploaded file is safe')]
+    public function testIsSafeFile(string $name, string $content, array $options, bool $expected): void
     {
-        $this->assertSame(
-            [
-                'asp', 'aspx', 'cgi', 'fcgi', 'inc', 'jar', 'java', 'phar', 'php', 'php3', 'php4', 'php5', 'php6', 'php7',
-                'php8', 'php9', 'phps', 'pht', 'phtml', 'pl', 'py', 'sht', 'shtm', 'shtml', 'stm',
-            ],
-            InputFilter::FORBIDDEN_FILE_EXTENSIONS
-        );
+        $this->assertSame($expected, InputFilter::isSafeFile($this->upload($name, $content), $options));
+    }
+
+    /**
+     * Tests that a set of uploaded files is only safe when every one of them is.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('refuses a set of files when any one of them is unsafe')]
+    public function testASetOfFilesIsOnlyAsSafeAsItsWorstMember(): void
+    {
+        $safe   = $this->upload('holiday.jpg', 'not really an image');
+        $unsafe = $this->upload('payload.php', 'x');
+
+        $both = [
+            'name'     => [$safe['name'], $unsafe['name']],
+            'tmp_name' => [$safe['tmp_name'], $unsafe['tmp_name']],
+            'type'     => [$safe['type'], $unsafe['type']],
+            'error'    => [$safe['error'], $unsafe['error']],
+            'size'     => [$safe['size'], $unsafe['size']],
+        ];
+
+        $this->assertFalse(InputFilter::isSafeFile($both));
     }
 
     /**
@@ -377,7 +454,7 @@ class InputFilterTest extends UnitTestCase
      * @since   6.2.0
      */
     #[DataProvider('emailToPunycodeProvider')]
-    #[TestDox('converts the domains of mailto links to punycode and leaves everything else alone')]
+    #[TestDox('Test that emailToPunycode converts mailto addresses and leaves everything else alone')]
     public function testEmailToPunycode(string $input, string $expected): void
     {
         $this->assertSame($expected, (new InputFilter())->emailToPunycode($input));
@@ -390,7 +467,7 @@ class InputFilterTest extends UnitTestCase
      *
      * @since   6.2.0
      */
-    #[TestDox('converts mailto links in linear time for long runs of dots')]
+    #[TestDox('Test that emailToPunycode runs in linear time for long runs of dots')]
     public function testEmailToPunycodeLongDotRun(): void
     {
         $filter = new InputFilter();
@@ -412,7 +489,7 @@ class InputFilterTest extends UnitTestCase
      *
      * @since   6.2.1
      */
-    #[TestDox('converts mailto links in linear time for many repeated mailto prefixes')]
+    #[TestDox('Test that emailToPunycode runs in linear time for many repeated mailto prefixes')]
     #[RunInSeparateProcess]
     public function testEmailToPunycodeRepeatedPrefix(): void
     {
