@@ -178,7 +178,9 @@ class JoomlaFieldMedia extends HTMLElement {
       const item = Joomla.selectedMediaFile;
       if (item && item.type === 'dir') {
         // Set directory path as value only when the field is configured to support of directories
-        this.setValue(this.types.includes('directories') ? item.path : '');
+        if (this.types.includes('directories')) {
+          this.setValue(item.path);
+        }
       } else {
         await Joomla.getMedia(item, this.inputElement, this);
       }
