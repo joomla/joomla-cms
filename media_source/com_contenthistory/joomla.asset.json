@@ -7,6 +7,11 @@
   "assets": [
     {
       "name": "com_contenthistory.admin-compare-compare",
+      "type": "style",
+      "uri": "com_contenthistory/admin-compare-compare.min.css"
+    },
+    {
+      "name": "com_contenthistory.admin-compare-compare",
       "type": "script",
       "uri": "com_contenthistory/admin-compare-compare.min.js",
       "dependencies": [
@@ -16,6 +21,14 @@
       "attributes": {
         "type": "module"
       }
+    },
+    {
+      "name": "com_contenthistory.admin-compare-compare",
+      "type": "preset",
+      "dependencies": [
+        "com_contenthistory.admin-compare-compare#style",
+        "com_contenthistory.admin-compare-compare#script"
+      ]
     },
     {
       "name": "com_contenthistory.admin-history-modal",

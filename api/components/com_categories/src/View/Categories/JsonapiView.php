@@ -14,9 +14,7 @@ use Joomla\CMS\MVC\View\JsonApiView as BaseApiView;
 use Joomla\CMS\Router\Exception\RouteNotFoundException;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * The categories view
@@ -105,7 +103,7 @@ class JsonapiView extends BaseApiView
      */
     public function displayList(?array $items = null)
     {
-        foreach (FieldsHelper::getFields('com_content.categories') as $field) {
+        foreach (FieldsHelper::getFields($this->getFieldsContext()) as $field) {
             $this->fieldsToRenderList[] = $field->name;
         }
 
@@ -123,7 +121,7 @@ class JsonapiView extends BaseApiView
      */
     public function displayItem($item = null)
     {
-        foreach (FieldsHelper::getFields('com_content.categories') as $field) {
+        foreach (FieldsHelper::getFields($this->getFieldsContext()) as $field) {
             $this->fieldsToRenderItem[] = $field->name;
         }
 
@@ -155,10 +153,23 @@ class JsonapiView extends BaseApiView
      */
     protected function prepareItem($item)
     {
-        foreach (FieldsHelper::getFields('com_content.categories', $item, true) as $field) {
+        foreach (FieldsHelper::getFields($this->getFieldsContext(), $item, true) as $field) {
             $item->{$field->name} = $field->apivalue ?? $field->rawvalue;
         }
 
         return parent::prepareItem($item);
+    }
+
+    /**
+     * Returns the context of the custom fields of the categories that are shown: the one of the extension the
+     * route names.
+     *
+     * @return  string
+     *
+     * @since   6.3.0
+     */
+    private function getFieldsContext(): string
+    {
+        return $this->getModel()->getState('filter.extension', 'com_content') . '.categories';
     }
 }
