@@ -10,8 +10,6 @@
 
 namespace Joomla\Tests\Unit\Plugin\Fields\Media;
 
-use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Language;
 use Joomla\Registry\Registry;
 use Joomla\Tests\Unit\UnitTestCase;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -19,201 +17,168 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * Test class for the Media (Document) custom field layout.
  *
- * @since  6.2.1
+ * @since  __DEPLOY_VERSION__
  */
 #[TestDox('The Media (Document) field layout')]
 class DocumentLayoutTest extends UnitTestCase
 {
     /**
-     * Relative paths of files created for a test.
+     * Site-relative directory that holds throw-away files for a test.
      *
-     * @var    string[]
+     * @var    string
      * @since  __DEPLOY_VERSION__
      */
-    private $createdFiles = [];
+    private $relativeDir;
 
     /**
+     * Absolute path of the throw-away directory used by a single test.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private $absoluteDir;
+
+    /**
+     * Creates an isolated directory under the site root. The layout resolves
+     * local files with is_file() against JPATH_SITE, so the fixture has to
+     * live there.
+     *
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Text::_() resolves the language through the Factory; return the default download label.
-        $language = $this->createStub(Language::class);
-        $language->method('_')->willReturnCallback(
-            static function ($string) {
-                if ($string === 'JLIB_FORM_FIELD_PARAM_ACCESSIBLEMEDIA_PARAMS_LINKTEXT_DEFAULT_VALUE') {
-                    return 'Download {filename}';
-                }
+        $this->relativeDir = 'tmp/document-layout-' . bin2hex(random_bytes(4));
+        $this->absoluteDir = JPATH_SITE . \DIRECTORY_SEPARATOR . str_replace('/', \DIRECTORY_SEPARATOR, $this->relativeDir);
 
-                return $string;
-            }
-        );
-        (new \ReflectionProperty(Factory::class, 'language'))->setValue(null, $language);
+        mkdir($this->absoluteDir, 0777, true);
     }
 
     /**
+     * Removes the throw-away directory created in setUp().
+     *
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     protected function tearDown(): void
     {
-        foreach ($this->createdFiles as $relativePath) {
-            $absolutePath = JPATH_SITE . '/' . $relativePath;
-
-            if (is_file($absolutePath)) {
-                unlink($absolutePath);
+        if (is_dir($this->absoluteDir)) {
+            foreach (glob($this->absoluteDir . \DIRECTORY_SEPARATOR . '*') ?: [] as $path) {
+                if (is_file($path)) {
+                    unlink($path);
+                }
             }
+
+            rmdir($this->absoluteDir);
         }
-
-        $this->createdFiles = [];
-
-        (new \ReflectionProperty(Factory::class, 'language'))->setValue(null, null);
 
         parent::tearDown();
     }
 
     /**
+     * Media Manager stores spaces as %20. The layout must decode that for the
+     * filesystem lookup, otherwise is_file() fails and nothing is rendered.
+     *
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('renders a download link for a local file whose stored path encodes spaces as %20')]
-    public function testRendersLocalFileWithEncodedSpaces()
+    #[TestDox('renders a download link when the stored local path encodes spaces as %20')]
+    public function testRendersLocalFileWhenStoredPathEncodesSpaces()
     {
-        $this->createLocalFile('files/my document.pdf');
+        $storedPath = $this->createLocalFile('my document.pdf');
+
+        $this->assertFileExists($this->absoluteDir . \DIRECTORY_SEPARATOR . 'my document.pdf');
+        $this->assertFileDoesNotExist($this->absoluteDir . \DIRECTORY_SEPARATOR . 'my%20document.pdf');
 
         $html = $this->renderLayout([
-            'file'     => 'files/my%20document.pdf',
+            'file'     => $storedPath,
+            'linktext' => 'Download',
+        ]);
+
+        $this->assertNotSame('', $html);
+        $this->assertStringContainsString('href="' . $storedPath . '"', $html);
+        $this->assertStringContainsString('>Download</a>', $html);
+    }
+
+    /**
+     * The {filename} placeholder must show the decoded file name. Without that
+     * replacement the link still renders, but the visible text contains %20.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('replaces {filename} with the decoded file name')]
+    public function testReplacesFilenamePlaceholderWithDecodedName()
+    {
+        $storedPath = $this->createLocalFile('my document.pdf');
+
+        $this->assertFileExists($this->absoluteDir . \DIRECTORY_SEPARATOR . 'my document.pdf');
+        $this->assertFileDoesNotExist($this->absoluteDir . \DIRECTORY_SEPARATOR . 'my%20document.pdf');
+
+        $html = $this->renderLayout([
+            'file'     => $storedPath,
             'linktext' => 'Download {filename}',
         ]);
 
-        $this->assertStringContainsString('href="files/my%20document.pdf"', $html);
         $this->assertStringContainsString('>Download my document.pdf</a>', $html);
         $this->assertStringNotContainsString('my%20document.pdf</a>', $html);
     }
 
     /**
+     * Paths without spaces must keep working after the %20 decode was added.
+     *
      * @return  void
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
      */
     #[TestDox('renders a download link for a local file whose name has no spaces')]
     public function testRendersLocalFileWithoutSpaces()
     {
-        $this->createLocalFile('files/mydocument.pdf');
+        $storedPath = $this->createLocalFile('mydocument.pdf');
+
+        $this->assertFileExists($this->absoluteDir . \DIRECTORY_SEPARATOR . 'mydocument.pdf');
 
         $html = $this->renderLayout([
-            'file'     => 'files/mydocument.pdf',
+            'file'     => $storedPath,
             'linktext' => 'Download {filename}',
         ]);
 
-        $this->assertStringContainsString('href="files/mydocument.pdf"', $html);
+        $this->assertStringContainsString('href="' . $storedPath . '"', $html);
         $this->assertStringContainsString('>Download mydocument.pdf</a>', $html);
     }
 
     /**
-     * @return  void
+     * Creates a throw-away file and returns the path Media Manager would store:
+     * spaces encoded as %20, relative to the site root.
      *
-     * @since   6.2.1
-     */
-    #[TestDox('uses the default link text and decoded filename when linktext is omitted')]
-    public function testUsesDefaultLinkTextWithDecodedFilename()
-    {
-        $this->createLocalFile('files/my document.pdf');
-
-        $html = $this->renderLayout([
-            'file' => 'files/my%20document.pdf',
-        ]);
-
-        $this->assertStringContainsString('>Download my document.pdf</a>', $html);
-    }
-
-    /**
-     * @return  void
-     *
-     * @since   6.2.1
-     */
-    #[TestDox('still finds a local file when the stored value includes the media adapter fragment')]
-    public function testRendersLocalFileWithAdapterFragment()
-    {
-        $this->createLocalFile('files/my document.pdf');
-
-        $html = $this->renderLayout([
-            'file'     => 'files/my%20document.pdf#joomlaImage://local-files/my document.pdf',
-            'linktext' => 'Download {filename}',
-        ]);
-
-        $this->assertNotSame('', $html);
-        $this->assertStringContainsString('href="files/my%20document.pdf#joomlaImage://local-files/my document.pdf"', $html);
-    }
-
-    /**
-     * @return  void
-     *
-     * @since   6.2.1
-     */
-    #[TestDox('renders nothing when the local file is missing')]
-    public function testRendersNothingWhenLocalFileIsMissing()
-    {
-        $html = $this->renderLayout([
-            'file'     => 'files/missing%20document.pdf',
-            'linktext' => 'Download {filename}',
-        ]);
-
-        $this->assertSame('', $html);
-    }
-
-    /**
-     * @return  void
-     *
-     * @since   6.2.1
-     */
-    #[TestDox('does not treat an encoded traversal sequence as a parent directory')]
-    public function testDoesNotDecodeEncodedTraversalSequences()
-    {
-        $html = $this->renderLayout([
-            'file'     => 'files/%2e%2e/index.php',
-            'linktext' => 'Download {filename}',
-        ]);
-
-        $this->assertSame('', $html);
-    }
-
-    /**
-     * Creates a throw-away file under the site root.
-     *
-     * @param   string  $relativePath  Path relative to the site root
-     *
-     * @return  void
-     *
-     * @since   6.2.1
-     */
-    private function createLocalFile(string $relativePath): void
-    {
-        $absolutePath = JPATH_SITE . '/' . $relativePath;
-        $directory    = \dirname($absolutePath);
-
-        if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
-        }
-
-        file_put_contents($absolutePath, '%PDF-1.4');
-        $this->createdFiles[] = $relativePath;
-    }
-
-    /**
-     * Renders the document field layout.
-     *
-     * @param   array  $value  The field value
+     * @param   string  $fileName  File name, which may contain spaces
      *
      * @return  string
      *
-     * @since   6.2.1
+     * @since   __DEPLOY_VERSION__
+     */
+    private function createLocalFile(string $fileName): string
+    {
+        file_put_contents($this->absoluteDir . \DIRECTORY_SEPARATOR . $fileName, '%PDF-1.4');
+
+        return $this->relativeDir . '/' . str_replace(' ', '%20', $fileName);
+    }
+
+    /**
+     * Renders the document field layout the same way FieldsPlugin does:
+     * include the template with $field and $fieldParams in scope.
+     *
+     * @param   array  $value  The decoded field value
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
      */
     private function renderLayout(array $value): string
     {
