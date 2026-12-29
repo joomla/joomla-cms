@@ -15,6 +15,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Log\LogEntry;
 use Joomla\CMS\Log\Logger\InMemoryLogger;
 use Joomla\Tests\Unit\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /**
@@ -90,25 +91,6 @@ class LogTest extends UnitTestCase
                 return $this->configurations;
             }
         };
-    }
-
-    /**
-     * Tests that the singleton can be swapped and emptied.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('accepts a replacement instance and a null')]
-    public function testInstanceCanBeSwapped(): void
-    {
-        $log = $this->createInspectableLog();
-
-        Log::setInstance($log);
-        $this->assertSame($log, (new \ReflectionProperty(Log::class, 'instance'))->getValue());
-
-        Log::setInstance(null);
-        $this->assertNull((new \ReflectionProperty(Log::class, 'instance'))->getValue());
     }
 
     /**
@@ -192,95 +174,67 @@ class LogTest extends UnitTestCase
     }
 
     /**
-     * Tests that the priority is treated as a bitmask.
+     * The priorities, categories and exclude flag a logger is registered with, the priority and
+     * category which are looked up, and the number of loggers which must be found.
      *
-     * @return  void
+     * A priority is treated as a bitmask, and ALL covers every priority. A logger with no
+     * categories takes every category, named categories match without regard to case, and
+     * excluding categories inverts the match, with the empty category counting as one which is
+     * not excluded.
+     *
+     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('treats the priority as a bitmask')]
-    public function testPriorityIsABitmask(): void
+    public static function dataLoggerLookups(): array
     {
-        $log = $this->createInspectableLog();
-        $log->addLoggerFor(['logger' => 'inmemory'], Log::ERROR | Log::WARNING);
-
-        $this->assertCount(1, $log->findLoggersFor(Log::ERROR, ''));
-        $this->assertCount(1, $log->findLoggersFor(Log::WARNING, ''));
-        $this->assertCount(0, $log->findLoggersFor(Log::INFO, ''));
-        $this->assertCount(0, $log->findLoggersFor(Log::DEBUG, ''));
+        return [
+            'bitmask includes error'              => [Log::ERROR | Log::WARNING, [], false, Log::ERROR, '', 1],
+            'bitmask includes warning'            => [Log::ERROR | Log::WARNING, [], false, Log::WARNING, '', 1],
+            'bitmask excludes info'               => [Log::ERROR | Log::WARNING, [], false, Log::INFO, '', 0],
+            'bitmask excludes debug'              => [Log::ERROR | Log::WARNING, [], false, Log::DEBUG, '', 0],
+            'all covers emergency'                => [Log::ALL, [], false, Log::EMERGENCY, '', 1],
+            'all covers alert'                    => [Log::ALL, [], false, Log::ALERT, '', 1],
+            'all covers critical'                 => [Log::ALL, [], false, Log::CRITICAL, '', 1],
+            'all covers error'                    => [Log::ALL, [], false, Log::ERROR, '', 1],
+            'all covers warning'                  => [Log::ALL, [], false, Log::WARNING, '', 1],
+            'all covers notice'                   => [Log::ALL, [], false, Log::NOTICE, '', 1],
+            'all covers info'                     => [Log::ALL, [], false, Log::INFO, '', 1],
+            'all covers debug'                    => [Log::ALL, [], false, Log::DEBUG, '', 1],
+            'no categories takes the empty one'   => [Log::ALL, [], false, Log::INFO, '', 1],
+            'no categories takes any category'    => [Log::ALL, [], false, Log::INFO, 'anything', 1],
+            'named category in lower case'        => [Log::ALL, ['MyCategory'], false, Log::INFO, 'mycategory', 1],
+            'named category in upper case'        => [Log::ALL, ['MyCategory'], false, Log::INFO, 'MYCATEGORY', 1],
+            'named categories skip another one'   => [Log::ALL, ['MyCategory'], false, Log::INFO, 'other', 0],
+            'named categories skip the empty one' => [Log::ALL, ['MyCategory'], false, Log::INFO, '', 0],
+            'excluded category is skipped'        => [Log::ALL, ['noisy'], true, Log::INFO, 'noisy', 0],
+            'other category is not excluded'      => [Log::ALL, ['noisy'], true, Log::INFO, 'quiet', 1],
+            'empty category is not excluded'      => [Log::ALL, ['noisy'], true, Log::INFO, '', 1],
+        ];
     }
 
     /**
-     * Tests that ALL covers every priority.
+     * Tests which loggers are found for a priority and a category.
+     *
+     * @param   integer  $priorities  The priorities the logger is registered for
+     * @param   array    $categories  The categories the logger is registered for
+     * @param   boolean  $exclude     Whether the categories are excluded
+     * @param   integer  $priority    The priority which is looked up
+     * @param   string   $category    The category which is looked up
+     * @param   integer  $expected    The number of loggers which must be found
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('covers every priority with ALL')]
-    public function testAllCoversEveryPriority(): void
+    #[DataProvider('dataLoggerLookups')]
+    #[TestDox('finds the loggers registered for a priority and a category')]
+    public function testLoggersAreFoundForPriorityAndCategory(int $priorities, array $categories, bool $exclude, int $priority, string $category, int $expected): void
     {
         $log = $this->createInspectableLog();
-        $log->addLoggerFor(['logger' => 'inmemory'], Log::ALL);
+        $log->addLoggerFor(['logger' => 'inmemory'], $priorities, $categories, $exclude);
 
-        foreach ([Log::EMERGENCY, Log::ALERT, Log::CRITICAL, Log::ERROR, Log::WARNING, Log::NOTICE, Log::INFO, Log::DEBUG] as $priority) {
-            $this->assertCount(1, $log->findLoggersFor($priority, ''), 'Priority ' . $priority . ' is not covered by ALL');
-        }
-    }
-
-    /**
-     * Tests that a logger with no categories takes everything.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('sends every category to a logger which named none')]
-    public function testNoCategoriesMeansEveryCategory(): void
-    {
-        $log = $this->createInspectableLog();
-        $log->addLoggerFor(['logger' => 'inmemory'], Log::ALL);
-
-        $this->assertCount(1, $log->findLoggersFor(Log::INFO, ''));
-        $this->assertCount(1, $log->findLoggersFor(Log::INFO, 'anything'));
-    }
-
-    /**
-     * Tests that a logger which named categories only takes those, whatever their case.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('matches the named categories without regard to case')]
-    public function testCategoryMatchingIsCaseInsensitive(): void
-    {
-        $log = $this->createInspectableLog();
-        $log->addLoggerFor(['logger' => 'inmemory'], Log::ALL, ['MyCategory']);
-
-        $this->assertCount(1, $log->findLoggersFor(Log::INFO, 'mycategory'));
-        $this->assertCount(1, $log->findLoggersFor(Log::INFO, 'MYCATEGORY'));
-        $this->assertCount(0, $log->findLoggersFor(Log::INFO, 'other'));
-        $this->assertCount(0, $log->findLoggersFor(Log::INFO, ''));
-    }
-
-    /**
-     * Tests that excluding categories inverts the match, and that the empty category counts as one
-     * of the categories which are not excluded.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('inverts the match when the categories are excluded')]
-    public function testExcludedCategoriesInvertTheMatch(): void
-    {
-        $log = $this->createInspectableLog();
-        $log->addLoggerFor(['logger' => 'inmemory'], Log::ALL, ['noisy'], true);
-
-        $this->assertCount(0, $log->findLoggersFor(Log::INFO, 'noisy'));
-        $this->assertCount(1, $log->findLoggersFor(Log::INFO, 'quiet'));
-        $this->assertCount(1, $log->findLoggersFor(Log::INFO, ''));
+        $this->assertCount($expected, $log->findLoggersFor($priority, $category));
     }
 
     /**

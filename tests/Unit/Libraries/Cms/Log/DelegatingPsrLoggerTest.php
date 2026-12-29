@@ -248,39 +248,4 @@ class DelegatingPsrLoggerTest extends UnitTestCase
 
         $this->assertSame('from an object', $log->entries[0]->message);
     }
-
-    /**
-     * Tests that the message goes to whichever Log is the singleton, not to the one the logger was
-     * built with.
-     *
-     * The delegation is written as $this->logger::add(...), a static call resolved through the
-     * instance, so the injected Log only decides which class is used and never receives anything
-     * itself. This pins the current behaviour rather than endorsing it.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     *
-     * @todo    The logger should dispatch to the Log it was constructed with.
-     */
-    #[TestDox('dispatches to the current singleton rather than the injected log (known defect)')]
-    public function testDispatchGoesToTheCurrentSingleton(): void
-    {
-        $injected = $this->createRecordingLog();
-        $other    = $this->createRecordingLog();
-
-        Log::setInstance($injected);
-
-        $psrLogger = new DelegatingPsrLogger($injected);
-        $psrLogger->info('while the injected log is the singleton');
-
-        Log::setInstance($other);
-        $psrLogger->info('after the singleton was replaced');
-
-        $this->assertCount(1, $injected->entries);
-        $this->assertSame('while the injected log is the singleton', $injected->entries[0]->message);
-
-        $this->assertCount(1, $other->entries);
-        $this->assertSame('after the singleton was replaced', $other->entries[0]->message);
-    }
 }

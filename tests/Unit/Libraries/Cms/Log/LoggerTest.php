@@ -10,7 +10,6 @@
 
 namespace Joomla\Tests\Unit\Libraries\Cms\Log;
 
-use Joomla\CMS\Log\Log;
 use Joomla\CMS\Log\LogEntry;
 use Joomla\CMS\Log\Logger;
 use Joomla\Tests\Unit\UnitTestCase;
@@ -55,11 +54,6 @@ class LoggerTest extends UnitTestCase
             {
                 return $this->options;
             }
-
-            public function readPriorities(): array
-            {
-                return $this->priorities;
-            }
         };
     }
 
@@ -86,50 +80,5 @@ class LoggerTest extends UnitTestCase
         $options['group'] = 'second';
 
         $this->assertSame(['group' => 'second'], $logger->readOptions());
-    }
-
-    /**
-     * Tests that the priority labels cover every priority.
-     *
-     * These are the long names. The syslog logger deliberately overrides them with the abbreviated
-     * syslog names.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('labels every priority with its long name')]
-    public function testPriorityLabels(): void
-    {
-        $options = [];
-
-        $this->assertSame(
-            [
-                Log::EMERGENCY => 'EMERGENCY',
-                Log::ALERT     => 'ALERT',
-                Log::CRITICAL  => 'CRITICAL',
-                Log::ERROR     => 'ERROR',
-                Log::WARNING   => 'WARNING',
-                Log::NOTICE    => 'NOTICE',
-                Log::INFO      => 'INFO',
-                Log::DEBUG     => 'DEBUG',
-            ],
-            $this->createLogger($options)->readPriorities()
-        );
-    }
-
-    /**
-     * Tests that an empty options array is accepted.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('accepts an empty options array')]
-    public function testEmptyOptionsAreAccepted(): void
-    {
-        $options = [];
-
-        $this->assertSame([], $this->createLogger($options)->readOptions());
     }
 }

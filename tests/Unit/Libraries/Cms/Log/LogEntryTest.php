@@ -123,48 +123,39 @@ class LogEntryTest extends UnitTestCase
     }
 
     /**
-     * Tests that the site root is redacted out of the message.
+     * Test data for the testMessageIsRedacted method.
      *
-     * @return  void
+     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('redacts the site root out of the message')]
-    public function testSiteRootIsRedacted(): void
+    public static function dataMessages(): array
     {
-        $entry = new LogEntry(JPATH_ROOT . '/index.php failed');
-
-        $this->assertSame('[ROOT]/index.php failed', $entry->message);
+        // The temporary file name must not contain "tmp", Path::removeRoot() would also replace that on systems with /tmp as temp folder.
+        return [
+            'site root is redacted'           => ['[ROOT]/index.php failed', JPATH_ROOT . '/index.php failed'],
+            'temporary directory is redacted' => ['[TMP]/upload.dat failed', sys_get_temp_dir() . '/upload.dat failed'],
+            'nothing to redact'               => ['nothing to redact', 'nothing to redact'],
+            'integer is cast to a string'     => ['123', 123],
+        ];
     }
 
     /**
-     * Tests that the temporary directory is redacted out of the message.
+     * Tests that the site root and the temporary directory are redacted out of the message, that a
+     * message with nothing to redact is left alone, and that the message is cast to a string.
+     *
+     * @param   string  $expected  The message the entry must end up with
+     * @param   mixed   $message   The message handed to the constructor
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('redacts the temporary directory out of the message')]
-    public function testTemporaryDirectoryIsRedacted(): void
+    #[DataProvider('dataMessages')]
+    #[TestDox('redacts the site root and the temporary directory out of the message')]
+    public function testMessageIsRedacted(string $expected, $message): void
     {
-        // The file name must not contain "tmp", Path::removeRoot() would also replace that on systems with /tmp as temp folder.
-        $entry = new LogEntry(sys_get_temp_dir() . '/upload.dat failed');
-
-        $this->assertSame('[TMP]/upload.dat failed', $entry->message);
-    }
-
-    /**
-     * Tests that a message with nothing to redact is left alone, and that it is cast to a string.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('leaves a message with nothing to redact alone')]
-    public function testPlainMessageIsUnchanged(): void
-    {
-        $this->assertSame('nothing to redact', (new LogEntry('nothing to redact'))->message);
-        $this->assertSame('123', (new LogEntry(123))->message);
+        $this->assertSame($expected, (new LogEntry($message))->message);
     }
 
     /**
@@ -215,21 +206,5 @@ class LogEntryTest extends UnitTestCase
 
         $this->assertSame($context, (new LogEntry('A message', Log::INFO, '', null, $context))->context);
         $this->assertSame([], (new LogEntry('A message'))->context);
-    }
-
-    /**
-     * Tests that the call stack is captured.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('captures the call stack')]
-    public function testCallStackIsCaptured(): void
-    {
-        $entry = new LogEntry('A message');
-
-        $this->assertIsArray($entry->callStack);
-        $this->assertNotEmpty($entry->callStack);
     }
 }

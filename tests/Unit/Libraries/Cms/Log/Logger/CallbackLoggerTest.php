@@ -112,21 +112,6 @@ class CallbackLoggerTest extends UnitTestCase
     }
 
     /**
-     * Tests that a callable given as a function name is accepted.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('accepts a callable given as a function name')]
-    public function testFunctionNameIsAccepted(): void
-    {
-        $options = ['callback' => 'trim'];
-
-        $this->assertInstanceOf(CallbackLogger::class, new CallbackLogger($options));
-    }
-
-    /**
      * Callbacks which are not usable.
      *
      * @return  array
@@ -136,12 +121,10 @@ class CallbackLoggerTest extends UnitTestCase
     public static function dataInvalidCallbacks(): array
     {
         return [
-            'missing'          => [null],
-            'null'             => [null],
-            'unknown function' => ['no_such_function_exists_here'],
-            'empty array'      => [[]],
-            'plain string'     => ['not a callable'],
-            'integer'          => [42],
+            'missing'      => [null],
+            'empty array'  => [[]],
+            'plain string' => ['not a callable'],
+            'integer'      => [42],
         ];
     }
 

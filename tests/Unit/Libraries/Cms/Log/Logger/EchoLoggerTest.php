@@ -77,75 +77,57 @@ class EchoLoggerTest extends UnitTestCase
     }
 
     /**
-     * Tests that a category is written in brackets after the message.
+     * The options, the entries handed to the logger and the output it must write for them.
      *
-     * @return  void
+     * Each entry is given as the message, the priority and the category.
+     *
+     * @return  array
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('appends the category in brackets')]
-    public function testCategoryIsAppended(): void
+    public static function dataEntries(): array
     {
-        $options = [];
-        $logger  = new EchoLogger($options);
-
-        $this->expectOutputString("WARNING: a message [system]\n");
-
-        $logger->addEntry(new LogEntry('a message', Log::WARNING, 'system'));
+        return [
+            'category in brackets' => [
+                [],
+                [['a message', Log::WARNING, 'system']],
+                "WARNING: a message [system]\n",
+            ],
+            'custom line separator' => [
+                ['line_separator' => '<br>'],
+                [['a message', Log::INFO, '']],
+                'INFO: a message<br>',
+            ],
+            'one line per entry' => [
+                [],
+                [['first', Log::WARNING, 'a'], ['second', Log::ERROR, '']],
+                "WARNING: first [a]\nERROR: second\n",
+            ],
+        ];
     }
 
     /**
-     * Tests that no brackets are written when there is no category.
+     * Tests that the category is written in brackets after the message, that the line separator
+     * can be replaced and that several entries are written one after the other.
+     *
+     * @param   array   $options   The options for the logger
+     * @param   array   $entries   The message, priority and category of each entry
+     * @param   string  $expected  The output the logger must write
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('writes no brackets when there is no category')]
-    public function testNoCategoryMeansNoBrackets(): void
+    #[DataProvider('dataEntries')]
+    #[TestDox('writes the category in brackets and ends each entry with the line separator')]
+    public function testEntriesAreWritten(array $options, array $entries, string $expected): void
     {
-        $options = [];
-        $logger  = new EchoLogger($options);
+        $logger = new EchoLogger($options);
 
-        $this->expectOutputString("INFO: a message\n");
+        $this->expectOutputString($expected);
 
-        $logger->addEntry(new LogEntry('a message', Log::INFO, ''));
-    }
-
-    /**
-     * Tests that the line separator can be replaced.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('honours a line separator given in the options')]
-    public function testLineSeparatorIsHonoured(): void
-    {
-        $options = ['line_separator' => '<br>'];
-        $logger  = new EchoLogger($options);
-
-        $this->expectOutputString('INFO: a message<br>');
-
-        $logger->addEntry(new LogEntry('a message', Log::INFO));
-    }
-
-    /**
-     * Tests that several entries are written one after the other.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('writes one line per entry')]
-    public function testOneLinePerEntry(): void
-    {
-        $options = [];
-        $logger  = new EchoLogger($options);
-
-        $this->expectOutputString("WARNING: first [a]\nERROR: second\n");
-
-        $logger->addEntry(new LogEntry('first', Log::WARNING, 'a'));
-        $logger->addEntry(new LogEntry('second', Log::ERROR));
+        foreach ($entries as [$message, $priority, $category]) {
+            $logger->addEntry(new LogEntry($message, $priority, $category));
+        }
     }
 }

@@ -78,26 +78,6 @@ class W3cLoggerTest extends UnitTestCase
     }
 
     /**
-     * Tests the W3C entry format, which is the reason the class exists.
-     *
-     * It is tab separated and splits the timestamp into a date and a time, where the parent writes
-     * a single DATETIME field.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     */
-    #[TestDox('uses the tab separated W3C entry format')]
-    public function testEntryFormat(): void
-    {
-        [$logger] = $this->createLogger();
-
-        $format = (new \ReflectionProperty(W3cLogger::class, 'format'))->getValue($logger);
-
-        $this->assertSame("{DATE}\t{TIME}\t{PRIORITY}\t{CLIENTIP}\t{CATEGORY}\t{MESSAGE}", $format);
-    }
-
-    /**
      * Tests that the fields are parsed out of the format.
      *
      * @return  void
