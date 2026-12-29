@@ -16,9 +16,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Component\Config\Site\Model\ModulesModel;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * View to edit a module.
@@ -84,7 +82,7 @@ class HtmlView extends BaseHtmlView
             // Add form control fields
             $this->form
                 ->addControlField('task')
-                ->addControlField('return', Factory::getApplication()->getInput()->get('return', null, 'base64'))
+                ->addControlField('return', Factory::getApplication()->getInput()->get('return', '', 'base64'))
                 ->addControlField('id', $this->item['id']);
         }
 

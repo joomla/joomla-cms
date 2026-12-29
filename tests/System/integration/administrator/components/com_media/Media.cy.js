@@ -108,6 +108,31 @@ describe('Test in backend that the media manager', () => {
       });
   });
 
+  it('can rename a file and keep a name in another format than the upload format', () => {
+    const dir = 'images/test-rename';
+
+    // A new installation uses URL-friendly file names, which only apply to uploads
+    cy.task('writeRelativeFile', { path: `${dir}/dummy.txt`, content: '1' });
+    cy.task('copyRelativeFile', { source: 'images/joomla_black.png', destination: `${dir}/_MG_1234.png` });
+
+    cy.visit('/administrator/index.php?option=com_media&path=local-images:/test-rename');
+    cy.wait('@getMedia');
+
+    cy.get('.media-browser .media-browser-image').should('contain.text', '_MG_1234.png');
+    cy.get('.media-browser .media-browser-image .action-toggle .icon-ellipsis-h').click({ force: true });
+    cy.get('.media-browser .media-browser-image .action-rename').click({ force: true });
+    cy.get('.modal-content #name').should('have.value', '_MG_1234').clear();
+    cy.get('.modal-content #name').type('_MG_1234_Édit');
+    cy.get('.modal-footer .btn-success').click();
+
+    cy.checkForSystemMessage('Item renamed.');
+    cy.get('.media-browser .media-browser-image').should('contain.text', '_MG_1234_Édit.png');
+    cy.readFile(`${Cypress.expose('cmsPath')}/${dir}/_MG_1234_Édit.png`, 'base64').should('not.be.empty');
+    cy.readFile(`${Cypress.expose('cmsPath')}/${dir}/_MG_1234.png`).should('not.exist');
+
+    cy.task('deleteRelativePath', dir);
+  });
+
   it('can not traverse up in search', () => {
     cy.request('/administrator/index.php?option=com_media&task=api.files&format=json&path=local-images:/&search=/../../*.txt&recursive=0&content=1&mediatypes=0,1,2,3')
       .then((response) => cy.wrap(response.body.data).should('be.empty'));

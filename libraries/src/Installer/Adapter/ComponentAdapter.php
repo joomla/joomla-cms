@@ -25,9 +25,7 @@ use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Component installer
@@ -608,6 +606,9 @@ class ComponentAdapter extends InstallerAdapter
         $this->parent->parseMedia($this->getManifest()->media);
         $this->parent->parseLanguages($this->getManifest()->languages);
         $this->parent->parseLanguages($this->getManifest()->administration->languages, 1);
+        if ($this->getManifest()->api->languages) {
+            $this->parent->parseLanguages($this->getManifest()->api->languages, 3);
+        }
     }
 
     /**
@@ -721,6 +722,9 @@ class ComponentAdapter extends InstallerAdapter
         $this->parent->removeFiles($this->getManifest()->media);
         $this->parent->removeFiles($this->getManifest()->languages);
         $this->parent->removeFiles($this->getManifest()->administration->languages, 1);
+        if ($this->getManifest()->api->languages) {
+            $this->parent->removeFiles($this->getManifest()->api->languages, 3);
+        }
     }
 
     /**

@@ -9,9 +9,9 @@
 
 namespace Joomla\CMS\Environment;
 
-// phpcs:disable PSR1.Files.SideEffects
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Browser class, provides capability information about the current web client.
@@ -77,6 +77,9 @@ class Browser
     /**
      * @var    array  Known robots.
      * @since  3.0.0
+     *
+     * @deprecated  6.3.0 will be removed in 8.0
+     *              Not used anymore, robots are detected with a third party library like jaybizzle/crawler-detect
      */
     protected $robots = [
         'Googlebot\/',
@@ -903,16 +906,14 @@ class Browser
      * @return  boolean  True if browser is a known robot.
      *
      * @since   1.7.0
+     *
+     * @deprecated  6.3.0 will be removed in 8.0
+     *              Use a third party library like jaybizzle/crawler-detect instead:
+     *              (new \Jaybizzle\CrawlerDetect\CrawlerDetect())->isCrawler($userAgent)
      */
     public function isRobot()
     {
-        foreach ($this->robots as $robot) {
-            if (preg_match('/' . $robot . '/', $this->agent)) {
-                return true;
-            }
-        }
-
-        return false;
+        return (new CrawlerDetect())->isCrawler($this->agent);
     }
 
     /**
