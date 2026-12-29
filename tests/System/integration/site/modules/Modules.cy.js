@@ -169,7 +169,7 @@ const cases = [
     setup: () => cy.db_createModule({ title: 'Who is Online', module: 'mod_whosonline' }),
     expect: () => {
       cy.contains('Who is Online');
-      cy.get('.mod-whosonline p').invoke('text').should('match', /We have .+ guests? and .+ members? online/);
+      cy.get('.mod-whosonline p').invoke('text').should('match', /We have .+\sguests? and .+\smembers? online/);
     },
   },
 ];
