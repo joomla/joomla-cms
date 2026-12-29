@@ -416,6 +416,8 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'name'           => (string) $manifest->name,
             'extension_name' => (string) $manifest->name,
             'itemlink'       => 'index.php?option=com_installer&view=manage&filter[search]=id:' . (int) $eid,
+            'version'        => isset($manifest->version) ? (string) $manifest->version
+                : $this->getApplication()->getLanguage()->_('JLIB_UNKNOWN'),
         ];
 
         $this->addLog([$message], $messageLanguageKey, $context);
