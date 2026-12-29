@@ -97,6 +97,9 @@ final class DelegatingPsrLogger extends AbstractLogger
             $date = $context['date'];
         }
 
-        $this->logger::add((string) $message, $priority, $category, $date, $context);
+        $entry = new LogEntry((string) $message, $priority, $category, $date, $context);
+
+        // Log::add() is static and always writes to the current singleton, so pass the entry to the wrapped instance itself
+        (fn (LogEntry $entry) => $this->addLogEntry($entry))->call($this->logger, $entry);
     }
 }
