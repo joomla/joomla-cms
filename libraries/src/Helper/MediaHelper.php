@@ -56,7 +56,7 @@ class MediaHelper
     {
         static $imageTypes = 'xcf|odg|gif|jpg|jpeg|png|bmp|webp|avif';
 
-        return (bool) preg_match("/\.(?:$imageTypes)$/i", $fileName);
+        return (bool) preg_match("/\.(?:$imageTypes)$/iD", $fileName);
     }
 
     /**
@@ -173,22 +173,24 @@ class MediaHelper
      */
     public static function checkFileExtension($extension, $component = 'com_media', $allowedExecutables = []): bool
     {
-        $params = ComponentHelper::getParams($component);
+        $params    = ComponentHelper::getParams($component);
+        $extension = strtolower(trim((string) $extension));
 
         // Media file names should never have executable extensions buried in them.
         $executables = array_merge(self::EXECUTABLES, InputFilter::FORBIDDEN_FILE_EXTENSIONS);
 
         // Remove allowed executables from array
         if (\count($allowedExecutables)) {
-            $executables = array_diff($executables, $allowedExecutables);
+            $allowedExecutables = array_map(static fn ($ext) => strtolower(trim((string) $ext)), $allowedExecutables);
+            $executables        = array_diff($executables, $allowedExecutables);
         }
 
         if (\in_array($extension, $executables, true)) {
             return false;
         }
 
-        $allowable = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,ppt,txt,xcf,xls,csv')));
-        $ignored   = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
+        $allowable = array_map(static fn ($ext) => strtolower(trim($ext)), explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,ppt,txt,xcf,xls,csv')));
+        $ignored   = array_map(static fn ($ext) => strtolower(trim($ext)), explode(',', $params->get('ignore_extensions', '')));
 
         if ($extension === '' || (!\in_array($extension, $allowable, true) && !\in_array($extension, $ignored, true))) {
             return false;
@@ -213,6 +215,10 @@ class MediaHelper
      */
     public static function checkFileName(string $fileName, string $component = 'com_media', array $allowedExecutables = []): bool
     {
+        if (str_contains($fileName, "\0") || str_contains($fileName, '/') || str_contains($fileName, '\\')) {
+            return false;
+        }
+
         $filetypes = explode('.', $fileName);
 
         if (\count($filetypes) < 2) {
@@ -231,7 +237,8 @@ class MediaHelper
 
         // Remove allowed executables from array
         if (\count($allowedExecutables)) {
-            $executables = array_diff($executables, $allowedExecutables);
+            $allowedExecutables = array_map(static fn ($ext) => strtolower(trim((string) $ext)), $allowedExecutables);
+            $executables        = array_diff($executables, $allowedExecutables);
         }
 
         if (!empty(array_intersect($filetypes, $executables))) {
@@ -241,8 +248,8 @@ class MediaHelper
         $extension = array_pop($filetypes);
 
         $params    = ComponentHelper::getParams($component);
-        $allowable = array_map('trim', explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,ppt,txt,xcf,xls,csv')));
-        $ignored   = array_map('trim', explode(',', $params->get('ignore_extensions', '')));
+        $allowable = array_map(static fn ($ext) => strtolower(trim($ext)), explode(',', $params->get('restrict_uploads_extensions', 'bmp,gif,jpg,jpeg,png,webp,avif,ico,mp3,m4a,mp4a,ogg,mp4,mp4v,mpeg,mov,odg,odp,ods,odt,pdf,ppt,txt,xcf,xls,csv')));
+        $ignored   = array_map(static fn ($ext) => strtolower(trim($ext)), explode(',', $params->get('ignore_extensions', '')));
 
         return $extension !== '' && (\in_array($extension, $allowable, true) || \in_array($extension, $ignored, true));
     }
