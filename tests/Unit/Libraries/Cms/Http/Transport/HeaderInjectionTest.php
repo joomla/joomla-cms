@@ -34,16 +34,16 @@ class HeaderInjectionTest extends UnitTestCase
     public static function controlCharacterProvider(): array
     {
         return [
-            'CRLF in header name'        => [["X-Test\r\nInjected" => 'value'], null],
-            'NUL in header name'         => [["X-Test\0Bad" => 'value'], null],
-            'CRLF in scalar value'       => [['X-Test' => "a\r\nX-Evil: 1"], null],
-            'LF in scalar value'         => [['X-Test' => "a\nX-Evil: 1"], null],
-            'CR in scalar value'         => [['X-Test' => "a\rX-Evil: 1"], null],
-            'NUL in scalar value'        => [['X-Test' => "a\0b"], null],
-            'CRLF in array value'        => [['X-Test' => ['ok', "bad\r\nX-Evil: 1"]], null],
-            'NUL in array value'         => [['X-Test' => ["bad\0x"]], null],
-            'CRLF in User-Agent'         => [[], "Agent/1.0\r\nX-Evil: 1"],
-            'NUL in User-Agent'          => [[], "Agent/1.0\0Evil"],
+            'CRLF in header name'  => [["X-Test\r\nInjected" => 'value'], null],
+            'NUL in header name'   => [["X-Test\0Bad" => 'value'], null],
+            'CRLF in scalar value' => [['X-Test' => "a\r\nX-Evil: 1"], null],
+            'LF in scalar value'   => [['X-Test' => "a\nX-Evil: 1"], null],
+            'CR in scalar value'   => [['X-Test' => "a\rX-Evil: 1"], null],
+            'NUL in scalar value'  => [['X-Test' => "a\0b"], null],
+            'CRLF in array value'  => [['X-Test' => ['ok', "bad\r\nX-Evil: 1"]], null],
+            'NUL in array value'   => [['X-Test' => ["bad\0x"]], null],
+            'CRLF in User-Agent'   => [[], "Agent/1.0\r\nX-Evil: 1"],
+            'NUL in User-Agent'    => [[], "Agent/1.0\0Evil"],
         ];
     }
 
