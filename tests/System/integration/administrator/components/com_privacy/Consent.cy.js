@@ -439,8 +439,8 @@ describe('Test in backend that the privacy consent component', () => {
 
     cy.visit('/administrator/index.php?option=com_privacy&view=consents');
     cy.get('table').find('tr').should('have.length', 4);
-    cy.get('#list_fullordering').select('Subject descending');
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
+    cy.get('#list_fullordering').select('Subject descending');
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(6)').should('contain', 'c test subject');

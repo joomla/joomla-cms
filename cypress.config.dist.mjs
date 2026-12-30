@@ -9,7 +9,7 @@ export default defineConfig({
   viewportWidth: 1200,
   e2e: {
     setupNodeEvents(on, config) {
-      setupPlugins(on, config);
+      return setupPlugins(on, config);
     },
     baseUrl: 'https://localhost/',
     specPattern: [

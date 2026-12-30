@@ -44,4 +44,9 @@ if [ -z "$( ls -A '/root/.cache/Cypress' )" ]; then
   npx cypress verify
 fi
 
+# Firefox refuses to run as root with a HOME owned by another user, which is the case in GitHub Actions (/github/home)
+if [ "$BROWSER" = "firefox" ]; then
+  export HOME=/root
+fi
+
 npx cypress run --browser=$BROWSER --e2e --expose cmsPath=/tests/www/$TEST_GROUP,db_type=$DB_ENGINE,db_host=$DB_HOST,db_password=joomla_ut,db_prefix="${TEST_GROUP}_",logFile=/var/log/apache2/error.log --config baseUrl=https://localhost/$TEST_GROUP,screenshotsFolder=$JOOMLA_BASE/tests/System/output/screenshots
