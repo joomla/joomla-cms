@@ -547,7 +547,7 @@ final class Schemaorg extends CMSPlugin implements SubscriberInterface, Dispatch
             }
 
             // No data, no play
-            if (empty($value)) {
+            if ($value === '' || $value === null || $value === []) {
                 continue;
             }
 
