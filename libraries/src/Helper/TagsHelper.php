@@ -13,6 +13,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Table\CoreContent;
 use Joomla\CMS\Table\TableInterface;
+use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
@@ -519,6 +520,7 @@ class TagsHelper extends CMSHelper
      *                                     items all tags in the array.
      * @param   string   $languageFilter   Optional filter on language. Options are 'all', 'current' or any string.
      * @param   string   $stateFilter      Optional filtering on publication state, defaults to published or unpublished.
+     * @param   ?User    $editor           When listing published items, also include unpublished articles, contacts and newsfeeds this user can edit.
      *
      * @return  \Joomla\Database\DatabaseQuery  Query to retrieve a list of tags
      *
@@ -532,12 +534,13 @@ class TagsHelper extends CMSHelper
         $orderDir = 'ASC',
         $anyOrAll = true,
         $languageFilter = 'all',
-        $stateFilter = '0,1'
+        $stateFilter = '0,1',
+        ?User $editor = null
     ) {
         // Create a new query object.
         $db       = Factory::getDbo();
         $query    = $db->createQuery();
-        $user     = Factory::getUser();
+        $user     = $editor ?? Factory::getUser();
         $nullDate = $db->getNullDate();
         $nowDate  = Factory::getDate()->toSql();
 
@@ -613,33 +616,7 @@ class TagsHelper extends CMSHelper
 
         // Join over the users for the author and email
         $query->join('LEFT', $db->quoteName('#__users', 'ua'), $db->quoteName('ua.id') . ' = ' . $db->quoteName('c.core_created_user_id'))
-            ->whereIn($db->quoteName('c.core_state'), $stateFilters)
-            ->whereIn($db->quoteName('m.tag_id'), $tagIds)
-            ->extendWhere(
-                'AND',
-                [
-                    $db->quoteName('c.core_catid') . ' = 0',
-                    $db->quoteName('tc.published') . ' = 1',
-                ],
-                'OR'
-            );
-
-        // Get the type data, limited to types in the request if there are any specified.
-        $typesarray  = self::getTypes('assocList', $typesr, false);
-        $typeAliases = array_column($typesarray, 'type_alias');
-        $query->whereIn($db->quoteName('m.type_alias'), $typeAliases, ParameterType::STRING);
-
-        $groups   = array_values(array_unique($user->getAuthorisedViewLevels()));
-        $groups[] = 0;
-        $query->whereIn($db->quoteName('c.core_access'), $groups)
-            ->extendWhere(
-                'AND',
-                [
-                    $db->quoteName('c.core_catid') . ' = 0',
-                    $db->quoteName('tc.access') . ' IN (' . implode(',', ArrayHelper::toInteger($groups)) . ')',
-                ],
-                'OR'
-            );
+            ->whereIn($db->quoteName('c.core_state'), $stateFilters);
 
         if (!\in_array(0, $stateFilters, true)) {
             $query->extendWhere(
@@ -663,6 +640,65 @@ class TagsHelper extends CMSHelper
                 ->bind([':nullDate1', ':nullDate2'], $nullDate)
                 ->bind([':nowDate1', ':nowDate2'], $nowDate);
         }
+
+        // Get the type data, limited to types in the request if there are any specified.
+        $typesarray  = self::getTypes('assocList', $typesr, false);
+        $typeAliases = array_column($typesarray, 'type_alias');
+
+        if ($editor && !$editor->guest && $stateFilters === [1]) {
+            if (\in_array('com_content.article', $typeAliases, true)) {
+                $articleIds = $this->getEditableUnpublishedArticleIds($db, $tagIds, $editor);
+
+                if ($articleIds) {
+                    $query->extendWhere('OR', [
+                        $db->quoteName('c.core_state') . ' = 0',
+                        $db->quoteName('m.type_alias') . ' = ' . $db->quote('com_content.article'),
+                        $db->quoteName('m.content_item_id') . ' IN (' . implode(',', $query->bindArray($articleIds)) . ')',
+                    ]);
+                }
+            }
+
+            // The contact and newsfeed detail views check edit permissions at component level.
+            $componentTypes = [
+                'com_contact.contact'    => 'com_contact',
+                'com_newsfeeds.newsfeed' => 'com_newsfeeds',
+            ];
+
+            foreach ($componentTypes as $type => $component) {
+                if (!\in_array($type, $typeAliases, true)) {
+                    continue;
+                }
+
+                if (!$editor->authorise('core.edit.state', $component) && !$editor->authorise('core.edit', $component)) {
+                    continue;
+                }
+
+                $query->extendWhere('OR', [
+                    $db->quoteName('c.core_state') . ' = 0',
+                    $db->quoteName('m.type_alias') . ' = ' . $db->quote($type),
+                ]);
+            }
+        }
+
+        // Apply the same category, tag and access filters to both published and unpublished items.
+        $query->extendWhere('AND', [
+            $db->quoteName('c.core_catid') . ' = 0',
+            $db->quoteName('tc.published') . ' = 1',
+        ], 'OR')
+            ->whereIn($db->quoteName('m.tag_id'), $tagIds)
+            ->whereIn($db->quoteName('m.type_alias'), $typeAliases, ParameterType::STRING);
+
+        $groups   = array_values(array_unique($user->getAuthorisedViewLevels()));
+        $groups[] = 0;
+        $query->whereIn($db->quoteName('c.core_access'), $groups)
+            ->extendWhere(
+                'AND',
+                [
+                    $db->quoteName('c.core_catid') . ' = 0',
+                    $db->quoteName('tc.access') . ' IN (' . implode(',', ArrayHelper::toInteger($groups)) . ')',
+                ],
+                'OR'
+            );
 
         // Optionally filter on language
         if ($languageFilter !== 'all') {
@@ -703,6 +739,40 @@ class TagsHelper extends CMSHelper
         $query->order($orderBy . ' ' . $orderDir);
 
         return $query;
+    }
+
+    /**
+     * Find unpublished articles matching the tags for which the user can edit the article or its state.
+     *
+     * @param   DatabaseInterface  $db      The database connection.
+     * @param   array              $tagIds  The tag IDs to match.
+     * @param   User               $user    The user whose permissions to check.
+     *
+     * @return  int[]  The matching article IDs.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getEditableUnpublishedArticleIds(DatabaseInterface $db, array $tagIds, User $user): array
+    {
+        $query = $db->createQuery()
+            ->select('DISTINCT ' . $db->quoteName('a.id'))
+            ->from($db->quoteName('#__content', 'a'))
+            ->join('INNER', $db->quoteName('#__contentitem_tag_map', 'm'), $db->quoteName('m.content_item_id') . ' = ' . $db->quoteName('a.id'))
+            ->where($db->quoteName('m.type_alias') . ' = ' . $db->quote('com_content.article'))
+            ->where($db->quoteName('a.state') . ' = 0')
+            ->whereIn($db->quoteName('m.tag_id'), $tagIds);
+
+        $articleIds = [];
+
+        foreach ($db->setQuery($query)->loadColumn() as $id) {
+            $asset = 'com_content.article.' . $id;
+
+            if ($user->authorise('core.edit', $asset) || $user->authorise('core.edit.state', $asset)) {
+                $articleIds[] = (int) $id;
+            }
+        }
+
+        return $articleIds;
     }
 
     /**
