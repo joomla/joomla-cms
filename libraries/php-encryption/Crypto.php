@@ -359,7 +359,7 @@ class Crypto
 
     /*
      * Use HKDF to derive multiple keys from one.
-     * http://tools.ietf.org/html/rfc5869
+     * https://www.rfc-editor.org/info/rfc5869/
      */
     private static function HKDF($hash, $ikm, $length, $info = '', $salt = NULL)
     {
