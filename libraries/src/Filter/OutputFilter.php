@@ -36,7 +36,7 @@ class OutputFilter extends BaseOutputFilter
      */
     public static function linkXHTMLSafe($input)
     {
-        $regex = 'href="([^"]*(&(amp;){0})[^"]*)*?"';
+        $regex = 'href="[^"&]*&[^"]*"';
 
         return preg_replace_callback("#$regex#i", [static::class, 'ampReplaceCallback'], $input);
     }
