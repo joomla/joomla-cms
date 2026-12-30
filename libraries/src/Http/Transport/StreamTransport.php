@@ -79,6 +79,7 @@ class StreamTransport extends AbstractTransport implements TransportInterface
 
         // If an explicit user agent is given use it.
         if (isset($userAgent)) {
+            $this->assertSafeHeaderValue((string) $userAgent, 'User-Agent header');
             $options['user_agent'] = $userAgent;
         }
 
@@ -114,11 +115,15 @@ class StreamTransport extends AbstractTransport implements TransportInterface
 
         if (isset($headers)) {
             foreach ($headers as $key => $value) {
+                $this->assertSafeHeaderValue((string) $key, 'header name');
+
                 if (\is_array($value)) {
                     foreach ($value as $header) {
+                        $this->assertSafeHeaderValue((string) $header, 'header value');
                         $headerEntries[] = "$key: $header";
                     }
                 } else {
+                    $this->assertSafeHeaderValue((string) $value, 'header value');
                     $headerEntries[] = "$key: $value";
                 }
             }
@@ -237,5 +242,23 @@ class StreamTransport extends AbstractTransport implements TransportInterface
     public static function isSupported()
     {
         return \function_exists('fopen') && \is_callable('fopen') && \ini_get('allow_url_fopen');
+    }
+
+    /**
+     * Validate that an HTTP header name, value, or user agent does not contain CR, LF, or NUL bytes.
+     *
+     * @param   string  $value    The string to validate.
+     * @param   string  $context  Description of the validated field for the exception message.
+     *
+     * @return  void
+     *
+     * @throws  \InvalidArgumentException
+     * @since   __DEPLOY_VERSION__
+     */
+    private function assertSafeHeaderValue(string $value, string $context): void
+    {
+        if (preg_match('/[\r\n\0]/', $value)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid control character in HTTP %s.', $context));
+        }
     }
 }
