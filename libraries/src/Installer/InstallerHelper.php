@@ -117,7 +117,7 @@ abstract class InstallerHelper
             && preg_match("/\s*filename\s?=\s?(.*)/", $headers['content-disposition'][0], $parts)
         ) {
             $flds   = explode(';', $parts[1]);
-            $target = trim($flds[0], '"');
+            $target = File::makeSafe(trim($flds[0], '"'));
         }
 
         $tmpPath = Factory::getApplication()->get('tmp_path');
