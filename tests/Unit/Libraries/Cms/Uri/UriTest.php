@@ -407,6 +407,46 @@ class UriTest extends UnitTestCase
      *
      * @return void
      */
+    public function testIsInternalWithHostTruncatedBeforeTheTld(): void
+    {
+        $this->assertFalse(
+            Uri::isInternal('http://www.example.co'),
+            'http://www.example.co should NOT be internal'
+        );
+    }
+
+    /**
+     * Test hardening of Uri::isInternal against non internal links
+     *
+     * @return void
+     */
+    public function testIsInternalWithHostTruncatedBeforeTheSecondLevelTld(): void
+    {
+        Uri::reset();
+
+        $_SERVER['HTTP_HOST']   = 'example.co.uk';
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
+        $_SERVER['PHP_SELF']    = '/index.php';
+        $_SERVER['REQUEST_URI'] = '/index.php';
+
+        $this->object = new Uri();
+
+        $this->assertFalse(
+            Uri::isInternal('http://example.co'),
+            'http://example.co should NOT be internal'
+        );
+
+        $this->assertTrue(
+            Uri::isInternal('http://example.co.uk'),
+            'http://example.co.uk should be internal'
+        );
+    }
+
+    /**
+     * Test hardening of Uri::isInternal against non internal links
+     *
+     * @return void
+     */
     public function testIsInternalWithUser(): void
     {
         $this->assertTrue(
