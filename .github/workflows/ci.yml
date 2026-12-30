@@ -11,6 +11,7 @@ concurrency:
 jobs:
   composer:
     name: Install PHP dependencies
+    if: github.event_name != 'push' || github.repository != 'joomla/joomla-cms' || endsWith(github.ref, '-dev') || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     container: joomlaprojects/docker-images:php8.5
     steps:
@@ -41,7 +42,7 @@ jobs:
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: latest
+          node-version: 'lts/*'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache-assets
@@ -130,7 +131,7 @@ jobs:
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: latest
+          node-version: 'lts/*'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -191,45 +192,66 @@ jobs:
         run: ./libraries/vendor/bin/phpunit --testsuite Unit
 
   tests-integration:
-    name: Run integration tests
+    name: Run integration tests (PHP ${{ matrix.php_version }}, ${{ matrix.db_host }} ${{ matrix.my_version || matrix.maria_version || matrix.pg_version }})
     runs-on: ubuntu-latest
     container: joomlaprojects/docker-images:php${{ matrix.php_version }}
     needs: [code-style-php]
     strategy:
+      fail-fast: false
       matrix:
-        php_version: ['8.3', '8.4', '8.5']
-        config:
-          - my_version: '9'
-            engine: 'mysqli'
-            host: 'mysql'
-            user: 'joomla_ut'
-          - my_version: '8.4'
-            engine: 'mysqli'
-            host: 'mysql'
-            user: 'joomla_ut'
-          - my_version: '8.0.13'
-            engine: 'mysqli'
-            host: 'mysql'
-            user: 'joomla_ut'
-          - maria_version: '12.0'
-            engine: 'mysqli'
-            host: 'maria'
-            user: 'joomla_ut'
-          - maria_version: '10.4'
-            engine: 'mysqli'
-            host: 'maria'
-            user: 'joomla_ut'
-          - pg_version: '12.0'
-            engine: 'pgsql'
-            host: 'postgres'
-            user: 'root'
-          - pg_version: '18.0'
-            engine: 'pgsql'
-            host: 'postgres'
-            user: 'root'
+        # All databases are tested with the newest PHP version, the other PHP versions with MySQL LTS
+        include:
+          - php_version: '8.5'
+            db_engine: mysqli
+            db_host: mysql
+            db_user: joomla_ut
+            my_version: '9'
+          - php_version: '8.5'
+            db_engine: mysqli
+            db_host: mysql
+            db_user: joomla_ut
+            my_version: '8.4'
+            # LDAP doesn't depend on the database, so it is only tested in one job
+            ldap: true
+          - php_version: '8.5'
+            db_engine: mysqli
+            db_host: mysql
+            db_user: joomla_ut
+            my_version: '8.0.13'
+          - php_version: '8.5'
+            db_engine: mysqli
+            db_host: maria
+            db_user: joomla_ut
+            maria_version: '12.0'
+          - php_version: '8.5'
+            db_engine: mysqli
+            db_host: maria
+            db_user: joomla_ut
+            maria_version: '10.4'
+          - php_version: '8.5'
+            db_engine: pgsql
+            db_host: postgres
+            db_user: root
+            pg_version: '12.0'
+          - php_version: '8.5'
+            db_engine: pgsql
+            db_host: postgres
+            db_user: root
+            pg_version: '18.0'
+          - php_version: '8.4'
+            db_engine: mysqli
+            db_host: mysql
+            db_user: joomla_ut
+            my_version: '8.4'
+          - php_version: '8.3'
+            db_engine: mysqli
+            db_host: mysql
+            db_user: joomla_ut
+            my_version: '8.4'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Start LDAP container
+        if: matrix.ldap
         uses: docker://docker
         with:
           args: docker run -d --name openldap --network ${{ job.container.network }} --network-alias openldap -e "LDAP_ADMIN_USERNAME=admin" -e "LDAP_ADMIN_PASSWORD=adminpassword" -e "LDAP_USERS=customuser" -e "LDAP_PASSWORDS=custompassword" -e "LDAP_ENABLE_TLS=yes" -e "LDAP_TLS_CERT_FILE=/certs/openldap.crt" -e "LDAP_TLS_KEY_FILE=/certs/openldap.key" -e "LDAP_TLS_CA_FILE=/certs/CA.crt" -e "BITNAMI_DEBUG=true" -e "LDAP_CONFIG_ADMIN_ENABLED=yes" -e "LDAP_CONFIG_ADMIN_USERNAME=admin" -e "LDAP_CONFIG_ADMIN_PASSWORD=configpassword" -v "${{ github.workspace }}/tests/certs/openldap.crt":"/certs/openldap.crt" -v "${{ github.workspace }}/tests/certs/openldap.key":"/certs/openldap.key" -v "${{ github.workspace }}/tests/certs/CA.crt":"/certs/CA.crt" ghcr.io/joomla-projects/mirror-bitnami-openldap:latest
@@ -241,41 +263,60 @@ jobs:
         with:
           path: plugins/system/webauthn/fido.jwt
           key: ${{ runner.os }}-webauthn-${{ hashFiles('composer.lock') }}
+      - name: Wait for LDAP container
+        if: matrix.ldap
+        run: |
+          for i in $(seq 1 30); do
+            php -r 'exit(@fsockopen("openldap", 1389) ? 0 : 1);' && exit 0
+            sleep 1
+          done
+          echo "The LDAP server did not start"
+          exit 1
       - name: Run Integration tests
         env:
-          JTEST_DB_ENGINE: ${{ matrix.config.engine }}
-          JTEST_DB_HOST: ${{ matrix.config.host }}
-          JTEST_DB_USER: ${{ matrix.config.user }}
+          JTEST_DB_ENGINE: ${{ matrix.db_engine }}
+          JTEST_DB_HOST: ${{ matrix.db_host }}
+          JTEST_DB_USER: ${{ matrix.db_user }}
           JTEST_DB_NAME: test_joomla
           JTEST_DB_PASSWORD: joomla_ut
-        run: |
-         sleep 3
-          ./libraries/vendor/bin/phpunit --testsuite Integration --configuration phpunit.xml.dist
+        run: ./libraries/vendor/bin/phpunit --testsuite Integration --configuration phpunit.xml.dist ${{ !matrix.ldap && '--exclude-filter LdapPluginTest' || '' }}
       - name: Stop LDAP container
+        if: matrix.ldap
         uses: docker://docker
         with:
           args: docker kill openldap
+    # Only the database of the current configuration is started, services with an empty image are skipped.
+    # The health checks connect over TCP, so they only succeed once the initialisation of the database is finished.
     services:
       mysql:
-        image: mysql:${{ matrix.config.my_version || '9' }}
+        image: ${{ matrix.db_host == 'mysql' && format('mysql:{0}', matrix.my_version) || '' }}
         env:
           MYSQL_USER: joomla_ut
           MYSQL_PASSWORD: joomla_ut
           MYSQL_ROOT_PASSWORD: joomla_ut
           MYSQL_DATABASE: test_joomla
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -ujoomla_ut -pjoomla_ut"
+          --health-interval 5s --health-timeout 5s --health-retries 30
       maria:
-        image: mariadb:${{ matrix.config.maria_version || '12.0' }}
+        image: ${{ matrix.db_host == 'maria' && format('mariadb:{0}', matrix.maria_version) || '' }}
         env:
           MARIADB_USER: joomla_ut
           MARIADB_PASSWORD: joomla_ut
           MARIADB_ROOT_PASSWORD: joomla_ut
           MARIADB_DATABASE: test_joomla
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 30
       postgres:
-        image: postgres:${{ matrix.config.pg_version || '18' }}-alpine
+        image: ${{ matrix.db_host == 'postgres' && format('postgres:{0}-alpine', matrix.pg_version) || '' }}
         env:
           POSTGRES_USER: root
           POSTGRES_PASSWORD: joomla_ut
           POSTGRES_DB: test_joomla
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U root -d test_joomla"
+          --health-interval 5s --health-timeout 5s --health-retries 30
 
   tests-unit-windows:
     name: Run Unit tests (Windows)
@@ -305,6 +346,17 @@ jobs:
       - name: Install Composer dependencies
         if: steps.cache-php-windows.outputs.cache-hit != 'true'
         run: composer install --no-progress --ignore-platform-reqs
+      # The Windows caches are saved by this job for the development branches and also used by the Windows integration tests
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache-php-windows.outputs.cache-hit != 'true' && github.event_name == 'push' && endsWith(github.ref, '-dev')
+        with:
+          path: libraries/vendor
+          key: ${{ steps.cache-php-windows.outputs.cache-primary-key }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache-webauthn-windows.outputs.cache-hit != 'true' && github.event_name == 'push' && endsWith(github.ref, '-dev')
+        with:
+          path: plugins/system/webauthn/fido.jwt
+          key: ${{ steps.cache-webauthn-windows.outputs.cache-primary-key }}
       - name: Run Unit tests
         run: php libraries/vendor/bin/phpunit --testsuite Unit
 
@@ -318,6 +370,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-php-windows
         with:
           path: libraries/vendor
           key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
@@ -339,13 +392,11 @@ jobs:
           ini-values: post_max_size=256M, date.timezone="UTC"
       - name: Install Composer dependencies
         if: steps.cache-php-windows.outputs.cache-hit != 'true'
-        run: |
-          composer install --no-progress --ignore-platform-reqs
-          mysql -uroot -pjoomla_ut -e 'CREATE DATABASE IF NOT EXISTS test_joomla;'
+        run: composer install --no-progress --ignore-platform-reqs
+      - name: Create test database
+        run: mysql -uroot -pjoomla_ut -e 'CREATE DATABASE IF NOT EXISTS test_joomla;'
       - name: Run Integration tests
-        run: |
-          sleep 3
-          php libraries/vendor/bin/phpunit --testsuite Integration --configuration phpunit-windows.xml.dist
+        run: php libraries/vendor/bin/phpunit --testsuite Integration --configuration phpunit-windows.xml.dist
 
   tests-system-prepare:
     name: Prepare system tests
@@ -389,6 +440,7 @@ jobs:
     container: joomlaprojects/docker-images:cypress${{ matrix.config.php_version }}
     needs: [tests-system-prepare]
     strategy:
+      fail-fast: false
       matrix:
         config:
           - php_version: '8.5'
@@ -476,7 +528,8 @@ jobs:
           name: system-test-output-${{ matrix.config.test_group }}-${{ matrix.config.browser }}
           path: tests/System/output
           if-no-files-found: ignore
-    # Only the database of the current configuration is started, services with an empty image are skipped
+    # Only the database of the current configuration is started, services with an empty image are skipped.
+    # The health checks connect over TCP, so they only succeed once the initialisation of the database is finished.
     services:
       mysql:
         image: ${{ matrix.config.db_host == 'mysql' && format('mysql:{0}', matrix.config.my_version) || '' }}
@@ -485,6 +538,9 @@ jobs:
           MYSQL_PASSWORD: joomla_ut
           MYSQL_ROOT_PASSWORD: joomla_ut
           MYSQL_DATABASE: test_joomla
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -ujoomla_ut -pjoomla_ut"
+          --health-interval 5s --health-timeout 5s --health-retries 30
       maria:
         image: ${{ matrix.config.db_host == 'maria' && format('mariadb:{0}', matrix.config.maria_version) || '' }}
         env:
@@ -492,15 +548,22 @@ jobs:
           MARIADB_PASSWORD: joomla_ut
           MARIADB_ROOT_PASSWORD: joomla_ut
           MARIADB_DATABASE: test_joomla
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 30
       postgres:
         image: ${{ matrix.config.db_host == 'postgres' && format('postgres:{0}-alpine', matrix.config.pg_version) || '' }}
         env:
           POSTGRES_USER: root
           POSTGRES_PASSWORD: joomla_ut
           POSTGRES_DB: test_joomla
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U root -d test_joomla"
+          --health-interval 5s --health-timeout 5s --health-retries 30
 
   typos:
     name: Check for typos
+    if: github.event_name != 'push' || github.repository != 'joomla/joomla-cms' || endsWith(github.ref, '-dev') || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Actions Repository
