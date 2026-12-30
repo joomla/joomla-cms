@@ -19,6 +19,17 @@
       "deprecatedMsg": "Use joomla.dialog asset for changelog popup"
     },
     {
+      "name": "com_installer.languages",
+      "type": "script",
+      "uri": "com_installer/languages.min.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "type": "module"
+      }
+    },
+    {
       "name": "com_installer.installer",
       "type": "style",
       "uri": "com_installer/installer.min.css"
