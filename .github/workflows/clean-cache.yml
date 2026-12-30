@@ -1,8 +1,10 @@
 name: Cleanup github runner caches on closed pull requests
 on:
-  pull_request:
+  pull_request_target:
     types:
       - closed
+
+permissions: {}
 
 jobs:
   cleanup:
@@ -12,15 +14,16 @@ jobs:
     steps:
       - name: Cleanup
         run: |
-          echo "Fetching list of cache keys"
-          cacheKeysForPR=$(gh cache list --ref $BRANCH --limit 100 --json id --jq '.[].id')
+          echo "Fetching list of cache keys for $BRANCH"
+          cacheKeysForPR=$(gh cache list --ref "$BRANCH" --limit 100 --json id --jq '.[].id')
 
-          ## Setting this to not fail the workflow while deleting cache keys.
-          set +e
           echo "Deleting caches..."
           for cacheKey in $cacheKeysForPR
           do
-              gh cache delete $cacheKey
+              # A cache can be evicted between listing and deleting it, so a failure only creates a warning
+              if ! gh cache delete "$cacheKey"; then
+                  echo "::warning::Could not delete cache $cacheKey"
+              fi
           done
           echo "Done"
         env:
