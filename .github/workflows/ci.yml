@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: latest
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache-assets
         with:
           path: |
@@ -65,6 +65,27 @@ jobs:
       - name: Build assets
         if: steps.cache-assets.outputs.cache-hit != 'true'
         run: npm ci
+      # The cache is only saved for the joomla/joomla-cms branches.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache-assets.outputs.cache-hit != 'true' && github.event_name == 'push' && endsWith(github.ref, '-dev')
+        with:
+          path: |
+            node_modules
+            media
+            installation/template/css
+            installation/template/images
+            installation/template/js
+            installation/template/scss
+          key: ${{ steps.cache-assets.outputs.cache-primary-key }}
+      # The built assets are handed to the following jobs as an artifact.
+      - name: Pack assets
+        run: tar -cf assets.tar node_modules media installation/template/css installation/template/images installation/template/js installation/template/scss
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets
+          path: assets.tar
+          retention-days: 1
+          if-no-files-found: error
 
   code-style-php:
     name: Check PHP code style
@@ -111,16 +132,11 @@ jobs:
         with:
           node-version: latest
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: |
-            node_modules
-            media
-            installation/template/css
-            installation/template/images
-            installation/template/js
-            installation/template/scss
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json', 'build/build.mjs', 'build/build-modules-js/**', 'media_source/**') }}
+          name: assets
+      - name: Unpack assets
+        run: tar -xf assets.tar && rm assets.tar
       - name: Check code style
         run: npm run ${{ matrix.check }}
 
@@ -340,17 +356,12 @@ jobs:
       CYPRESS_VERIFY_TIMEOUT: 100000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: |
-            node_modules
-            media
-            installation/template/css
-            installation/template/images
-            installation/template/js
-            installation/template/scss
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json', 'build/build.mjs', 'build/build-modules-js/**', 'media_source/**') }}
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          name: assets
+      - name: Unpack assets
+        run: tar -xf assets.tar && rm assets.tar
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache-cypress
         with:
           path: |
@@ -362,51 +373,72 @@ jobs:
         run: |
           npx cypress install
           npx cypress verify
+      # The Cypress binary only changes with package-lock.json, so it is only cached
+      # for the development branches and pull requests use the cache of their base branch
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache-cypress.outputs.cache-hit != 'true' && github.event_name == 'push' && endsWith(github.ref, '-dev')
+        with:
+          path: |
+            /root/.cache/Cypress
+            /github/home/.cache/Cypress
+          key: ${{ steps.cache-cypress.outputs.cache-primary-key }}
 
   tests-system:
-    name: Run system tests
+    name: Run system tests (${{ matrix.config.test_group }}, ${{ matrix.config.browser }})
     runs-on: ubuntu-latest
     container: joomlaprojects/docker-images:cypress${{ matrix.config.php_version }}
     needs: [tests-system-prepare]
     strategy:
       matrix:
-        browser: ['chrome', 'edge']
         config:
           - php_version: '8.5'
             test_group: cmysqlmax
             db_engine: mysqli
             db_host: mysql
             my_version: '9'
+            browser: chrome
           - php_version: '8.5'
             test_group: cmysqllts
             db_engine: mysqli
             db_host: mysql
             my_version: '8.4'
+            browser: chrome
           - php_version: '8.3'
             test_group: cmysql
             db_engine: mysqli
             db_host: mysql
             my_version: '8.0.13'
+            browser: chrome
           - php_version: '8.4'
             test_group: cmariamax
             db_engine: mysqli
             db_host: maria
             maria_version: '12.0'
+            browser: chrome
           - php_version: '8.3'
             test_group: cmaria
             db_engine: mysqli
             db_host: maria
             maria_version: '10.4'
+            browser: chrome
           - php_version: '8.3'
             test_group: cpostgres
             db_engine: pgsql
             db_host: postgres
             pg_version: '12.0'
+            browser: chrome
           - php_version: '8.5'
             test_group: cpostgresmax
             db_engine: pgsql
             db_host: postgres
             pg_version: '18.0'
+            browser: chrome
+          - php_version: '8.5'
+            test_group: cmysqlltsff
+            db_engine: mysqli
+            db_host: mysql
+            my_version: '8.4'
+            browser: firefox
     env:
       JOOMLA_INSTALLATION_DISABLE_LOCALHOST_CHECK: 1
     steps:
@@ -419,48 +451,49 @@ jobs:
         with:
           path: plugins/system/webauthn/fido.jwt
           key: ${{ runner.os }}-webauthn-${{ hashFiles('composer.lock') }}
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: |
-            node_modules
-            media
-            installation/template/css
-            installation/template/images
-            installation/template/js
-            installation/template/scss
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json', 'build/build.mjs', 'build/build-modules-js/**', 'media_source/**') }}
+          name: assets
+      - name: Unpack assets
+        run: tar -xf assets.tar && rm assets.tar
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-cypress
         with:
           path: |
             /root/.cache/Cypress
             /github/home/.cache/Cypress
           key: ${{ runner.os }}-cypress-${{ hashFiles('package-lock.json') }}
+      # Without a cache hit (pull requests which change package-lock.json), the binary is installed in each job
+      - name: Install Cypress
+        if: steps.cache-cypress.outputs.cache-hit != 'true'
+        run: npx cypress install
       - name: Run System tests
-        run: bash tests/System/entrypoint.sh "$(pwd)" ${{ matrix.config.test_group }} ${{ matrix.config.db_engine }} ${{ matrix.config.db_host }} ${{ matrix.browser }}
-      - name: Archive test results results
+        run: bash tests/System/entrypoint.sh "$(pwd)" ${{ matrix.config.test_group }} ${{ matrix.config.db_engine }} ${{ matrix.config.db_host }} ${{ matrix.config.browser }}
+      - name: Archive test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: system-test-output
+          name: system-test-output-${{ matrix.config.test_group }}-${{ matrix.config.browser }}
           path: tests/System/output
           if-no-files-found: ignore
+    # Only the database of the current configuration is started, services with an empty image are skipped
     services:
       mysql:
-        image: mysql:${{ matrix.config.my_version || '9' }}
+        image: ${{ matrix.config.db_host == 'mysql' && format('mysql:{0}', matrix.config.my_version) || '' }}
         env:
           MYSQL_USER: joomla_ut
           MYSQL_PASSWORD: joomla_ut
           MYSQL_ROOT_PASSWORD: joomla_ut
           MYSQL_DATABASE: test_joomla
       maria:
-        image: mariadb:${{ matrix.config.maria_version || '12.0' }}
+        image: ${{ matrix.config.db_host == 'maria' && format('mariadb:{0}', matrix.config.maria_version) || '' }}
         env:
           MARIADB_USER: joomla_ut
           MARIADB_PASSWORD: joomla_ut
           MARIADB_ROOT_PASSWORD: joomla_ut
           MARIADB_DATABASE: test_joomla
       postgres:
-        image: postgres:${{ matrix.config.pg_version || '18' }}-alpine
+        image: ${{ matrix.config.db_host == 'postgres' && format('postgres:{0}-alpine', matrix.config.pg_version) || '' }}
         env:
           POSTGRES_USER: root
           POSTGRES_PASSWORD: joomla_ut

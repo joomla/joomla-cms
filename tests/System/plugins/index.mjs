@@ -2,6 +2,7 @@ import { getMails, clearEmails, startMailServer } from './mail.mjs';
 import { writeRelativeFile, deleteRelativePath, copyRelativeFile } from './fs.mjs';
 import { queryTestDB, deleteInsertedItems } from './db.mjs';
 import { checkForLogs, clearLogs } from './logs.mjs';
+import writeReport from './report.mjs';
 
 /**
  * Does the setup of the plugins.
@@ -24,4 +25,6 @@ export default function setupPlugins(on, config) {
     clearEmails: () => clearEmails(),
     startMailServer: () => startMailServer(config),
   });
+
+  on('after:run', (results) => writeReport(results, config));
 }
