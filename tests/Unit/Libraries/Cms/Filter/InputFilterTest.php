@@ -99,4 +99,47 @@ class InputFilterTest extends UnitTestCase
         $this->assertSame($input, $result);
         $this->assertLessThan(1.0, $time);
     }
+
+    /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('Test that cleanAttributes sanitizes case, single-quoted, and whitespace-wrapped SVG data URIs')]
+    public function testCleanAttributesSanitizesSvgDataUriVariants(): void
+    {
+        $filter = new class extends InputFilter {
+            public function callCleanAttributes(array $attrSet): array
+            {
+                return $this->cleanAttributes($attrSet);
+            }
+        };
+
+        $dirty      = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><circle/></svg>';
+        $b64        = base64_encode($dirty);
+        $b64Wrapped = chunk_split($b64, 16, "\n  ");
+
+        $variants = [
+            'src="DATA:image/SVG+xml;BASE64,' . $b64 . '"',
+            "src='data:image/svg+xml;base64," . $b64 . "'",
+            'src="data:image/svg+xml;base64,' . $b64Wrapped . '"',
+        ];
+
+        foreach ($variants as $attr) {
+            $cleaned = $filter->callCleanAttributes([$attr])[0];
+            $this->assertMatchesRegularExpression('/base64,([^\'"]*)/i', $cleaned);
+            preg_match('/base64,([^\'"]*)/i', $cleaned, $matches);
+            $decoded = base64_decode($matches[1], true);
+            $this->assertNotFalse($decoded);
+            $this->assertStringNotContainsString('<script', strtolower($decoded));
+        }
+
+        $this->assertSame(
+            'src="data:image/svg+xml;base64,"',
+            $filter->callCleanAttributes(['src="data:image/svg+xml;base64,!!!invalid!!!"'])[0]
+        );
+
+        $plain = 'src="https://example.com/a.png"';
+        $this->assertSame($plain, $filter->callCleanAttributes([$plain])[0]);
+    }
 }

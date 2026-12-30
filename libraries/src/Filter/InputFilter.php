@@ -513,19 +513,25 @@ class InputFilter extends BaseInputFilter
         // Decode and check base64-encoded svgs
         return array_map(
             function ($attribute) {
-                // Check for presence of relevant tags
-                if (!preg_match('/"data:.*svg.*;base64,(.*)"/U', $attribute, $matches)) {
-                    return $attribute;
-                }
+                return preg_replace_callback(
+                    '/([\'"])(\s*data:[^\'"]*svg[^\'"]*;base64,)([^\'"]*)\1/is',
+                    function (array $matches): string {
+                        // Extract SVG (strip embedded whitespace before strict base64 decoding)
+                        $svg = base64_decode(preg_replace('/\s+/', '', $matches[3]), true);
 
-                // Extract SVG
-                $svg = base64_decode($matches[1], true);
+                        if ($svg === false) {
+                            return $matches[1] . $matches[2] . $matches[1];
+                        }
 
-                // Sanitize svg
-                $sanitizer = new Sanitizer();
+                        // Sanitize svg
+                        $sanitizer = new Sanitizer();
+                        $sanitized = $sanitizer->sanitize($svg);
 
-                // Replace content
-                return str_replace($matches[1], base64_encode($sanitizer->sanitize($svg)), $attribute);
+                        // Replace content (fail closed if sanitization fails)
+                        return $matches[1] . $matches[2] . ($sanitized === false ? '' : base64_encode($sanitized)) . $matches[1];
+                    },
+                    $attribute
+                );
             },
             $attrSet,
         );
