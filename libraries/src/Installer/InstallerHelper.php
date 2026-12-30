@@ -10,7 +10,11 @@
 namespace Joomla\CMS\Installer;
 
 use Joomla\Archive\Archive;
+use Joomla\CMS\Cache\CacheControllerFactoryInterface;
+use Joomla\CMS\Cache\Controller\CallbackController;
+use Joomla\CMS\Cache\Exception\CacheExceptionInterface;
 use Joomla\CMS\Event\Installer\BeforePackageDownloadEvent;
+use Joomla\CMS\Event\Model\AfterCleanCacheEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -371,5 +375,45 @@ abstract class InstallerHelper
         }
 
         return self::HASH_NOT_PROVIDED;
+    }
+
+    /**
+     * Clear the cached extension data and menu cache, and optionally the cache group of a single extension
+     *
+     * @param   ?string  $element  The element of the extension whose own cache group should be cleared too, eg. com_content
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function cleanExtensionCache(?string $element = null): void
+    {
+        $app          = Factory::getApplication();
+        $cacheFactory = Factory::getContainer()->get(CacheControllerFactoryInterface::class);
+        $groups       = ['_system', 'com_modules', 'com_plugins', 'mod_menu'];
+
+        // An empty group must never be cleaned as this would clear the whole cache
+        if ($element !== null && $element !== '' && !\in_array($element, $groups, true)) {
+            $groups[] = $element;
+        }
+
+        foreach ($groups as $group) {
+            $options = [
+                'defaultgroup' => $group,
+                'cachebase'    => $app->get('cache_path', JPATH_CACHE),
+                'result'       => true,
+            ];
+
+            try {
+                /** @var CallbackController $cache */
+                $cache = $cacheFactory->createCacheController('callback', $options);
+                $cache->clean();
+            } catch (CacheExceptionInterface) {
+                $options['result'] = false;
+            }
+
+            // Trigger the onContentCleanCache event.
+            $app->getDispatcher()->dispatch('onContentCleanCache', new AfterCleanCacheEvent('onContentCleanCache', $options));
+        }
     }
 }

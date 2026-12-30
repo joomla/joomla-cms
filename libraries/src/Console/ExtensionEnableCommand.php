@@ -9,6 +9,7 @@
 
 namespace Joomla\CMS\Console;
 
+use Joomla\CMS\Installer\InstallerHelper;
 use Joomla\CMS\Table\Extension;
 use Joomla\Console\Command\AbstractCommand;
 use Joomla\Database\DatabaseAwareTrait;
@@ -167,7 +168,12 @@ class ExtensionEnableCommand extends AbstractCommand
 
         $table->enabled = 1;
 
-        if (!$table->store()) {
+        $result = $table->store();
+
+        // Clear the cached extension data and menu cache
+        InstallerHelper::cleanExtensionCache();
+
+        if (!$result) {
             $this->ioStyle->error("$type with ID of $extensionId $table->name not enabled.");
             return self::ENABLE_FAILED;
         }
