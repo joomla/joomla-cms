@@ -124,6 +124,8 @@ class ExecRuleHelper
                 $now            = Factory::getDate('now', 'UTC');
                 $intervalMonths = (int) $executionRules['interval-months'];
                 $interval       = new \DateInterval('P' . $intervalMonths . 'M');
+
+                // Start from day 1 to avoid skipping shorter months.
                 $now->setDate((int) $now->format('Y'), (int) $now->format('n'), 1);
                 $nextExec      = $now->add($interval);
                 $execDay       = min((int) $executionRules['exec-day'], (int) $nextExec->format('t'));
