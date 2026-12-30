@@ -470,4 +470,19 @@ class UriTest extends UnitTestCase
             'index.php?<script>alert(1)</script> should not be internal'
         );
     }
+
+    /**
+     * Test that a host-only URL which is only a truncated prefix of the
+     * site host or port is not considered internal.
+     *
+     * @return  void
+     *
+     * @covers  Uri::isInternal
+     */
+    public function testIsInternalWithTruncatedHostOrPort(): void
+    {
+        $this->assertFalse(Uri::isInternal('http://www.example.co'));
+        $this->assertFalse(Uri::isInternal('http://www.example.co?return=login'));
+        $this->assertFalse(Uri::isInternal('http://www.example.com:8'));
+    }
 }
