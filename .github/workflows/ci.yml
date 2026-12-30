@@ -435,13 +435,22 @@ jobs:
           key: ${{ steps.cache-cypress.outputs.cache-primary-key }}
 
   tests-system:
-    name: Run system tests (${{ matrix.config.test_group }}, ${{ matrix.config.browser }})
+    name: Run system tests (${{ matrix.config.test_group }}, ${{ matrix.config.browser }}, ${{ matrix.shard.name }})
     runs-on: ubuntu-latest
     container: joomlaprojects/docker-images:cypress${{ matrix.config.php_version }}
     needs: [tests-system-prepare]
     strategy:
       fail-fast: false
       matrix:
+        # Each configuration is split into two jobs, which both install Joomla and then run a part of the specs.
+        # The administrator specs take about as long as all other specs together. Splitting by directory keeps
+        # specs which depend on each other in the same job. The "other" shard excludes the administrator specs
+        # instead of listing the remaining groups, so that a new spec directory can't be skipped by accident.
+        shard:
+          - name: administrator
+            groups: administrator
+          - name: other
+            exclude_groups: administrator
         config:
           - php_version: '8.5'
             test_group: cmysqlmax
@@ -520,12 +529,15 @@ jobs:
         if: steps.cache-cypress.outputs.cache-hit != 'true'
         run: npx cypress install
       - name: Run System tests
+        env:
+          SYSTEM_TEST_GROUPS: ${{ matrix.shard.groups }}
+          SYSTEM_TEST_EXCLUDE_GROUPS: ${{ matrix.shard.exclude_groups }}
         run: bash tests/System/entrypoint.sh "$(pwd)" ${{ matrix.config.test_group }} ${{ matrix.config.db_engine }} ${{ matrix.config.db_host }} ${{ matrix.config.browser }}
       - name: Archive test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: system-test-output-${{ matrix.config.test_group }}-${{ matrix.config.browser }}
+          name: system-test-output-${{ matrix.config.test_group }}-${{ matrix.config.browser }}-${{ matrix.shard.name }}
           path: tests/System/output
           if-no-files-found: ignore
     # Only the database of the current configuration is started, services with an empty image are skipped.
