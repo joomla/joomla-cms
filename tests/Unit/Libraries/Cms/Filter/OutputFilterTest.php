@@ -36,6 +36,30 @@ class OutputFilterTest extends UnitTestCase
     }
 
     /**
+     * Tests that linkXHTMLSafe avoids catastrophic backtracking on unclosed href values
+     * and handles mixed escaped and unescaped ampersands.
+     *
+     * @return  void
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testLinkXHTMLSafeDoesNotBacktrackOnUnclosedHref(): void
+    {
+        $unclosed = 'href="' . str_repeat('&', 50);
+
+        $this->assertSame($unclosed, OutputFilter::linkXHTMLSafe($unclosed));
+        $this->assertSame(\PREG_NO_ERROR, preg_last_error());
+
+        $this->assertSame(
+            '<a href="https://example.com/?a=1&amp;b=2&amp;c=3">A & B</a>',
+            OutputFilter::linkXHTMLSafe('<a href="https://example.com/?a=1&amp;b=2&c=3">A & B</a>')
+        );
+
+        $unchanged = '<a href="https://example.com/path">A & B</a>';
+
+        $this->assertSame($unchanged, OutputFilter::linkXHTMLSafe($unchanged));
+    }
+
+    /**
      * Tests enforcing JS safe output.
      *
      * @return  void
