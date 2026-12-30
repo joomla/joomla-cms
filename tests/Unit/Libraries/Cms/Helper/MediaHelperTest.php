@@ -146,6 +146,29 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('rejects trailing newlines in isImage and path separators or NUL bytes in checkFileName')]
+    public function testImageAndFileNameBoundaryHardening(): void
+    {
+        $this->setMediaParams(new Registry(['restrict_uploads_extensions' => 'jpg,png,PHP', 'ignore_extensions' => 'PHP,Phar']));
+
+        $this->assertFalse(MediaHelper::isImage("photo.jpg\n"));
+        $this->assertTrue(MediaHelper::isImage('photo.JPG'));
+
+        $this->assertFalse(MediaHelper::checkFileExtension('PHP'));
+        $this->assertFalse(MediaHelper::checkFileExtension('Phar'));
+        $this->assertTrue(MediaHelper::checkFileExtension('JPG'));
+
+        $this->assertFalse(MediaHelper::checkFileName('../photo.jpg'));
+        $this->assertFalse(MediaHelper::checkFileName('dir\\photo.jpg'));
+        $this->assertFalse(MediaHelper::checkFileName("photo\0.jpg"));
+        $this->assertTrue(MediaHelper::checkFileName('photo.JPG'));
+    }
+
+    /**
      * Seeds the com_media parameters so ComponentHelper never queries the database.
      *
      * @param   ?Registry  $params  The parameters, null resets the component cache
