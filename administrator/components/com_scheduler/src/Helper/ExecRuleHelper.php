@@ -122,17 +122,20 @@ class ExecRuleHelper
                 break;
             case 'interval-months':
                 $now            = Factory::getDate('now', 'UTC');
-                $intervalMonths = $executionRules['interval-months'];
+                $intervalMonths = (int) $executionRules['interval-months'];
                 $interval       = new \DateInterval('P' . $intervalMonths . 'M');
-                $nextExec       = $now->add($interval);
-                $execDay        = $executionRules['exec-day'];
-                $nextExecYear   = $nextExec->format('Y');
-                $nextExecMonth  = $nextExec->format('n');
+
+                // Start from day 1 to avoid skipping shorter months.
+                $now->setDate((int) $now->format('Y'), (int) $now->format('n'), 1);
+                $nextExec      = $now->add($interval);
+                $execDay       = min((int) $executionRules['exec-day'], (int) $nextExec->format('t'));
+                $nextExecYear  = (int) $nextExec->format('Y');
+                $nextExecMonth = (int) $nextExec->format('n');
                 $nextExec->setDate($nextExecYear, $nextExecMonth, $execDay);
 
                 $execTime        = $executionRules['exec-time'];
                 [$hour, $minute] = explode(':', $execTime);
-                $nextExec->setTime($hour, $minute);
+                $nextExec->setTime((int) $hour, (int) $minute);
                 $nextExec = $string ? $nextExec->toSql() : $nextExec;
                 break;
             case 'cron-expression':
