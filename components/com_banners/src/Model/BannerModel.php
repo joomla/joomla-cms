@@ -237,10 +237,10 @@ class BannerModel extends BaseDatabaseModel
     public function getUrl()
     {
         $item = $this->getItem();
-        $url  = $item->clickurl;
+        $url  = trim($item->clickurl ?? '');
 
         // Check for links
-        if (!preg_match('#http[s]?://|index[2]?\.php#', $url)) {
+        if ($url !== '' && !preg_match('#^(?:[a-z][a-z0-9+.-]*://|index2?\.php)#i', $url)) {
             $url = "http://$url";
         }
 
