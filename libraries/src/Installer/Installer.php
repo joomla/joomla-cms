@@ -696,6 +696,9 @@ class Installer implements DatabaseAwareInterface
             'eid'       => $result,
         ]));
 
+        // Clear the cached extension data
+        $this->cleanCache((string) $this->manifest->attributes()->type, $adapter, $result !== false);
+
         if ($result !== false) {
             // Refresh versionable assets cache
             Factory::getApplication()->flushAssets();
@@ -786,6 +789,9 @@ class Installer implements DatabaseAwareInterface
             'installer' => clone $this,
             'eid'       => $result,
         ]));
+
+        // Clear the cached extension data
+        $this->cleanCache($type, $adapter, $result !== false);
 
         if ($result !== false) {
             // Refresh versionable assets cache
@@ -880,6 +886,9 @@ class Installer implements DatabaseAwareInterface
             'eid'       => $result,
         ]));
 
+        // Clear the cached extension data
+        $this->cleanCache((string) $this->manifest->attributes()->type, $adapter, $result !== false);
+
         if ($result !== false) {
             return true;
         }
@@ -926,10 +935,34 @@ class Installer implements DatabaseAwareInterface
             'removed'   => $result,
         ]));
 
+        // Clear the cached extension data
+        $this->cleanCache($type, $adapter, (bool) $result);
+
         // Refresh versionable assets cache
         Factory::getApplication()->flushAssets();
 
         return $result;
+    }
+
+    /**
+     * Clear the cached extension data after an extension has been processed.
+     *
+     * The cache group of the extension itself is only cleared for components and modules, as other extension types
+     * don't have a cache group which is named after their element.
+     *
+     * @param   string            $type     The extension type
+     * @param   InstallerAdapter  $adapter  The adapter which has processed the extension
+     * @param   boolean           $success  True if the extension has been processed successfully
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function cleanCache(string $type, InstallerAdapter $adapter, bool $success): void
+    {
+        $hasOwnGroup = $success && \in_array(strtolower($type), ['component', 'module'], true);
+
+        InstallerHelper::cleanExtensionCache($hasOwnGroup ? $adapter->getElement() : null);
     }
 
     /**

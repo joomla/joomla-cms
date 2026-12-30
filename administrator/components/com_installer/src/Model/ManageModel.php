@@ -171,6 +171,7 @@ class ManageModel extends InstallerModel
         // Clear the cached extension data and menu cache
         $this->cleanCache('_system');
         $this->cleanCache('com_modules');
+        $this->cleanCache('com_plugins');
         $this->cleanCache('mod_menu');
 
         return $result;

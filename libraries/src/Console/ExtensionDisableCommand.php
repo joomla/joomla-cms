@@ -9,6 +9,7 @@
 
 namespace Joomla\CMS\Console;
 
+use Joomla\CMS\Installer\InstallerHelper;
 use Joomla\CMS\Table\Extension;
 use Joomla\Component\Templates\Administrator\Table\StyleTable;
 use Joomla\Console\Command\AbstractCommand;
@@ -204,7 +205,12 @@ class ExtensionDisableCommand extends AbstractCommand
 
         $table->enabled = 0;
 
-        if (!$table->store()) {
+        $result = $table->store();
+
+        // Clear the cached extension data and menu cache
+        InstallerHelper::cleanExtensionCache();
+
+        if (!$result) {
             $this->ioStyle->error("$type with ID of $extensionId $table->name not disabled.");
             return self::DISABLE_FAILED;
         }
