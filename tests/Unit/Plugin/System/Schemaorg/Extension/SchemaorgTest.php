@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Test class for the schemaorg system plugin.
  *
- * @since  6.2.0
+ * @since  __DEPLOY_VERSION__
  */
 class SchemaorgTest extends TestCase
 {
@@ -27,7 +27,7 @@ class SchemaorgTest extends TestCase
      *
      * @return  array
      *
-     * @since   6.2.0
+     * @since   __DEPLOY_VERSION__
      */
     private function cleanupSchema(array $schema): array
     {
@@ -38,7 +38,7 @@ class SchemaorgTest extends TestCase
     }
 
     /**
-     * @since  6.2.0
+     * @since  __DEPLOY_VERSION__
      */
     public function testCleanupSchemaKeepsZeroValues(): void
     {
@@ -55,7 +55,7 @@ class SchemaorgTest extends TestCase
     }
 
     /**
-     * @since  6.2.0
+     * @since  __DEPLOY_VERSION__
      */
     public function testCleanupSchemaRemovesEmptyValues(): void
     {
@@ -71,7 +71,7 @@ class SchemaorgTest extends TestCase
     }
 
     /**
-     * @since  6.2.0
+     * @since  __DEPLOY_VERSION__
      */
     public function testCleanupSchemaKeepsNestedZeroValues(): void
     {
