@@ -93,7 +93,8 @@ final class Highlight extends CMSPlugin implements SubscriberInterface
         $cleanTerms = [];
 
         foreach ($terms as $term) {
-            $cleanTerms[] = htmlspecialchars($filter->clean($term, 'string'));
+            // No HTML escaping: the terms are JSON encoded and only matched against text by the script
+            $cleanTerms[] = $filter->clean($term, 'string');
         }
 
         /** @var \Joomla\CMS\Document\HtmlDocument $doc */
