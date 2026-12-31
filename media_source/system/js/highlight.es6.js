@@ -2,7 +2,8 @@ import Mark from 'mark.js/src/vanilla';
 
 // mark.js defaults
 const defaultOptions = {
-  exclude: [],
+  // Skip text that is already marked, to prevent nested <mark> elements
+  exclude: ['[data-markjs]'],
   separateWordSearch: true,
   accuracy: 'partially',
   diacritics: true,
@@ -28,8 +29,8 @@ if (Joomla.getOptions && typeof Joomla.getOptions === 'function' && Joomla.getOp
       if (element) {
         const instance = new Mark(element);
 
-        // Loop through the terms
-        options.highLight.forEach((term) => instance.mark(term, options));
+        // Pass all terms at once: mark.js then marks the longest terms first
+        instance.mark(options.highLight, options);
       }
     } else {
       const start = document.querySelector(`#${options.start}`);
