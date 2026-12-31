@@ -11,6 +11,7 @@
 	<description>PLG_SCHEMAORG_JOBPOSTING_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\Schemaorg\JobPosting</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="jobposting">services</folder>
 		<folder>src</folder>
 	</files>

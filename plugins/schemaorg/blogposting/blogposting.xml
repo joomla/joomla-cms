@@ -11,6 +11,7 @@
 	<description>PLG_SCHEMAORG_BLOGPOSTING_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\Schemaorg\BlogPosting</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="blogposting">services</folder>
 		<folder>src</folder>
 	</files>

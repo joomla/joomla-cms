@@ -11,6 +11,7 @@
 	<description>PLG_SCHEMAORG_PERSON_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\Schemaorg\Person</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="person">services</folder>
 		<folder>src</folder>
 	</files>

@@ -11,6 +11,7 @@
 	<description>PLG_SCHEMAORG_BOOK_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\Schemaorg\Book</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="book">services</folder>
 		<folder>src</folder>
 	</files>

@@ -16,7 +16,9 @@
 		<folder>src</folder>
 	</files>
 	<media destination="plg_editors_tinymce" folder="media">
-		<folder>tinymce</folder>
+		<filename>joomla.asset.json</filename>
+		<folder>css</folder>
+		<folder>js</folder>
 	</media>
 	<languages>
 		<language tag="en-GB">language/en-GB/plg_editors_tinymce.ini</language>
