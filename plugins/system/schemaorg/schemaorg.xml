@@ -11,6 +11,7 @@
 	<description>PLG_SYSTEM_SCHEMAORG_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\System\Schemaorg</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="schemaorg">services</folder>
 		<folder>src</folder>
 	</files>

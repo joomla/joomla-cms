@@ -11,6 +11,7 @@
 	<description>PLG_SCHEMAORG_EVENT_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\Schemaorg\Event</namespace>
 	<files>
+		<folder>forms</folder>
 		<folder plugin="event">services</folder>
 		<folder>src</folder>
 	</files>
