@@ -401,7 +401,7 @@ class ArticlesHelper implements DatabaseAwareInterface
                 }
 
                 if ($introtext_limit != 0) {
-                    $truncated                = HTMLHelper::_('string.truncateComplex', $item->displayIntrotext, $introtext_limit);
+                    $truncated                = HTMLHelper::_('string.truncateComplex', $item->displayIntrotext, $introtext_limit, false);
                     $item->introTextTruncated = $truncated !== $item->displayIntrotext;
                     $item->displayIntrotext   = $truncated;
                 }
