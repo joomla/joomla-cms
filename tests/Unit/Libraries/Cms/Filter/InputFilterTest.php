@@ -108,7 +108,7 @@ class InputFilterTest extends UnitTestCase
     #[TestDox('Test that cleanAttributes sanitizes case, single-quoted, and whitespace-wrapped SVG data URIs')]
     public function testCleanAttributesSanitizesSvgDataUriVariants(): void
     {
-        $filter = new class () extends InputFilter {
+        $filter = new class ([], ['src']) extends InputFilter {
             public function callCleanAttributes(array $attrSet): array
             {
                 return $this->cleanAttributes($attrSet);
