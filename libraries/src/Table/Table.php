@@ -907,7 +907,8 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
         );
         $this->getDispatcher()->dispatch('onTableBeforeStore', $event);
 
-        $currentAssetId = 0;
+        $currentAssetId  = 0;
+        $originalAssetId = null;
 
         if (!empty($this->asset_id)) {
             $currentAssetId = $this->asset_id;
@@ -915,6 +916,7 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
 
         // The asset id field is managed privately by this class.
         if ($this->_trackAssets) {
+            $originalAssetId = $this->asset_id;
             unset($this->asset_id);
         }
 
@@ -936,8 +938,15 @@ abstract class Table extends \stdClass implements TableInterface, DispatcherAwar
 
         $this->typeAlias = $typeAlias;
 
+        // The row was not stored, so there is no asset to create or update.
+        if (!$result && $this->_trackAssets) {
+            $this->_unlock();
+
+            $this->asset_id = $originalAssetId;
+        }
+
         // If the table is not set to track assets return true.
-        if ($this->_trackAssets) {
+        if ($result && $this->_trackAssets) {
             if ($this->_locked) {
                 $this->_unlock();
             }
