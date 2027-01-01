@@ -22,7 +22,7 @@ describe('Test in backend that the articles list', () => {
     cy.contains('Articles: New');
   });
 
-  it('applies the selected sort order only after an explicit action', () => {
+  it('returns focus to the sort select after changing the sort order', () => {
     cy.db_createArticle({ title: '48428 Sort A' })
       .then(() => cy.db_createArticle({ title: '48428 Sort B' }))
       .then(() => {
@@ -30,14 +30,9 @@ describe('Test in backend that the articles list', () => {
         cy.searchForItem('48428 Sort');
 
         ['ASC', 'DESC'].forEach((direction) => {
-          cy.window().then((win) => {
-            win.sortTestMarker = true;
-          });
-          cy.get('#list_fullordering').focus().select(`a.title ${direction}`);
-          cy.get('#list_fullordering').should('have.focus');
-          cy.window().its('sortTestMarker').should('eq', true);
-
-          cy.contains('button', 'Apply sort order').click();
+          cy.intercept('POST', '**/administrator/index.php?option=com_content&view=articles*').as('sort');
+          cy.get('#list_fullordering').select(`a.title ${direction}`);
+          cy.wait('@sort');
           cy.get('#list_fullordering').should('have.value', `a.title ${direction}`).and('have.focus');
           cy.get('tbody th a[href*="task=article.edit"]').then(($links) => {
             expect([...$links].map((link) => link.textContent.trim())).to.deep.equal(

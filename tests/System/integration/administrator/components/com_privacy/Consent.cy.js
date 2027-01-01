@@ -205,7 +205,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Status ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(7)').should('contain', 'invalidated consent user');
@@ -226,7 +225,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Status descending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(7)').should('contain', 'valid consent user');
@@ -250,7 +248,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Username ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(4)').should('contain', 'a test user');
@@ -274,7 +271,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Username descending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(4)').should('contain', 'c test user');
@@ -298,7 +294,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Name descending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > th').should('contain', 'c test user');
@@ -322,7 +317,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Name ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > th').should('contain', 'a test user');
@@ -347,7 +341,6 @@ describe('Test in backend that the privacy consent component', () => {
 
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('User ID ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
 
@@ -392,7 +385,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('User ID descending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
 
@@ -430,7 +422,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Subject ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(6)').should('contain', 'a test subject');
@@ -450,7 +441,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.get('#list_fullordering').select('Subject descending');
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     cy.get('tbody > :nth-child(1) > :nth-child(6)').should('contain', 'c test subject');
@@ -471,7 +461,6 @@ describe('Test in backend that the privacy consent component', () => {
 
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Consented descending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
 
@@ -511,7 +500,6 @@ describe('Test in backend that the privacy consent component', () => {
 
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('Consented ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
 
@@ -552,7 +540,6 @@ describe('Test in backend that the privacy consent component', () => {
     cy.get('table').find('tr').should('have.length', 4);
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('ID descending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
 
@@ -593,7 +580,6 @@ describe('Test in backend that the privacy consent component', () => {
 
     cy.intercept('POST', '**/administrator/index.php?option=com_privacy&view=consents').as('sort');
     cy.get('#list_fullordering').select('ID ascending');
-    cy.contains('button', 'Apply sort order').click();
     // wait for the table to be updated with the new sort order
     cy.wait('@sort');
     const cellData = [];

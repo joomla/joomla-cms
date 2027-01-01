@@ -21,23 +21,19 @@ $list = $data['view']->filterForm->getGroup('list');
     <div class="ordering-select">
         <?php foreach ($list as $fieldName => $field) : ?>
             <?php
-            // Choosing a sort order must not reload the page, so it is applied with a button instead.
-            $classes     = explode(' ', (string) $field->class);
-            $applyButton = $field->fieldname === 'fullordering' && in_array('js-select-submit-on-change', $classes, true);
+            // Choosing a sort order reloads the list, so tell screen reader users beforehand.
+            $reloads = $field->fieldname === 'fullordering'
+                && ($field->onchange || str_contains((string) $field->class, 'js-select-submit-on-change'));
 
-            if ($applyButton) {
-                $field->class = implode(' ', array_diff($classes, ['js-select-submit-on-change']));
+            if ($reloads) {
+                $field->description = Text::_('JGLOBAL_SORT_BY_RELOAD_DESC');
             }
             ?>
             <div class="js-stools-field-list">
                 <span class="visually-hidden"><?php echo $field->label; ?></span>
-                <?php if ($applyButton) : ?>
-                    <div class="input-group">
-                        <?php echo $field->input; ?>
-                        <button type="submit" class="btn btn-primary js-stools-btn-sort"><?php echo Text::_('JGLOBAL_APPLY_SORT_ORDER'); ?></button>
-                    </div>
-                <?php else : ?>
-                    <?php echo $field->input; ?>
+                <?php echo $field->input; ?>
+                <?php if ($reloads) : ?>
+                    <span id="<?php echo $field->id; ?>-desc" class="visually-hidden"><?php echo $field->description; ?></span>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
