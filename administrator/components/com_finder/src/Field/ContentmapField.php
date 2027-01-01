@@ -104,7 +104,7 @@ class ContentmapField extends GroupedlistField
         $lang    = Factory::getLanguage();
         $entries = [];
 
-        foreach ($parents[$parent] as $item) {
+        foreach (($parents[$parent] ?? []) as $item) {
             $levelPrefix = str_repeat('- ', $item->level - 1);
 
             if (trim($item->text, '*') === 'Language') {
