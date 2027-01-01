@@ -23,6 +23,9 @@ $input = Factory::getApplication()->getInput();
     <input type="hidden" name="task" value="template.delete">
     <input type="hidden" name="id" value="<?php echo $input->getInt('id'); ?>">
     <input type="hidden" name="file" value="<?php echo $this->file; ?>">
+    <?php if ($input->getCmd('return', '') === 'updated_files') : ?>
+        <input type="hidden" name="return" value="updated_files">
+    <?php endif; ?>
     <?php echo HTMLHelper::_('form.token'); ?>
     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo Text::_('COM_TEMPLATES_TEMPLATE_CLOSE'); ?></button>
     <button type="submit" class="btn btn-danger"><?php echo Text::_('COM_TEMPLATES_BUTTON_DELETE'); ?></button>

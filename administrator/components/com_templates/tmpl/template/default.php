@@ -28,8 +28,9 @@ $doc = $app->getDocument();
 $doc->addScriptOptions('js-multiselect', ['formName' => 'updateForm']);
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
-$wa    = $doc->getWebAssetManager();
-$input = $app->getInput();
+$wa          = $doc->getWebAssetManager();
+$input       = $app->getInput();
+$returnQuery = $input->getCmd('return', '') === 'updated_files' ? '&return=updated_files' : '';
 
 // Enable assets
 $wa->useScript('form.validate')
@@ -128,7 +129,7 @@ if ($this->type == 'font') {
                             <?php if (!empty($this->source->coreFile)) : ?>
                                 <h2><?php echo Text::_('COM_TEMPLATES_FILE_OVERRIDE_PANE'); ?></h2>
                             <?php endif; ?>
-                            <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post" name="adminForm" id="adminForm">
+                            <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . $returnQuery); ?>" method="post" name="adminForm" id="adminForm">
                                 <input type="hidden" name="isMedia" value="<?php echo $input->get('isMedia', 0); ?>">
                                 <div class="editor-border">
                                     <?php echo $this->form->getInput('source'); ?>
@@ -178,7 +179,7 @@ if ($this->type == 'font') {
                     </div>
                 <?php elseif ($this->type == 'archive') : ?>
                     <legend><?php echo Text::_('COM_TEMPLATES_FILE_CONTENT_PREVIEW'); ?></legend>
-                    <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post" name="adminForm" id="adminForm">
+                    <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . $returnQuery); ?>" method="post" name="adminForm" id="adminForm">
                         <ul class="nav flex-column well">
                             <?php if (!empty($this->archive) && is_array($this->archive)) : ?>
                                 <?php foreach ($this->archive as $file) : ?>
@@ -199,7 +200,7 @@ if ($this->type == 'font') {
                 <?php elseif ($this->type == 'image') : ?>
                     <legend><?php echo $this->escape(basename($this->image['address'])); ?></legend>
                     <img id="image-crop" src="<?php echo $this->image['address'] . '?' . time(); ?>" style="max-width: 100%">
-                    <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post" name="adminForm" id="adminForm">
+                    <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . $returnQuery); ?>" method="post" name="adminForm" id="adminForm">
                         <fieldset class="adminform">
                             <input type="hidden" id="x" name="x">
                             <input type="hidden" id="y" name="y">
@@ -213,7 +214,7 @@ if ($this->type == 'font') {
                     </form>
                 <?php elseif ($this->type == 'font') : ?>
                     <div class="font-preview">
-                        <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post" name="adminForm" id="adminForm">
+                        <form action="<?php echo Route::_('index.php?option=com_templates&view=template&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . $returnQuery); ?>" method="post" name="adminForm" id="adminForm">
                             <fieldset class="adminform">
                                 <h1>H1. Quickly gaze at Joomla! views from HTML, CSS, JavaScript and XML</h1>
                                 <h2>H2. Quickly gaze at Joomla! views from HTML, CSS, JavaScript and XML</h2>
@@ -419,7 +420,7 @@ if ($this->type == 'font') {
             'body' => $this->loadTemplate('modal_rename_body')
         ];
         ?>
-        <form action="<?php echo Route::_('index.php?option=com_templates&task=template.renameFile&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post">
+        <form action="<?php echo Route::_('index.php?option=com_templates&task=template.renameFile&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . $returnQuery); ?>" method="post">
             <?php echo LayoutHelper::render('libraries.html.bootstrap.modal.main', $renameModalData); ?>
             <?php echo HTMLHelper::_('form.token'); ?>
         </form>
@@ -478,7 +479,7 @@ if ($this->type == 'font') {
             'body' => $this->loadTemplate('modal_resize_body')
         ];
         ?>
-        <form action="<?php echo Route::_('index.php?option=com_templates&task=template.resizeImage&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0)); ?>" method="post">
+        <form action="<?php echo Route::_('index.php?option=com_templates&task=template.resizeImage&id=' . $input->getInt('id') . '&file=' . $this->file . '&isMedia=' . $input->get('isMedia', 0) . $returnQuery); ?>" method="post">
             <?php echo LayoutHelper::render('libraries.html.bootstrap.modal.main', $resizeModalData); ?>
             <?php echo HTMLHelper::_('form.token'); ?>
         </form>
