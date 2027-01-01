@@ -172,7 +172,9 @@ class OverridesController extends ApiController
      */
     private function getClientFromInput()
     {
-        return $this->input->exists('app') ? $this->input->get('app') : $this->input->post->get('app');
+        $input = $this->input->getMethod() === 'POST' ? $this->input->post : $this->input;
+
+        return $input->exists('app') ? $input->get('app') : $this->input->post->get('app');
     }
 
     /**
@@ -184,7 +186,9 @@ class OverridesController extends ApiController
      */
     private function getLanguageFromInput()
     {
-        return $this->input->exists('lang_code') ?
-            $this->input->get('lang_code') : $this->input->post->get('lang_code');
+        $input = $this->input->getMethod() === 'POST' ? $this->input->post : $this->input;
+
+        return $input->exists('lang_code') ?
+            $input->get('lang_code') : $this->input->post->get('lang_code');
     }
 }
