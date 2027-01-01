@@ -18,7 +18,8 @@ use Joomla\CMS\Utility\Utility;
 
 /** @var \Joomla\Component\Templates\Administrator\View\Template\HtmlView $this */
 
-$input = Factory::getApplication()->getInput();
+$input       = Factory::getApplication()->getInput();
+$returnQuery = $input->getCmd('return', '') === 'updated_files' ? '&return=updated_files' : '';
 ?>
 <div id="#template-manager-file" class="container-fluid">
     <div class="mt-2 p-2">
@@ -88,7 +89,7 @@ $input = Factory::getApplication()->getInput();
                 </form>
                 <?php if ($this->type != 'home') : ?>
                     <hr class="mb-4">
-                    <form method="post" action="<?php echo Route::_('index.php?option=com_templates&task=template.copyFile&id=' . $input->getInt('id') . '&file=' . $this->file); ?>" enctype="multipart/form-data" class="mb-4">
+                    <form method="post" action="<?php echo Route::_('index.php?option=com_templates&task=template.copyFile&id=' . $input->getInt('id') . '&file=' . $this->file . $returnQuery); ?>" enctype="multipart/form-data" class="mb-4">
                         <div class="form-group">
                             <input type="hidden" class="address" name="address">
                             <input type="hidden" name="isMedia" value="0">

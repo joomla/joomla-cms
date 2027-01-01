@@ -68,6 +68,33 @@ class TemplateController extends BaseController
     }
 
     /**
+     * Build a redirect URL for the template view, keeping the Updated Files return flow.
+     *
+     * @param   int     $id        The template extension ID.
+     * @param   string  $file      The base64-encoded file path.
+     * @param   bool    $toHome    True when returning to the template overview instead of a file.
+     * @param   string  $fragment  Optional URL fragment without leading #.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function getTemplateRedirectUrl(int $id, string $file, bool $toHome = false, string $fragment = ''): string
+    {
+        $url = 'index.php?option=com_templates&view=template&id=' . $id
+            . '&file=' . ($toHome ? base64_encode('home') : $file)
+            . '&isMedia=' . $this->input->getInt('isMedia', 0);
+
+        if ($fragment !== '') {
+            $url .= '#' . $fragment;
+        } elseif ($this->input->getCmd('return', '') === 'updated_files') {
+            $url .= $toHome ? '#files' : '&return=updated_files';
+        }
+
+        return Route::_($url, false);
+    }
+
+    /**
      * Method for closing a file.
      *
      * @return  void
@@ -76,11 +103,8 @@ class TemplateController extends BaseController
      */
     public function close()
     {
-        $file = base64_encode('home');
-        $id   = (int) $this->input->get('id', 0, 'int');
-        $url  = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' .
-            $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-        $this->setRedirect(Route::_($url, false));
+        $id = (int) $this->input->get('id', 0, 'int');
+        $this->setRedirect($this->getTemplateRedirectUrl($id, '', true));
     }
 
     /**
@@ -125,9 +149,7 @@ class TemplateController extends BaseController
             }
         }
 
-        $url  = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' .
-            $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-        $this->setRedirect(Route::_($url, false));
+        $this->setRedirect($this->getTemplateRedirectUrl((int) $id, (string) $file, false, 'files'));
     }
 
     /**
@@ -329,8 +351,7 @@ class TemplateController extends BaseController
             }
 
             // Redirect back to the edit screen.
-            $url = 'index.php?option=com_templates&view=template&id=' . $model->getState('extension.id') . '&file=' . $fileName . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl((int) $model->getState('extension.id'), $fileName));
 
             return;
         }
@@ -339,8 +360,7 @@ class TemplateController extends BaseController
         if (!$model->save($data)) {
             // Redirect back to the edit screen.
             $this->setMessage(Text::sprintf('JERROR_SAVE_FAILED', $model->getError()), 'warning');
-            $url = 'index.php?option=com_templates&view=template&id=' . $model->getState('extension.id') . '&file=' . $fileName . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl((int) $model->getState('extension.id'), $fileName));
 
             return;
         }
@@ -351,16 +371,13 @@ class TemplateController extends BaseController
         switch ($task) {
             case 'apply':
                 // Redirect back to the edit screen.
-                $url = 'index.php?option=com_templates&view=template&id=' . $model->getState('extension.id') . '&file=' . $fileName . '&isMedia=' . $this->input->getInt('isMedia', 0);
-                $this->setRedirect(Route::_($url, false));
+                $this->setRedirect($this->getTemplateRedirectUrl((int) $model->getState('extension.id'), $fileName));
                 break;
 
             default:
                 // Redirect to the list screen.
-                $file = base64_encode('home');
-                $id   = (int) $this->input->get('id', 0, 'int');
-                $url  = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-                $this->setRedirect(Route::_($url, false));
+                $id = (int) $this->input->get('id', 0, 'int');
+                $this->setRedirect($this->getTemplateRedirectUrl($id, '', true));
                 break;
         }
     }
@@ -429,21 +446,16 @@ class TemplateController extends BaseController
 
         if (base64_decode(urldecode($file)) == '/index.php') {
             $this->setMessage(Text::_('COM_TEMPLATES_ERROR_INDEX_DELETE'), 'warning');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif (base64_decode(urldecode($file)) == '/joomla.asset.json') {
             $this->setMessage(Text::_('COM_TEMPLATES_ERROR_ASSET_FILE_DELETE'), 'warning');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif ($model->deleteFile($file)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_DELETE_SUCCESS'));
-            $file = base64_encode('home');
-            $url  = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, '', true));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_ERROR_FILE_DELETE'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         }
     }
 
@@ -658,7 +670,6 @@ class TemplateController extends BaseController
         /** @var \Joomla\Component\Templates\Administrator\Model\TemplateModel $model */
         $model   = $this->getModel();
         $id      = (int) $this->input->get('id', 0, 'int');
-        $isMedia = (int) $this->input->get('isMedia', 0, 'int');
         $file    = (string) $this->input->getCmd('file', '');
         $newName = $this->input->get('new_name');
 
@@ -671,24 +682,19 @@ class TemplateController extends BaseController
 
         if (base64_decode(urldecode($file)) == '/index.php') {
             $this->setMessage(Text::_('COM_TEMPLATES_ERROR_RENAME_INDEX'), 'warning');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $isMedia;
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif (base64_decode(urldecode($file)) == '/joomla.asset.json') {
             $this->setMessage(Text::_('COM_TEMPLATES_ERROR_RENAME_ASSET_FILE'), 'warning');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $isMedia;
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif (!preg_match('/^(?!\.)(?!.*\.$)(?!.*\.\.)[a-zA-Z0-9_.-]+$/', $newName)) {
             $this->setMessage(Text::_('COM_TEMPLATES_INVALID_FILE_NAME'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $isMedia;
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif ($rename = $model->renameFile($file, $newName)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_RENAME_SUCCESS'));
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $rename . '&isMedia=' . $isMedia;
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $rename));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_ERROR_FILE_RENAME'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $isMedia;
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         }
     }
 
@@ -723,16 +729,13 @@ class TemplateController extends BaseController
 
         if (empty($w) && empty($h) && empty($x) && empty($y)) {
             $this->setMessage(Text::_('COM_TEMPLATES_CROP_AREA_ERROR'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif ($model->cropImage($file, $w, $h, $x, $y)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_CROP_SUCCESS'));
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_CROP_ERROR'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         }
     }
 
@@ -765,12 +768,10 @@ class TemplateController extends BaseController
 
         if ($model->resizeImage($file, $width, $height)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_RESIZE_SUCCESS'));
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_RESIZE_ERROR'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         }
     }
 
@@ -809,15 +810,12 @@ class TemplateController extends BaseController
 
         if (!preg_match('/^[a-zA-Z0-9-_]+$/', $newName)) {
             $this->setMessage(Text::_('COM_TEMPLATES_INVALID_FILE_NAME'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file  . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } elseif ($model->copyFile($newName, $location, $file)) {
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_COPY_FAIL'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file  . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         }
     }
 
@@ -848,14 +846,10 @@ class TemplateController extends BaseController
 
         if ($model->extractArchive($file)) {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_ARCHIVE_EXTRACT_SUCCESS'));
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file
-                . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         } else {
             $this->setMessage(Text::_('COM_TEMPLATES_FILE_ARCHIVE_EXTRACT_FAIL'), 'error');
-            $url = 'index.php?option=com_templates&view=template&id=' . $id . '&file=' . $file
-                . '&isMedia=' . $this->input->getInt('isMedia', 0);
-            $this->setRedirect(Route::_($url, false));
+            $this->setRedirect($this->getTemplateRedirectUrl($id, $file));
         }
     }
 
