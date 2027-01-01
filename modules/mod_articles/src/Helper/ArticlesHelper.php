@@ -701,7 +701,7 @@ class ArticlesHelper implements DatabaseAwareInterface
 
                 if ($length >= $remaining) {
                     $child->nodeValue = substr($child->nodeValue, 0, $remaining) . '...';
-                    $remaining = 0;
+                    $remaining        = 0;
                 } else {
                     $remaining -= $length;
                 }
