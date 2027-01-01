@@ -170,6 +170,10 @@ class ApcuStorage extends CacheStorage
                 $internalKey = $key['key'];
             }
 
+            if (!str_starts_with($internalKey, $secret . '-cache-')) {
+                continue;
+            }
+
             if (str_starts_with($internalKey, $secret . '-cache-' . $group . '-') xor $mode !== 'group') {
                 apcu_delete($internalKey);
             }

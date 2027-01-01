@@ -286,6 +286,9 @@ class RedisStorage extends CacheStorage
         $secret = $this->_hash;
 
         foreach ($allKeys as $key) {
+            if (!str_starts_with($key, $secret . '-cache-')) {
+                continue;
+            }
             if (str_starts_with($key, $secret . '-cache-' . $group . '-') && $mode === 'group') {
                 static::$_redis->del($key);
             }
