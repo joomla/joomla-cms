@@ -14,9 +14,7 @@ use Joomla\CMS\Cache\CacheController;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Joomla! Cache callback type object
@@ -198,7 +196,7 @@ class CallbackController extends CacheController
 
         // A Closure can't be serialized, so to generate the ID we'll need to get its hash
         if ($callback instanceof \closure) {
-            $hash = spl_object_hash($callback);
+            $hash = spl_object_id($callback);
 
             return md5($hash . serialize([$args]));
         }

@@ -13,9 +13,7 @@ use Joomla\CMS\Error\AbstractRenderer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * HTML error page renderer
@@ -55,11 +53,11 @@ class HtmlRenderer extends AbstractRenderer
         // Add registry file for the template asset
         $wa = $this->getDocument()->getWebAssetManager()->getRegistry();
 
-        $wa->addTemplateRegistryFile($template->template, $app->getClientId());
-
         if (!empty($template->parent)) {
             $wa->addTemplateRegistryFile($template->parent, $app->getClientId());
         }
+
+        $wa->addTemplateRegistryFile($template->template, $app->getClientId());
 
         if (ob_get_contents()) {
             ob_end_clean();
