@@ -10,8 +10,11 @@
 
 namespace Joomla\Component\Contact\Site\Dispatcher;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 
 \defined('_JEXEC') or die;
 
@@ -42,5 +45,43 @@ class Dispatcher extends ComponentDispatcher
         }
 
         parent::dispatch();
+    }
+
+    /**
+     * Method to check component access permission, sends guests without permission from the contact form to the login.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function checkAccess()
+    {
+        parent::checkAccess();
+
+        $user = $this->app->getIdentity();
+
+        if (!$user->guest || $this->input->get('view') !== 'form' || $this->input->getCmd('task', 'display') !== 'display') {
+            return;
+        }
+
+        // Let the view decide when guests have a permission for the form, guests have no own contact
+        $action = $this->input->getInt('id') ? 'core.edit' : 'core.create';
+
+        if (
+            $this->input->get('layout') !== 'linkedcontact'
+            && ($user->authorise($action, 'com_contact') || \count($user->getAuthorisedCategories('com_contact', $action)))
+        ) {
+            return;
+        }
+
+        // No redirect for JSON and other non-HTML requests
+        if ($this->input->getCmd('format', 'html') !== 'html') {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->app->enqueueMessage(Text::_('JGLOBAL_YOU_MUST_LOGIN_FIRST'), 'notice');
+        $this->app->redirect(
+            Route::_('index.php?option=com_users&view=login&return=' . base64_encode(Uri::getInstance()->toString()), false)
+        );
     }
 }
