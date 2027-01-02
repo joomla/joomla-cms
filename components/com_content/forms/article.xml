@@ -310,6 +310,20 @@
 				label="COM_CONTENT_FIELD_IMAGE_CAPTION_LABEL"
 				size="20"
 			/>
+
+			<field
+				name="image_fulltext_lazyload"
+				type="list"
+				label="COM_CONTENT_FIELD_IMAGE_LAZYLOAD_LABEL"
+				description="COM_CONTENT_FIELD_IMAGE_LAZYLOAD_DESC"
+				default=""
+				filter="cmd"
+				validate="options"
+				>
+				<option value="">JGLOBAL_USE_GLOBAL</option>
+				<option value="1">JYES</option>
+				<option value="0">JNO</option>
+			</field>
 		</fieldset>
 	</fields>
 	<fields name="urls">
