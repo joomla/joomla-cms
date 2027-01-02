@@ -356,8 +356,7 @@ class Yubikey extends CMSPlugin implements SubscriberInterface
         $options->set('userAgent', (new Version())->getUserAgent('Joomla', true, false));
 
         $http     = (new HttpFactory())->getHttp($options);
-        $token    = $this->getApplication()->getFormToken();
-        $nonce    = md5($token . uniqid(random_int(0, mt_getrandmax())));
+        $nonce    = bin2hex(random_bytes(16));
         $response = null;
 
         while (!$gotResponse && !empty($serverQueue)) {
@@ -432,27 +431,27 @@ class Yubikey extends CMSPlugin implements SubscriberInterface
         $this->signRequest($fakeUri, $secretKey);
         $calculatedH = $fakeUri->getVar('h', null);
 
-        if ($calculatedH != $h) {
+        if ($calculatedH !== null && (!\is_string($h) || !hash_equals($calculatedH, $h))) {
             return false;
         }
 
         // Validate the response - We need an OK message reply
-        if ($data['status'] !== 'OK') {
+        if (!isset($data['status']) || $data['status'] !== 'OK') {
             return false;
         }
 
         // Validate the response - We need a confidence level over 50%
-        if ($data['sl'] < 50) {
+        if (!isset($data['sl']) || !is_numeric($data['sl']) || (int) $data['sl'] < 50) {
             return false;
         }
 
         // Validate the response - The OTP must match
-        if ($data['otp'] != $otp) {
+        if (!isset($data['otp']) || !\is_string($data['otp']) || !hash_equals($otp, $data['otp'])) {
             return false;
         }
 
         // Validate the response - The token must match
-        if ($data['nonce'] != $nonce) {
+        if (!isset($data['nonce']) || !\is_string($data['nonce']) || !hash_equals($nonce, $data['nonce'])) {
             return false;
         }
 
@@ -597,7 +596,7 @@ class Yubikey extends CMSPlugin implements SubscriberInterface
         }
 
         // If the submitted code's key ID does not match the stored throw an error
-        if (substr($code, 0, 12) != $keyID) {
+        if (!\is_string($keyID) || !hash_equals($keyID, substr($code, 0, 12))) {
             return false;
         }
 
