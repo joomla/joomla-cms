@@ -32,7 +32,7 @@ class JsonapiView extends BaseApiView
      *
      * @param   ?array  $items  Array of items
      *
-     * @return  string
+     * @return  void
      *
      * @since   4.0.0
      */
@@ -111,8 +111,6 @@ class JsonapiView extends BaseApiView
 
         // Set the data into the document and render it
         $this->getDocument()->setData($collection);
-
-        return $this->getDocument()->render();
     }
 
     /**
