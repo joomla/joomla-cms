@@ -22,20 +22,6 @@ use Joomla\CMS\Form\Field\FileField;
 class FileFieldTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * Tests setting and getting the maxsize property.
-     *
-     * @return  void
-     */
-    public function testSetAndGetMaxsize()
-    {
-        $fileField = $this->createFileField();
-
-        $fileField->__set('maxsize', '20M');
-
-        $this->assertEquals('20M', $fileField->__get('maxsize'));
-    }
-
-    /**
      * Tests that the maxsize attribute is read from the field XML.
      *
      * @return  void

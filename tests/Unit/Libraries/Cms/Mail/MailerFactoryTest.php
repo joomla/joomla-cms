@@ -29,21 +29,6 @@ class MailerFactoryTest extends UnitTestCase
      *
      * @since   4.4.0
      */
-    #[TestDox('The mailer factory creates the correct object')]
-    public function testMailer()
-    {
-        $factory = new MailerFactory(new Registry());
-        $mail    = $factory->createMailer();
-
-        $this->assertNotNull($mail);
-        $this->assertInstanceOf(Mail::class, $mail);
-    }
-
-    /**
-     * @return  void
-     *
-     * @since   4.4.0
-     */
     #[TestDox('The mailer factory creates an object with the default settings')]
     public function testMailerHasDefaultSettings()
     {

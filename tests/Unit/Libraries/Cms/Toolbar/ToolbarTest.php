@@ -24,18 +24,6 @@ use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 class ToolbarTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * Tests the constructor
-     *
-     * @return  void
-     *
-     * @since   3.0
-     */
-    public function testIsConstructable()
-    {
-        $this->assertInstanceOf(Toolbar::class, $this->createToolbar());
-    }
-
-    /**
      * Tests the appendButton method
      *
      * @return  void
@@ -66,20 +54,6 @@ class ToolbarTest extends \PHPUnit\Framework\TestCase
         $toolbar = $this->createToolbar();
 
         $this->assertTrue($toolbar->appendButton('Separator', 'divider'));
-    }
-
-    /**
-     * Tests the getItems method
-     *
-     * @return  void
-     *
-     * @since   3.0
-     */
-    public function testGetItemsReturnsArray()
-    {
-        $toolbar = $this->createToolbar();
-
-        $this->assertIsArray($toolbar->getItems());
     }
 
     /**

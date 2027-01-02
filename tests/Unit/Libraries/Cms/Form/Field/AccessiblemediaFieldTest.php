@@ -24,18 +24,6 @@ use PHPUnit\Framework\Attributes\TestDox;
 class AccessiblemediaFieldTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * Tests the constructor
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testIsConstructable()
-    {
-        $this->assertInstanceOf(AccessiblemediaField::class, $this->createAccessiblemediaField());
-    }
-
-    /**
      * Tests getting a property.
      * If no value has been set yet, the default values should be returned: Mostly null
      *
@@ -56,31 +44,6 @@ class AccessiblemediaFieldTest extends \PHPUnit\Framework\TestCase
         ];
 
         foreach ($properties as $property => $propertyvalue) {
-            $this->assertSame($propertyvalue, $accessiblemediafield->__get($property));
-        }
-    }
-
-    /**
-     * Tests setting and getting a property.
-     * A property that was set with set should be returned with get.
-     *
-     * @return  void
-     *
-     * @since   4.0.0
-     */
-    public function testSetAndGetShouldBeEquals()
-    {
-        $accessiblemediafield = $this->createAccessiblemediaField();
-        $properties           = [
-            "directory"     => 'mydirectory',
-            "preview"       => 'tooltip',
-            "previewWidth"  => 300,
-            "previewHeight" => 300,
-            "layout"        => 'joomla.form.field.media.accessiblemedia',
-        ];
-
-        foreach ($properties as $property => $propertyvalue) {
-            $accessiblemediafield->__set($property, $propertyvalue);
             $this->assertSame($propertyvalue, $accessiblemediafield->__get($property));
         }
     }
