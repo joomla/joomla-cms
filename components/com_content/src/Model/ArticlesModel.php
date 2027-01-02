@@ -208,8 +208,10 @@ class ArticlesModel extends ListModel
                     $db->quoteName('a.id'),
                     $db->quoteName('a.title'),
                     $db->quoteName('a.alias'),
-                    $db->quoteName('a.introtext'),
-                    $db->quoteName('a.fulltext'),
+                    // Large columns (introtext, fulltext, images, urls, attribs, metadata, metakey, metadesc)
+                    // are not selected here: carrying them through the sort forces the database to build
+                    // on-disk temporary tables on large sites.
+                    // They are loaded for the current page only in _getList() via loadHeavyFields().
                     $db->quoteName('a.checked_out'),
                     $db->quoteName('a.checked_out_time'),
                     $db->quoteName('a.catid'),
@@ -222,12 +224,6 @@ class ArticlesModel extends ListModel
                     'CASE WHEN ' . $db->quoteName('a.publish_up') . ' IS NULL THEN ' . $db->quoteName('a.created')
                         . ' ELSE ' . $db->quoteName('a.publish_up') . ' END AS ' . $db->quoteName('publish_up'),
                     $db->quoteName('a.publish_down'),
-                    $db->quoteName('a.images'),
-                    $db->quoteName('a.urls'),
-                    $db->quoteName('a.attribs'),
-                    $db->quoteName('a.metadata'),
-                    $db->quoteName('a.metakey'),
-                    $db->quoteName('a.metadesc'),
                     $db->quoteName('a.access'),
                     $db->quoteName('a.hits'),
                     $db->quoteName('a.featured'),
@@ -671,6 +667,10 @@ class ArticlesModel extends ListModel
     {
         $items  = parent::getItems();
 
+        if ($items === false) {
+            return false;
+        }
+
         $user   = $this->getCurrentUser();
         $userId = $user->id;
         $guest  = $user->guest;
@@ -811,6 +811,84 @@ class ArticlesModel extends ListModel
         }
 
         return $items;
+    }
+
+    /**
+     * Gets an array of objects from the results of database query, with the large columns
+     * loaded for the current page only. ListModel::getItems() handles the errors of both queries.
+     *
+     * @param   QueryInterface|string  $query       The query.
+     * @param   integer                $limitstart  Offset.
+     * @param   integer                $limit       The number of records.
+     *
+     * @return  object[]  An array of results.
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
+     */
+    protected function _getList($query, $limitstart = 0, $limit = 0)
+    {
+        $items = parent::_getList($query, $limitstart, $limit);
+
+        $this->loadHeavyFields($items);
+
+        return $items;
+    }
+
+    /**
+     * Load introtext, fulltext, images, urls, attribs, metadata, metakey and metadesc
+     * for the given items by primary key (no sort, no temporary table).
+     *
+     * @param   array  $items  The items of the current page.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
+     */
+    protected function loadHeavyFields(array $items)
+    {
+        // A caller that set its own columns (list.select) gets exactly what it asked for.
+        if (!$items || $this->getState('list.select')) {
+            return;
+        }
+
+        $fields = ['introtext', 'fulltext', 'images', 'urls', 'attribs', 'metadata', 'metakey', 'metadesc'];
+        $byId   = [];
+
+        foreach ($items as $item) {
+            // A subclass can select some of these columns itself: skip an item only when every column is there.
+            foreach ($fields as $field) {
+                if (!property_exists($item, $field)) {
+                    $byId[(int) $item->id][] = $item;
+
+                    break;
+                }
+            }
+        }
+
+        if (!$byId) {
+            return;
+        }
+
+        $db = $this->getDatabase();
+
+        foreach (array_chunk(array_keys($byId), 200) as $ids) {
+            $query = $db->createQuery()
+                ->select($db->quoteName(array_merge(['id'], $fields)))
+                ->from($db->quoteName('#__content'))
+                ->whereIn($db->quoteName('id'), $ids);
+
+            foreach ($db->setQuery($query)->loadObjectList() as $row) {
+                foreach ($byId[(int) $row->id] as $item) {
+                    foreach ($fields as $field) {
+                        $item->$field = $row->$field;
+                    }
+                }
+            }
+        }
     }
 
     /**

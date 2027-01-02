@@ -231,13 +231,11 @@ class ArticlesModel extends ListModel
                     $db->quoteName('a.hits'),
                     $db->quoteName('a.publish_up'),
                     $db->quoteName('a.publish_down'),
-                    $db->quoteName('a.introtext'),
-                    $db->quoteName('a.fulltext'),
+                    // Large TEXT columns (introtext, fulltext, images, metakey, metadesc, metadata) are not
+                    // selected here: carrying them through the sort forces the database to build on-disk
+                    // temporary tables on large sites. They are loaded for the current page only
+                    // in _getList() via loadHeavyFields().
                     $db->quoteName('a.note'),
-                    $db->quoteName('a.images'),
-                    $db->quoteName('a.metakey'),
-                    $db->quoteName('a.metadesc'),
-                    $db->quoteName('a.metadata'),
                     $db->quoteName('a.version'),
                 ]
             )
@@ -790,15 +788,97 @@ class ArticlesModel extends ListModel
     {
         $items = parent::getItems();
 
+        if ($items === false) {
+            return false;
+        }
+
         foreach ($items as $item) {
             $item->typeAlias = 'com_content.article';
 
-            if (isset($item->metadata)) {
+            if (isset($item->metadata) && !\is_array($item->metadata)) {
                 $registry       = new Registry($item->metadata);
                 $item->metadata = $registry->toArray();
             }
         }
 
         return $items;
+    }
+
+    /**
+     * Gets an array of objects from the results of database query, with the large columns
+     * loaded for the current page only. ListModel::getItems() handles the errors of both queries.
+     *
+     * @param   QueryInterface|string  $query       The query.
+     * @param   integer                $limitstart  Offset.
+     * @param   integer                $limit       The number of records.
+     *
+     * @return  object[]  An array of results.
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
+     */
+    protected function _getList($query, $limitstart = 0, $limit = 0)
+    {
+        $items = parent::_getList($query, $limitstart, $limit);
+
+        $this->loadHeavyFields($items);
+
+        return $items;
+    }
+
+    /**
+     * Load introtext, fulltext, images, metakey, metadesc and metadata for the given items
+     * by primary key (no sort, no temporary table).
+     *
+     * @param   array  $items  The items of the current page.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     *
+     * @throws  \RuntimeException
+     */
+    protected function loadHeavyFields(array $items)
+    {
+        // A caller that set its own columns (list.select) gets exactly what it asked for.
+        if (!$items || $this->getState('list.select')) {
+            return;
+        }
+
+        $fields = ['introtext', 'fulltext', 'images', 'metakey', 'metadesc', 'metadata'];
+        $byId   = [];
+
+        foreach ($items as $item) {
+            // A subclass can select some of these columns itself: skip an item only when every column is there.
+            foreach ($fields as $field) {
+                if (!property_exists($item, $field)) {
+                    $byId[(int) $item->id][] = $item;
+
+                    break;
+                }
+            }
+        }
+
+        if (!$byId) {
+            return;
+        }
+
+        $db = $this->getDatabase();
+
+        foreach (array_chunk(array_keys($byId), 200) as $ids) {
+            $query = $db->createQuery()
+                ->select($db->quoteName(array_merge(['id'], $fields)))
+                ->from($db->quoteName('#__content'))
+                ->whereIn($db->quoteName('id'), $ids);
+
+            foreach ($db->setQuery($query)->loadObjectList() as $row) {
+                foreach ($byId[(int) $row->id] as $item) {
+                    foreach ($fields as $field) {
+                        $item->$field = $row->$field;
+                    }
+                }
+            }
+        }
     }
 }
