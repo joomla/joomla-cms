@@ -30,6 +30,7 @@ use Joomla\Utilities\ArrayHelper;
 use Psr\Log\InvalidArgumentException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
 
 \defined('_JEXEC') or die;
 
@@ -125,12 +126,13 @@ class Task implements LoggerAwareInterface
     /**
      * Constructor for {@see Task}.
      *
-     * @param   object  $record  A task from {@see TaskTable}.
+     * @param   object            $record  A task from {@see TaskTable}.
+     * @param   ?LoggerInterface  $logger  A logger for the logs of the task. Defaults to the global delegating logger.
      *
      * @since 4.1.0
      * @throws \Exception
      */
-    public function __construct(object $record)
+    public function __construct(object $record, ?LoggerInterface $logger = null)
     {
         // Workaround because Registry dumps private properties otherwise.
         $taskOption     = $record->taskOption;
@@ -141,9 +143,10 @@ class Task implements LoggerAwareInterface
         $this->set('taskOption', $taskOption);
         $this->app = Factory::getApplication();
         $this->db  = Factory::getContainer()->get(DatabaseInterface::class);
-        $this->setLogger(Log::createDelegatedLogger());
+        $this->setLogger($logger ?? Log::createDelegatedLogger());
         $this->logCategory = 'task' . $this->get('id');
 
+        // The log file of the task can only be set up through the static Log class.
         if ($this->get('params.individual_log')) {
             // Only a plain file name inside the log folder, no path
             $logFile = File::makeSafe(basename((string) $this->get('params.log_file', '')));
@@ -413,6 +416,8 @@ class Task implements LoggerAwareInterface
     }
 
     /**
+     * Log a message with the task logger.
+     *
      * @param   string  $message   Log message
      * @param   string  $priority  Log level, defaults to 'info'
      *
