@@ -92,6 +92,8 @@ final class Httpheaders extends CMSPlugin implements SubscriberInterface
         'block-all-mixed-content',
         'upgrade-insecure-requests',
         'require-sri-for',
+        'require-trusted-types-for',
+        'trusted-types',
     ];
 
     /**
