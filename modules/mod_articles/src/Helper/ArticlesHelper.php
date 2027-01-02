@@ -585,13 +585,21 @@ class ArticlesHelper implements DatabaseAwareInterface
 
         $plainText = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
 
-        // Restrict the fallback to unspaced scripts; do not split mixed Latin-script content.
-        $scripts = '\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Khmer}\p{Lao}';
+        // Use the article's content language rather than inferring it from mixed-script text.
+        $languageCode = strtolower(explode('-', $language, 2)[0]);
 
-        if (
-            !preg_match('/[' . $scripts . ']/u', $plainText)
-            || !preg_match('/^[' . $scripts . '\p{M}\p{P}\p{N}\p{Z}\s]+$/u', $plainText)
-        ) {
+        if ($language === '*') {
+            // Articles assigned to all languages have no specific language metadata.
+            // Preserve the conservative fallback for text consisting of unspaced scripts.
+            $scripts = '\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Khmer}\p{Lao}';
+
+            if (
+                !preg_match('/[' . $scripts . ']/u', $plainText)
+                || !preg_match('/^[' . $scripts . '\p{M}\p{P}\p{N}\p{Z}\s]+$/u', $plainText)
+            ) {
+                return $original;
+            }
+        } elseif (!\in_array($languageCode, ['zh', 'ja', 'th', 'km', 'lo'], true)) {
             return $original;
         }
 
