@@ -1097,6 +1097,14 @@
 		/>
 
 		<field
+			name="offline_image_alt"
+			type="text"
+			label="COM_CONFIG_FIELD_OFFLINE_IMAGE_ALT_LABEL"
+			description="COM_CONFIG_FIELD_OFFLINE_IMAGE_ALT_DESC"
+			showon="offline:1"
+		/>
+
+		<field
 			name="frontediting"
 			type="list"
 			label="COM_CONFIG_FRONTEDITING_LABEL"
