@@ -5,10 +5,6 @@ describe('Test in backend that the action logs', () => {
     cy.visit('/administrator/index.php?option=com_actionlogs&view=actionlogs');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'User Actions Log');
-  });
-
   it('can display no results', () => {
     cy.task('queryDB', 'TRUNCATE #__action_logs');
     cy.reload();
@@ -19,6 +15,7 @@ describe('Test in backend that the action logs', () => {
     cy.doAdministratorLogout();
     cy.doAdministratorLogin();
     cy.visit('/administrator/index.php?option=com_actionlogs&view=actionlogs');
+    cy.get('h1.page-title').should('contain.text', 'User Actions Log');
     cy.contains(`User ${Cypress.expose('username')} logged in to admin`);
     cy.task('queryDB', 'TRUNCATE #__action_logs');
   });

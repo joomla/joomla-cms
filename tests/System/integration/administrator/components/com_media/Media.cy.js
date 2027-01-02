@@ -4,16 +4,10 @@ describe('Test in backend that the media manager', () => {
     cy.intercept('*format=json*task=api.files*').as('getMedia');
   });
 
-  it('has a title', () => {
-    cy.visit('/administrator/index.php?option=com_media');
-    cy.wait('@getMedia');
-
-    cy.get('h1.page-title').should('contain.text', 'Media');
-  });
-
   it('can display the local media data when no path is defined', () => {
     cy.visit('/administrator/index.php?option=com_media');
     cy.wait('@getMedia');
+    cy.get('h1.page-title').should('contain.text', 'Media');
 
     cy.get('.media-container').should('contain.text', 'Local');
     cy.get('.media-browser .media-browser-item-directory').should('exist');

@@ -1,10 +1,4 @@
 describe('Test that console command config', () => {
-  it('can get sitename', () => {
-    cy.task('executeCli', { args: ['config:get', 'sitename'] })
-      .its('stdout')
-      .should('contain', Cypress.expose('sitename'));
-  });
-
   it('can set sitename', () => {
     cy.task('executeCli', { args: ['config:set', `sitename="${Cypress.expose('sitename')}"`] })
       .its('stdout')

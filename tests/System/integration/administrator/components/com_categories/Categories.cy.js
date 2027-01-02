@@ -4,11 +4,8 @@ describe('Test in backend that the categories list', () => {
     cy.visit('/administrator/index.php?option=com_categories&view=categories&extension=com_content&filter=');
   });
 
-  it('has a title', () => {
-    cy.contains('h1', 'Categories').should('exist');
-  });
-
   it('can display a list of categories', () => {
+    cy.contains('h1', 'Categories').should('exist');
     cy.db_createCategory({ title: 'Test category' }).then(() => {
       cy.reload();
 

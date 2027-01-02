@@ -4,11 +4,8 @@ describe('Test in backend that the plugins list', () => {
     cy.visit('/administrator/index.php?option=com_plugins&view=plugins');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Plugins');
-  });
-
   it('can display a list of plugins', () => {
+    cy.get('h1.page-title').should('contain.text', 'Plugins');
     cy.contains('Action Log - Joomla');
   });
 

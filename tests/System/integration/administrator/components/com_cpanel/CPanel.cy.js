@@ -4,11 +4,8 @@ describe('Test in backend that the cpanel system dashboard', () => {
     cy.visit('/administrator/index.php?option=com_cpanel&view=cpanel&dashboard=system');
   });
 
-  it('has a title', () => {
-    cy.contains('h1', 'System Dashboard').should('exist');
-  });
-
   it('can display the modules', () => {
+    cy.contains('h1', 'System Dashboard').should('exist');
     cy.contains('h2', 'Setup').should('exist');
     cy.contains('h2', 'Install').should('exist');
     cy.contains('h2', 'Templates').should('exist');

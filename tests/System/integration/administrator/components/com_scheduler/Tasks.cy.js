@@ -5,11 +5,8 @@ describe('Test in backend that the tasks list', () => {
   });
   afterEach(() => cy.task('queryDB', "DELETE FROM #__scheduler_tasks WHERE title = 'Test task'"));
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', ' Scheduled Tasks');
-  });
-
   it('can display a list of tasks', () => {
+    cy.get('h1.page-title').should('contain.text', ' Scheduled Tasks');
     cy.contains('Update Notification');
   });
 

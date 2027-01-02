@@ -4,11 +4,8 @@ describe('Test in backend that the mails', () => {
     cy.visit('/administrator/index.php?option=com_mails&view=templates');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Mail Templates');
-  });
-
   it('can display a list of mail templates', () => {
+    cy.get('h1.page-title').should('contain.text', 'Mail Templates');
     cy.get('tr.row0').should('contain.text', 'User Actions Log');
   });
 

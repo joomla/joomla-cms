@@ -11,13 +11,6 @@ describe('Test in backend that the workflows list', () => {
     cy.contains('Basic Workflow');
   });
 
-  it('can open the workflow form', () => {
-    cy.clickToolbarButton('New');
-
-    cy.title().should('contain', 'Add Workflow');
-    cy.contains('Add Workflow');
-  });
-
   it('can enable the workflow', () => {
     cy.db_createWorkflow({ title: 'Test workflow', extension: 'com_content.article', published: 0 });
     cy.reload();

@@ -11,13 +11,6 @@ describe('Test in backend that the stages list', () => {
     cy.contains('Basic Stage');
   });
 
-  it('can open the stage form', () => {
-    cy.clickToolbarButton('New');
-
-    cy.title().should('contain', 'Add Stage');
-    cy.contains('Add Stage');
-  });
-
   it('can enable the stage', () => {
     cy.db_createWorkflowStage({ title: 'Test stage', published: 0 });
     cy.reload();

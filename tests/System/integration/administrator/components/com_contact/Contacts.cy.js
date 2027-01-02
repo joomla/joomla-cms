@@ -4,11 +4,8 @@ describe('Test in backend that the contacts list', () => {
     cy.visit('/administrator/index.php?option=com_contact&view=contacts&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Contacts');
-  });
-
   it('can display a list of contacts', () => {
+    cy.get('h1.page-title').should('contain.text', 'Contacts');
     cy.db_createContact({ name: 'Test contact' }).then(() => {
       cy.reload();
 

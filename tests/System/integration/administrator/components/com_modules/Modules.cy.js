@@ -4,11 +4,8 @@ describe('Test in backend that the module list', () => {
     cy.visit('/administrator/index.php?option=com_modules&view=modules&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Modules');
-  });
-
   it('can display a list of modules', () => {
+    cy.get('h1.page-title').should('contain.text', 'Modules');
     cy.db_createModule({ title: 'Test module', module: 'mod_custom' }).then(() => {
       cy.reload();
 
