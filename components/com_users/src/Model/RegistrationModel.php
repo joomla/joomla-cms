@@ -530,27 +530,31 @@ class RegistrationModel extends FormModel implements UserFactoryAwareInterface, 
             $mailtemplate .= '_w_pw';
         }
 
-        // Try to send the registration email.
-        try {
-            $mailer = new MailTemplate(
-                $mailtemplate,
-                $app->getLanguage()->getTag(),
-                $this->getMailerFactory()->createMailer(),
-                $this->getLanguageFactory(),
-                $this->getDatabase()
-            );
-            $mailer->addTemplateData($data);
-            $mailer->addRecipient($data['email']);
-            $mailer->addUnsafeTags(['username', 'password_clear', 'name']);
+        // Try to send the registration email. Without account activation the site can be set to send none.
+        $return = true;
 
-            $return = $mailer->send();
-        } catch (\Exception $exception) {
-            $return = false;
-
+        if ($useractivation != 0 || $params->get('mail_to_user', 1)) {
             try {
-                Log::add(Text::_($exception->getMessage()), Log::WARNING, 'joomla_registration');
-            } catch (\RuntimeException $exception) {
-                // We set the error message below but we don't need to notify the user that we can't add logs
+                $mailer = new MailTemplate(
+                    $mailtemplate,
+                    $app->getLanguage()->getTag(),
+                    $this->getMailerFactory()->createMailer(),
+                    $this->getLanguageFactory(),
+                    $this->getDatabase()
+                );
+                $mailer->addTemplateData($data);
+                $mailer->addRecipient($data['email']);
+                $mailer->addUnsafeTags(['username', 'password_clear', 'name']);
+
+                $return = $mailer->send();
+            } catch (\Exception $exception) {
+                $return = false;
+
+                try {
+                    Log::add(Text::_($exception->getMessage()), Log::WARNING, 'joomla_registration');
+                } catch (\RuntimeException $exception) {
+                    // We set the error message below but we don't need to notify the user that we can't add logs
+                }
             }
         }
 

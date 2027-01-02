@@ -56,6 +56,19 @@
 		</field>
 
 		<field
+			name="mail_to_user"
+			type="radio"
+			label="COM_USERS_CONFIG_FIELD_MAILTOUSER_LABEL"
+			description="COM_USERS_CONFIG_FIELD_MAILTOUSER_DESC"
+			layout="joomla.form.field.radio.switcher"
+			default="1"
+			showon="useractivation:0"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+
+		<field
 			name="mail_to_admin"
 			type="radio"
 			label="COM_USERS_CONFIG_FIELD_MAILTOADMIN_LABEL"
