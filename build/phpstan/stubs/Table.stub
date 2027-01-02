@@ -1,0 +1,21 @@
+<?php
+
+namespace Joomla\CMS\Table;
+
+abstract class Table
+{
+    /**
+     * @var literal-string
+     */
+    protected $_tbl;
+
+    /**
+     * @var literal-string
+     */
+    protected $_tbl_key;
+
+    /**
+     * @var array<literal-string>
+     */
+    protected $_tbl_keys;
+}

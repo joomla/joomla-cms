@@ -24,6 +24,12 @@ parameters:
 			path: administrator/components/com_actionlogs/src/Model/ActionlogModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$fullorderCol\)$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_actionlogs/src/Model/ActionlogsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -60,6 +66,18 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_admin/postinstall/languageaccess340.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$extension\[3\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_admin/script.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$result\-\>Engine$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_admin/script.php
 
 		-
 			message: '''
@@ -149,6 +167,24 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 3
 			path: administrator/components/com_associations/src/Helper/AssociationsHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listOrdering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_associations/src/Model/AssociationsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_associations/src/Model/AssociationsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$join\[''type''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_associations/src/Model/AssociationsModel.php
 
 		-
 			message: '''
@@ -270,6 +306,18 @@ parameters:
 			path: administrator/components/com_banners/src/Model/BannerModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$ordering$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_banners/src/Model/BannersModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_banners/src/Model/ClientsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -279,6 +327,12 @@ parameters:
 			identifier: method.deprecated
 			count: 4
 			path: administrator/components/com_banners/src/Model/ClientsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_banners/src/Model/TracksModel.php
 
 		-
 			message: '''
@@ -485,6 +539,24 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_categories/src/Helper/CategoriesHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listOrdering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_categories/src/Model/CategoriesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$listDirn$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: administrator/components/com_categories/src/Model/CategoriesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$subCatItemsWhere$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_categories/src/Model/CategoriesModel.php
 
 		-
 			message: '''
@@ -899,6 +971,18 @@ parameters:
 			path: administrator/components/com_contact/src/Model/ContactModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderCol \. '' '' \. \$orderDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_contact/src/Model/ContactsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$subCatItemsWhere$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_contact/src/Model/ContactsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDbo\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -1123,6 +1207,12 @@ parameters:
 			path: administrator/components/com_content/src/Model/ArticleModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$ordering$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_content/src/Model/ArticlesModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -1229,6 +1319,12 @@ parameters:
 			identifier: method.deprecated
 			count: 3
 			path: administrator/components/com_contenthistory/src/Model/CompareModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$orderDirn$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_contenthistory/src/Model/HistoryModel.php
 
 		-
 			message: '''
@@ -1428,6 +1524,18 @@ parameters:
 			path: administrator/components/com_fields/src/Model/FieldModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listOrdering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_fields/src/Model/FieldsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_fields/src/Model/FieldsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -1449,6 +1557,18 @@ parameters:
 			identifier: method.deprecated
 			count: 2
 			path: administrator/components/com_fields/src/Model/GroupModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listOrdering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_fields/src/Model/GroupsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$listDirn$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_fields/src/Model/GroupsModel.php
 
 		-
 			message: '''
@@ -1692,6 +1812,30 @@ parameters:
 			path: administrator/components/com_finder/src/Helper/LanguageHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groups$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/Adapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$ids$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/Adapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>state_field$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/Adapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>table$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/Adapter.php
+
+		-
 			message: '''
 				#^Call to deprecated method getUser\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -1712,6 +1856,30 @@ parameters:
 			identifier: method.deprecatedInterface
 			count: 1
 			path: administrator/components/com_finder/src/Indexer/Adapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groups$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/DebugAdapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$ids$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/DebugAdapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>state_field$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/DebugAdapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>table$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/DebugAdapter.php
 
 		-
 			message: '''
@@ -1736,6 +1904,12 @@ parameters:
 			path: administrator/components/com_finder/src/Indexer/Helper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \\sprintf\(\$query, \$multiplier, \$context, \$context\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Indexer/Indexer.php
+
+		-
 			message: '''
 				#^Call to method triggerEvent\(\) of deprecated interface Joomla\\CMS\\Application\\EventAwareInterface\:
 				4\.3 will be removed in 7\.0
@@ -1744,6 +1918,18 @@ parameters:
 			identifier: method.deprecatedInterface
 			count: 2
 			path: administrator/components/com_finder/src/Indexer/Indexer.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$filters$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_finder/src/Indexer/Query.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groups$#'
+			identifier: joomla.sqlQuery
+			count: 4
+			path: administrator/components/com_finder/src/Indexer/Query.php
 
 		-
 			message: '''
@@ -1756,6 +1942,12 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 2
 			path: administrator/components/com_finder/src/Indexer/Query.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groups$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: administrator/components/com_finder/src/Indexer/Taxonomy.php
 
 		-
 			message: '''
@@ -1825,6 +2017,18 @@ parameters:
 			path: administrator/components/com_finder/src/Model/FilterModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.title''\) \. '' '' \. \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Model/FiltersModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$ordering$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Model/IndexModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -1868,6 +2072,18 @@ parameters:
 			path: administrator/components/com_finder/src/Model/IndexModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Model/MapsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''branch_title, a\.lft''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Model/MapsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -1901,6 +2117,18 @@ parameters:
 			path: administrator/components/com_finder/src/Model/MapsModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Model/SearchesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.hits''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_finder/src/Model/SearchesModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -1922,6 +2150,18 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: administrator/components/com_finder/src/Model/StatisticsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$filter\-\>data$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_finder/src/Service/HTML/Filter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groups$#'
+			identifier: joomla.sqlQuery
+			count: 4
+			path: administrator/components/com_finder/src/Service/HTML/Filter.php
 
 		-
 			message: '''
@@ -2124,6 +2364,24 @@ parameters:
 			path: administrator/components/com_guidedtours/src/Helper/GuidedtoursHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderCol\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_guidedtours/src/Model/StepsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_guidedtours/src/Model/StepsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$tourId$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_guidedtours/src/Model/TourModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -2165,6 +2423,12 @@ parameters:
 			identifier: method.deprecated
 			count: 5
 			path: administrator/components/com_guidedtours/src/Model/TourModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderCol\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_guidedtours/src/Model/ToursModel.php
 
 		-
 			message: '''
@@ -2326,6 +2590,12 @@ parameters:
 			path: administrator/components/com_installer/src/Model/InstallModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_installer/src/Model/InstallerModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -2389,6 +2659,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_installer/src/Model/ManageModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_installer/src/Model/UpdateModel.php
 
 		-
 			message: '''
@@ -2576,6 +2852,12 @@ parameters:
 			identifier: staticProperty.deprecated
 			count: 2
 			path: administrator/components/com_joomlaupdate/src/Model/NotificationModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$folderFilter$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_joomlaupdate/src/Model/UpdateModel.php
 
 		-
 			message: '''
@@ -2829,6 +3111,12 @@ parameters:
 			identifier: method.deprecated
 			count: 7
 			path: administrator/components/com_languages/src/Model/LanguageModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_languages/src/Model/LanguagesModel.php
 
 		-
 			message: '''
@@ -3151,6 +3439,18 @@ parameters:
 			path: administrator/components/com_mails/src/Model/TemplateModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listOrdering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_mails/src/Model/TemplatesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_mails/src/Model/TemplatesModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				7\.0$#
@@ -3368,6 +3668,48 @@ parameters:
 			path: administrator/components/com_menus/src/Helper/AssociationsHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$from$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$group$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$iJoin$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$lJoin$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$order$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$select$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$where$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Helper/MenusHelper.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDbo\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -3445,6 +3787,18 @@ parameters:
 			path: administrator/components/com_menus/src/Model/ItemModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Model/ItemsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.lft''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Model/ItemsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -3499,6 +3853,18 @@ parameters:
 			identifier: method.deprecated
 			count: 5
 			path: administrator/components/com_menus/src/Model/MenuModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Model/MenusModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.id''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_menus/src/Model/MenusModel.php
 
 		-
 			message: '''
@@ -3681,6 +4047,18 @@ parameters:
 			path: administrator/components/com_messages/src/Model/MessageModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''DESC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_messages/src/Model/MessagesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.date_time''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_messages/src/Model/MessagesModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDocument\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -3790,6 +4168,30 @@ parameters:
 			path: administrator/components/com_modules/src/Helper/ModulesHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$i$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_modules/src/Model/ModuleModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$oldAssetId$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_modules/src/Model/ModuleModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$table\-\>asset_id$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_modules/src/Model/ModuleModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$tuples$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_modules/src/Model/ModuleModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\Table\\Table\:
 				3\.1\.4 will be removed in 7\.0
@@ -3846,6 +4248,12 @@ parameters:
 			path: administrator/components/com_modules/src/Model/ModuleModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listDirn\)$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: administrator/components/com_modules/src/Model/ModulesModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -3879,6 +4287,18 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_modules/src/Model/PositionsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_modules/src/Model/SelectModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_modules/src/Model/SelectModel.php
 
 		-
 			message: '''
@@ -4010,6 +4430,12 @@ parameters:
 			path: administrator/components/com_newsfeeds/src/Model/NewsfeedModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$ordering$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_newsfeeds/src/Model/NewsfeedsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDbo\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -4119,6 +4545,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_plugins/src/Model/PluginModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_plugins/src/Model/PluginsModel.php
 
 		-
 			message: '''
@@ -4279,6 +4711,18 @@ parameters:
 			path: administrator/components/com_privacy/src/Model/CapabilitiesModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$direction\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_privacy/src/Model/ConsentsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$ordering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_privacy/src/Model/ConsentsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -4413,6 +4857,24 @@ parameters:
 			path: administrator/components/com_privacy/src/Model/RequestModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$direction\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_privacy/src/Model/RequestsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$ordering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_privacy/src/Model/RequestsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$period$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_privacy/src/Model/RequestsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setUseExceptions\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				7\.0$#
@@ -4494,6 +4956,18 @@ parameters:
 			path: administrator/components/com_redirect/src/Model/LinkModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_redirect/src/Model/LinksModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.old_url''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_redirect/src/Model/LinksModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDocument\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -4548,6 +5022,24 @@ parameters:
 			path: administrator/components/com_scheduler/src/Controller/TasksController.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''DESC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_scheduler/src/Model/LogsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.lastdate''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_scheduler/src/Model/LogsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$lockQuery$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_scheduler/src/Model/TaskModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\Table\\Table\:
 				3\.1\.4 will be removed in 7\.0
@@ -4578,6 +5070,36 @@ parameters:
 			identifier: method.deprecatedInterface
 			count: 2
 			path: administrator/components/com_scheduler/src/Model/TaskModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_scheduler/src/Model/TasksModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$innerGlue$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_scheduler/src/Model/TasksModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$orderClauses$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_scheduler/src/Model/TasksModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$orderDir$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: administrator/components/com_scheduler/src/Model/TasksModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$outerGlue$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_scheduler/src/Model/TasksModel.php
 
 		-
 			message: '''
@@ -4676,6 +5198,18 @@ parameters:
 			identifier: method.deprecated
 			count: 30
 			path: administrator/components/com_tags/src/Model/TagModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$listOrdering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_tags/src/Model/TagsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$listDirn$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: administrator/components/com_tags/src/Model/TagsModel.php
 
 		-
 			message: '''
@@ -4809,6 +5343,30 @@ parameters:
 			path: administrator/components/com_templates/src/Model/StyleModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_templates/src/Model/StylesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.template''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_templates/src/Model/StylesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$menuItemId$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_templates/src/Model/StylesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$values$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_templates/src/Model/TemplateModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -4830,6 +5388,18 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_templates/src/Model/TemplateModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_templates/src/Model/TemplatesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.element''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_templates/src/Model/TemplatesModel.php
 
 		-
 			message: '''
@@ -5154,6 +5724,18 @@ parameters:
 			path: administrator/components/com_users/src/Model/CaptiveModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/DebuggroupModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.lft''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/DebuggroupModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -5163,6 +5745,18 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_users/src/Model/DebuggroupModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/DebuguserModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.lft''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/DebuguserModel.php
 
 		-
 			message: '''
@@ -5220,6 +5814,18 @@ parameters:
 			path: administrator/components/com_users/src/Model/GroupModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/GroupsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.lft''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/GroupsModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
 				3\.1\.4 will be removed in 7\.0
@@ -5252,6 +5858,18 @@ parameters:
 			identifier: method.deprecated
 			count: 3
 			path: administrator/components/com_users/src/Model/LevelModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/LevelsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/LevelsModel.php
 
 		-
 			message: '''
@@ -5307,6 +5925,30 @@ parameters:
 			identifier: method.deprecatedInterface
 			count: 1
 			path: administrator/components/com_users/src/Model/MethodModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''DESC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/NotesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.review_time''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/NotesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groupId$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/UserModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$id$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/UserModel.php
 
 		-
 			message: '''
@@ -5373,6 +6015,12 @@ parameters:
 			identifier: method.deprecated
 			count: 28
 			path: administrator/components/com_users/src/Model/UserModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_users/src/Model/UsersModel.php
 
 		-
 			message: '''
@@ -5640,6 +6288,18 @@ parameters:
 			path: administrator/components/com_workflow/src/Model/StageModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_workflow/src/Model/StagesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''s\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_workflow/src/Model/StagesModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getProperties\(\) of class Joomla\\CMS\\Table\\Table\:
 				4\.3\.0 will be removed in 7\.0
@@ -5658,6 +6318,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_workflow/src/Model/TransitionModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderCol\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_workflow/src/Model/TransitionsModel.php
 
 		-
 			message: '''
@@ -5679,6 +6345,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/components/com_workflow/src/Model/WorkflowModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$orderCol\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/components/com_workflow/src/Model/WorkflowsModel.php
 
 		-
 			message: '''
@@ -5831,6 +6503,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: administrator/modules/mod_popular/src/Helper/PopularHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$period$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: administrator/modules/mod_privacy_status/src/Helper/PrivacyStatusHelper.php
 
 		-
 			message: '''
@@ -6213,6 +6891,12 @@ parameters:
 			path: components/com_ajax/ajax.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$temp$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_banners/src/Model/BannersModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -6338,6 +7022,72 @@ parameters:
 			path: components/com_contact/src/Model/CategoriesModel.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$alias$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(''a\.featured''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(''a\.ordering''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(''a\.sortname1''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(''a\.sortname2''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(''a\.sortname3''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 4
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$id$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>getSlugColumn\(\$query, ''a\.id'', ''a\.alias''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>getSlugColumn\(\$query, ''c\.id'', ''c\.alias''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getInstance\(\) of class Joomla\\CMS\\Categories\\Categories\:
 				4\.0 will be removed in 7\.0
@@ -6347,6 +7097,30 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: components/com_contact/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$alias$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: components/com_contact/src/Model/ContactModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$id$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: components/com_contact/src/Model/ContactModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>getSlugColumn\(\$query, ''a\.id'', ''a\.alias''\)$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: components/com_contact/src/Model/ContactModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>getSlugColumn\(\$query, ''c\.id'', ''c\.alias''\)$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: components/com_contact/src/Model/ContactModel.php
 
 		-
 			message: '''
@@ -6381,6 +7155,18 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: components/com_contact/src/Model/ContactModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/FeaturedModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_contact/src/Model/FeaturedModel.php
 
 		-
 			message: '''
@@ -6627,6 +7413,36 @@ parameters:
 			path: components/com_content/src/Helper/QueryHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$id$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/ArchiveModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$queryDate$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: components/com_content/src/Model/ArchiveModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>getSlugColumn\(\$query, ''a\.id'', ''a\.alias''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/ArchiveModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>getSlugColumn\(\$query, ''c\.id'', ''c\.alias''\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/ArchiveModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$yearSort$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/ArchiveModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -6648,6 +7464,18 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: components/com_content/src/Model/ArticleModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/ArticlesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/ArticlesModel.php
 
 		-
 			message: '''
@@ -6681,6 +7509,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: components/com_content/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \\Joomla\\Utilities\\ArrayHelper\:\:toInteger\(\$featuredCategories\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_content/src/Model/FeaturedModel.php
 
 		-
 			message: '''
@@ -6906,6 +7740,54 @@ parameters:
 			path: components/com_finder/src/Helper/FinderHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$direction\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$ordering\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$idf$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$included$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$terms$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>excludedTerms$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: array_keys\(\$group\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: array_unique\(\$taxonomies\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SearchModel.php
+
+		-
 			message: '''
 				#^Call to deprecated method getLanguage\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -6926,6 +7808,24 @@ parameters:
 			identifier: method.deprecatedInterface
 			count: 1
 			path: components/com_finder/src/Model/SearchModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>quote\(\$db\-\>escape\(\\Joomla\\String\\StringHelper\:\:strtolower\(\$this\-\>getState\(''input''\)\), true\) \. ''%%'', false\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SuggestionsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$groups$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SuggestionsModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$termIds$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_finder/src/Model/SuggestionsModel.php
 
 		-
 			message: '''
@@ -7008,6 +7908,18 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: components/com_newsfeeds/src/Model/CategoriesModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.direction'', ''ASC''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_newsfeeds/src/Model/CategoryModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$db\-\>escape\(\$this\-\>getState\(''list\.ordering'', ''a\.ordering''\)\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_newsfeeds/src/Model/CategoryModel.php
 
 		-
 			message: '''
@@ -7242,6 +8154,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: components/com_tags/src/Model/TagModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$orderDirection$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: components/com_tags/src/Model/TagsModel.php
 
 		-
 			message: '''
@@ -7680,6 +8598,24 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: installation/src/Model/ChecksModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$eid$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: installation/src/Model/ConfigurationModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$result$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: installation/src/Model/ConfigurationModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: installation/src/Model/DatabaseModel.php
 
 		-
 			message: '''
@@ -8490,6 +9426,12 @@ parameters:
 			path: libraries/src/Component/Router/Rules/MenuRules.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>table$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Component/Router/Rules/PreprocessRules.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\User\\User\:
 				3\.1\.4 will be removed in 7\.0
@@ -8566,6 +9508,12 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: libraries/src/Console/ExtensionRemoveCommand.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$filter\-\>data$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Console/FinderIndexCommand.php
 
 		-
 			message: '''
@@ -10511,6 +11459,60 @@ parameters:
 			path: libraries/src/Form/Field/SpacerField.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions\[''from''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions\[''group''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions\[''join''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions\[''order''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions\[''select''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$conditions\[''where''\]$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$escape$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$value$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: libraries/src/Form/Field/SqlField.php
+
+		-
 			message: '''
 				#^Call to deprecated method getInstance\(\) of class Joomla\\CMS\\Form\\Form\:
 				4\.3 will be removed in 7\.0
@@ -10962,6 +11964,18 @@ parameters:
 			path: libraries/src/HTML/Helpers/Links.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$order$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/HTML/Helpers/ListHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/HTML/Helpers/ListHelper.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDbo\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -11233,6 +12247,18 @@ parameters:
 			path: libraries/src/Helper/RouteHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$orderDir$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Helper/TagsHelper.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \\Joomla\\Utilities\\ArrayHelper\:\:toInteger\(\$groups\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Helper/TagsHelper.php
+
+		-
 			message: '''
 				#^Call to deprecated method getDbo\(\) of class Joomla\\CMS\\Factory\:
 				4\.3 will be removed in 7\.0
@@ -11409,6 +12435,12 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: libraries/src/Installer/Adapter/TemplateAdapter.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: libraries/src/Installer/Installer.php
 
 		-
 			message: '''
@@ -11592,6 +12624,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: libraries/src/Installer/InstallerScript.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$clause$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Language/Associations.php
 
 		-
 			message: '''
@@ -11879,6 +12917,12 @@ parameters:
 			identifier: new.deprecatedClass
 			count: 1
 			path: libraries/src/MVC/Model/AdminModel.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: libraries/src/MVC/Model/BaseDatabaseModel.php
 
 		-
 			message: '''
@@ -12471,6 +13515,18 @@ parameters:
 			path: libraries/src/Router/SiteRouter.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Schema/ChangeItem.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$this\-\>checkQuery$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Schema/ChangeItem.php
+
+		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
 			identifier: new.static
 			count: 1
@@ -12569,6 +13625,12 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: libraries/src/Session/Session.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \\sprintf\(\$this\-\>_cache\[''rebuild\.sql''\], \(int\) \$parentId\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Asset.php
 
 		-
 			message: '''
@@ -12685,6 +13747,12 @@ parameters:
 			path: libraries/src/Table/CoreContent.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$col$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Extension.php
+
+		-
 			message: '''
 				#^Call to deprecated method setError\(\) of class Joomla\\CMS\\Table\\Table\:
 				3\.1\.4 will be removed in 7\.0
@@ -12769,6 +13837,60 @@ parameters:
 			path: libraries/src/Table/Module.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$children$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$newState$#'
+			identifier: joomla.sqlQuery
+			count: 3
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$pks$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$repositionData\-\>left_where$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$repositionData\-\>right_where$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$subquery$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$where$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \\sprintf\(\$this\-\>_cache\[''rebuild\.sql''\], \(int\) \$parentId\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Nested.php
+
+		-
 			message: '''
 				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\Table\\Table\:
 				3\.1\.4 will be removed in 7\.0
@@ -12789,6 +13911,12 @@ parameters:
 			identifier: method.deprecated
 			count: 11
 			path: libraries/src/Table/Nested.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$where$#'
+			identifier: joomla.sqlQuery
+			count: 4
+			path: libraries/src/Table/Table.php
 
 		-
 			message: '''
@@ -12896,6 +14024,12 @@ parameters:
 			identifier: traitUse.deprecatedTrait
 			count: 1
 			path: libraries/src/Table/Table.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$where$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: libraries/src/Table/Update.php
 
 		-
 			message: '''
@@ -13463,6 +14597,12 @@ parameters:
 			path: modules/mod_stats/src/Helper/StatsHelper.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: strtoupper\(\$timeframe\)$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: modules/mod_tags_popular/src/Helper/TagsPopularHelper.php
+
+		-
 			message: '''
 				#^Call to deprecated method get\(\) of class Joomla\\CMS\\Installer\\Installer\:
 				4\.3\.0 will be removed in 7\.0
@@ -13839,6 +14979,12 @@ parameters:
 			path: plugins/sampledata/blog/src/Extension/Blog.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$newId$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: plugins/sampledata/multilang/src/Extension/MultiLanguage.php
+
+		-
 			message: '''
 				#^Call to deprecated method get\(\) of class Joomla\\CMS\\Table\\Table\:
 				4\.3\.0 will be removed in 7\.0
@@ -13936,6 +15082,12 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 2
 			path: plugins/system/debug/src/DataCollector/LanguageStringsCollector.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$query$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: plugins/system/debug/src/Extension/Debug.php
 
 		-
 			message: '''
@@ -14093,6 +15245,12 @@ parameters:
 			path: plugins/task/privacyconsent/src/Extension/PrivacyConsent.php
 
 		-
+			message: '#^The SQL query contains a value which is not quoted\: \$period$#'
+			identifier: joomla.sqlQuery
+			count: 2
+			path: plugins/task/privacyconsent/src/Extension/PrivacyConsent.php
+
+		-
 			message: '#^Access to an undefined property Joomla\\Plugin\\Task\\Requests\\Extension\\Requests\:\:\$app\.$#'
 			identifier: property.notFound
 			count: 2
@@ -14174,6 +15332,12 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: plugins/user/terms/src/Field/TermsField.php
+
+		-
+			message: '#^The SQL query contains a value which is not quoted\: \$userId$#'
+			identifier: joomla.sqlQuery
+			count: 1
+			path: plugins/user/token/src/Extension/Token.php
 
 		-
 			message: '#^Access to an undefined property Joomla\\Plugin\\Workflow\\Featuring\\Extension\\Featuring\:\:\$app\.$#'
