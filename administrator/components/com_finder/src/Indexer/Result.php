@@ -51,6 +51,15 @@ class Result implements \Serializable
     ];
 
     /**
+     * Associative array with keys of properties and the format in which to
+     * parse them to add to the index
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $formats = [];
+
+    /**
      * The indexer will use this data to create taxonomy mapping entries for
      * the item so that it can be filtered by type, label, category,
      * or whatever.
@@ -315,22 +324,44 @@ class Result implements \Serializable
     }
 
     /**
+     * Method to get the formats for all properties.
+     *
+     * @return  array  An array of properties with their formats.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getPropertyFormats()
+    {
+        return $this->formats;
+    }
+
+    /**
      * Method to add a processing instruction for an item property.
      *
-     * @param   string  $group     The group to associate the property with.
-     * @param   string  $property  The property to process.
+     * @param   string       $group     The group to associate the property with.
+     * @param   string       $property  The property to process.
+     * @param   string|null  $format    The format of the property, which selects the parser to read it with
+     *                                  (e.g. html, txt or rtf). Null keeps the current format, which defaults to html.
      *
      * @return  void
      *
      * @since   2.5
      */
-    public function addInstruction($group, $property)
+    public function addInstruction($group, $property, $format = null)
     {
         // Check if the group exists. We can't add instructions for unknown groups.
-        // Check if the property exists in the group.
-        if (\array_key_exists($group, $this->instructions) && !\in_array($property, $this->instructions[$group], true)) {
-            // Add the property to the group.
+        if (!\array_key_exists($group, $this->instructions)) {
+            return;
+        }
+
+        // Add the property to the group if it isn't there yet.
+        if (!\in_array($property, $this->instructions[$group], true)) {
             $this->instructions[$group][] = $property;
+        }
+
+        // Set the format for the property. This also allows to change the format of the default properties.
+        if ($format !== null) {
+            $this->formats[$property] = $format;
         }
     }
 
@@ -355,6 +386,15 @@ class Result implements \Serializable
             if ($key !== false) {
                 unset($this->instructions[$group][$key]);
             }
+
+            // Only forget the format if the property isn't processed in any other group.
+            foreach ($this->instructions as $properties) {
+                if (\in_array($property, $properties, true)) {
+                    return;
+                }
+            }
+
+            unset($this->formats[$property]);
         }
     }
 
@@ -512,6 +552,7 @@ class Result implements \Serializable
         }
 
         // This order must match EXACTLY the order of the $properties in the self::__unserialize method
+        // New properties have to be appended at the end, so that objects serialised by older versions can still be read.
         return [
             $this->access,
             $this->defaultLanguage,
@@ -532,6 +573,7 @@ class Result implements \Serializable
             $this->title,
             $this->type_id,
             $this->url,
+            $this->formats,
         ];
     }
 
@@ -563,15 +605,25 @@ class Result implements \Serializable
             'title',
             'type_id',
             'url',
+            'formats',
         ];
 
         foreach ($properties as $k => $v) {
-            $this->$v = $serialized[$k];
+            // Objects serialised by older versions don't contain the newer properties, keep the defaults for those.
+            if (\array_key_exists($k, $serialized)) {
+                $this->$v = $serialized[$k];
+            }
         }
 
         foreach ($this->taxonomy as $nodes) {
             foreach ($nodes as $node) {
-                $curTaxonomy  = Taxonomy::getTaxonomy($node->id);
+                $curTaxonomy = Taxonomy::getTaxonomy($node->id);
+
+                // The node might have been deleted since the item was indexed.
+                if (!$curTaxonomy) {
+                    continue;
+                }
+
                 $node->state  = $curTaxonomy->state;
                 $node->access = $curTaxonomy->access;
             }
