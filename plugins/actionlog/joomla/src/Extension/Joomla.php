@@ -73,6 +73,14 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
     protected $loggableVerbs = [];
 
     /**
+     * Previous versions of extensions being updated.
+     *
+     * @var    array
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $oldExtensionVersions = [];
+
+    /**
      * Constructor.
      *
      * @param   array                $config      An optional associative array of configuration settings
@@ -108,6 +116,7 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'onApplicationAfterSave'    => 'onApplicationAfterSave',
             'onExtensionAfterInstall'   => 'onExtensionAfterInstall',
             'onExtensionAfterUninstall' => 'onExtensionAfterUninstall',
+            'onExtensionBeforeUpdate'   => 'onExtensionBeforeUpdate',
             'onExtensionAfterUpdate'    => 'onExtensionAfterUpdate',
             'onExtensionAfterSave'      => 'onExtensionAfterSave',
             'onExtensionAfterDelete'    => 'onExtensionAfterDelete',
@@ -395,7 +404,7 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
 
         // If the extension type has its own language key, use it, otherwise, use default language key
         if ($this->getApplication()->getLanguage()->hasKey(strtoupper('PLG_ACTIONLOG_JOOMLA_' . $extensionType . '_INSTALLED'))) {
-            $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_' . $extensionType . '_INSTALLED';
+            $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_' . strtoupper($extensionType) . '_INSTALLED';
         } else {
             $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_EXTENSION_INSTALLED';
         }
@@ -406,6 +415,9 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'id'             => $eid,
             'name'           => (string) $manifest->name,
             'extension_name' => (string) $manifest->name,
+            'itemlink'       => 'index.php?option=com_installer&view=manage&filter[search]=id:' . (int) $eid,
+            'version'        => isset($manifest->version) ? (string) $manifest->version
+                : $this->getApplication()->getLanguage()->_('JLIB_UNKNOWN'),
         ];
 
         $this->addLog([$message], $messageLanguageKey, $context);
@@ -448,7 +460,7 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
 
         // If the extension type has its own language key, use it, otherwise, use default language key
         if ($this->getApplication()->getLanguage()->hasKey(strtoupper('PLG_ACTIONLOG_JOOMLA_' . $extensionType . '_UNINSTALLED'))) {
-            $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_' . $extensionType . '_UNINSTALLED';
+            $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_' . strtoupper($extensionType) . '_UNINSTALLED';
         } else {
             $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_EXTENSION_UNINSTALLED';
         }
@@ -459,9 +471,75 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'id'             => $eid,
             'name'           => (string) $manifest->name,
             'extension_name' => (string) $manifest->name,
+            'itemlink'       => 'index.php?option=com_installer&view=manage&filter[search]=id:' . (int) $eid,
         ];
 
         $this->addLog([$message], $messageLanguageKey, $context);
+    }
+
+    /**
+     * Store the installed extension version before an update.
+     *
+     * @param   Extension\BeforeUpdateEvent $event  The event instance.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onExtensionBeforeUpdate(Extension\BeforeUpdateEvent $event): void
+    {
+        $manifest = $event->getManifest();
+
+        if ($manifest === null) {
+            return;
+        }
+
+        $extensionType = (string) $manifest->attributes()->type;
+        $name          = (string) $manifest->name;
+        $element       = isset($manifest->element) ? (string) $manifest->element : '';
+        $key           = $extensionType . ':' . $name;
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('manifest_cache'))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = :extensiontype')
+            ->bind(':extensiontype', $extensionType);
+
+        if ($name !== '') {
+            $query
+                ->where($db->quoteName('name') . ' = :name')
+                ->bind(':name', $name);
+        } elseif ($element !== '') {
+            $query
+                ->where($db->quoteName('element') . ' = :element')
+                ->bind(':element', $element);
+        } else {
+            return;
+        }
+
+        $db->setQuery($query);
+        $manifestCache = $db->loadResult();
+
+        if (!$manifestCache && $element !== '') {
+            $query = $db->createQuery()
+                ->select($db->quoteName('manifest_cache'))
+                ->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = :extensiontype')
+                ->where($db->quoteName('element') . ' = :element')
+                ->bind(':extensiontype', $extensionType)
+                ->bind(':element', $element);
+            $db->setQuery($query);
+            $manifestCache = $db->loadResult();
+        }
+
+        if ($manifestCache) {
+            $cache = json_decode($manifestCache);
+
+            if (isset($cache->version)) {
+                $this->oldExtensionVersions[$key] = (string) $cache->version;
+            }
+        }
     }
 
     /**
@@ -494,8 +572,8 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
         $extensionType = $manifest->attributes()->type;
 
         // If the extension type has its own language key, use it, otherwise, use default language key
-        if ($this->getApplication()->getLanguage()->hasKey('PLG_ACTIONLOG_JOOMLA_' . $extensionType . '_UPDATED')) {
-            $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_' . $extensionType . '_UPDATED';
+        if ($this->getApplication()->getLanguage()->hasKey('PLG_ACTIONLOG_JOOMLA_' . strtoupper($extensionType) . '_UPDATED')) {
+            $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_' . strtoupper($extensionType) . '_UPDATED';
         } else {
             $messageLanguageKey = 'PLG_ACTIONLOG_JOOMLA_EXTENSION_UPDATED';
         }
@@ -506,6 +584,11 @@ final class Joomla extends ActionLogPlugin implements SubscriberInterface
             'id'             => $eid,
             'name'           => (string) $manifest->name,
             'extension_name' => (string) $manifest->name,
+            'itemlink'       => 'index.php?option=com_installer&view=manage&filter[search]=id:' . (int) $eid,
+            'oldversion'     => $this->oldExtensionVersions[$extensionType . ':' . (string) $manifest->name]
+                ?? $this->getApplication()->getLanguage()->_('JLIB_UNKNOWN'),
+            'version' => isset($manifest->version) ? (string) $manifest->version
+                : $this->getApplication()->getLanguage()->_('JLIB_UNKNOWN'),
         ];
 
         $this->addLog([$message], $messageLanguageKey, $context);
