@@ -47,7 +47,7 @@ $success:                          $green;
 $danger:                           $red;
 $info:                             $light-blue;
 $warning:                          #ffb514;
-$featured:                         #c78800;
+$featured:                         #b57b00; // contrast ratio: 3.62 on #fff
 
 $theme-colors: (
   "primary":                       $darkblue,
@@ -326,6 +326,7 @@ $atum-colors: (
   icon-success:                     var(--success),
   icon-success-border:              var(--success),
   icon-checkedout-color:            var(--template-text-dark),
+  icon-inactive-color:              $gray-600, // contrast ratio: 5.18 on #fff
 
   // Buttons
   btn-primary-color:                var(--template-text-light),

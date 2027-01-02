@@ -10,6 +10,10 @@
   background-color: transparent;
   border: 0;
 
+  &:disabled {
+    --icon-inactive-color: #{$gray-400};
+  }
+
   [class^="#{$jicon-css-prefix}-"],
   [class*=" #{$jicon-css-prefix}-"],
   [class^="#{$fa-css-prefix}-"],
@@ -18,8 +22,8 @@
     block-size: 26px;
     font-size: 1rem;
     line-height: 22px;
-    color: $gray-400;
-    border: 2px solid var(--border);
+    color: var(--icon-inactive-color);
+    border: 2px solid var(--icon-inactive-color);
     border-radius: 50%;
   }
 
