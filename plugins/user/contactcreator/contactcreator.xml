@@ -37,6 +37,66 @@
 				/>
 
 				<field
+					name="exclude_user_group"
+					type="usergrouplist"
+					label="PLG_CONTACTCREATOR_FIELD_EXCLUDE_USER_GROUP_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_EXCLUDE_USER_GROUP_DESC"
+					layout="joomla.form.field.list-fancy-select"
+					checksuperusergroup="1"
+					multiple="true"
+				/>
+
+				<field
+					name="access"
+					type="accesslevel"
+					label="JFIELD_ACCESS_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_ACCESS_DESC"
+					filter="integer"
+					validate="options"
+					>
+					<option value="">JGLOBAL_USE_GLOBAL</option>
+				</field>
+
+				<field
+					name="createdby_newuser"
+					type="radio"
+					label="PLG_CONTACTCREATOR_FIELD_CREATEDBY_NEWUSER_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_CREATEDBY_NEWUSER_DESC"
+					layout="joomla.form.field.radio.switcher"
+					default="0"
+					filter="integer"
+					>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+
+				<field
+					name="skip_same_email"
+					type="radio"
+					label="PLG_CONTACTCREATOR_FIELD_SKIP_SAME_EMAIL_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_SKIP_SAME_EMAIL_DESC"
+					layout="joomla.form.field.radio.switcher"
+					default="0"
+					filter="integer"
+					>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+
+				<field
+					name="keep_name"
+					type="radio"
+					label="PLG_CONTACTCREATOR_FIELD_KEEP_NAME_LABEL"
+					description="PLG_CONTACTCREATOR_FIELD_KEEP_NAME_DESC"
+					layout="joomla.form.field.radio.switcher"
+					default="0"
+					filter="integer"
+					>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+
+				<field
 					name="autopublish"
 					type="radio"
 					layout="joomla.form.field.radio.switcher"

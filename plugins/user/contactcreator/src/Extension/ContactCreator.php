@@ -11,6 +11,7 @@
 namespace Joomla\Plugin\User\ContactCreator\Extension;
 
 use Joomla\CMS\Event\User\AfterSaveEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Component\Contact\Administrator\Table\ContactTable;
 use Joomla\Event\SubscriberInterface;
@@ -76,6 +77,13 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        // No contact for users in an excluded group
+        $excludeGroups = (array) $this->params->get('exclude_user_group', []);
+
+        if ($excludeGroups && array_intersect($user['groups'] ?? [], $excludeGroups)) {
+            return;
+        }
+
         // Load plugin language files
         $this->loadLanguage();
 
@@ -93,6 +101,15 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
              * Note: $user_id is cleaned above
              */
             if (!$contact->load(['user_id' => (int) $user_id])) {
+                if ($this->params->get('skip_same_email', 0) && $this->getContactTable()->load(['email_to' => $user['email'], 'user_id' => 0])) {
+                    // Only in the backend, on registration the message would reveal the contact
+                    if ($this->getApplication()->isClient('administrator')) {
+                        $this->getApplication()->enqueueMessage(Text::sprintf('PLG_CONTACTCREATOR_MSG_SAME_EMAIL', $user['name']), 'warning');
+                    }
+
+                    return;
+                }
+
                 $contact->published = $this->params->get('autopublish', 0);
             }
 
@@ -100,7 +117,7 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             $contact->user_id  = $user_id;
             $contact->email_to = $user['email'];
             $contact->catid    = $categoryId;
-            $contact->access   = (int) $this->getApplication()->get('access');
+            $contact->access   = (int) $this->params->get('access') ?: (int) $this->getApplication()->get('access');
             $contact->language = '*';
             $contact->generateAlias();
 
@@ -108,8 +125,16 @@ final class ContactCreator extends CMSPlugin implements SubscriberInterface
             if ($contact->id == 0) {
                 [$name, $alias] = $this->generateAliasAndName($contact->alias, $contact->name, $categoryId);
 
-                $contact->name  = $name;
+                // Only the alias must be unique, the name may stay as it is
+                if (!$this->params->get('keep_name', 0)) {
+                    $contact->name = $name;
+                }
+
                 $contact->alias = $alias;
+            }
+
+            if ($this->params->get('createdby_newuser', 0)) {
+                $contact->created_by = $user_id;
             }
 
             $autowebpage = $this->params->get('autowebpage', '');
