@@ -1100,14 +1100,7 @@
 			name="offline_image_alt"
 			type="text"
 			label="COM_CONFIG_FIELD_OFFLINE_IMAGE_ALT_LABEL"
-			showon="offline:1"
-		/>
-
-		<field
-			name="offline_image_alt_empty"
-			type="checkbox"
-			label="COM_CONFIG_FIELD_OFFLINE_IMAGE_ALT_EMPTY_LABEL"
-			description="COM_CONFIG_FIELD_OFFLINE_IMAGE_ALT_EMPTY_DESC"
+			description="COM_CONFIG_FIELD_OFFLINE_IMAGE_ALT_DESC"
 			showon="offline:1"
 		/>
 

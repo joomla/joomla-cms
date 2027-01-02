@@ -89,6 +89,10 @@ if ($this->params->get('logoFile')) {
     $logo = HTMLHelper::_('image', 'logo.svg', $sitename, ['class' => 'logo d-inline-block', 'loading' => 'eager', 'decoding' => 'async'], true, 0);
 }
 
+// Offline image and alt text
+$image   = $app->get('offline_image');
+$altText = !empty($app->get('offline_image_alt')) ? htmlspecialchars($app->get('offline_image_alt'), ENT_QUOTES, 'UTF-8') : '';
+
 // Defer font awesome
 $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
 ?>
@@ -109,12 +113,8 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                 <?php else : ?>
                     <h1><?php echo $sitename; ?></h1>
                 <?php endif; ?>
-                <?php if ($app->get('offline_image')) : ?>
-                    <?php
-                    $imageAlt = $app->get('offline_image_alt', '');
-                    $imageAlt = empty($imageAlt) && !$app->get('offline_image_alt_empty') ? false : $imageAlt;
-                    echo HTMLHelper::_('image', $app->get('offline_image'), $imageAlt, [], false, 0);
-                    ?>
+                <?php if (!empty($image)) : ?>
+                    <?php echo HTMLHelper::_('image', $image, $altText, [], false, 0); ?>
                 <?php endif; ?>
                 <?php if ($app->get('display_offline_message', 1) == 1 && trim($app->get('offline_message', '')) != '') : ?>
                     <p><?php echo $app->get('offline_message'); ?></p>
