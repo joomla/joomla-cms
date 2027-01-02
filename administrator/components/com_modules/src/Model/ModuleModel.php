@@ -29,6 +29,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Versioning\VersionableModelInterface;
 use Joomla\CMS\Versioning\VersionableModelTrait;
+use Joomla\Component\Modules\Administrator\Extension\ModulesComponent;
 use Joomla\Component\Modules\Administrator\Helper\ModulesHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Folder;
@@ -221,21 +222,22 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
                 // Now we need to handle the module assignments
                 $db    = $this->getDatabase();
                 $query = $db->createQuery()
-                    ->select($db->quoteName('menuid'))
+                    ->select($db->quoteName(['menuid', 'inherit']))
                     ->from($db->quoteName('#__modules_menu'))
                     ->where($db->quoteName('moduleid') . ' = :moduleid')
                     ->bind(':moduleid', $pk, ParameterType::INTEGER);
                 $db->setQuery($query);
-                $menus = $db->loadColumn();
+                $moduleAssignments = $db->loadObjectList();
 
                 // Insert the new records into the table
-                foreach ($menus as $i => $menu) {
+                foreach ($moduleAssignments as $i => $moduleAssignment) {
                     $query->clear()
                         ->insert($db->quoteName('#__modules_menu'))
-                        ->columns($db->quoteName(['moduleid', 'menuid']))
-                        ->values(implode(', ', [':newid' . $i, ':menu' . $i]))
+                        ->columns($db->quoteName(['moduleid', 'menuid', 'inherit']))
+                        ->values(implode(', ', [':newid' . $i, ':menu' . $i, ':inherit' . $i]))
                         ->bind(':newid' . $i, $newId, ParameterType::INTEGER)
-                        ->bind(':menu' . $i, $menu, ParameterType::INTEGER);
+                        ->bind(':menu' . $i, $moduleAssignment->menuid, ParameterType::INTEGER)
+                        ->bind(':inherit' . $i, $moduleAssignment->inherit, ParameterType::INTEGER);
                     $db->setQuery($query);
                     $db->execute();
                 }
@@ -451,16 +453,16 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
 
                 $pk    = (int) $pk;
                 $query = $db->createQuery()
-                    ->select($db->quoteName('menuid'))
+                    ->select($db->quoteName(['menuid','inherit']))
                     ->from($db->quoteName('#__modules_menu'))
                     ->where($db->quoteName('moduleid') . ' = :moduleid')
                     ->bind(':moduleid', $pk, ParameterType::INTEGER);
 
                 $db->setQuery($query);
-                $rows = $db->loadColumn();
+                $rows = $db->loadObjectList();
 
-                foreach ($rows as $menuid) {
-                    $tuples[] = (int) $table->id . ',' . (int) $menuid;
+                foreach ($rows as $row) {
+                    $tuples[] = (int) $table->id . ',' . (int) $row->menuid . ',' . (int) $row->inherit;
                 }
             } else {
                 throw new \Exception($table->getError());
@@ -471,7 +473,7 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
             // Module-Menu Mapping: Do it in one query
             $query = $db->createQuery()
                 ->insert($db->quoteName('#__modules_menu'))
-                ->columns($db->quoteName(['moduleid', 'menuid']))
+                ->columns($db->quoteName(['moduleid', 'menuid','inherit']))
                 ->values($tuples);
 
             $db->setQuery($query);
@@ -715,12 +717,12 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
 
             // Determine the page assignment mode.
             $query = $db->createQuery()
-                ->select($db->quoteName('menuid'))
+                ->select($db->quoteName(['menuid', 'inherit']))
                 ->from($db->quoteName('#__modules_menu'))
                 ->where($db->quoteName('moduleid') . ' = :moduleid')
                 ->bind(':moduleid', $pk, ParameterType::INTEGER);
             $db->setQuery($query);
-            $assigned = $db->loadColumn();
+            $assigned = $db->loadObjectList();
 
             if (empty($pk)) {
                 // If this is a new module, assign to all pages.
@@ -729,16 +731,25 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
                 // For an existing module it is assigned to none.
                 $assignment = '-';
             } else {
-                if ($assigned[0] > 0) {
+                if ($assigned[0]->menuid > 0) {
                     $assignment = 1;
-                } elseif ($assigned[0] < 0) {
+                } elseif ($assigned[0]->menuid < 0) {
                     $assignment = -1;
                 } else {
                     $assignment = 0;
                 }
             }
 
-            $this->_cache[$pk]->assigned   = $assigned;
+            // Key by absolute menuid so template lookups using the positive
+            // link value resolve correctly in exclude mode (where DB rows
+            // are stored with negative menuids).
+            $inherit = [];
+            foreach ($assigned as $row) {
+                $inherit[abs((int) $row->menuid)] = (int) $row->inherit;
+            }
+
+            $this->_cache[$pk]->assigned   = ArrayHelper::getColumn($assigned, 'menuid');
+            $this->_cache[$pk]->inherit    = $inherit;
             $this->_cache[$pk]->assignment = $assignment;
 
             // Get the module XML.
@@ -1003,8 +1014,39 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
         // Reload Table
         $table->load($id);
 
+        $db = $this->getDatabase();
+
+        // The stored rows of the module, signed menuid => inherit
+        $previous = [];
+
+        if (!$isNew) {
+            $query = $db->createQuery()
+                ->select($db->quoteName(['menuid', 'inherit']))
+                ->from($db->quoteName('#__modules_menu'))
+                ->where($db->quoteName('moduleid') . ' = :moduleid')
+                ->bind(':moduleid', $id, ParameterType::INTEGER);
+            $db->setQuery($query);
+
+            foreach ($db->loadObjectList() as $row) {
+                $previous[(int) $row->menuid] = (int) $row->inherit;
+            }
+        }
+
+        // Keep the inheritance of assigned menu items when the request doesn't carry it,
+        // e.g. a save through the API or with inheritance switched off.
+        $keepInherit = !$isNew && !\array_key_exists('inherit', $data);
+
+        if ($keepInherit && !empty($data['assigned'])) {
+            $assigned = array_flip(ArrayHelper::toInteger((array) $data['assigned']));
+
+            foreach ($previous as $menuId => $inherit) {
+                if (isset($assigned[abs($menuId)]) && \in_array($inherit, [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true)) {
+                    $data['inherit'][abs($menuId)] = $inherit;
+                }
+            }
+        }
+
         // Delete old module to menu item associations
-        $db    = $this->getDatabase();
         $query = $db->createQuery()
             ->delete($db->quoteName('#__modules_menu'))
             ->where($db->quoteName('moduleid') . ' = :moduleid')
@@ -1024,8 +1066,17 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
             // Variable is numeric, but could be a string.
             $assignment = (int) $assignment;
 
+            // An API client that sends back the inherit values it read keeps rows added by inheritance marked as such
+            $postedMarked    = array_flip(array_keys(array_filter((array) ($data['inherit'] ?? []), static fn ($value): bool => (int) $value === ModulesComponent::INHERIT_ADDED)));
+            $data['inherit'] = $this->cleanInheritData((array) ($data['inherit'] ?? []));
+
+            // Detect whether the user has set inheritance on any menu item.
+            // The UI locks the source checkbox when inheritance is on, so the
+            // checkbox does not submit and $data['assigned'] may not contain it.
+            $hasInheritSources = (bool) array_filter($data['inherit']);
+
             // Logic check: if no module excluded then convert to display on all.
-            if ($assignment == -1 && empty($data['assigned'])) {
+            if ($assignment == -1 && empty($data['assigned']) && !$hasInheritSources) {
                 $assignment = 0;
             }
 
@@ -1047,28 +1098,72 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
 
                     return false;
                 }
-            } elseif (!empty($data['assigned'])) {
-                // Get the sign of the number.
+            } else {
                 $sign = $assignment < 0 ? -1 : 1;
+                $rows = [];
 
-                $query->clear()
-                    ->insert($db->quoteName('#__modules_menu'))
-                    ->columns($db->quoteName(['moduleid', 'menuid']));
+                foreach ((array) ($data['assigned'] ?? []) as $pk) {
+                    $pk = (int) $pk;
 
-                foreach ($data['assigned'] as &$pk) {
-                    $query->values((int) $id . ',' . (int) $pk * $sign);
+                    if ($pk > 0) {
+                        $inherit = (int) ($data['inherit'][$pk] ?? ModulesComponent::INHERIT_NONE);
+
+                        // Without inherit data, a row added by inheritance stays marked as such
+                        if (
+                            $inherit === ModulesComponent::INHERIT_NONE && ($keepInherit || isset($postedMarked[$pk]))
+                            && ($previous[$pk * $sign] ?? null) === ModulesComponent::INHERIT_ADDED
+                        ) {
+                            $inherit = ModulesComponent::INHERIT_ADDED;
+                        }
+
+                        $rows[$pk * $sign] = $inherit;
+                    }
                 }
 
-                $db->setQuery($query);
+                // Add source rows for inheriting menu items whose checkbox
+                // didn't submit because the UI locked it. Sign follows the
+                // current assignment mode so include/exclude both work.
+                if ($hasInheritSources) {
+                    foreach ($data['inherit'] as $menuId => $inherit) {
+                        $menuId  = (int) $menuId;
+                        $inherit = (int) $inherit;
 
-                try {
-                    $db->execute();
-                } catch (\RuntimeException $e) {
-                    $this->setError($e->getMessage());
+                        if ($menuId > 0 && $inherit > 0) {
+                            $signedKey = $menuId * $sign;
 
-                    return false;
+                            if (!isset($rows[$signedKey])) {
+                                $rows[$signedKey] = $inherit;
+                            }
+                        }
+                    }
+                }
+
+                if ($rows) {
+                    $query->clear()
+                        ->insert($db->quoteName('#__modules_menu'))
+                        ->columns($db->quoteName(['moduleid', 'menuid', 'inherit']));
+
+                    foreach ($rows as $signedMenuId => $inherit) {
+                        $query->values((int) $table->id . ',' . (int) $signedMenuId . ',' . $inherit);
+                    }
+
+                    $db->setQuery($query);
+
+                    try {
+                        $db->execute();
+                    } catch (\RuntimeException $e) {
+                        $this->setError($e->getMessage());
+
+                        return false;
+                    }
                 }
             }
+        }
+
+        // Module inheritance only applies to site modules.
+        if ((int) $table->client_id === 0) {
+            // A row the admin set stays theirs when the module form doesn't post it because inheritance locks it
+            $this->addInheritedMenus((int) $table->id, array_keys(array_filter($previous, static fn (int $inherit): bool => $inherit === ModulesComponent::INHERIT_NONE)));
         }
 
         // Trigger the after save event.
@@ -1142,5 +1237,151 @@ class ModuleModel extends AdminModel implements VersionableModelInterface
     protected function cleanCache($group = null)
     {
         parent::cleanCache('com_modules');
+    }
+
+    /**
+     * Clean the posted inheritance values.
+     *
+     * Only the values 0, 1 and 2 are valid. A menu item without children keeps its value,
+     * the assignment tab shows its dropdown and sub-items added later inherit the module.
+     *
+     * @param   array  $inherit  The posted inherit values, keyed by menu item ID.
+     *
+     * @return  array  The cleaned values, keyed by menu item ID.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function cleanInheritData(array $inherit): array
+    {
+        $cleaned = [];
+
+        foreach ($inherit as $menuId => $value) {
+            $menuId = (int) $menuId;
+            $value  = (int) $value;
+
+            if ($menuId > 0 && \in_array($value, [ModulesComponent::INHERIT_NONE, ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL], true)) {
+                $cleaned[$menuId] = $value;
+            }
+        }
+
+        return $cleaned;
+    }
+
+    /**
+     * Bring the inherited #__modules_menu rows of a module in line with its source menu items.
+     *
+     * For every source row (INHERIT_DIRECT or INHERIT_ALL) belonging to the given module,
+     * inserts the implied descendant rows as INHERIT_ADDED if missing, and removes
+     * INHERIT_ADDED rows that no source covers any more. The sign of the source
+     * menuid is preserved on the created rows, so exclusion-mode inheritance
+     * ("All except …") is propagated as exclusions.
+     * Idempotent: running it twice produces no extra rows.
+     *
+     * Mirror of \Joomla\Component\Menus\Administrator\Model\ItemModel::addInheritedModules,
+     * pivoted to start from a module ID rather than a set of menu IDs.
+     *
+     * @param   integer  $moduleId       The module ID.
+     * @param   array    $manualMenuIds  Signed menu ids the admin assigned, these are inserted as INHERIT_NONE.
+     *
+     * @return  void
+     *
+     * @throws  \RuntimeException  On database error.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function addInheritedMenus(int $moduleId, array $manualMenuIds = []): void
+    {
+        if ($moduleId <= 0 || !(int) ComponentHelper::getParams('com_modules')->get('enable_inherit', 0)) {
+            return;
+        }
+
+        $db = $this->getDatabase();
+
+        // Find (sourceMenuid, descendantNodeId) pairs implied by inheritance. Starting from the source
+        // rows finds each source by its primary key, for include and exclude rows alike, and its
+        // descendants through the lft index.
+        $query = $db->createQuery()
+            ->select('DISTINCT ' . $db->quoteName('src.menuid') . ', ' . $db->quoteName('node.id'))
+            ->from($db->quoteName('#__modules_menu', 'src'))
+            ->join(
+                'INNER',
+                $db->quoteName('#__menu', 'source'),
+                $db->quoteName('source.id') . ' = ABS(' . $db->quoteName('src.menuid') . ')'
+            )
+            ->join(
+                'INNER',
+                $db->quoteName('#__menu', 'node'),
+                $db->quoteName('node.lft') . ' > ' . $db->quoteName('source.lft')
+                . ' AND ' . $db->quoteName('node.lft') . ' < ' . $db->quoteName('source.rgt')
+                . ' AND ' . $db->quoteName('node.menutype') . ' = ' . $db->quoteName('source.menutype')
+            )
+            ->where($db->quoteName('src.moduleid') . ' = :moduleid')
+            ->whereIn($db->quoteName('src.inherit'), [ModulesComponent::INHERIT_DIRECT, ModulesComponent::INHERIT_ALL])
+            ->where(
+                '('
+                . $db->quoteName('src.inherit') . ' = ' . ModulesComponent::INHERIT_ALL . ' OR '
+                . $db->quoteName('node.level') . ' = (' . $db->quoteName('source.level') . ' + 1)'
+                . ')'
+            )
+            ->whereNotIn($db->quoteName('node.type'), ['separator', 'heading', 'alias', 'url'], ParameterType::STRING)
+            ->bind(':moduleid', $moduleId, ParameterType::INTEGER);
+
+        $db->setQuery($query);
+
+        // Compute signed target menuids (positive for include sources, negative for exclude).
+        $targetMenuIds = [];
+
+        foreach ($db->loadObjectList() as $pair) {
+            $sign                                   = (int) $pair->menuid < 0 ? -1 : 1;
+            $targetMenuIds[$sign * (int) $pair->id] = true;
+        }
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['menuid', 'inherit']))
+            ->from($db->quoteName('#__modules_menu'))
+            ->where($db->quoteName('moduleid') . ' = :moduleid')
+            ->bind(':moduleid', $moduleId, ParameterType::INTEGER);
+
+        $db->setQuery($query);
+
+        $stale = [];
+
+        foreach ($db->loadObjectList() as $row) {
+            $menuId = (int) $row->menuid;
+
+            if (isset($targetMenuIds[$menuId])) {
+                unset($targetMenuIds[$menuId]);
+            } elseif ((int) $row->inherit === ModulesComponent::INHERIT_ADDED) {
+                $stale[] = $menuId;
+            }
+        }
+
+        // Remove the rows of menu items which no source covers any more
+        if ($stale) {
+            $delete = $db->createQuery()
+                ->delete($db->quoteName('#__modules_menu'))
+                ->where($db->quoteName('moduleid') . ' = :moduleid')
+                ->whereIn($db->quoteName('menuid'), $stale)
+                ->bind(':moduleid', $moduleId, ParameterType::INTEGER);
+
+            $db->setQuery($delete);
+            $db->execute();
+        }
+
+        if (!$targetMenuIds) {
+            return;
+        }
+
+        $manual = array_flip(ArrayHelper::toInteger($manualMenuIds));
+        $insert = $db->createQuery()
+            ->insert($db->quoteName('#__modules_menu'))
+            ->columns($db->quoteName(['moduleid', 'menuid', 'inherit']));
+
+        foreach (array_keys($targetMenuIds) as $menuId) {
+            $insert->values($moduleId . ',' . (int) $menuId . ',' . (isset($manual[$menuId]) ? ModulesComponent::INHERIT_NONE : ModulesComponent::INHERIT_ADDED));
+        }
+
+        $db->setQuery($insert);
+        $db->execute();
     }
 }
