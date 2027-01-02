@@ -364,6 +364,92 @@ class MediaHelperTest extends UnitTestCase
     }
 
     /**
+     * File names, contents and whether canUpload() accepts them.
+     *
+     * The content of a .jpg file is appended to a valid JPEG, other files consist of the content only
+     * and are checked with their extension allowed and without the MIME check, so that only the content scan decides.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function uploadContentProvider(): array
+    {
+        return [
+            'clean image'                    => ['image.jpg', '', true],
+            'PHP tag after the image'        => ['image.jpg', '<?php echo 1;', false],
+            'phar stub after the image'      => ['image.jpg', '__HALT_COMPILER(); ?>', false],
+            'XMP packet after the image'     => ['image.jpg', '<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>', true],
+            'XML prolog in a text file'      => ['notes.txt', '<?xml version="1.0"?>', true],
+            'short echo tag in a text file'  => ['notes.txt', '<?= 1 ?>', true],
+            'PHP tag in a text file'         => ['notes.txt', '<?php echo 1;', false],
+            'script file name in an archive' => ['archive.zip', 'PK tool.py my.plugin.xml', true],
+            'PHP tag in an archive'          => ['archive.zip', 'PK <?php echo 1;', false],
+        ];
+    }
+
+    /**
+     * @param   string   $name      The file name
+     * @param   string   $content   The content, for a .jpg file appended to a valid JPEG
+     * @param   boolean  $expected  Whether the upload is accepted
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('uploadContentProvider')]
+    #[TestDox('scans the content of an upload for PHP code and phar stubs')]
+    public function testCanUploadScansTheContent(string $name, string $content, bool $expected)
+    {
+        $isImage = str_ends_with($name, '.jpg');
+        $bytes   = '';
+
+        if ($isImage) {
+            $image = imagecreatetruecolor(4, 4);
+
+            ob_start();
+            imagejpeg($image);
+            $bytes = ob_get_clean();
+        }
+
+        $tmpName = tempnam(sys_get_temp_dir(), 'jmedia');
+        file_put_contents($tmpName, $bytes . $content);
+
+        $messages = [];
+        $app      = $this->createStub(CMSApplication::class);
+        $app->method('enqueueMessage')->willReturnCallback(
+            function ($message) use (&$messages) {
+                $messages[] = $message;
+            }
+        );
+
+        $language = $this->createStub(Language::class);
+        $language->method('_')->willReturnArgument(0);
+
+        $languageProperty     = new \ReflectionProperty(Factory::class, 'language');
+        $previousLanguage     = $languageProperty->getValue();
+        $previousApplication  = Factory::$application;
+        Factory::$application = $app;
+        $languageProperty->setValue(null, $language);
+
+        $this->setMediaParams(new Registry($isImage ? [] : ['restrict_uploads' => 0, 'restrict_uploads_extensions' => 'txt,zip']));
+
+        try {
+            $result = (new MediaHelper())->canUpload(
+                ['name' => $name, 'size' => filesize($tmpName), 'tmp_name' => $tmpName]
+            );
+        } finally {
+            unlink($tmpName);
+
+            Factory::$application = $previousApplication;
+            $languageProperty->setValue(null, $previousLanguage);
+        }
+
+        $this->assertSame($expected, $result);
+        $this->assertSame($expected ? [] : ['JLIB_MEDIA_ERROR_WARNIEXSS'], $messages);
+    }
+
+    /**
      * Seeds the com_media parameters so ComponentHelper never queries the database.
      *
      * @param   ?Registry  $params  The parameters, null resets the component cache
