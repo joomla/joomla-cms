@@ -4,11 +4,8 @@ describe('Test in backend that the banners list', () => {
     cy.visit('/administrator/index.php?option=com_banners&view=banners&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Banners');
-  });
-
   it('can display a list of banners', () => {
+    cy.get('h1.page-title').should('contain.text', 'Banners');
     cy.db_createBanner({ name: 'Test banner' }).then(() => {
       cy.reload();
 

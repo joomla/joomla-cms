@@ -4,11 +4,8 @@ describe('Test in backend that the user group list', () => {
     cy.visit('/administrator/index.php?option=com_users&view=groups&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Users: Groups');
-  });
-
   it('can display a list of groups', () => {
+    cy.get('h1.page-title').should('contain.text', 'Users: Groups');
     cy.db_createUserGroup({ title: 'Test group' }).then(() => {
       cy.reload();
 

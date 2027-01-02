@@ -4,11 +4,8 @@ describe('Test in backend that the newsfeeds list', () => {
     cy.visit('/administrator/index.php?option=com_newsfeeds&view=newsfeeds&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'News Feeds');
-  });
-
   it('can display a list of newsfeeds', () => {
+    cy.get('h1.page-title').should('contain.text', 'News Feeds');
     cy.db_createNewsFeed({ name: 'Test newsfeed' }).then(() => {
       cy.reload();
 

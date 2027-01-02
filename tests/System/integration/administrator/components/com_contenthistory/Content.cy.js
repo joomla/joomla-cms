@@ -8,19 +8,12 @@ describe('Test in backend that the content history list', () => {
     cy.task('queryDB', "DELETE FROM #__content WHERE title = 'Test article versions'");
   });
 
-  it('has a title', () => {
-    cy.visit('/administrator/index.php?option=com_content&task=article.add');
-    cy.get('#jform_title').clear().type('Test article versions');
-    cy.clickToolbarButton('Save');
-    cy.clickToolbarButton('Versions');
-    cy.get('.joomla-dialog-header').should('contain.text', 'Versions');
-  });
-
   it('can display a list of content history', () => {
     cy.visit('/administrator/index.php?option=com_content&task=article.add');
     cy.get('#jform_title').clear().type('Test article versions');
     cy.clickToolbarButton('Save');
     cy.clickToolbarButton('Versions');
+    cy.get('.joomla-dialog-header').should('contain.text', 'Versions');
 
     const currentDate = new Date();
     const formattedDate = `${currentDate.getFullYear()}-${(currentDate.getMonth() + 1).toString().padStart(2, '0')}-${currentDate.getDate().toString().padStart(2, '0')}`;

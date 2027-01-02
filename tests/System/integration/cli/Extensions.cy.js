@@ -1,4 +1,5 @@
 describe('Test that console command extension', () => {
+  // The tests depend on their order: the extension is disabled first and enabled again afterwards
   it('can disable an extension', () => {
     cy.task('executeCli', { args: ['extension:disable', '1'] })
       .its('stdout')

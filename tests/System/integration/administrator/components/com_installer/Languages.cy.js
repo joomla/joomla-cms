@@ -4,11 +4,8 @@ describe('Test in backend that the Installer', () => {
     cy.visit('/administrator/index.php?option=com_installer&view=languages');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Extensions: Languages');
-  });
-
   it('has any Language installable', () => {
+    cy.get('h1.page-title').should('contain.text', 'Extensions: Languages');
     cy.get('body').then((body) => {
       if (body.find('#installer-languages table').length === 0) {
         cy.get('#installer-languages .alert.alert-info').should('contain.text', 'No Matching Results');

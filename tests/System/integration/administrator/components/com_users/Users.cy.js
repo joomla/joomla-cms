@@ -4,11 +4,8 @@ describe('Test in backend that the user list', () => {
     cy.visit('/administrator/index.php?option=com_users&view=users&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Users');
-  });
-
   it('can display a list of users', () => {
+    cy.get('h1.page-title').should('contain.text', 'Users');
     cy.db_createUser({ name: 'Test user' }).then(() => {
       cy.reload();
 

@@ -4,11 +4,8 @@ describe('Test in backend that the user access level list', () => {
     cy.visit('/administrator/index.php?option=com_users&view=levels&filter=');
   });
 
-  it('has a title', () => {
-    cy.get('h1.page-title').should('contain.text', 'Users: Viewing Access Level');
-  });
-
   it('can display a list of access levels', () => {
+    cy.get('h1.page-title').should('contain.text', 'Users: Viewing Access Level');
     cy.db_createUserLevel({ title: 'Test level' }).then(() => {
       cy.reload();
 

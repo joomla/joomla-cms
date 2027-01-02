@@ -5,11 +5,8 @@ describe('Test in backend that the application configuration', () => {
     cy.visit('/administrator/index.php?option=com_config');
   });
 
-  it('has a title', () => {
-    cy.contains('h1', 'Global Configuration').should('exist');
-  });
-
   it('can display the configuration', () => {
+    cy.contains('h1', 'Global Configuration').should('exist');
     cy.contains('label', 'Site Name').should('exist');
   });
 
