@@ -12,6 +12,7 @@ namespace Joomla\Component\Messages\Administrator\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
@@ -78,6 +79,10 @@ class ConfigModel extends FormModel
         try {
             $rows = $db->loadObjectList();
         } catch (\RuntimeException $e) {
+            if ($this->shouldUseExceptions()) {
+                throw $e;
+            }
+
             $this->setError($e->getMessage());
 
             return false;
@@ -132,6 +137,10 @@ class ConfigModel extends FormModel
             try {
                 $db->execute();
             } catch (\RuntimeException $e) {
+                if ($this->shouldUseExceptions()) {
+                    throw $e;
+                }
+
                 $this->setError($e->getMessage());
 
                 return false;
@@ -165,6 +174,10 @@ class ConfigModel extends FormModel
                 try {
                     $db->execute();
                 } catch (\RuntimeException $e) {
+                    if ($this->shouldUseExceptions()) {
+                        throw $e;
+                    }
+
                     $this->setError($e->getMessage());
 
                     return false;
@@ -174,7 +187,11 @@ class ConfigModel extends FormModel
             return true;
         }
 
-        $this->setError('COM_MESSAGES_ERR_INVALID_USER');
+        if ($this->shouldUseExceptions()) {
+            throw new \RuntimeException(Text::_('COM_MESSAGES_ERR_INVALID_USER'));
+        }
+
+        $this->setError(Text::_('COM_MESSAGES_ERR_INVALID_USER'));
 
         return false;
     }
