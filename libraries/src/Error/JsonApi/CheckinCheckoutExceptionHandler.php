@@ -9,7 +9,7 @@
 
 namespace Joomla\CMS\Error\JsonApi;
 
-use Joomla\CMS\MVC\Controller\Exception\CheckinCheckout;
+use Joomla\CMS\MVC\Controller\Exception\CheckinCheckoutException;
 use Tobscure\JsonApi\Exception\Handler\ExceptionHandlerInterface;
 use Tobscure\JsonApi\Exception\Handler\ResponseBag;
 
@@ -34,7 +34,7 @@ class CheckinCheckoutExceptionHandler implements ExceptionHandlerInterface
      */
     public function manages(\Exception $e)
     {
-        return $e instanceof CheckinCheckout;
+        return $e instanceof CheckinCheckoutException;
     }
 
     /**
