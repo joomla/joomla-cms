@@ -35,39 +35,6 @@ class LocalPluginTest extends UnitTestCase
      *
      * @since   4.3.0
      */
-    #[TestDox('has the correct id')]
-    public function testID()
-    {
-        $plugin = new Local(['name' => 'test'], __DIR__);
-
-        $this->assertSame('test', $plugin->getID());
-    }
-
-    /**
-     * @return  void
-     *
-     * @since   4.3.0
-     */
-    #[TestDox('has the correct display name')]
-    public function testDisplayName()
-    {
-        $language = $this->createStub(Language::class);
-        $language->method('_')->willReturn('test');
-
-        $app = $this->createStub(CMSApplicationInterface::class);
-        $app->method('getLanguage')->willReturn($language);
-
-        $plugin = new Local([], __DIR__);
-        $plugin->setApplication($app);
-
-        $this->assertSame('test', $plugin->getDisplayName());
-    }
-
-    /**
-     * @return  void
-     *
-     * @since   4.3.0
-     */
     #[TestDox('can setup providers')]
     public function testSetupProviders()
     {

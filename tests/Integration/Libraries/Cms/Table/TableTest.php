@@ -17,6 +17,7 @@ use Joomla\Event\EventInterface;
 use Joomla\Tests\Integration\DBTestInterface;
 use Joomla\Tests\Integration\DBTestTrait;
 use Joomla\Tests\Integration\IntegrationTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Test class for \Joomla\CMS\Table\Table.
@@ -90,44 +91,29 @@ class TableTest extends IntegrationTestCase implements DBTestInterface
     }
 
     /**
-     * Test that bind() will take both arrays and objects
+     * Provides the input types bind() accepts
      *
-     * @return  void
-     * @since   4.0.0
+     * @return  array
+     * @since   __DEPLOY_VERSION__
      */
-    public function testBindWorksWithArraysAndObjects()
+    public static function bindInputProvider(): array
     {
-        $data = [
-            'title'     => 'Test Title',
-            'hits'      => 42,
-            'published' => 1,
-            'ordering'  => 23,
+        return [
+            'array'  => [false],
+            'object' => [true],
         ];
-
-        $this->object->bind($data);
-
-        $this->assertSame('Test Title', $this->object->title);
-        $this->assertSame(42, $this->object->hits);
-        $this->assertSame(1, $this->object->published);
-        $this->assertSame(23, $this->object->ordering);
-
-        $this->object->reset();
-
-        $this->object->bind((object) $data);
-
-        $this->assertSame('Test Title', $this->object->title);
-        $this->assertSame(42, $this->object->hits);
-        $this->assertSame(1, $this->object->published);
-        $this->assertSame(23, $this->object->ordering);
     }
 
     /**
-     * Test that bind() does not bind data that doesn't correspond with a column
+     * Test that bind() takes arrays and objects and does not bind data that doesn't correspond with a column
+     *
+     * @param   bool  $asObject  Whether the data is passed as an object
      *
      * @return  void
      * @since   4.0.0
      */
-    public function testBindOnlyBindsTableFields()
+    #[DataProvider('bindInputProvider')]
+    public function testBindOnlyBindsTableFields(bool $asObject)
     {
         $data = [
             'title'      => 'Test Title',
@@ -138,7 +124,7 @@ class TableTest extends IntegrationTestCase implements DBTestInterface
             'fakefield2' => 'Not present either!',
         ];
 
-        $this->object->bind($data);
+        $this->object->bind($asObject ? (object) $data : $data);
 
         $this->assertSame('Test Title', $this->object->title);
         $this->assertSame(42, $this->object->hits);
