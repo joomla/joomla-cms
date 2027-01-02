@@ -32,10 +32,12 @@ class WorkflowGraphApi {
    * Makes a request using Joomla.request.
    *
    * @param {string} url - The endpoint relative to baseUrl.
-   * @param {Object} [options={}] - Request config (method, data, headers).
+   * @param {Object} [options={}] - Request config (method, data, headers);
+   *                                quiet: true reports no errors to the user.
    * @returns {Promise<any>} The parsed response or error.
    */
-  async makeRequest(url, options = {}) {
+  async makeRequest(url, requestOptions = {}) {
+    const { quiet = false, ...options } = requestOptions;
     const headers = options.headers || {};
     headers['X-Requested-With'] = 'XMLHttpRequest';
     options.headers = headers;
@@ -57,7 +59,7 @@ class WorkflowGraphApi {
           } catch (e) {
             message = xhr.statusText || message;
           }
-          notifications.error(message);
+          if (!quiet) notifications.error(message);
           reject(new Error(Joomla.Text._(message)));
         },
       });
@@ -188,6 +190,50 @@ class WorkflowGraphApi {
       notifications.error(error.message);
       throw error;
     }
+  }
+
+  /**
+   * Fetches the stage positions "Arrange Stages" found earlier for exactly this job.
+   * Quiet: without a stored arrangement the editor simply searches.
+   *
+   * @param {number} workflowId - Workflow ID.
+   * @param {string} job - The job as canonical JSON (see arrange-job.es6.js).
+   * @returns {Promise<Object|null>} Positions by stage id, or null.
+   */
+  async getArrangedLayout(workflowId, job) {
+    const formData = new FormData();
+    formData.append('job', job);
+    formData.append(this.csrfToken, '1');
+    const response = await this.makeRequest(`&task=graph.getArrangedLayout&workflow_id=${workflowId}&format=json`, {
+      method: 'POST',
+      data: formData,
+      quiet: true,
+    });
+    return response?.success && response.data?.found ? response.data.positions : null;
+  }
+
+  /**
+   * Stores the stage positions "Arrange Stages" found for a job, for the next time.
+   *
+   * @param {number} workflowId - Workflow ID.
+   * @param {string} job - The job as canonical JSON (see arrange-job.es6.js).
+   * @param {Object} positions - Positions by stage id: {x, y}.
+   * @returns {Promise<boolean>}
+   */
+  async storeArrangedLayout(workflowId, job, positions) {
+    const formData = new FormData();
+    formData.append('job', job);
+    formData.append(this.csrfToken, '1');
+    Object.entries(positions).forEach(([id, position]) => {
+      formData.append(`positions[${id}][x]`, position.x);
+      formData.append(`positions[${id}][y]`, position.y);
+    });
+    const response = await this.makeRequest(`&task=graph.storeArrangedLayout&workflow_id=${workflowId}&format=json`, {
+      method: 'POST',
+      data: formData,
+      quiet: true,
+    });
+    return !!(response?.success && response.data?.stored);
   }
 }
 

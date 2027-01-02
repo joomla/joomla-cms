@@ -218,3 +218,28 @@
   box-shadow: 0 4px 10px var(--vf-opacity-more);
 }
 
+
+// The explanation of the per-row choice, below the field. Hovering over it keeps it open.
+.per-row-field {
+  position: relative;
+}
+
+.per-row-tip {
+  display: none;
+}
+
+.per-row-tip.show {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 10;
+  display: block;
+  inline-size: 18rem;
+  padding: .5em;
+  margin-block-start: .25em;
+  color: #fff;
+  text-align: start;
+  white-space: normal;
+  background: #000;
+  border-radius: .2rem;
+}

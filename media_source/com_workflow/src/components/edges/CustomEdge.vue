@@ -24,7 +24,7 @@
         :style="{
           width: maxWidth + 10 + 'px',
           height: '30px',
-          transform: 'translate(-50%, -50%)',
+          transform: labelTransform,
           left: labelX + 'px',
           top: labelY + 'px',
           pointerEvents: 'all',
@@ -44,7 +44,7 @@
           aria-hidden="true"
         />
 
-        <div class="custom-edge d-flex flex-column border rounded shadow-sm position-absolute">
+        <div class="custom-edge d-flex flex-column border rounded shadow-sm position-absolute w-100">
           <nav
             v-if="showActions"
             :id="`edge-actions-menu-${data?.id}`"
@@ -97,6 +97,7 @@
           <div class="d-flex justify-content-around align-items-center p-1 pe-1 z-1 position-relative">
             <span
               class="h4 d-block card-title text-white fw-semibold text-truncate ms-4"
+              style="min-width: 0;"
               :title="translate(data?.title)"
             >
               {{ translate(data?.title) }}
@@ -149,10 +150,14 @@
 
 <script>
 import { getSmoothStepPath, EdgeLabelRenderer } from '@vue-flow/core';
+import { roundedPath } from '../../utils/untangle.es6.js';
 
 export default {
   name: 'CustomEdge',
   components: { EdgeLabelRenderer },
+  inject: {
+    workflowRoutes: { from: 'workflowRoutes', default: null },
+  },
   props: {
     id: { type: String, default: '' },
     sourceX: { type: Number, default: 0 },
@@ -175,7 +180,16 @@ export default {
     };
   },
   computed: {
+    route() {
+      const routes = this.workflowRoutes?.value ?? this.workflowRoutes;
+      return routes?.[this.id] ?? null;
+    },
     edgeData() {
+      // A route from the canvas: its own ports, lane and label place
+      if (this.route) {
+        return [roundedPath(this.route.points, 10), this.route.label.x, this.route.label.y];
+      }
+
       // Use offsetIndex to curve the edge away from overlapping others
       const offsetIndex = this.data?.offsetIndex || 0;
 
@@ -208,10 +222,24 @@ export default {
     edgePath() {
       return this.edgeData[0];
     },
+    // Beside the other line of a pair, the side of the label towards that line stays
+    // where the route puts it, also when the text is wider than the route expected
+    labelAnchor() {
+      return this.route?.label?.anchor;
+    },
+    labelTransform() {
+      if (this.labelAnchor === 'right') return 'translate(-100%, -50%)';
+      if (this.labelAnchor === 'left') return 'translate(0, -50%)';
+      return 'translate(-50%, -50%)';
+    },
     labelX() {
+      if (this.labelAnchor === 'right') return this.edgeData[1] + this.route.label.w / 2;
+      if (this.labelAnchor === 'left') return this.edgeData[1] - this.route.label.w / 2;
+      if (this.route) return this.edgeData[1];
       return this.edgeData[1] + ((this.data?.isBiDirectional && this.sourceY < this.targetY && this.data?.offsetIndex ? this.data?.offsetIndex : 0) || 0) * this.maxWidth;
     },
     labelY() {
+      if (this.route) return this.edgeData[2];
       return this.edgeData[2] + ((this.data?.isBiDirectional && this.sourceY > this.targetY && this.data?.offsetIndex ? this.data?.offsetIndex : 0) || 0) * 75;
     },
     sourceStageTitle() {

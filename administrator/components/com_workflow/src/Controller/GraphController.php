@@ -446,6 +446,77 @@ class GraphController extends AdminController
     }
 
     /**
+     * Returns the stage positions "Arrange Stages" found earlier for the posted job,
+     * so the editor need not search again for a graph that has not changed.
+     *
+     * @return  void  Outputs a JSON response: {found: bool, positions?: {id: {x, y}}}
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getArrangedLayout(): void
+    {
+        try {
+            $this->checkLayoutAccess();
+
+            $positions = $this->getModel('Graph')->getArrangedLayout($this->workflowId, $this->input->post->getRaw('job', ''));
+
+            echo new JsonResponse($positions === null ? ['found' => false] : ['found' => true, 'positions' => $positions]);
+        } catch (\Exception $e) {
+            $this->app->setHeader('status', 500);
+            echo new JsonResponse($e->getMessage(), 'error', true);
+        }
+
+        $this->app->close();
+    }
+
+    /**
+     * Stores the stage positions "Arrange Stages" found for the posted job.
+     *
+     * @return  void  Outputs a JSON response: {stored: bool}
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function storeArrangedLayout(): void
+    {
+        try {
+            $this->checkLayoutAccess();
+
+            $stored = $this->getModel('Graph')->storeArrangedLayout(
+                $this->workflowId,
+                $this->input->post->getRaw('job', ''),
+                $this->input->post->get('positions', [], 'array')
+            );
+
+            echo new JsonResponse(['stored' => $stored]);
+        } catch (\Exception $e) {
+            $this->app->setHeader('status', 500);
+            echo new JsonResponse($e->getMessage(), 'error', true);
+        }
+
+        $this->app->close();
+    }
+
+    /**
+     * The arranged layouts are for users who may save the stage positions.
+     *
+     * @return  void
+     *
+     * @throws  \RuntimeException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function checkLayoutAccess(): void
+    {
+        if (!$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'));
+        }
+
+        if (!$this->app->getIdentity()->authorise('core.edit.state', $this->extension . '.workflow.' . $this->workflowId)) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
+        }
+    }
+
+    /**
      * Method to get a model object, loading it if required.
      *
      * @param   string  $name    The model name. Optional.
