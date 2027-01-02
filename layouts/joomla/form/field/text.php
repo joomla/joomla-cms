@@ -92,7 +92,7 @@ $attributes = [
     $spellcheck ? '' : 'spellcheck="false"',
     !empty($inputmode) ? $inputmode : '',
     !empty($counterlabel) ? $counterlabel : '',
-    !empty($pattern) ? 'pattern="' . $pattern . '"' : '',
+    !empty($pattern) ? 'pattern="' . $this->escape($pattern) . '"' : '',
 ];
 
 $addonBeforeHtml = '<span class="input-group-text">' . Text::_($addonBefore) . '</span>';
