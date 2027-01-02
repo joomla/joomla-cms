@@ -952,12 +952,11 @@ class Indexer
      */
     private function tokenizeToDbShort($input, $context, $lang, $format, $count)
     {
-        static $filterCommon, $filterNumeric;
+        static $filterCommon;
 
         if (\is_null($filterCommon)) {
-            $params        = ComponentHelper::getParams('com_finder');
-            $filterCommon  = $params->get('filter_commonwords', false);
-            $filterNumeric = $params->get('filter_numerics', false);
+            $params       = ComponentHelper::getParams('com_finder');
+            $filterCommon = $params->get('filter_commonwords', false);
         }
 
         // Parse the input.
@@ -990,10 +989,6 @@ class Indexer
                 }
 
                 if ($filterCommon && $token->common) {
-                    continue;
-                }
-
-                if ($filterNumeric && $token->numeric) {
                     continue;
                 }
 
