@@ -67,6 +67,11 @@ class PluginAdapter extends InstallerAdapter
             $this->currentExtensionId = $this->extension->find(
                 ['type' => $this->type, 'element' => $this->element, 'folder' => $this->group]
             );
+
+            // If it does exist, load it
+            if ($this->currentExtensionId) {
+                $this->extension->load($this->currentExtensionId);
+            }
         } catch (\RuntimeException $e) {
             // Install failed, roll back changes
             throw new \RuntimeException(

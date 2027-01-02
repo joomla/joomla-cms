@@ -56,6 +56,11 @@ class TemplateAdapter extends InstallerAdapter
                     'client_id' => $this->clientId,
                 ]
             );
+
+            // If it does exist, load it
+            if ($this->currentExtensionId) {
+                $this->extension->load($this->currentExtensionId);
+            }
         } catch (\RuntimeException $e) {
             // Install failed, roll back changes
             throw new \RuntimeException(
