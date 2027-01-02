@@ -94,7 +94,7 @@ class PackageAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_DIRECTORY',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->type,
                         $this->parent->getPath('extension_root')
                     )
@@ -254,7 +254,7 @@ class PackageAdapter extends InstallerAdapter
                     throw new \RuntimeException(
                         Text::sprintf(
                             'JLIB_INSTALLER_ABORT_CREATE_DIRECTORY',
-                            Text::_('JLIB_INSTALLER_' . $this->route),
+                            Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                             $this->parent->getPath('extension_root')
                         )
                     );
@@ -525,7 +525,7 @@ class PackageAdapter extends InstallerAdapter
                 throw new \RuntimeException(
                     Text::sprintf(
                         'JLIB_INSTALLER_ABORT_ALREADY_EXISTS',
-                        Text::_('JLIB_INSTALLER_' . $this->route),
+                        Text::_('JLIB_INSTALLER_' . strtoupper($this->route)),
                         $this->name
                     )
                 );
@@ -591,7 +591,7 @@ class PackageAdapter extends InstallerAdapter
                         throw new \RuntimeException(
                             Text::sprintf(
                                 'JLIB_INSTALLER_ABORT_INSTALL_CUSTOM_INSTALL_FAILURE',
-                                Text::_('JLIB_INSTALLER_' . $this->route)
+                                Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                             )
                         );
                     }
@@ -614,7 +614,7 @@ class PackageAdapter extends InstallerAdapter
                             throw new \RuntimeException(
                                 Text::sprintf(
                                     'JLIB_INSTALLER_ABORT_INSTALL_CUSTOM_INSTALL_FAILURE',
-                                    Text::_('JLIB_INSTALLER_' . $this->route)
+                                    Text::_('JLIB_INSTALLER_' . strtoupper($this->route))
                                 )
                             );
                         }
