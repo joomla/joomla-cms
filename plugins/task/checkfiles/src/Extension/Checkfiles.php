@@ -106,6 +106,9 @@ final class Checkfiles extends CMSPlugin implements SubscriberInterface
         $limit     = $params->limit;
         $numImages = max(1, (int) $params->numImages ?? 1);
 
+        // Tasks saved before the quality option existed keep the previous quality of 100.
+        $quality = min(100, max(1, (int) ($params->quality ?? 100)));
+
         if (!is_dir($path)) {
             $this->logTask($this->getApplication()->getLanguage()->_('PLG_TASK_CHECK_FILES_LOG_IMAGE_PATH_NA'), 'warning');
 
@@ -145,7 +148,13 @@ final class Checkfiles extends CMSPlugin implements SubscriberInterface
                 return TaskStatus::KNOCKOUT;
             }
 
-            if (!$image->toFile($imageFilename, $properties->type)) {
+            /**
+             * JPEG and WebP use the configured quality. For PNG, the option is the zlib compression level,
+             * which is lossless, so the maximum of 9 is always used. GIF has no such option.
+             */
+            $options = ['quality' => $properties->type === IMAGETYPE_PNG ? 9 : $quality];
+
+            if (!$image->toFile($imageFilename, $properties->type, $options)) {
                 $this->logTask($this->getApplication()->getLanguage()->_('PLG_TASK_CHECK_FILES_LOG_IMAGE_SAVE_FAIL'), 'error');
 
                 return TaskStatus::KNOCKOUT;

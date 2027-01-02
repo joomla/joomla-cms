@@ -45,6 +45,19 @@
 				default="1"
 				filter="integer"
 			/>
+			<field
+				name="quality"
+				type="number"
+				label="PLG_TASK_CHECK_FILES_LABEL_QUALITY"
+				description="PLG_TASK_CHECK_FILES_LABEL_QUALITY_DESC"
+				required="true"
+				min="1"
+				max="100"
+				step="1"
+				default="80"
+				filter="integer"
+				validate="number"
+			/>
 		</fieldset>
 	</fields>
 </form>
