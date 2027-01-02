@@ -12,12 +12,14 @@ namespace Joomla\CMS\MVC\Model;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\MVC\Model\Exception\BatchPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Table\Category;
@@ -26,6 +28,9 @@ use Joomla\CMS\Table\TableInterface;
 use Joomla\CMS\Tag\TaggableTableInterface;
 use Joomla\CMS\UCM\UCMType;
 use Joomla\CMS\Versioning\VersionableModelInterface;
+use Joomla\Database\Exception\ConnectionFailureException;
+use Joomla\Database\Exception\ExecutionFailureException;
+use Joomla\Database\Exception\PrepareStatementFailureException;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
@@ -338,6 +343,9 @@ abstract class AdminModel extends FormModel
             }
         }
 
+        // A plugin that fails throws an exception, the controller shows its message
+        $done = $this->batchPlugins($commands, $pks, $contexts) || $done;
+
         if (!$done) {
             $this->setError(Text::_('JLIB_APPLICATION_ERROR_INSUFFICIENT_BATCH_INFORMATION'));
 
@@ -348,6 +356,83 @@ abstract class AdminModel extends FormModel
         $this->cleanCache();
 
         return true;
+    }
+
+    /**
+     * Method to get the form with the batch options added by plugins.
+     *
+     * @param   string|null  $extension  The extension the items belong to, null for the component of the model.
+     *
+     * @return  Form
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getBatchForm(?string $extension = null): Form
+    {
+        $context = $this->option . '.' . $this->getName();
+        $form    = $this->getFormFactory()->createForm($context . '.batch', ['control' => 'batch']);
+        $form->load('<form></form>');
+
+        PluginHelper::importPlugin($this->events_map['batch']);
+
+        $event = new Model\BatchPrepareFormEvent(
+            'onBatchPrepareForm',
+            ['subject' => $form, 'context' => $context, 'extension' => $extension ?: $this->option]
+        );
+        $this->getDispatcher()->dispatch($event->getName(), $event);
+
+        return $form;
+    }
+
+    /**
+     * Method to let plugins process their batch options.
+     *
+     * Plugins only get the values of the fields in the batch form, filtered by these fields.
+     *
+     * @param   array  $commands  An array of commands to perform.
+     * @param   array  $pks       An array of item ids.
+     * @param   array  $contexts  An array of item contexts.
+     *
+     * @return  boolean  True if a plugin processed one of its options.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  BatchPlugin
+     */
+    protected function batchPlugins(array $commands, array $pks, array $contexts): bool
+    {
+        // The contexts start with the extension the items belong to, e.g. com_content.category.5
+        $extension = explode('.', (string) reset($contexts))[0] ?: $this->option;
+        $commands  = $this->getBatchForm($extension)->filter($commands) ?: [];
+
+        if (!$commands) {
+            return false;
+        }
+
+        $event = new Model\BatchProcessEvent(
+            'onBatchProcess',
+            [
+                'context'   => $this->option . '.' . $this->getName(),
+                'extension' => $extension,
+                'subject'   => $this,
+                'pks'       => $pks,
+                'commands'  => $commands,
+                'contexts'  => $contexts,
+            ]
+        );
+
+        try {
+            $this->getDispatcher()->dispatch($event->getName(), $event);
+        } catch (ConnectionFailureException | ExecutionFailureException | PrepareStatementFailureException $e) {
+            // Do not show the details of a database error
+            Log::add($e->getMessage(), Log::ERROR, 'jerror');
+
+            throw new BatchPlugin(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 500, $e);
+        } catch (\RuntimeException $e) {
+            // Only the failure of a plugin gets this type, so the controller does not catch other exceptions of the batch
+            throw new BatchPlugin($e->getMessage(), (int) $e->getCode(), $e);
+        }
+
+        return \in_array(true, $event->getArgument('result', []), true);
     }
 
     /**

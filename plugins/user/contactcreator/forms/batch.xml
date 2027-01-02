@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="contactcreator">
+		<fieldset name="contactcreator">
+			<field
+				name="create"
+				type="radio"
+				layout="joomla.form.field.radio.switcher"
+				label="PLG_CONTACTCREATOR_BATCH_CREATE_LABEL"
+				description="PLG_CONTACTCREATOR_BATCH_CREATE_DESC"
+				default="0"
+				filter="integer"
+				>
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+		</fieldset>
+	</fields>
+</form>
