@@ -270,8 +270,15 @@ class Fixed extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        // Reject missing or empty stored/submitted codes (hash_equals('', '') would return true)
+        if (!\is_string($options->fixed_code) || $options->fixed_code === '' || !\is_string($code) || $code === '') {
+            $event->addResult(false);
+
+            return;
+        }
+
         // Check the MFA code for validity
-        $event->addResult(hash_equals($options->fixed_code, $code ?? ''));
+        $event->addResult(hash_equals($options->fixed_code, $code));
     }
 
     /**
