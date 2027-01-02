@@ -164,6 +164,8 @@ trait CoreEventAware
         'onInstallerBeforeInstaller'       => Installer\BeforeInstallerEvent::class,
         'onInstallerAfterInstaller'        => Installer\AfterInstallerEvent::class,
         'onInstallerBeforePackageDownload' => Installer\BeforePackageDownloadEvent::class,
+        'onUpdateSiteChangeState'          => Model\BeforeChangeStateEvent::class,
+        'onUpdateSiteAfterDelete'          => Model\AfterDeleteEvent::class,
         // Finder
         'onFinderCategoryChangeState' => Finder\AfterCategoryChangeStateEvent::class,
         'onFinderChangeState'         => Finder\AfterChangeStateEvent::class,

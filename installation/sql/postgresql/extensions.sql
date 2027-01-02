@@ -835,10 +835,12 @@ INSERT INTO "#__action_log_config" ("id", "type_title", "type_alias", "id_holder
 (20, 'task', 'com_scheduler.task', 'id', 'title', '#__scheduler_tasks', 'PLG_ACTIONLOG_JOOMLA'),
 (21, 'field', 'com_fields.field', 'id', 'title', '#__fields', 'PLG_ACTIONLOG_JOOMLA'),
 (22, 'guidedtour', 'com_guidedtours.state', 'id', 'title', '#__guidedtours', 'PLG_ACTIONLOG_JOOMLA'),
-(23, 'contact', 'com_contact.form', 'id', 'name', '#__contact_details', 'PLG_ACTIONLOG_JOOMLA');
+(23, 'contact', 'com_contact.form', 'id', 'name', '#__contact_details', 'PLG_ACTIONLOG_JOOMLA'),
+(24, 'extension', 'com_installer.manage', 'extension_id', 'name', '#__extensions', 'PLG_ACTIONLOG_JOOMLA'),
+(25, 'updatesite', 'com_installer.updatesites', 'update_site_id', 'name', '#__update_sites', 'PLG_ACTIONLOG_JOOMLA');
 
 
-SELECT setval('#__action_log_config_id_seq', 24, false);
+SELECT setval('#__action_log_config_id_seq', 26, false);
 
 --
 -- Table structure for table `#__action_logs_users`
