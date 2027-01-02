@@ -11,6 +11,7 @@
 namespace Joomla\CMS\Installation\Model;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
@@ -27,9 +28,12 @@ class AutomatedUpdatesModel extends BaseInstallationModel implements DatabaseAwa
     use DatabaseAwareTrait;
 
     /**
+     * @param   array                 $config   An array of configuration options (name, state, dbo, table_path, ignore_request).
+     * @param   ?MVCFactoryInterface  $factory  The factory.
+     *
      * @since  5.4.0
      */
-    public function __construct()
+    public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         // Overrides application config and set the configuration.php file so tokens and database works.
         if (file_exists(JPATH_BASE . '/configuration.php')) {
@@ -37,7 +41,7 @@ class AutomatedUpdatesModel extends BaseInstallationModel implements DatabaseAwa
             Factory::getApplication()->setConfiguration(new Registry(new \JConfig()));
         }
 
-        parent::__construct();
+        parent::__construct($config, $factory);
     }
 
     /**
