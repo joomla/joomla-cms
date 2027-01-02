@@ -11,7 +11,7 @@
 namespace Joomla\Component\Content\Administrator\Model;
 
 use Joomla\CMS\Date\Date;
-use Joomla\CMS\Event\AbstractEvent;
+use Joomla\CMS\Event\EventFactory;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
@@ -865,7 +865,7 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
         // Trigger the before change state event.
         $eventResult = Factory::getApplication()->getDispatcher()->dispatch(
             $this->event_before_change_featured,
-            AbstractEvent::create(
+            EventFactory::create(
                 $this->event_before_change_featured,
                 [
                     'eventClass' => FeatureEvent::class,
@@ -970,7 +970,7 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
         // Trigger the change state event.
         Factory::getApplication()->getDispatcher()->dispatch(
             $this->event_after_change_featured,
-            AbstractEvent::create(
+            EventFactory::create(
                 $this->event_after_change_featured,
                 [
                     'eventClass' => FeatureEvent::class,
