@@ -55,9 +55,10 @@ class MenuHelper
         $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
             ->createCacheController('output', ['defaultgroup' => 'mod_menu']);
 
-        if ($cache->contains($cacheKey)) {
-            $items = $cache->get($cacheKey);
-        } else {
+        // The cache read can fail even when the entry exists.
+        $items = $cache->contains($cacheKey) ? $cache->get($cacheKey) : false;
+
+        if (!\is_array($items)) {
             $path           = $base->tree;
             $start          = (int) $params->get('startLevel', 1);
             $end            = (int) $params->get('endLevel', 0);

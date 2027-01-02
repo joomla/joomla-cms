@@ -11,9 +11,11 @@
 namespace Joomla\Tests\Unit\Libraries\Cms\Cache\Storage;
 
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Cache\Storage\FileStorage;
 use Joomla\CMS\Factory;
 use Joomla\Tests\Unit\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for FileStorage.
@@ -123,5 +125,67 @@ class FileStorageTest extends UnitTestCase
         file_put_contents($path, 'value' . self::GUARD);
 
         $this->assertFalse($storage->get('test', 'group'));
+    }
+
+    /**
+     * Truncating a locked file must also reset the position left by the preceding read.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public function testStoreAfterLockedReadReplacesTheFile(): void
+    {
+        $storage = $this->getStorage();
+        $this->assertTrue($storage->store('test', 'group', 'previous value'));
+        $this->assertTrue($storage->lock('test', 'group', 1)->locked);
+
+        try {
+            $this->assertSame('previous value', $storage->get('test', 'group'));
+            $this->assertTrue($storage->store('test', 'group', 'new'));
+        } finally {
+            $storage->unlock('test', 'group');
+        }
+
+        $this->assertSame('new', $storage->get('test', 'group'));
+    }
+
+    /**
+     * @since  __DEPLOY_VERSION__
+     */
+    public static function damagedEntries(): array
+    {
+        return [
+            'invalid guard' => [str_repeat("\0", 128)],
+            'guard only'    => [self::GUARD],
+        ];
+    }
+
+    /**
+     * The retry reads to the end of the locked handle before the callback writes to it.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    #[DataProvider('damagedEntries')]
+    public function testCallbackReplacesUnreadableFile(string $damage): void
+    {
+        $options = ['cachebase' => $this->cacheBase, 'storage' => 'file', 'caching' => true, 'defaultgroup' => 'group'];
+        $cache   = new CallbackController($options);
+        $calls   = 0;
+
+        $callback = static function () use (&$calls) {
+            ++$calls;
+
+            return ['Home'];
+        };
+
+        $this->assertSame(['Home'], $cache->get($callback, [], 'test'));
+        $file    = glob($this->cacheBase . '/group/*.php')[0];
+        $healthy = file_get_contents($file);
+        $this->assertSame(\strlen($damage), file_put_contents($file, $damage));
+        clearstatcache();
+
+        $this->assertSame(['Home'], $cache->get($callback, [], 'test'));
+        $this->assertSame($healthy, file_get_contents($file));
+        $this->assertSame(['Home'], (new CallbackController($options))->get($callback, [], 'test'));
+        $this->assertSame(2, $calls);
     }
 }

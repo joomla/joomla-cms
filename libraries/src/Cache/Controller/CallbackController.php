@@ -56,24 +56,15 @@ class CallbackController extends CacheController
             $id = $this->_makeId($callback, $args);
         }
 
-        $data = $this->cache->get($id);
+        $data = $this->readCacheEntry($id);
 
         $locktest = (object) ['locked' => null, 'locklooped' => null];
 
         if ($data === false) {
-            $locktest = $this->cache->lock($id);
-
-            // If locklooped is true try to get the cached data again; it could exist now.
-            if ($locktest->locked === true && $locktest->locklooped === true) {
-                $data = $this->cache->get($id);
-            }
+            [$data, $locktest] = $this->getAfterCacheMiss($id);
         }
 
         if ($data !== false) {
-            if ($locktest->locked === true) {
-                $this->cache->unlock($id);
-            }
-
             $data = unserialize(trim($data));
 
             if ($wrkarounds) {

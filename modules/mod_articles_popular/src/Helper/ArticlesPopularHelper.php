@@ -75,7 +75,9 @@ class ArticlesPopularHelper
         $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
             ->createCacheController('output', ['defaultgroup' => 'mod_articles_popular']);
 
-        if (!$cache->contains($cacheKey)) {
+        $items = $cache->contains($cacheKey) ? $cache->get($cacheKey) : false;
+
+        if (!\is_array($items)) {
             $mvcContentFactory = $app->bootComponent('com_content')->getMVCFactory();
 
             /** @var ArticlesModel $articlesModel */
@@ -130,14 +132,11 @@ class ArticlesPopularHelper
                 $items[] = $this->prepareItem($item, $itemParams);
             }
 
-            // Cache the output and return
+            // Cache the output.
             $cache->store($items, $cacheKey);
-
-            return $items;
         }
 
-        // Return the cached output
-        return $cache->get($cacheKey);
+        return $items;
     }
 
     /**

@@ -222,9 +222,9 @@ class Filter
         $cacheId = 'filter_select_' . serialize([$idxQuery->filter, $options, $groups, Factory::getLanguage()->getTag()]);
 
         // Check the cached results.
-        if ($cache->contains($cacheId)) {
-            $branches = $cache->get($cacheId);
-        } else {
+        $branches = $cache->contains($cacheId) ? $cache->get($cacheId) : false;
+
+        if (!\is_array($branches)) {
             $db    = $this->getDatabase();
             $query = $db->createQuery();
 
