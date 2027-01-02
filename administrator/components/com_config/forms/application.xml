@@ -1301,6 +1301,19 @@
 			filter="string"
 		/>
 
+		<field
+			name="cookie_samesite"
+			type="list"
+			label="COM_CONFIG_FIELD_COOKIE_SAMESITE_LABEL"
+			description="COM_CONFIG_FIELD_COOKIE_SAMESITE_DESC"
+			default=""
+			validate="options"
+			>
+			<option value="">COM_CONFIG_FIELD_COOKIE_SAMESITE_OPTION_DEFAULT</option>
+			<option value="Lax">COM_CONFIG_FIELD_COOKIE_SAMESITE_OPTION_LAX</option>
+			<option value="None">COM_CONFIG_FIELD_COOKIE_SAMESITE_OPTION_NONE</option>
+		</field>
+
 	</fieldset>
 
 	<fieldset

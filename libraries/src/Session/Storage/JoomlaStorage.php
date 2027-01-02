@@ -55,6 +55,14 @@ class JoomlaStorage extends NativeStorage
     private $cookiePath = '/';
 
     /**
+     * The SameSite attribute to set in the session cookie, empty to use the PHP configuration
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private $cookieSameSite = '';
+
+    /**
      * Input object
      *
      * @var    Input
@@ -124,7 +132,18 @@ class JoomlaStorage extends NativeStorage
          */
         if (isset($_COOKIE[$session_name])) {
             $cookie = session_get_cookie_params();
-            setcookie($session_name, '', time() - 42000, $this->cookiePath, $this->cookieDomain, $cookie['secure'], true);
+            setcookie(
+                $session_name,
+                '',
+                [
+                    'expires'  => time() - 42000,
+                    'path'     => $this->cookiePath,
+                    'domain'   => $this->cookieDomain,
+                    'secure'   => $cookie['secure'],
+                    'httponly' => true,
+                    'samesite' => $cookie['samesite'],
+                ]
+            );
         }
 
         $this->data = new Registry();
@@ -255,7 +274,13 @@ class JoomlaStorage extends NativeStorage
             $cookie['path'] = $this->cookiePath;
         }
 
-        session_set_cookie_params($cookie['lifetime'], $cookie['path'], $cookie['domain'], $cookie['secure'], true);
+        if ($this->cookieSameSite !== '') {
+            $cookie['samesite'] = $this->cookieSameSite;
+        }
+
+        $cookie['httponly'] = true;
+
+        session_set_cookie_params($cookie);
     }
 
     /**
@@ -276,6 +301,10 @@ class JoomlaStorage extends NativeStorage
 
         if (isset($options['cookie_path'])) {
             $this->cookiePath = $options['cookie_path'];
+        }
+
+        if (isset($options['cookie_samesite'])) {
+            $this->cookieSameSite = $options['cookie_samesite'];
         }
 
         if (isset($options['force_ssl'])) {

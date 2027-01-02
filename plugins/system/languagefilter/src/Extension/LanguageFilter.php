@@ -884,6 +884,7 @@ final class LanguageFilter extends CMSPlugin implements SubscriberInterface
                     'domain'   => $app->get('cookie_domain', ''),
                     'secure'   => $app->isHttpsForced(),
                     'httponly' => true,
+                    'samesite' => $app->getCookieSameSite(),
                 ]
             );
         } else {

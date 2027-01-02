@@ -133,6 +133,7 @@ class TracksController extends BaseController
             $cookieDomain   = $app->get('cookie_domain', '');
             $cookiePath     = $app->get('cookie_path', '/');
             $isHttpsForced  = $app->isHttpsForced();
+            $cookieSameSite = $app->getCookieSameSite();
 
             $this->input->cookie->set(
                 ApplicationHelper::getHash($this->context . '.basename'),
@@ -143,6 +144,7 @@ class TracksController extends BaseController
                     'domain'   => $cookieDomain,
                     'secure'   => $isHttpsForced,
                     'httponly' => true,
+                    'samesite' => $cookieSameSite,
                 ]
             );
 
@@ -155,6 +157,7 @@ class TracksController extends BaseController
                     'domain'   => $cookieDomain,
                     'secure'   => $isHttpsForced,
                     'httponly' => true,
+                    'samesite' => $cookieSameSite,
                 ]
             );
 

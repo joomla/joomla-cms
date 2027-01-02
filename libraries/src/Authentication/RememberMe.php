@@ -106,6 +106,7 @@ abstract class RememberMe
                 'domain'   => $app->get('cookie_domain', ''),
                 'secure'   => $app->isHttpsForced(),
                 'httponly' => true,
+                'samesite' => $app->getCookieSameSite(),
             ]
         );
 

@@ -155,6 +155,7 @@ class JConfig
 	/* Cookie Settings */
 	public $cookie_domain = '';
 	public $cookie_path = '';
+	public $cookie_samesite = 'Lax';
 
 	/* Miscellaneous Settings */
 	public $asset_id = 1;
