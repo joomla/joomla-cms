@@ -401,7 +401,7 @@ class ArticlesHelper implements DatabaseAwareInterface
                 }
 
                 if ($introtext_limit != 0) {
-                    $truncated                = HTMLHelper::_('string.truncateComplex', $item->displayIntrotext, $introtext_limit);
+                    $truncated                = self::truncateIntrotext($item->displayIntrotext, (int) $introtext_limit, $item->language);
                     $item->introTextTruncated = $truncated !== $item->displayIntrotext;
                     $item->displayIntrotext   = $truncated;
                 }
@@ -563,6 +563,160 @@ class ArticlesHelper implements DatabaseAwareInterface
         }
 
         return $grouped;
+    }
+
+    /**
+     * Truncate article introductions without losing text in scripts without space-delimited words.
+     *
+     * @param   string  $html      Prepared article introduction.
+     * @param   int     $limit     Maximum number of text characters, excluding the ellipsis.
+     * @param   string  $language  Article language tag, or * for all languages.
+     *
+     * @return  string
+     */
+    private static function truncateIntrotext(string $html, int $limit, string $language): string
+    {
+        $original = HTMLHelper::_('string.truncateComplex', $html, $limit);
+
+        // Preserve existing behavior except when all visible text is lost.
+        if ($limit <= 3 || trim(strip_tags($original)) !== '...') {
+            return $original;
+        }
+
+        $plainText = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+
+        // Use the article's content language rather than inferring it from mixed-script text.
+        $languageCode = strtolower(explode('-', $language, 2)[0]);
+
+        if ($language === '*') {
+            // Articles assigned to all languages have no specific language metadata.
+            // Preserve the conservative fallback for text consisting of unspaced scripts.
+            $scripts = '\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Khmer}\p{Lao}';
+
+            if (
+                !preg_match('/[' . $scripts . ']/u', $plainText)
+                || !preg_match('/^[' . $scripts . '\p{M}\p{P}\p{N}\p{Z}\s]+$/u', $plainText)
+            ) {
+                return $original;
+            }
+        } elseif (!\in_array($languageCode, ['zh', 'ja', 'th', 'km', 'lo'], true)) {
+            return $original;
+        }
+
+        if (StringHelper::strlen($plainText) <= $limit) {
+            return $html;
+        }
+
+        // ICU reports byte offsets, whereas the module limit is in Unicode characters.
+        $byteLimit = \strlen(StringHelper::substr($plainText, 0, $limit));
+
+        // Collect complete grapheme boundaries so the fallback never splits a combining sequence.
+        $safeBoundaries = [];
+        preg_match_all('/\X/u', $plainText, $graphemes, PREG_OFFSET_CAPTURE);
+
+        foreach ($graphemes[0] as [$grapheme, $start]) {
+            $end = $start + \strlen($grapheme);
+
+            if ($end > $byteLimit) {
+                break;
+            }
+
+            $safeBoundaries[$end] = true;
+        }
+
+        if (!$safeBoundaries) {
+            return $original;
+        }
+
+        $cut = array_key_last($safeBoundaries);
+
+        // The intl extension is optional. ICU uses dictionaries for unspaced scripts.
+        if (class_exists(\IntlBreakIterator::class)) {
+            $iterator = \IntlBreakIterator::createWordInstance($language === '*' ? 'root' : $language);
+
+            if ($iterator !== null && $iterator->setText($plainText)) {
+                $wordCut = 0;
+
+                foreach ($iterator as $boundary) {
+                    if ($boundary > $cut) {
+                        break;
+                    }
+
+                    if (
+                        isset($safeBoundaries[$boundary])
+                        && $iterator->getRuleStatus() >= \IntlBreakIterator::WORD_NUMBER
+                    ) {
+                        $wordCut = $boundary;
+                    }
+                }
+
+                // If even the first word does not fit, keep the grapheme-safe excerpt.
+                $cut = $wordCut ?: $cut;
+            }
+        }
+
+        // Cut the text, not the HTML source; an existing helper can overshoot the visible limit.
+        if ($html === strip_tags($html)) {
+            return htmlspecialchars(substr($plainText, 0, $cut), ENT_QUOTES, 'UTF-8') . '...';
+        }
+
+        // Do not reserialize content with non-text/raw-text or foreign-namespace elements.
+        if (preg_match('/<(?:script|style|template|iframe|textarea|object|svg|math)\b/i', $html)) {
+            return $original;
+        }
+
+        $document = new \DOMDocument();
+
+        $fragment = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>';
+
+        if (!$document->loadHTML($fragment, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
+            return $original;
+        }
+
+        $body = $document->getElementsByTagName('body')->item(0);
+
+        // Avoid changing a fragment if libxml interprets its text differently.
+        if ($body === null || $body->textContent !== $plainText) {
+            return $original;
+        }
+
+        self::truncateIntrotextNodes($body, $cut);
+        $result = '';
+
+        foreach ($body->childNodes as $child) {
+            $result .= $document->saveHTML($child);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Trim a parsed fragment at a previously determined UTF-8 text boundary.
+     *
+     * @param   \DOMNode  $node       Current node.
+     * @param   int       $remaining  Number of text bytes retained.
+     *
+     * @return  void
+     */
+    private static function truncateIntrotextNodes(\DOMNode $node, int &$remaining): void
+    {
+        // Snapshot children so removing siblings does not skip nodes.
+        foreach (iterator_to_array($node->childNodes) as $child) {
+            if ($remaining === 0) {
+                $node->removeChild($child);
+            } elseif ($child instanceof \DOMText) {
+                $length = \strlen($child->nodeValue);
+
+                if ($length >= $remaining) {
+                    $child->nodeValue = substr($child->nodeValue, 0, $remaining) . '...';
+                    $remaining        = 0;
+                } else {
+                    $remaining -= $length;
+                }
+            } elseif ($child instanceof \DOMElement) {
+                self::truncateIntrotextNodes($child, $remaining);
+            }
+        }
     }
 
     /**
