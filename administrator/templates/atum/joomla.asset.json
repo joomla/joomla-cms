@@ -114,11 +114,6 @@
       "name": "webcomponent.joomla-tab",
       "type": "style",
       "uri": "vendor/joomla-custom-elements/joomla-tab.min.css"
-    },
-    {
-      "name": "minicolors",
-      "type": "style",
-      "uri": "vendor/minicolors/jquery.minicolors.css"
     }
   ]
 }
