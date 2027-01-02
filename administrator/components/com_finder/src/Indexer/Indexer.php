@@ -12,6 +12,7 @@ namespace Joomla\Component\Finder\Administrator\Indexer;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Profiler\Profiler;
 use Joomla\Database\DatabaseInterface;
@@ -76,6 +77,31 @@ class Indexer
      * @since  2.5
      */
     public const MISC_CONTEXT = 5;
+
+    /**
+     * The maximum number of items indexed in one batch.
+     *
+     * @var    integer
+     * @since  __DEPLOY_VERSION__
+     */
+    public const BATCH_SIZE = 50;
+
+    /**
+     * The maximum time in seconds a batch of the web indexer runs before it ends.
+     * The CLI indexer has no time limit.
+     *
+     * @var    float
+     * @since  __DEPLOY_VERSION__
+     */
+    public const BATCH_MAX_TIME = 5.0;
+
+    /**
+     * The share of the PHP memory limit that the indexer may use before a batch ends.
+     *
+     * @var    float
+     * @since  __DEPLOY_VERSION__
+     */
+    public const MEMORY_LIMIT_RATIO = 0.8;
 
     /**
      * The indexer state object.
@@ -205,10 +231,13 @@ class Indexer
             $data->startTime = Factory::getDate()->toSql();
 
             // Set the remaining default values.
-            $data->batchSize   = (int) $data->options->get('batch_size', 50);
-            $data->batchOffset = 0;
-            $data->totalItems  = 0;
-            $data->pluginState = [];
+            $data->batchSize    = self::BATCH_SIZE;
+            $data->batchMaxTime = self::BATCH_MAX_TIME;
+            $data->batchStart   = microtime(true);
+            $data->memoryLimit  = static::getMemoryLimit();
+            $data->batchOffset  = 0;
+            $data->totalItems   = 0;
+            $data->pluginState  = [];
         }
 
         // Setup the profiler if debugging is enabled.
@@ -245,6 +274,59 @@ class Indexer
         Factory::getApplication()->getSession()->set('_finder.state', $data);
 
         return true;
+    }
+
+    /**
+     * Method to check if the current batch is full.
+     *
+     * A batch is full when it reached the maximum number of items, when it ran longer than the
+     * maximum batch time or when the memory usage is above the memory limit of the indexer.
+     * The time and memory checks only apply after the first item of a batch, so that every
+     * batch indexes at least one item.
+     *
+     * @param   \stdClass  $state  The indexer state object.
+     *
+     * @return  boolean  True if no further item should be indexed in this batch.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isBatchFull(\stdClass $state): bool
+    {
+        if ($state->batchOffset >= $state->batchSize) {
+            return true;
+        }
+
+        // Always index at least one item per batch.
+        if ($state->batchOffset < 1) {
+            return false;
+        }
+
+        $maxTime = (float) ($state->batchMaxTime ?? 0);
+
+        if ($maxTime > 0 && microtime(true) - (float) ($state->batchStart ?? microtime(true)) >= $maxTime) {
+            return true;
+        }
+
+        $memoryLimit = (int) ($state->memoryLimit ?? 0);
+
+        return $memoryLimit > 0 && memory_get_usage() > $memoryLimit;
+    }
+
+    /**
+     * Method to get the memory limit of the indexer in bytes.
+     *
+     * @param   ?string  $limit  The PHP memory limit in php.ini notation, e.g. "128M". Defaults to the memory_limit setting.
+     *
+     * @return  integer  The memory limit of the indexer in bytes, 0 if PHP has no memory limit.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function getMemoryLimit(?string $limit = null): int
+    {
+        $limit ??= (string) \ini_get('memory_limit');
+        $bytes   = (int) HTMLHelper::_('number.bytes', $limit, '');
+
+        return $bytes > 0 ? (int) ($bytes * self::MEMORY_LIMIT_RATIO) : 0;
     }
 
     /**
