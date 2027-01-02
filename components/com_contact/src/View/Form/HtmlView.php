@@ -85,7 +85,16 @@ class HtmlView extends BaseHtmlView
         $this->form        = $model->getForm();
         $this->return_page = $model->getReturnPage();
 
-        if (empty($this->item->id)) {
+        // The simple form has its own layout without tabs
+        if ($model->getState('contact.simple_form')) {
+            $this->setLayout('simple');
+        }
+
+        $category = $model->getFixedCategory();
+
+        if (empty($this->item->id) && $category) {
+            $authorised = $user->authorise('core.create', 'com_contact.category.' . $category);
+        } elseif (empty($this->item->id)) {
             $authorised = $user->authorise('core.create', 'com_contact') || \count($user->getAuthorisedCategories('com_contact', 'core.create'));
         } else {
             // Since we don't track these assets at the item level, use the category id.
@@ -123,7 +132,7 @@ class HtmlView extends BaseHtmlView
         $this->params->merge($this->item->params);
 
         // Propose current language as default when creating new contact
-        if (empty($this->item->id) && Multilanguage::isEnabled()) {
+        if (empty($this->item->id) && Multilanguage::isEnabled() && !$category) {
             $lang = $this->getLanguage()->getTag();
             $this->form->setFieldAttribute('language', 'default', $lang);
         }

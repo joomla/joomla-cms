@@ -26,6 +26,17 @@ $wa->useScript('keepalive')
 $this->tab_name         = 'com-contact-form';
 $this->ignore_fieldsets = ['details', 'item_associations', 'language'];
 $this->useCoreUI        = true;
+
+// Without the publishing options category and tags move to the first tab
+$showPublishing = (bool) $this->form->getField('published');
+
+if (!$showPublishing) {
+    $this->ignore_fieldsets[] = 'publishing';
+}
+
+if (!$this->form->getFieldset('metadata')) {
+    $this->ignore_fieldsets[] = 'metadata';
+}
 ?>
 <div class="edit item-page<?php echo $this->pageclass_sfx; ?>">
     <?php if ($this->params->get('show_page_heading')) : ?>
@@ -48,11 +59,17 @@ $this->useCoreUI        = true;
             <?php endif; ?>
 
             <?php echo $this->form->renderFieldset('details'); ?>
+            <?php if (!$showPublishing) : ?>
+                <?php echo $this->form->renderField('catid'); ?>
+                <?php echo $this->form->renderField('tags'); ?>
+            <?php endif; ?>
             <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-            <?php echo HTMLHelper::_('uitab.addTab', $this->tab_name, 'misc', Text::_('COM_CONTACT_FIELDSET_MISCELLANEOUS')); ?>
-            <?php echo $this->form->getInput('misc'); ?>
-            <?php echo HTMLHelper::_('uitab.endTab'); ?>
+            <?php if ($this->form->getField('misc')) : ?>
+                <?php echo HTMLHelper::_('uitab.addTab', $this->tab_name, 'misc', Text::_('COM_CONTACT_FIELDSET_MISCELLANEOUS')); ?>
+                <?php echo $this->form->getInput('misc'); ?>
+                <?php echo HTMLHelper::_('uitab.endTab'); ?>
+            <?php endif; ?>
 
             <?php if (Multilanguage::isEnabled()) : ?>
                 <?php echo HTMLHelper::_('uitab.addTab', $this->tab_name, 'language', Text::_('JFIELD_LANGUAGE_LABEL')); ?>
