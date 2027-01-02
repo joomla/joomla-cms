@@ -12,6 +12,7 @@ namespace Joomla\Component\Newsfeeds\Administrator\Extension;
 
 use Joomla\CMS\Association\AssociationServiceInterface;
 use Joomla\CMS\Association\AssociationServiceTrait;
+use Joomla\CMS\Autosave\AutosaveServiceInterface;
 use Joomla\CMS\Categories\CategoryServiceInterface;
 use Joomla\CMS\Categories\CategoryServiceTrait;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
@@ -36,7 +37,8 @@ class NewsfeedsComponent extends MVCComponent implements
     CategoryServiceInterface,
     AssociationServiceInterface,
     RouterServiceInterface,
-    TagServiceInterface
+    TagServiceInterface,
+    AutosaveServiceInterface
 {
     use AssociationServiceTrait;
     use HTMLRegistryAwareTrait;
@@ -44,6 +46,21 @@ class NewsfeedsComponent extends MVCComponent implements
     use CategoryServiceTrait, TagServiceTrait {
         CategoryServiceTrait::getTableNameForSection insteadof TagServiceTrait;
         CategoryServiceTrait::getStateColumnForSection insteadof TagServiceTrait;
+    }
+
+    /**
+     * Returns the contexts whose edit forms keep drafts.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAutosaveContexts(): array
+    {
+        return [
+            // A new translation, created from the associations of an item, belongs to the language that it is created for.
+            'com_newsfeeds.newsfeed' => ['scope' => ['forcedLanguage']],
+        ];
     }
 
     /**

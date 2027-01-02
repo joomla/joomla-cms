@@ -80,6 +80,7 @@ export const builders = [
   'plg_quickicon_joomlaupdate',
   'plg_quickicon_overridecheck',
   'plg_quickicon_privacycheck',
+  'plg_system_autosave',
   'plg_system_debug',
   'plg_system_guidedtours',
   'plg_system_jooa11y',

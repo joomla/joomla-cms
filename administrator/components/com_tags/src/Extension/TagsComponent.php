@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Tags\Administrator\Extension;
 
+use Joomla\CMS\Autosave\AutosaveServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\MVCComponent;
@@ -21,7 +22,21 @@ use Joomla\CMS\Extension\MVCComponent;
  *
  * @since  4.0.0
  */
-class TagsComponent extends MVCComponent implements RouterServiceInterface
+class TagsComponent extends MVCComponent implements RouterServiceInterface, AutosaveServiceInterface
 {
     use RouterServiceTrait;
+
+    /**
+     * Returns the contexts whose edit forms keep drafts.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAutosaveContexts(): array
+    {
+        return [
+            'com_tags.tag' => [],
+        ];
+    }
 }
