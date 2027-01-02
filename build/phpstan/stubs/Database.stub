@@ -1,0 +1,142 @@
+<?php
+
+namespace Joomla\Database;
+
+/**
+ * PHPStan has the type literal-string for constants. The methods which quote a value or build a part of a query return
+ * the same type here, so that SqlQueryRule can tell their result from a string which must not be used in a query.
+ */
+interface DatabaseInterface
+{
+    /**
+     * @return literal-string
+     */
+    public function getPrefix();
+
+    /**
+     * @param   mixed    $text
+     * @param   boolean  $escape
+     *
+     * @return ($escape is true ? ($text is array ? array<literal-string> : literal-string) : ($text is array ? array<string> : string))
+     */
+    public function quote($text, $escape = true);
+
+    /**
+     * @param   mixed  $name
+     * @param   mixed  $as
+     *
+     * @return ($name is array ? array<literal-string> : literal-string)
+     */
+    public function quoteName($name, $as = null);
+}
+
+abstract class DatabaseDriver implements DatabaseInterface
+{
+    /**
+     * @param   mixed    $text
+     * @param   boolean  $escape
+     *
+     * @return ($escape is true ? ($text is array ? array<literal-string> : literal-string) : ($text is array ? array<string> : string))
+     */
+    public function q($text, $escape = true);
+
+    /**
+     * @param   mixed  $name
+     * @param   mixed  $as
+     *
+     * @return ($name is array ? array<literal-string> : literal-string)
+     */
+    public function qn($name, $as = null);
+}
+
+interface QueryInterface
+{
+    /**
+     * @param   array<mixed>  $values
+     * @param   mixed         $dataType
+     *
+     * @return list<literal-string>
+     */
+    public function bindArray(array $values, $dataType = ParameterType::INTEGER);
+
+    /**
+     * @return literal-string
+     */
+    public function castAs(string $type, string $value, ?string $length = null);
+
+    /**
+     * @param   string       $field
+     * @param   string|null  $operator
+     * @param   string|null  $condition
+     *
+     * @return literal-string
+     */
+    public function charLength($field, $operator = null, $condition = null);
+
+    /**
+     * @param   mixed  $values
+     * @param   mixed  $separator
+     *
+     * @return literal-string
+     */
+    public function concatenate($values, $separator = null);
+
+    /**
+     * @return literal-string
+     */
+    public function currentTimestamp();
+
+    /**
+     * @param   boolean  $quoted
+     *
+     * @return literal-string
+     */
+    public function nullDate($quoted = true);
+
+    /**
+     * @param   mixed  $name
+     * @param   mixed  $as
+     *
+     * @return ($name is array ? array<literal-string> : literal-string)
+     */
+    public function quoteName($name, $as = null);
+
+    /**
+     * @return literal-string
+     */
+    public function rand();
+
+    /**
+     * @param   string  $date
+     *
+     * @return literal-string
+     */
+    public function year($date);
+}
+
+abstract class DatabaseQuery implements QueryInterface
+{
+    /**
+     * @param   mixed    $text
+     * @param   boolean  $escape
+     *
+     * @return ($escape is true ? ($text is array ? array<literal-string> : literal-string) : ($text is array ? array<string> : string))
+     */
+    public function quote($text, $escape = true);
+
+    /**
+     * @param   mixed    $text
+     * @param   boolean  $escape
+     *
+     * @return ($escape is true ? ($text is array ? array<literal-string> : literal-string) : ($text is array ? array<string> : string))
+     */
+    public function q($text, $escape = true);
+
+    /**
+     * @param   mixed  $name
+     * @param   mixed  $as
+     *
+     * @return ($name is array ? array<literal-string> : literal-string)
+     */
+    public function qn($name, $as = null);
+}

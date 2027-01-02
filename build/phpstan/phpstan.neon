@@ -5,6 +5,8 @@ parameters:
 		- stubs/AdminModel.stub
 		- stubs/Language.stub
 		- stubs/CMSApplication.stub
+		- stubs/Database.stub
+		- stubs/Table.stub
 	universalObjectCratesClasses:
 		- Joomla\CMS\Object\CMSObject
 		- Joomla\CMS\Table\Table
@@ -16,6 +18,7 @@ parameters:
 
 rules:
 	- Joomla\PHPStan\Rules\JexecCheckRule
+	- Joomla\PHPStan\Rules\SqlQueryRule
 
 services:
 	-
